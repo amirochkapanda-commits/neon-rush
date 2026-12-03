@@ -2181,7 +2181,6 @@ import { RenderPass } from 'https://unpkg.com/three@0.160.0/examples/jsm/postpro
 import { SSAOPass } from 'https://unpkg.com/three@0.160.0/examples/jsm/postprocessing/SSAOPass.js';
 import { UnrealBloomPass } from 'https://unpkg.com/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'https://unpkg.com/three@0.160.0/examples/jsm/postprocessing/OutputPass.js';
-import { GLTFLoader } from 'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const $=id=>document.getElementById(id);
 const loaderState={value:0,raf:0};let gameErrorVisible=false;
 function setLoadProgress(value,status,stage){
@@ -2231,92 +2230,6 @@ coast:{bg:'#a6c7d2',fog:'#a6c7d2',ground:'#668b61',points:[[94.5,4.2],[82.7,40.8
 forest:{bg:'#8d9ba2',fog:'#8d9ba2',ground:'#555b5d',points:[[96.5,17.7],[78.5,49.8],[49.6,72.7],[17.1,83],[-17.6,81.1],[-52,68.7],[-87.35,54.50],[-91.4,16.7],[-83.8,-17.7],[-74.1,-49.8],[-52,-72.7],[-18.1,-83],[19,-81.1],[50.8,-68.7],[70.9,-46.8],[89.2,-16.7]],trees:'#28533a'},
 desert:{bg:'#e5c995',fog:'#e5c995',ground:'#d9b875',points:[[94.9,-9],[94.3,31.3],[65.3,64.7],[29.1,82.9],[-11.2,84.3],[-51.4,71.2],[-86.3,45.4],[-92.2,9],[-82.4,-31.3],[-69.65,-69.40],[-30.8,-75.9],[12.1,-84.3],[50.6,-71.2],[74.1,-45.4]],trees:'#92784c'}};
 const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-
-const autosportGLTFLoader=new GLTFLoader();
-const autosportVehicleAssets={
- 'starter-subaru':{url:'https://cdn.mint.gg/owned-artifacts/f25096fa940b1ece067017b70fff6d9dff65aa610aabb08c3015b545d4a9c379',ref:'#c6cbd0',white:true},
- 'city-sedan':{url:'https://cdn.mint.gg/owned-artifacts/e64832539ba16fa9f1edae6024bb063892459e462452ea2b62ae781e7a4f2c70',ref:'#75b7d5'},
- 'sport-suv':{url:'https://cdn.mint.gg/owned-artifacts/13edfba4bdec30ccd528e8439ee9b498bd24375382d8167ec8779f28771359f8',ref:'#31563c'},
- 'japanese-sedan':{url:'https://cdn.mint.gg/owned-artifacts/3d80b817897f45fb03c0b2e40a1e98f76e46e3c38f81b7792763ccce1e07dd3d',ref:'#2b65a3'},
- 'large-suv':{url:'https://cdn.mint.gg/owned-artifacts/888cbe2c9ab99868c0c5ee4f7e2a43b6dc75972c53bccf013422f2a2be323089',ref:'#17191b',dark:true},
- 'rally-truck':{url:'https://cdn.mint.gg/owned-artifacts/c5e4a21ea3cb157a43226391d22c0dc86857d86ceebeea087d87598454f5d379',ref:'#315d88',white:true},
- 'sport-coupe':{url:'https://cdn.mint.gg/owned-artifacts/40761687cf3e2c3c4ba242bdbe7a2155a61cf1fce9355d09e596feb6bedaf431',ref:'#d66f21'},
- 'business-sedan':{url:'https://cdn.mint.gg/owned-artifacts/eecd3e8eb796bc99e68544b7b6a4a3c7d7694b14a155c23f663c0a0c363bf8ac',ref:'#60906e',white:true},
- 'supercar':{url:'https://cdn.mint.gg/owned-artifacts/5fd14cf8dd82a15b4716da69bd19d70293fa63db75b1f017f960e8b5439fff87',ref:'#dfe1df',white:true}
-};
-const autosportVehicleAssetCache=new Map();
-function autosportGetVehicleAsset(id){
- const cfg=autosportVehicleAssets[id];if(!cfg)return Promise.resolve(null);
- if(!autosportVehicleAssetCache.has(id)){
-  const request=new Promise((resolve,reject)=>autosportGLTFLoader.load(cfg.url,resolve,undefined,reject));
-  autosportVehicleAssetCache.set(id,request);request.catch(()=>autosportVehicleAssetCache.delete(id));
- }
- return autosportVehicleAssetCache.get(id);
-}
-function autosportPaintMaterial(material,cfg,bounds,size){
- if(!material||!material.isMeshStandardMaterial)return material;
- const uniforms={
-  paintColor:{value:new THREE.Color(prefs.paint||'#dba14e')},paintRef:{value:new THREE.Color(cfg.ref||'#ffffff')},
-  whiteMode:{value:cfg.white?1:0},darkMode:{value:cfg.dark?1:0},minY:{value:bounds.min.y},height:{value:Math.max(.001,size.y)}
- };
- material.color.set('#ffffff');material.userData.autosportPaintUniforms=uniforms;
- const key='autosport-paint-'+cfg.ref+'-'+(cfg.white?1:0)+'-'+(cfg.dark?1:0);
- material.onBeforeCompile=shader=>{
-  shader.uniforms.uAutosportPaintColor=uniforms.paintColor;shader.uniforms.uAutosportPaintRef=uniforms.paintRef;
-  shader.uniforms.uAutosportWhiteMode=uniforms.whiteMode;shader.uniforms.uAutosportDarkMode=uniforms.darkMode;
-  shader.uniforms.uAutosportMinY=uniforms.minY;shader.uniforms.uAutosportHeight=uniforms.height;
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vAutosportLocalPos;');
-  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAutosportLocalPos = position;');
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uAutosportPaintColor;\nuniform vec3 uAutosportPaintRef;\nuniform float uAutosportWhiteMode;\nuniform float uAutosportDarkMode;\nuniform float uAutosportMinY;\nuniform float uAutosportHeight;\nvarying vec3 vAutosportLocalPos;');
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nvec3 autosportSrc = diffuseColor.rgb;\nfloat autosportLuma = dot(autosportSrc, vec3(0.299,0.587,0.114));\nfloat autosportChroma = max(max(autosportSrc.r,autosportSrc.g),autosportSrc.b)-min(min(autosportSrc.r,autosportSrc.g),autosportSrc.b);\nfloat autosportRefMask = 1.0-smoothstep(0.18,0.54,distance(autosportSrc,uAutosportPaintRef));\nfloat autosportWhiteMask = smoothstep(0.53,0.80,autosportLuma)*(1.0-smoothstep(0.10,0.28,autosportChroma));\nfloat autosportY = (vAutosportLocalPos.y-uAutosportMinY)/uAutosportHeight;\nfloat autosportDarkBand = smoothstep(0.18,0.30,autosportY)*(1.0-smoothstep(0.54,0.67,autosportY));\nfloat autosportDarkMask = (1.0-smoothstep(0.07,0.30,autosportLuma))*autosportDarkBand;\nfloat autosportMask = max(autosportRefMask*smoothstep(0.13,0.27,autosportLuma),autosportWhiteMask*uAutosportWhiteMode);\nautosportMask = max(autosportMask,autosportDarkMask*uAutosportDarkMode);\nvec3 autosportTinted = uAutosportPaintColor*mix(0.42,1.0,clamp(autosportLuma,0.0,1.0));\ndiffuseColor.rgb = mix(autosportSrc,autosportTinted,clamp(autosportMask,0.0,1.0));');
- };
- material.customProgramCacheKey=()=>key;material.needsUpdate=true;return material;
-}
-function autosportCreateWheelSet(model,bounds,size,center,isPlayer){
- const radius=Math.min(size.y*.245,size.x*.195),tireWidth=Math.max(size.x*.105,.065);
- const xTrack=size.x*.405,zAxle=size.z*.295,yWheel=bounds.min.y+radius*1.08;
- const rubber=mat('#101316',.94,.02),rim=mat(isPlayer?(prefs.rim||'#9da6aa'):'#9da6aa',.25,.82),metal=mat('#c4ccd0',.22,.84);
- if(isPlayer)rimMat=rim;
- const tireGeo=new THREE.CylinderGeometry(radius,radius,tireWidth,40,1);
- const faceGeo=new THREE.CylinderGeometry(radius*.69,radius*.69,.038,40,1);
- const hubGeo=new THREE.CylinderGeometry(radius*.19,radius*.19,.045,24,1);
- const spokeGeo=new THREE.BoxGeometry(.035,radius*.085,radius*.54);
- for(const zs of [-1,1])for(const xs of [-1,1]){
-  const wheel=new THREE.Group();wheel.position.set(center.x+xs*xTrack,yWheel,center.z+zs*zAxle);
-  const tire=new THREE.Mesh(tireGeo,rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;tire.receiveShadow=true;wheel.add(tire);
-  const fx=xs*(tireWidth*.5+.012);
-  const face=new THREE.Mesh(faceGeo,rim);face.rotation.z=-xs*Math.PI/2;face.position.x=fx;face.castShadow=true;wheel.add(face);
-  const hub=new THREE.Mesh(hubGeo,metal);hub.rotation.z=-xs*Math.PI/2;hub.position.x=fx+xs*.023;wheel.add(hub);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(radius*.66,.012,8,40),metal);ring.rotation.y=Math.PI/2;ring.position.x=fx+xs*.004;wheel.add(ring);
-  for(let k=0;k<8;k++){const a=k*Math.PI/4,spoke=new THREE.Mesh(spokeGeo,rim);spoke.position.set(fx+xs*.014,Math.sin(a)*radius*.33,Math.cos(a)*radius*.33);spoke.rotation.x=-a;wheel.add(spoke)}
-  model.add(wheel);
- }
- return rim;
-}
-function autosportLoadVehicleVisual(root,oldBody,id,isPlayer){
- const cfg=autosportVehicleAssets[id];if(!cfg)return;
- autosportGetVehicleAsset(id).then(gltf=>{
-  if(!gltf||!root.parent)return;
-  const model=gltf.scene.clone(true);model.updateMatrixWorld(true);
-  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-  if(!Number.isFinite(size.z)||size.z<.1||size.x<.1||size.y<.1)return;
-  const scale=4.55/size.z;model.scale.setScalar(scale);
-  model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-  const materialMap=new Map();let mainPaint=null;
-  model.traverse(object=>{
-   if(!object.isMesh)return;object.castShadow=true;object.receiveShadow=true;
-   const clone=m=>{if(!materialMap.has(m)){const c=m.clone();if(isPlayer)autosportPaintMaterial(c,cfg,bounds,size);materialMap.set(m,c);if(!mainPaint)mainPaint=c}return materialMap.get(m)};
-   object.material=Array.isArray(object.material)?object.material.map(clone):clone(object.material);
-  });
-  const wheelMaterial=autosportCreateWheelSet(model,bounds,size,center,isPlayer);
-  root.remove(oldBody);
-  oldBody.traverse(object=>{if(!object.isMesh)return;if(object.geometry)object.geometry.dispose();const ms=Array.isArray(object.material)?object.material:[object.material];ms.forEach(m=>m&&m.dispose&&m.dispose())});
-  root.add(model);root.userData.body=model;root.userData.cabin=null;root.userData.externalVehicleAsset=true;root.userData.assetSource='Mint CC0 1.0';
-  root.userData.halfWidth=size.x*scale*.52;root.userData.halfLength=size.z*scale*.52;root.userData.rimMaterial=wheelMaterial;
-  if(isPlayer){paintMat=mainPaint||paintMat;rimMat=wheelMaterial;applyGarage();if(player===root&&mode!=='race')refreshGarageCarPreview()}
- }).catch(error=>console.warn('[AUTOSPORT] GLB '+id+' не загрузился; оставлена встроенная модель.',error));
-}
-
 function makeSurfaceMaps(kind,repeat=8){
  // Procedural tileable micro-normal and roughness maps; no mesh transforms or world coordinates are changed.
  const size=512,normalData=new Uint8Array(size*size*3),roughData=new Uint8Array(size*size*3);
@@ -2983,17 +2896,13 @@ function car(color,isPlayer=false,requestedVehicleId='starter-subaru'){
  root.userData.cabin=cabinGroup;
  root.userData.halfWidth=modelProfile.halfWidth*modelProfile.scale[0];
  root.userData.halfLength=modelProfile.halfLength*modelProfile.scale[2];
- root.userData.body=body;
- autosportLoadVehicleVisual(root,body,vehicleId,isPlayer);
- return root;
+ root.userData.body=body;return root;
 }
 function applyGarage(){
- const paint=prefs.paint||$('paint').value,rim=prefs.rim||$('rimPaint').value;
- const setPaint=m=>{if(!m)return;const u=m.userData&&m.userData.autosportPaintUniforms;if(u&&u.paintColor)u.paintColor.value.set(paint);else if(m.color)m.color.set(paint)};
- if(paintMat)setPaint(paintMat);
- if(rimMat&&rimMat.color)rimMat.color.set(rim);
- if(garagePaintMat)setPaint(garagePaintMat);
- if(garageRimMat&&garageRimMat.color)garageRimMat.color.set(rim);
+ if(paintMat)paintMat.color.set(prefs.paint||$('paint').value);
+ if(rimMat)rimMat.color.set(prefs.rim||$('rimPaint').value);
+ if(garagePaintMat)garagePaintMat.color.set(prefs.paint||$('paint').value);
+ if(garageRimMat)garageRimMat.color.set(prefs.rim||$('rimPaint').value);
 }
 function updateGarageCamera(){
  if(!garageCamera)return;
@@ -3015,7 +2924,7 @@ function refreshGarageCarPreview(){
  garageCar.traverse(o=>{
   if(!o.isMesh)return;
   const copyMaterial=m=>{
-   if(!materialCopies.has(m)){const cloned=m.clone();if(m.userData&&m.userData.autosportPaintUniforms)cloned.userData.autosportPaintUniforms=m.userData.autosportPaintUniforms;materialCopies.set(m,cloned);if(m===paintMat)garagePaintMat=cloned;if(m===rimMat)garageRimMat=cloned}
+   if(!materialCopies.has(m)){const cloned=m.clone();materialCopies.set(m,cloned);if(m===paintMat)garagePaintMat=cloned;if(m===rimMat)garageRimMat=cloned}
    return materialCopies.get(m);
   };
   o.material=Array.isArray(o.material)?o.material.map(copyMaterial):copyMaterial(o.material);
