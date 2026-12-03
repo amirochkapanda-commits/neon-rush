@@ -2261,12 +2261,9 @@ function autosportGetVehicleAsset(id){
 }
 function autosportPaintMaterial(material,cfg,bounds,size){
  if(!material||!material.isMeshStandardMaterial||material.transparent||material.opacity<.96)return material;
- let target=material;
- // Promote the loaded glTF material without disposing or copying its embedded textures.
- if(!material.isMeshPhysicalMaterial){
-  target=new THREE.MeshPhysicalMaterial().copy(material);
-  target.name=material.name;
- }
+ // Keep the glTF material class exactly as GLTFLoader created it.
+ // Converting Standard -> Physical with .copy() is unsafe for some extension-backed
+ // materials because not every optional vector property is guaranteed to exist.
  const uniforms={
   paintColor:{value:new THREE.Color(prefs.paint||'#dba14e')},
   paintRef:{value:new THREE.Color(cfg.ref||'#ffffff')},
@@ -2275,10 +2272,10 @@ function autosportPaintMaterial(material,cfg,bounds,size){
   minY:{value:bounds.min.y},
   height:{value:Math.max(.001,size.y)}
  };
- target.color.set('#ffffff');
- target.userData.autosportPaintUniforms=uniforms;
- const key='autosport-paint-stable-'+cfg.ref+'-'+(cfg.white?1:0)+'-'+(cfg.dark?1:0);
- target.onBeforeCompile=shader=>{
+ material.userData.autosportPaintUniforms=uniforms;
+ material.color.set('#ffffff');
+ const key='autosport-paint-safe-'+cfg.ref+'-'+(cfg.white?1:0)+'-'+(cfg.dark?1:0);
+ material.onBeforeCompile=shader=>{
   shader.uniforms.uAutosportPaintColor=uniforms.paintColor;
   shader.uniforms.uAutosportPaintRef=uniforms.paintRef;
   shader.uniforms.uAutosportWhiteMode=uniforms.whiteMode;
@@ -2308,14 +2305,16 @@ function autosportPaintMaterial(material,cfg,bounds,size){
    'diffuseColor.rgb = mix(autosportSrc,autosportTinted,clamp(autosportMask,0.0,1.0));'
   );
  };
- target.customProgramCacheKey=()=>key;
- target.roughness=.235;
- target.metalness=.28;
- target.clearcoat=.92;
- target.clearcoatRoughness=.085;
- target.envMapIntensity=.68;
- target.needsUpdate=true;
- return target;
+ material.customProgramCacheKey=()=>key;
+ // A glossy automotive finish without replacing the source PBR material or its maps.
+ material.roughness=.235;
+ material.metalness=.28;
+ if(material.isMeshPhysicalMaterial){
+  material.clearcoat=.92;
+  material.clearcoatRoughness=.085;
+ }
+ material.needsUpdate=true;
+ return material;
 }
 function autosportCreateWheelSet(model,bounds,size,center,isPlayer){
  const radius=Math.min(size.y*.245,size.x*.195),tireWidth=Math.max(size.x*.105,.065);
@@ -2396,7 +2395,7 @@ function autosportLoadVehicleVisual(root,oldBody,id,isPlayer){
    const status=$('status');
    if(status)status.textContent='3D '+id+' · '+stage+' · '+detail;
    const title=$('garageViewTitle');
-   if(title)title.textContent=(getSelectedVehicleData()?.name||'АВТОМОБИЛЬ')+' · '+detail.slice(0,54);
+   if(title)title.textContent=(getSelectedVehicleData()?.name||'АВТОМОБИЛЬ')+' · '+stage+' · '+detail.slice(0,38);
   }
  });
 }
