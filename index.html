@@ -2261,6 +2261,12 @@ function autosportGetVehicleAsset(id){
 }
 function autosportPaintMaterial(material,cfg,bounds,size){
  if(!material||!material.isMeshStandardMaterial||material.transparent||material.opacity<.96)return material;
+ let target=material;
+ // Promote the loaded glTF material without disposing or copying its embedded textures.
+ if(!material.isMeshPhysicalMaterial){
+  target=new THREE.MeshPhysicalMaterial().copy(material);
+  target.name=material.name;
+ }
  const uniforms={
   paintColor:{value:new THREE.Color(prefs.paint||'#dba14e')},
   paintRef:{value:new THREE.Color(cfg.ref||'#ffffff')},
@@ -2269,9 +2275,10 @@ function autosportPaintMaterial(material,cfg,bounds,size){
   minY:{value:bounds.min.y},
   height:{value:Math.max(.001,size.y)}
  };
- material.userData.autosportPaintUniforms=uniforms;
+ target.color.set('#ffffff');
+ target.userData.autosportPaintUniforms=uniforms;
  const key='autosport-paint-stable-'+cfg.ref+'-'+(cfg.white?1:0)+'-'+(cfg.dark?1:0);
- material.onBeforeCompile=shader=>{
+ target.onBeforeCompile=shader=>{
   shader.uniforms.uAutosportPaintColor=uniforms.paintColor;
   shader.uniforms.uAutosportPaintRef=uniforms.paintRef;
   shader.uniforms.uAutosportWhiteMode=uniforms.whiteMode;
@@ -2301,17 +2308,14 @@ function autosportPaintMaterial(material,cfg,bounds,size){
    'diffuseColor.rgb = mix(autosportSrc,autosportTinted,clamp(autosportMask,0.0,1.0));'
   );
  };
- material.customProgramCacheKey=()=>key;
- // Apply clearcoat only where supported, keeping the original glTF texture pipeline intact.
- if(material.isMeshPhysicalMaterial){
-  material.roughness=Math.min(Math.max(material.roughness||.32,.19),.30);
-  material.metalness=Math.min(material.metalness||0,.34);
-  material.clearcoat=.88;
-  material.clearcoatRoughness=.10;
-  material.envMapIntensity=.70;
- }
- material.needsUpdate=true;
- return material;
+ target.customProgramCacheKey=()=>key;
+ target.roughness=.235;
+ target.metalness=.28;
+ target.clearcoat=.92;
+ target.clearcoatRoughness=.085;
+ target.envMapIntensity=.68;
+ target.needsUpdate=true;
+ return target;
 }
 function autosportCreateWheelSet(model,bounds,size,center,isPlayer){
  const radius=Math.min(size.y*.245,size.x*.195),tireWidth=Math.max(size.x*.105,.065);
