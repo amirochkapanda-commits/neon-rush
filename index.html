@@ -2301,7 +2301,7 @@ function autosportPaintMaterial(material,cfg){
    'float autosportChroma = max(max(autosportSourceColor.r,autosportSourceColor.g),autosportSourceColor.b)-min(min(autosportSourceColor.r,autosportSourceColor.g),autosportSourceColor.b);\n'+
    'float autosportRefMask = 1.0-smoothstep(0.16,0.62,distance(autosportSourceColor,uAutosportPaintRef));\n'+
    'float autosportNeutralMask = (1.0-smoothstep(0.10,0.27,autosportChroma))*smoothstep(0.10,0.27,autosportLuma);\n'+
-   'float autosportMask = mix(max(autosportRefMask,autosportNeutralMask),autosportNeutralMask,uAutosportDarkMode);\n'+
+   'float autosportMask = max(autosportRefMask,autosportNeutralMask*(1.0-uAutosportDarkMode));\n'+
    'vec3 autosportSolidPaint = uAutosportPaintColor*mix(0.70,1.0,clamp(autosportLuma,0.0,1.0));\n'+
    'diffuseColor.rgb = mix(autosportSourceColor,autosportSolidPaint,clamp(autosportMask,0.0,1.0));'
   );
