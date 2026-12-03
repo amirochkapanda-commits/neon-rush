@@ -2314,8 +2314,8 @@ function autosportPaintMaterial(material,cfg){
  target.clearcoat=.94;
  target.clearcoatRoughness=.075;
  target.envMapIntensity=.48;
- target.roughnessMap=null;
- target.metalnessMap=null;
+ if(target.roughnessMap){target.roughnessMap.dispose();target.roughnessMap=null;}
+ if(target.metalnessMap){target.metalnessMap.dispose();target.metalnessMap=null;}
  target.needsUpdate=true;
  return target;
 }
@@ -3061,7 +3061,7 @@ function applyGarage(){
  const setPaint=material=>{
   if(!material)return;
   const uniforms=material.userData&&material.userData.autosportPaintUniforms;
-  if(uniforms&&uniforms.paintColor)uniforms.paintColor.value.set(paint);
+  if(uniforms&&uniforms.paintColor&&uniforms.paintColor.value&&uniforms.paintColor.value.isColor)uniforms.paintColor.value.set(paint);
   else if(material===paintMat||material===garagePaintMat){if(material.color)material.color.set(paint)}
  };
  if(paintMat)setPaint(paintMat);
@@ -3072,7 +3072,7 @@ function applyGarage(){
    const materials=Array.isArray(object.material)?object.material:[object.material];
    materials.forEach(material=>{
     const uniforms=material&&material.userData&&material.userData.autosportPaintUniforms;
-    if(uniforms&&uniforms.paintColor)uniforms.paintColor.value.set(paint);
+    if(uniforms&&uniforms.paintColor&&uniforms.paintColor.value&&uniforms.paintColor.value.isColor)uniforms.paintColor.value.set(paint);
    });
   });
  }
