@@ -1934,6 +1934,41 @@ html,body{width:100%!important;height:var(--app-height)!important;min-height:var
 }
 @media(prefers-reduced-motion:reduce){#menu *,#panel-shop *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* CLEANER LABELS + ALWAYS-AVAILABLE GARAGE THUMBNAILS */
+#menu .brand:after{content:none!important}
+#panel-race>.section-title{font-size:0!important;letter-spacing:0!important}
+#panel-race>.section-title:before{content:"МАРШРУТ";font-size:10px;letter-spacing:.18em}
+#panel-race>.section-title:after{content:"";font-size:0}
+#panel-race .track-card:before{content:none!important;display:none!important}
+#panel-race .track-card:nth-child(2):before,#panel-race .track-card:nth-child(3):before{content:none!important;display:none!important}
+#panel-race>.mission{font-size:0!important}
+#panel-race>.mission:before{content:"Финишируй выше — получай награды и открывай новые лиги.";font-size:10px}
+#panel-race .stats small{font-size:7px!important;letter-spacing:.08em!important}
+#panel-race .stats>div:first-child small{font-size:0!important}
+#panel-race .stats>div:first-child small:before{content:"ГОНКИ";font-size:7px}
+#panel-race .stats>div:last-child small{font-size:0!important}
+#panel-race .stats>div:last-child small:before{content:"ТОК";font-size:7px}
+#panel-garage .garage-car-picker-head small{display:none!important}
+#panel-garage .garage-car-picker-head>span{font-size:0!important}
+#panel-garage .garage-car-picker-head>span:after{content:"АВТО";font-size:8px}
+#panel-garage .garage-car-picker-foot{display:none!important}
+#panel-garage .garage-car-thumb{background:linear-gradient(145deg,#344957,#101923)!important}
+#panel-garage .garage-car-thumb img{display:block!important;object-fit:contain!important;padding:2px;box-sizing:border-box}
+#panel-garage .garage-car-option-info{gap:4px!important}
+#panel-garage .garage-car-option-info strong{font-size:9px!important}
+#panel-garage .garage-car-option-info b{font-size:7px!important}
+#panel-garage .garage-car-selected{font-size:0!important;width:13px;height:13px;padding:0!important;display:none;align-items:center;justify-content:center}
+#panel-garage .garage-car-option[aria-pressed=true] .garage-car-selected{display:flex!important;font-size:9px!important}
+#panel-garage .garage-view-hint{font-size:0!important}
+#panel-garage .garage-view-hint:after{content:"ПРОВЕДИ ПАЛЬЦЕМ, ЧТОБЫ ПОВЕРНУТЬ";font-size:8px}
+#panel-garage .garage-color-open small{font-size:0!important}
+#panel-garage .garage-color-open small:after{content:"Изменить";font-size:8px}
+@media(orientation:portrait),(max-width:699px){
+ #panel-garage .garage-car-thumb img{object-fit:contain!important;padding:1px}
+ #panel-garage .garage-car-option-info b{font-size:6px!important}
+}
+
 </style></head><body><div id="stage"></div>
 <div id="menu" class="screen"><div class="card">
 <div class="brand">AUTO<span>SPORT</span></div><div class="tag">RACING CHAMPIONSHIP</div>
@@ -3711,7 +3746,8 @@ const carCaseVehicles = [
  {id:'business-sedan',name:'Bavaro M5 F90',inspiration:'Оригинальный дизайн спортивного бизнес-седана',speed:35,handling:18,acceleration:7,handlingLabel:'+18% к управлению',rarity:'ЭПИЧЕСКАЯ',chance:3,duplicate:7500,shape:6,image:"https://mediapool.bmwgroup.com/cache/P9/201807/P90316034/P90316034-the-new-bmw-m5-competition-in-ascari-07-2018-2247px.jpg",fallbackImage:"https://paultan.org/image/2018/08/2018-BMW-M5-Competition-Official-Photos_Exterior-40.jpg"},
  {id:'supercar',name:'Feraro V12',inspiration:'Оригинальный дизайн итальянского суперкара',speed:50,handling:22,acceleration:15,handlingLabel:'+22% к управлению',rarity:'ЛЕГЕНДАРНАЯ',chance:1,duplicate:12000,shape:7,image:"https://www.europeanprestige.co.uk/blobs/stock/245/images/45248c99-edb3-4a94-9d32-f8b371e59431/1j6a1011-edit.jpg?height=2376&width=3168"}
 ];
-const STARTER_VEHICLE={id:'starter-subaru',name:'Aurora Impreza',inspiration:'Стартовый автомобиль AUTOSPORT',speed:0,handling:0,acceleration:0,handlingLabel:'Базовое управление',rarity:'СТАРТОВАЯ',image:null};
+const GARAGE_FALLBACK_CAR_IMAGE='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140"><defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="#d7e0e3"/><stop offset="1" stop-color="#71838d"/></linearGradient></defs><path d="M25 91 39 68q5-8 17-11l29-8 21-23q5-5 14-5h36q10 0 17 8l23 25 17 8q9 4 11 15l3 19q1 8-8 8h-9a22 22 0 0 0-43 0H82a22 22 0 0 0-43 0H28q-8 0-7-8z" fill="url(#b)" stroke="#eef3f4" stroke-width="3"/><path d="m93 51 24-23q3-3 9-3h29q6 0 11 6l17 20z" fill="#263d4b" stroke="#aab9bf" stroke-width="2"/><path d="M28 82h184M47 66h23m122 0h12" stroke="#e9b86f" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="99" r="15" fill="#111a20" stroke="#8e9da4" stroke-width="5"/><circle cx="164" cy="99" r="15" fill="#111a20" stroke="#8e9da4" stroke-width="5"/></svg>');
+const STARTER_VEHICLE={id:'starter-subaru',name:'Aurora Impreza',inspiration:'Стартовый автомобиль',speed:0,handling:0,acceleration:0,handlingLabel:'Базовое управление',rarity:'СТАРТОВАЯ',image:GARAGE_FALLBACK_CAR_IMAGE};
 if(!prefs.carId||(!save.carCaseOwned.includes(prefs.carId)&&prefs.carId!=='starter-subaru'))prefs.carId='starter-subaru';
 function getSelectedVehicleData(){
  if(prefs.carId==='starter-subaru')return STARTER_VEHICLE;
@@ -3721,19 +3757,19 @@ function renderGarageCarPicker(){
  const grid=$('garageCarGrid');if(!grid)return;
  const owned=[STARTER_VEHICLE,...carCaseVehicles.filter(v=>save.carCaseOwned.includes(v.id))];
  const selected=getSelectedVehicleData();
- $('garageCarCurrent').textContent=selected.name.toUpperCase();
- $('garageCarCount').textContent=owned.length+' / 9 МАШИН';
- $('garageViewTitle').textContent='ВЫБРАНА · '+selected.name.toUpperCase();
+ $('garageCarCurrent').textContent=selected.name;
+ $('garageCarCount').textContent=owned.length+' / 9';
+ $('garageViewTitle').textContent=selected.name;
  grid.innerHTML=owned.map(v=>{
   const active=v.id===selected.id;
-  const speed=(v.speed>0?'+':'')+v.speed+' КМ/Ч';
-  const control=(v.handling>0?'+':'')+v.handling+'% УПРАВЛЕНИЕ';
-  const accel=(v.acceleration>0?'+':'')+v.acceleration+'% РАЗГОН';
-  const thumb=v.image?'<img src="'+v.image+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">':'';
+  const speed=(v.speed>0?'+':'')+v.speed+' км/ч';
+  const control=(v.handling>0?'+':'')+v.handling+'%';
+  const accel=(v.acceleration>0?'+':'')+v.acceleration+'%';
+  const thumb=v.image||GARAGE_FALLBACK_CAR_IMAGE;
   return '<button type="button" class="garage-car-option" data-garage-car="'+v.id+'" aria-pressed="'+active+'">'+
-   '<span class="garage-car-thumb"><i>AS</i>'+thumb+'</span>'+
-   '<span class="garage-car-option-info"><small>'+v.rarity+'</small><strong>'+v.name+'</strong><em>'+speed+'</em><b>'+accel+'</b><b>'+control+'</b></span>'+
-   '<span class="garage-car-selected">ВЫБРАНА</span></button>';
+   '<span class="garage-car-thumb"><img src="'+thumb+'" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\''+GARAGE_FALLBACK_CAR_IMAGE+'\'"></span>'+
+   '<span class="garage-car-option-info"><strong>'+v.name+'</strong><em>'+speed+'</em><b>Разгон '+accel+'</b><b>Управление '+control+'</b></span>'+
+   '<span class="garage-car-selected">✓</span></button>';
  }).join('');
 }
 function selectGarageCar(id){
@@ -3849,7 +3885,7 @@ $('carCaseInfoClose').addEventListener('click',()=>closeCarCaseModal('car-case-i
 $('carCaseResultClose').addEventListener('click',()=>closeCarCaseModal('car-case-result-modal'));
 $('carCaseResultOk').addEventListener('click',()=>closeCarCaseModal('car-case-result-modal'));
 $('garageCarGrid').addEventListener('click',e=>{const button=e.target.closest('[data-garage-car]');if(button)selectGarageCar(button.dataset.garageCar)});
-$('garageCarGrid').addEventListener('error',e=>{if(e.target&&e.target.tagName==='IMG')e.target.hidden=true},true);
+$('garageCarGrid').addEventListener('error',e=>{const img=e.target;if(img&&img.tagName==='IMG'&&img.src!==GARAGE_FALLBACK_CAR_IMAGE){img.onerror=null;img.src=GARAGE_FALLBACK_CAR_IMAGE}},true);
 $('car-case-info-modal').addEventListener('click',e=>{if(e.target===$('car-case-info-modal'))closeCarCaseModal('car-case-info-modal')});
 $('car-case-result-modal').addEventListener('click',e=>{if(e.target===$('car-case-result-modal'))closeCarCaseModal('car-case-result-modal')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCarCaseModal('car-case-info-modal');closeCarCaseModal('car-case-result-modal')}});
