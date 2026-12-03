@@ -3031,7 +3031,7 @@ function applyGarage(){
   if(!material)return;
   const uniforms=material.userData&&material.userData.autosportPaintUniforms;
   if(uniforms&&uniforms.paintColor)uniforms.paintColor.value.set(paint);
-  else if(material.color)material.color.set(paint);
+  else if(material===paintMat||material===garagePaintMat){if(material.color)material.color.set(paint)}
  };
  if(paintMat)setPaint(paintMat);
  for(const root of [player,garageCar]){
@@ -3039,7 +3039,10 @@ function applyGarage(){
   if(visual)visual.traverse(object=>{
    if(!object.isMesh)return;
    const materials=Array.isArray(object.material)?object.material:[object.material];
-   materials.forEach(setPaint);
+   materials.forEach(material=>{
+    const uniforms=material&&material.userData&&material.userData.autosportPaintUniforms;
+    if(uniforms&&uniforms.paintColor)uniforms.paintColor.value.set(paint);
+   });
   });
  }
  if(rimMat&&rimMat.color)rimMat.color.set(rim);
