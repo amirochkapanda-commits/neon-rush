@@ -2181,6 +2181,7 @@ import { RenderPass } from 'https://unpkg.com/three@0.160.0/examples/jsm/postpro
 import { SSAOPass } from 'https://unpkg.com/three@0.160.0/examples/jsm/postprocessing/SSAOPass.js';
 import { UnrealBloomPass } from 'https://unpkg.com/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'https://unpkg.com/three@0.160.0/examples/jsm/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const $=id=>document.getElementById(id);
 const loaderState={value:0,raf:0};let gameErrorVisible=false;
 function setLoadProgress(value,status,stage){
@@ -2232,7 +2233,7 @@ desert:{bg:'#e5c995',fog:'#e5c995',ground:'#d9b875',points:[[94.9,-9],[94.3,31.3
 const mat=(c,r=.75,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 
 // External cars are visual-only. Their downloads are queued and never block race creation.
-let autosportGLTFLoader=null,autosportGLTFLoaderPromise=null,autosportAssetQueue=Promise.resolve();
+const autosportGLTFLoader=new GLTFLoader();let autosportAssetQueue=Promise.resolve();
 const autosportVehicleAssetCache=new Map();
 const autosportVehicleAssets={
  'starter-subaru':{url:'https://cdn.mint.gg/owned-artifacts/f25096fa940b1ece067017b70fff6d9dff65aa610aabb08c3015b545d4a9c379',ref:'#c6cbd0',white:true},
@@ -2245,23 +2246,13 @@ const autosportVehicleAssets={
  'business-sedan':{url:'https://cdn.mint.gg/owned-artifacts/eecd3e8eb796bc99e68544b7b6a4a3c7d7694b14a155c23f663c0a0c363bf8ac',ref:'#60906e',white:true},
  'supercar':{url:'https://cdn.mint.gg/owned-artifacts/5fd14cf8dd82a15b4716da69bd19d70293fa63db75b1f017f960e8b5439fff87',ref:'#dfe1df',white:true}
 };
-function autosportGetGLTFLoader(){
- if(autosportGLTFLoader)return Promise.resolve(autosportGLTFLoader);
- if(!autosportGLTFLoaderPromise){
-  autosportGLTFLoaderPromise=import('https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js')
-   .then(module=>{autosportGLTFLoader=new module.GLTFLoader();return autosportGLTFLoader})
-   .catch(error=>{autosportGLTFLoaderPromise=null;throw error});
- }
- return autosportGLTFLoaderPromise;
-}
 function autosportGetVehicleAsset(id){
  const cfg=autosportVehicleAssets[id];
  if(!cfg)return Promise.reject(new Error('Unknown vehicle asset: '+id));
  if(!autosportVehicleAssetCache.has(id)){
-  const request=autosportAssetQueue.then(async()=>{
-   const loader=await autosportGetGLTFLoader();
-   return new Promise((resolve,reject)=>loader.load(cfg.url,resolve,undefined,reject));
-  });
+  const request=autosportAssetQueue.then(()=>new Promise((resolve,reject)=>{
+   autosportGLTFLoader.load(cfg.url,resolve,undefined,reject);
+  }));
   autosportVehicleAssetCache.set(id,request);
   autosportAssetQueue=request.catch(()=>undefined);
   request.catch(()=>autosportVehicleAssetCache.delete(id));
@@ -2383,8 +2374,16 @@ function autosportLoadVehicleVisual(root,oldBody,id,isPlayer){
   root.userData.assetSource='Mint CC0 1.0';
   if(mainPaint)paintMat=mainPaint;
   applyGarage();
-  if(player===root&&mode!=='race')refreshGarageCarPreview();
- }).catch(error=>console.warn('[AUTOSPORT] GLB '+id+' не загрузился; оставлена встроенная модель.',error));
+  if(player===root)refreshGarageCarPreview();
+ }).catch(error=>{
+  console.error('[AUTOSPORT] GLB '+id+' не загрузился; оставлена встроенная модель.',error);
+  if(root===player){
+   const status=$('status');
+   if(status)status.textContent='3D-модель '+id+' не загрузилась: '+String(error?.message||error).slice(0,120);
+   const title=$('garageViewTitle');
+   if(title)title.textContent=(getSelectedVehicleData()?.name||'АВТОМОБИЛЬ')+' · ОШИБКА 3D';
+  }
+ });
 }
 function makeSurfaceMaps(kind,repeat=8){
  // Procedural tileable micro-normal and roughness maps; no mesh transforms or world coordinates are changed.
