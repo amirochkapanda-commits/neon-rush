@@ -2318,23 +2318,33 @@ function autosportCreateWheelSet(model,bounds,size,center,isPlayer){
  return rim;
 }
 function autosportLoadVehicleVisual(root,oldBody,id,isPlayer){
+ // Keep external GLBs for the selected/player car only. Seven separately textured
+ // opponent models caused iOS Safari memory pressure when a race was constructed.
+ if(!isPlayer)return;
  const cfg=autosportVehicleAssets[id];if(!cfg)return;
  autosportGetVehicleAsset(id).then(gltf=>{
-  // Preserve the original body and all collision dimensions; replace visuals only.
-  if(!gltf||!root.parent)return;
+  // A rebuild can leave the old car object referenced by an unfinished promise.
+  // Only attach a model to the active scene; stale race builds are discarded.
+  if(!gltf||root.parent!==scene)return;
   const model=gltf.scene.clone(true);model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   if(!Number.isFinite(size.z)||size.z<.1||size.x<.1||size.y<.1)return;
   const scale=4.55/size.z;model.scale.setScalar(scale);
   model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
   const materialMap=new Map();let mainPaint=null;
+  const textureSlots=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap','bumpMap','displacementMap','lightMap','envMap'];
   model.traverse(object=>{
    if(!object.isMesh)return;
-   object.castShadow=!!isPlayer;object.receiveShadow=false;
+   object.castShadow=true;object.receiveShadow=false;
    const clone=source=>{
     if(!materialMap.has(source)){
      const copied=source.clone();
-     if(isPlayer)autosportPaintMaterial(copied,cfg);
+     // Scene owns its GPU textures; cached GLB keeps reusable originals.
+     for(const slot of textureSlots){
+      const texture=source[slot];
+      if(texture&&texture.isTexture){copied[slot]=texture.clone();copied[slot].needsUpdate=true}
+     }
+     autosportPaintMaterial(copied,cfg);
      materialMap.set(source,copied);
      if(!mainPaint&&copied.userData?.autosportPaintUniforms)mainPaint=copied;
     }
@@ -2342,17 +2352,15 @@ function autosportLoadVehicleVisual(root,oldBody,id,isPlayer){
    };
    object.material=Array.isArray(object.material)?object.material.map(clone):clone(object.material);
   });
-  autosportCreateWheelSet(model,bounds,size,center,isPlayer);
+  autosportCreateWheelSet(model,bounds,size,center,true);
   const visual=new THREE.Group();visual.name='autosport-external-visual';visual.add(model);
   oldBody.visible=false;
   root.add(visual);
   root.userData.externalVehicleAsset=true;
   root.userData.assetSource='Mint CC0 1.0';
-  if(isPlayer){
-   if(mainPaint)paintMat=mainPaint;
-   applyGarage();
-   if(player===root&&mode!=='race')refreshGarageCarPreview();
-  }
+  if(mainPaint)paintMat=mainPaint;
+  applyGarage();
+  if(player===root&&mode!=='race')refreshGarageCarPreview();
  }).catch(error=>console.warn('[AUTOSPORT] GLB '+id+' не загрузился; оставлена встроенная модель.',error));
 }
 function makeSurfaceMaps(kind,repeat=8){
