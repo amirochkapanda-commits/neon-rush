@@ -1317,6 +1317,9 @@ body.portrait-mode .ctrl{width:clamp(60px,17vw,78px);height:clamp(64px,17vw,82px
 .palette-swatch{display:block;appearance:none;width:100%;aspect-ratio:1.45;min-width:0;min-height:32px;padding:0;border:2px solid #aab6bf88;border-radius:8px;background:var(--swatch);box-shadow:inset 0 0 0 1px #0003,0 2px 5px #0005;cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s}
 .palette-swatch[aria-pressed=true]{border:3px solid #f3bd70;box-shadow:0 0 0 2px #f3bd7044,0 0 12px #eeb96b55;transform:scale(1.06)}
 .palette-swatch:focus-visible{outline:2px solid white;outline-offset:2px}
+.garage-custom-color-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 15px;padding:9px 11px;border:1px solid #78909c66;border-radius:10px;background:#ffffff09;color:#dce7eb;font-size:10px;font-weight:900;letter-spacing:.10em}
+.garage-custom-color-row input[type=color]{width:54px;height:38px;min-width:54px;padding:2px;border:1px solid #ffffff55;border-radius:8px;background:#0b1720;cursor:pointer}
+
 #rimPaletteGrid[hidden],#bodyPaletteGrid[hidden]{display:none!important}
 @media(max-width:520px){.garage-color-open{padding:7px;gap:6px}.garage-palette-dialog{padding:13px}.garage-color-grid{gap:7px}.palette-swatch{min-height:27px}}
 
@@ -2029,6 +2032,7 @@ html,body{width:100%!important;height:var(--app-height)!important;min-height:var
      <button type="button" class="palette-swatch" data-paint="#4b8ed1" style="--swatch:#4b8ed1" aria-label="Цвет кузова 23"></button>
      <button type="button" class="palette-swatch" data-paint="#78c7d7" style="--swatch:#78c7d7" aria-label="Цвет кузова 24"></button>
     </div>
+     <label class="garage-custom-color-row" for="customBodyColor"><span>ЛЮБОЙ ЦВЕТ КУЗОВА</span><input id="customBodyColor" type="color" value="#dba14e" aria-label="Выбрать любой цвет кузова"></label>
      <div class="garage-color-grid rim-palette" id="rimPaletteGrid" aria-label="Палитра цвета дисков">
      <button type="button" class="palette-swatch" data-rim="#171b20" style="--swatch:#171b20" aria-label="Цвет дисков 1"></button>
      <button type="button" class="palette-swatch" data-rim="#343b43" style="--swatch:#343b43" aria-label="Цвет дисков 2"></button>
@@ -2043,6 +2047,7 @@ html,body{width:100%!important;height:var(--app-height)!important;min-height:var
      <button type="button" class="palette-swatch" data-rim="#1768c5" style="--swatch:#1768c5" aria-label="Цвет дисков 11"></button>
      <button type="button" class="palette-swatch" data-rim="#18765c" style="--swatch:#18765c" aria-label="Цвет дисков 12"></button>
     </div>
+     <label class="garage-custom-color-row" for="customRimColor"><span>ЛЮБОЙ ЦВЕТ ДИСКОВ</span><input id="customRimColor" type="color" value="#9da6aa" aria-label="Выбрать любой цвет дисков"></label>
      <input id="paint" type="hidden" value="#dba14e"><input id="rimPaint" type="hidden" value="#9da6aa">
     </div>
    </div>
@@ -2259,13 +2264,20 @@ function autosportGetVehicleAsset(id){
  }
  return autosportVehicleAssetCache.get(id);
 }
-function autosportPaintMaterial(source,cfg,bounds,size){
+function autosportPaintMaterial(source,cfg,bounds,size,mesh){
  if(!source)return source;
- // Lambert material is deliberately non-shiny: no specular or environment highlights.
- // Preserve the GLB diffuse textures, transparency, normal detail and vertex colours.
+ const sourceName=String(source.name||'').toLowerCase();
+ const meshName=String(mesh&&mesh.name||'').toLowerCase();
+ const detailName=/(glass|window|windshield|windscreen|tire|tyre|wheel|rim|rubber|lamp|light|headlight|taillight|chrome|grille|grill|mirror|interior|seat|trim|brake|disc|license|plate|exhaust|badge|logo|plastic|caliper)/i;
+ const isTransparent=!!source.transparent||(source.opacity??1)<.96;
+ const paintable=!isTransparent&&!detailName.test(sourceName+' '+meshName);
+ const sourceColor=source.color&&source.color.isColor?source.color.clone():new THREE.Color('#ffffff');
+ // The base-colour texture is intentionally removed from paintable panels.
+ // That texture is the source of the low-resolution / smeared colour. Geometry,
+ // normal maps and lighting remain, so the body keeps its shape and depth.
  const matte=new THREE.MeshLambertMaterial({
-  color:source.color&&source.color.isColor?source.color.clone():new THREE.Color('#ffffff'),
-  map:source.map||null,
+  color:paintable?new THREE.Color('#ffffff'):sourceColor,
+  map:paintable?null:(source.map||null),
   alphaMap:source.alphaMap||null,
   aoMap:source.aoMap||null,
   aoMapIntensity:source.aoMapIntensity??1,
@@ -2286,7 +2298,7 @@ function autosportPaintMaterial(source,cfg,bounds,size){
   opacity:source.opacity??1,
   alphaTest:source.alphaTest??0,
   side:source.side??THREE.FrontSide,
-  vertexColors:!!source.vertexColors,
+  vertexColors:paintable?false:!!source.vertexColors,
   flatShading:!!source.flatShading,
   wireframe:!!source.wireframe,
   fog:source.fog!==false,
@@ -2295,49 +2307,23 @@ function autosportPaintMaterial(source,cfg,bounds,size){
   colorWrite:source.colorWrite!==false,
   toneMapped:source.toneMapped!==false
  });
- matte.name=source.name||'AUTOSPORT matte GLB material';
+ matte.name=source.name||'AUTOSPORT matte material';
  matte.userData=Object.assign({},source.userData||{});
- // Do not change windows, lamps or transparent details when changing body paint.
- if(!source.transparent&&(source.opacity??1)>=.96&&source.isMeshStandardMaterial){
-  const uniforms={
-   paintColor:{value:new THREE.Color(prefs.paint||'#dba14e')},
-   paintRef:{value:new THREE.Color(cfg.ref||'#ffffff')},
-   whiteMode:{value:cfg.white?1:0},
-   darkMode:{value:cfg.dark?1:0},
-   minY:{value:bounds.min.y},
-   height:{value:Math.max(.001,size.y)}
-  };
+ if(paintable){
+  const uniforms={paintColor:{value:new THREE.Color(prefs.paint||'#dba14e')}};
   matte.userData.autosportPaintUniforms=uniforms;
-  matte.color.set('#ffffff');
-  const key='autosport-matte-paint-'+cfg.ref+'-'+(cfg.white?1:0)+'-'+(cfg.dark?1:0);
+  const key='autosport-solid-paint-v1-'+(source.name||'body');
   matte.onBeforeCompile=shader=>{
-   shader.uniforms.uAutosportPaintColor=uniforms.paintColor;
-   shader.uniforms.uAutosportPaintRef=uniforms.paintRef;
-   shader.uniforms.uAutosportWhiteMode=uniforms.whiteMode;
-   shader.uniforms.uAutosportDarkMode=uniforms.darkMode;
-   shader.uniforms.uAutosportMinY=uniforms.minY;
-   shader.uniforms.uAutosportHeight=uniforms.height;
-   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vAutosportLocalPos;');
-   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAutosportLocalPos = position;');
+   shader.uniforms.uAutosportSolidPaint=uniforms.paintColor;
    shader.fragmentShader=shader.fragmentShader.replace(
     '#include <common>',
-    '#include <common>\nuniform vec3 uAutosportPaintColor;\nuniform vec3 uAutosportPaintRef;\nuniform float uAutosportWhiteMode;\nuniform float uAutosportDarkMode;\nuniform float uAutosportMinY;\nuniform float uAutosportHeight;\nvarying vec3 vAutosportLocalPos;'
+    '#include <common>\nuniform vec3 uAutosportSolidPaint;'
    );
+   // The map is null on purpose. Override diffuse colour after map/vertex colour
+   // stages to make every body pixel use the exact user-selected colour.
    shader.fragmentShader=shader.fragmentShader.replace(
     '#include <map_fragment>',
-    '#include <map_fragment>\n'+
-    'vec3 autosportSrc = diffuseColor.rgb;\n'+
-    'float autosportLuma = dot(autosportSrc, vec3(0.299,0.587,0.114));\n'+
-    'float autosportChroma = max(max(autosportSrc.r,autosportSrc.g),autosportSrc.b)-min(min(autosportSrc.r,autosportSrc.g),autosportSrc.b);\n'+
-    'float autosportRefMask = 1.0-smoothstep(0.18,0.54,distance(autosportSrc,uAutosportPaintRef));\n'+
-    'float autosportWhiteMask = smoothstep(0.53,0.80,autosportLuma)*(1.0-smoothstep(0.10,0.28,autosportChroma));\n'+
-    'float autosportY = (vAutosportLocalPos.y-uAutosportMinY)/uAutosportHeight;\n'+
-    'float autosportDarkBand = smoothstep(0.18,0.30,autosportY)*(1.0-smoothstep(0.54,0.67,autosportY));\n'+
-    'float autosportDarkMask = (1.0-smoothstep(0.07,0.30,autosportLuma))*autosportDarkBand;\n'+
-    'float autosportMask = max(autosportRefMask*smoothstep(0.13,0.27,autosportLuma),autosportWhiteMask*uAutosportWhiteMode);\n'+
-    'autosportMask = max(autosportMask,autosportDarkMask*uAutosportDarkMode);\n'+
-    'vec3 autosportTinted = uAutosportPaintColor*mix(0.42,1.0,clamp(autosportLuma,0.0,1.0));\n'+
-    'diffuseColor.rgb = mix(autosportSrc,autosportTinted,clamp(autosportMask,0.0,1.0));'
+    '#include <map_fragment>\ndiffuseColor.rgb = uAutosportSolidPaint;'
    );
   };
   matte.customProgramCacheKey=()=>key;
@@ -2393,7 +2379,7 @@ function autosportLoadVehicleVisual(root,oldBody,id,isPlayer){
    const clone=source=>{
     if(!materialMap.has(source)){
      const copied=source.clone();
-     const paintable=autosportPaintMaterial(copied,cfg,bounds,size);
+     const paintable=autosportPaintMaterial(copied,cfg,bounds,size,object);
      materialMap.set(source,paintable);
      if(!mainPaint&&paintable.userData?.autosportPaintUniforms)mainPaint=paintable;
     }
@@ -3981,7 +3967,14 @@ $('again').onclick=async()=>{
 };
 $('home').onclick=returnToGarage;
 function saveGarage(){prefs.paint=$('paint').value;prefs.rim=$('rimPaint').value;localStorage.setItem('autosport-garage',JSON.stringify(prefs));applyGarage()}
-const garagePaletteModal=$('garagePaletteModal');document.body.appendChild(garagePaletteModal);function openGaragePalette(kind){const modal=$('garagePaletteModal');modal.hidden=false;modal.style.display='flex';$('bodyPaletteGrid').hidden=kind!=='paint';$('rimPaletteGrid').hidden=kind!=='rim';$('garagePaletteSubtitle').textContent=kind==='paint'?'ЦВЕТ КУЗОВА':'ЦВЕТ ДИСКОВ';$('garagePaletteTitle').textContent=kind==='paint'?'ВЫБЕРИ ЦВЕТ КУЗОВА':'ВЫБЕРИ ЦВЕТ ДИСКОВ'}function closeGaragePalette(){const modal=$('garagePaletteModal');modal.style.display='none';modal.hidden=true}$('openBodyPalette').addEventListener('click',()=>openGaragePalette('paint'));$('openRimPalette').addEventListener('click',()=>openGaragePalette('rim'));$('closeGaragePalette').addEventListener('click',closeGaragePalette);$('closePaletteBackdrop').addEventListener('click',closeGaragePalette);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('garagePaletteModal').hidden)closeGaragePalette()});function selectGarageColor(kind,button){const input=$(kind==='paint'?'paint':'rimPaint');input.value=button.dataset[kind];$(kind==='paint'?'paintPreview':'rimPreview').style.background=input.value;document.querySelectorAll('[data-'+kind+']').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));saveGarage();closeGaragePalette()}document.querySelectorAll('[data-paint]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.paint===$('paint').value));b.addEventListener('click',()=>selectGarageColor('paint',b))});document.querySelectorAll('[data-rim]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.rim===$('rimPaint').value));b.addEventListener('click',()=>selectGarageColor('rim',b))});document.querySelectorAll('.track-card').forEach(b=>b.addEventListener('click',()=>{const index=championshipTracks.indexOf(b.dataset.track),stage=Math.min(2,save.races);if(index<0||(selectedReplayLeague===null&&index>stage))return;prefs.track=b.dataset.track;replayMode=selectedReplayLeague!==null||index<save.races;document.querySelectorAll('.track-card').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));updateMenuStats()}));
+const garagePaletteModal=$('garagePaletteModal');document.body.appendChild(garagePaletteModal);function openGaragePalette(kind){const modal=$('garagePaletteModal');modal.hidden=false;modal.style.display='flex';$('bodyPaletteGrid').hidden=kind!=='paint';$('rimPaletteGrid').hidden=kind!=='rim';$('customBodyColor').value=$('paint').value;$('customRimColor').value=$('rimPaint').value;$('garagePaletteSubtitle').textContent=kind==='paint'?'ЦВЕТ КУЗОВА':'ЦВЕТ ДИСКОВ';$('garagePaletteTitle').textContent=kind==='paint'?'ВЫБЕРИ ЦВЕТ КУЗОВА':'ВЫБЕРИ ЦВЕТ ДИСКОВ'}function closeGaragePalette(){const modal=$('garagePaletteModal');modal.style.display='none';modal.hidden=true}$('openBodyPalette').addEventListener('click',()=>openGaragePalette('paint'));$('openRimPalette').addEventListener('click',()=>openGaragePalette('rim'));$('closeGaragePalette').addEventListener('click',closeGaragePalette);$('closePaletteBackdrop').addEventListener('click',closeGaragePalette);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('garagePaletteModal').hidden)closeGaragePalette()});function selectGarageColor(kind,button){const input=$(kind==='paint'?'paint':'rimPaint');input.value=button.dataset[kind];$(kind==='paint'?'paintPreview':'rimPreview').style.background=input.value;document.querySelectorAll('[data-'+kind+']').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));saveGarage();closeGaragePalette()}
+function selectGarageCustomColor(kind,picker){
+ const input=$(kind==='paint'?'paint':'rimPaint');
+ input.value=picker.value.toLowerCase();
+ $(kind==='paint'?'paintPreview':'rimPreview').style.background=input.value;
+ document.querySelectorAll('[data-'+kind+']').forEach(x=>x.setAttribute('aria-pressed','false'));
+ saveGarage();
+}document.querySelectorAll('[data-paint]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.paint===$('paint').value));b.addEventListener('click',()=>selectGarageColor('paint',b))});document.querySelectorAll('[data-rim]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.rim===$('rimPaint').value));b.addEventListener('click',()=>selectGarageColor('rim',b))});$('customBodyColor').addEventListener('input',()=>selectGarageCustomColor('paint',$('customBodyColor')));$('customRimColor').addEventListener('input',()=>selectGarageCustomColor('rim',$('customRimColor')));document.querySelectorAll('.track-card').forEach(b=>b.addEventListener('click',()=>{const index=championshipTracks.indexOf(b.dataset.track),stage=Math.min(2,save.races);if(index<0||(selectedReplayLeague===null&&index>stage))return;prefs.track=b.dataset.track;replayMode=selectedReplayLeague!==null||index<save.races;document.querySelectorAll('.track-card').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));updateMenuStats()}));
 $('engineUpgrade').onclick=()=>buyUpgrade('engine');$('gripUpgrade').onclick=()=>buyUpgrade('grip');
 function buyUpgrade(key){const level=Number(prefs[key]||0),cost=(key==='engine'?260:220)+level*150;if(level>=8){$('mission').textContent='Максимальный уровень этой детали уже установлен.';return}if(save.credits<cost){$('mission').textContent='Не хватает '+(cost-save.credits)+' токенов. Займи место выше и заработай больше.';return}save.credits-=cost;prefs[key]=level+1;localStorage.setItem('autosport-career',JSON.stringify(save));localStorage.setItem('autosport-garage',JSON.stringify(prefs));updateMenuStats();$('mission').textContent=(key==='engine'?'Двигатель':'Шины')+' улучшены до уровня '+prefs[key]+'!';updateUpgradeLabels()}
 function updateUpgradeLabels(){for(const key of ['engine','grip']){const level=Number(prefs[key]||0),cost=(key==='engine'?260:220)+level*150,bar=$(key+'Bar'),preview=$(key+'Preview'),value=$(key+'Value'),btn=$(key+'Upgrade');value.textContent=level+'/8 ур.';const pct=level/8*100,next=Math.min(100,(level+1)/8*100);bar.style.width=pct+'%';preview.style.left=pct+'%';preview.style.width=(next-pct)+'%';btn.textContent=level>=8?'МАКСИМУМ':('УЛУЧШИТЬ · '+cost+' TOK');btn.disabled=level>=8;}}
