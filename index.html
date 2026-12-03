@@ -2348,7 +2348,7 @@ function autosportLoadVehicleVisual(root,oldBody,id,isPlayer){
  autosportGetVehicleAsset(id).then(gltf=>{
   // A rebuild can leave the old car object referenced by an unfinished promise.
   // Only attach a model to the active scene; stale race builds are discarded.
-  if(!gltf||root.parent!==scene)return;
+  if(!gltf||root!==player||root.parent!==scene)return;
   const model=gltf.scene.clone(true);model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   if(!Number.isFinite(size.z)||size.z<.1||size.x<.1||size.y<.1)return;
@@ -3053,7 +3053,7 @@ function car(color,isPlayer=false,requestedVehicleId='starter-subaru'){
  root.userData.halfWidth=modelProfile.halfWidth*modelProfile.scale[0];
  root.userData.halfLength=modelProfile.halfLength*modelProfile.scale[2];
  root.userData.body=body;
- autosportLoadVehicleVisual(root,body,vehicleId,isPlayer);
+ 
  return root;
 }
 function applyGarage(){
@@ -3518,7 +3518,7 @@ for(let i=0;i<7;i++){let s=pointAt(i/7*length+.08*length),side=i%2?1:-1,dist=ROA
  const markerCount=44,markerPost=new THREE.InstancedMesh(new THREE.CylinderGeometry(.055,.075,1.12,9),mat('#d8d9d4',.55,.18),markerCount*2),markerReflector=new THREE.InstancedMesh(new THREE.BoxGeometry(.19,.17,.045),mat('#d94a3f',.38,.22),markerCount*2),markerDummy=new THREE.Object3D();
  for(let i=0;i<markerCount;i++)for(const side of [-1,1]){const s=pointAt((i+.35)/markerCount*length),dist=ROAD/2+2.45,x=s.p.x+s.side.x*dist*side,z=s.p.z+s.side.z*dist*side,baseY=terrainHeightAt(x,z),index=i*2+(side>0?1:0),yaw=Math.atan2(s.tan.x,s.tan.z);markerDummy.position.set(x,baseY+.56,z);markerDummy.rotation.set(0,yaw,0);markerDummy.scale.set(1,1,1);markerDummy.updateMatrix();markerPost.setMatrixAt(index,markerDummy.matrix);markerDummy.position.set(x,baseY+.83,z);markerDummy.updateMatrix();markerReflector.setMatrixAt(index,markerDummy.matrix);if(markerReflector.setColorAt)markerReflector.setColorAt(index,new THREE.Color((i+Math.round(side))%3===0?'#f1c36f':'#e9e9df'))}
  markerPost.instanceMatrix.needsUpdate=true;markerReflector.instanceMatrix.needsUpdate=true;if(markerReflector.instanceColor)markerReflector.instanceColor.needsUpdate=true;markerPost.castShadow=true;scene.add(markerPost,markerReflector);
- player=car($('paint').value,true,prefs.carId||'starter-subaru');scene.add(player);buildGaragePreview();ai=[];const botLeague=Math.max(0,Math.min(4,selectedReplayLeague===null?(save.league||0):selectedReplayLeague));const botBaseSpeed=BOT_LEAGUE_SPEED_KMH[botLeague]/3.6;for(let i=0;i<BOT_STARTS.length;i++){const slot=BOT_STARTS[i],c=car(BOT_COLORS[i],false,BOT_VEHICLE_IDS[i%BOT_VEHICLE_IDS.length]),seed=(0x51f15e+i*0x9e3779b9)>>>0;const bot={car:c,d:slot.d,side:slot.side,startSide:slot.side,v:botBaseSpeed*(1-BOT_SPEED_SPREAD/2+((seed>>>8)%1000)/1000*BOT_SPEED_SPREAD),currentSpeed:0,hit:0,seed,skill:.72+((seed>>>19)%1000)/1000*.26,aggression:.62+((seed>>>5)%1000)/1000*.38,preferredLane:BOT_LANES[i%BOT_LANES.length],laneTarget:slot.side,planTimer:.25+i*.19,paceTimer:1+i*.23,paceMood:.98+((seed>>>12)%100)/1000,attackTimer:0};bot.acceleration=11.4+bot.skill*2.7;bot.braking=17+bot.skill*7;scene.add(c);ai.push(bot)}applyGarage();clock=new THREE.Clock();$('status').textContent='Трасса загружена · '+r.points.length+' контрольных точек';animate()}
+ player=car($('paint').value,true,prefs.carId||'starter-subaru');scene.add(player);autosportLoadVehicleVisual(player,player.userData.body,player.userData.vehicleId,true);buildGaragePreview();ai=[];const botLeague=Math.max(0,Math.min(4,selectedReplayLeague===null?(save.league||0):selectedReplayLeague));const botBaseSpeed=BOT_LEAGUE_SPEED_KMH[botLeague]/3.6;for(let i=0;i<BOT_STARTS.length;i++){const slot=BOT_STARTS[i],c=car(BOT_COLORS[i],false,BOT_VEHICLE_IDS[i%BOT_VEHICLE_IDS.length]),seed=(0x51f15e+i*0x9e3779b9)>>>0;const bot={car:c,d:slot.d,side:slot.side,startSide:slot.side,v:botBaseSpeed*(1-BOT_SPEED_SPREAD/2+((seed>>>8)%1000)/1000*BOT_SPEED_SPREAD),currentSpeed:0,hit:0,seed,skill:.72+((seed>>>19)%1000)/1000*.26,aggression:.62+((seed>>>5)%1000)/1000*.38,preferredLane:BOT_LANES[i%BOT_LANES.length],laneTarget:slot.side,planTimer:.25+i*.19,paceTimer:1+i*.23,paceMood:.98+((seed>>>12)%100)/1000,attackTimer:0};bot.acceleration=11.4+bot.skill*2.7;bot.braking=17+bot.skill*7;scene.add(c);ai.push(bot)}applyGarage();clock=new THREE.Clock();$('status').textContent='Трасса загружена · '+r.points.length+' контрольных точек';animate()}
 function updateRaceShadowAnchor(){
  if(!player||!atmosphereLights?.sun)return;
  const light=atmosphereLights.sun,x=player.position.x,y=player.position.y,z=player.position.z;
@@ -3991,6 +3991,7 @@ function selectGarageCar(id){
   const old=player,next=car(prefs.paint||'#dba14e',true,prefs.carId);
   next.position.copy(old.position);next.rotation.copy(old.rotation);next.scale.copy(old.scale);
   scene.remove(old);player=next;scene.add(player);
+  autosportLoadVehicleVisual(player,player.userData.body,player.userData.vehicleId,true);
   refreshGarageCarPreview();applyGarage();
   old.traverse(o=>{
    if(!o.isMesh)return;
