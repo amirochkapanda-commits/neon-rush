@@ -2259,67 +2259,95 @@ function autosportGetVehicleAsset(id){
  }
  return autosportVehicleAssetCache.get(id);
 }
-function autosportPaintMaterial(material,cfg,bounds,size){
- if(!material||!material.isMeshStandardMaterial||material.transparent||material.opacity<.96)return material;
- // Keep the glTF material class exactly as GLTFLoader created it.
- // Converting Standard -> Physical with .copy() is unsafe for some extension-backed
- // materials because not every optional vector property is guaranteed to exist.
- const uniforms={
-  paintColor:{value:new THREE.Color(prefs.paint||'#dba14e')},
-  paintRef:{value:new THREE.Color(cfg.ref||'#ffffff')},
-  whiteMode:{value:cfg.white?1:0},
-  darkMode:{value:cfg.dark?1:0},
-  minY:{value:bounds.min.y},
-  height:{value:Math.max(.001,size.y)}
- };
- material.userData.autosportPaintUniforms=uniforms;
- material.color.set('#ffffff');
- const key='autosport-paint-safe-'+cfg.ref+'-'+(cfg.white?1:0)+'-'+(cfg.dark?1:0);
- material.onBeforeCompile=shader=>{
-  shader.uniforms.uAutosportPaintColor=uniforms.paintColor;
-  shader.uniforms.uAutosportPaintRef=uniforms.paintRef;
-  shader.uniforms.uAutosportWhiteMode=uniforms.whiteMode;
-  shader.uniforms.uAutosportDarkMode=uniforms.darkMode;
-  shader.uniforms.uAutosportMinY=uniforms.minY;
-  shader.uniforms.uAutosportHeight=uniforms.height;
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vAutosportLocalPos;');
-  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAutosportLocalPos = position;');
-  shader.fragmentShader=shader.fragmentShader.replace(
-   '#include <common>',
-   '#include <common>\nuniform vec3 uAutosportPaintColor;\nuniform vec3 uAutosportPaintRef;\nuniform float uAutosportWhiteMode;\nuniform float uAutosportDarkMode;\nuniform float uAutosportMinY;\nuniform float uAutosportHeight;\nvarying vec3 vAutosportLocalPos;'
-  );
-  shader.fragmentShader=shader.fragmentShader.replace(
-   '#include <map_fragment>',
-   '#include <map_fragment>\n'+
-   'vec3 autosportSrc = diffuseColor.rgb;\n'+
-   'float autosportLuma = dot(autosportSrc, vec3(0.299,0.587,0.114));\n'+
-   'float autosportChroma = max(max(autosportSrc.r,autosportSrc.g),autosportSrc.b)-min(min(autosportSrc.r,autosportSrc.g),autosportSrc.b);\n'+
-   'float autosportRefMask = 1.0-smoothstep(0.18,0.54,distance(autosportSrc,uAutosportPaintRef));\n'+
-   'float autosportWhiteMask = smoothstep(0.53,0.80,autosportLuma)*(1.0-smoothstep(0.10,0.28,autosportChroma));\n'+
-   'float autosportY = (vAutosportLocalPos.y-uAutosportMinY)/uAutosportHeight;\n'+
-   'float autosportDarkBand = smoothstep(0.18,0.30,autosportY)*(1.0-smoothstep(0.54,0.67,autosportY));\n'+
-   'float autosportDarkMask = (1.0-smoothstep(0.07,0.30,autosportLuma))*autosportDarkBand;\n'+
-   'float autosportMask = max(autosportRefMask*smoothstep(0.13,0.27,autosportLuma),autosportWhiteMask*uAutosportWhiteMode);\n'+
-   'autosportMask = max(autosportMask,autosportDarkMask*uAutosportDarkMode);\n'+
-   'vec3 autosportTinted = uAutosportPaintColor*mix(0.42,1.0,clamp(autosportLuma,0.0,1.0));\n'+
-   'diffuseColor.rgb = mix(autosportSrc,autosportTinted,clamp(autosportMask,0.0,1.0));'
-  );
- };
- material.customProgramCacheKey=()=>key;
- // A glossy automotive finish without replacing the source PBR material or its maps.
- material.roughness=.235;
- material.metalness=.28;
- if(material.isMeshPhysicalMaterial){
-  material.clearcoat=.92;
-  material.clearcoatRoughness=.085;
+function autosportPaintMaterial(source,cfg,bounds,size){
+ if(!source)return source;
+ // Lambert material is deliberately non-shiny: no specular or environment highlights.
+ // Preserve the GLB diffuse textures, transparency, normal detail and vertex colours.
+ const matte=new THREE.MeshLambertMaterial({
+  color:source.color&&source.color.isColor?source.color.clone():new THREE.Color('#ffffff'),
+  map:source.map||null,
+  alphaMap:source.alphaMap||null,
+  aoMap:source.aoMap||null,
+  aoMapIntensity:source.aoMapIntensity??1,
+  lightMap:source.lightMap||null,
+  lightMapIntensity:source.lightMapIntensity??1,
+  emissive:source.emissive&&source.emissive.isColor?source.emissive.clone():new THREE.Color('#000000'),
+  emissiveMap:source.emissiveMap||null,
+  emissiveIntensity:source.emissiveIntensity??1,
+  normalMap:source.normalMap||null,
+  normalMapType:source.normalMapType,
+  normalScale:source.normalScale&&source.normalScale.isVector2?source.normalScale.clone():new THREE.Vector2(1,1),
+  bumpMap:source.bumpMap||null,
+  bumpScale:source.bumpScale??1,
+  displacementMap:source.displacementMap||null,
+  displacementScale:source.displacementScale??1,
+  displacementBias:source.displacementBias??0,
+  transparent:!!source.transparent,
+  opacity:source.opacity??1,
+  alphaTest:source.alphaTest??0,
+  side:source.side??THREE.FrontSide,
+  vertexColors:!!source.vertexColors,
+  flatShading:!!source.flatShading,
+  wireframe:!!source.wireframe,
+  fog:source.fog!==false,
+  depthTest:source.depthTest!==false,
+  depthWrite:source.depthWrite!==false,
+  colorWrite:source.colorWrite!==false,
+  toneMapped:source.toneMapped!==false
+ });
+ matte.name=source.name||'AUTOSPORT matte GLB material';
+ matte.userData=Object.assign({},source.userData||{});
+ // Do not change windows, lamps or transparent details when changing body paint.
+ if(!source.transparent&&(source.opacity??1)>=.96&&source.isMeshStandardMaterial){
+  const uniforms={
+   paintColor:{value:new THREE.Color(prefs.paint||'#dba14e')},
+   paintRef:{value:new THREE.Color(cfg.ref||'#ffffff')},
+   whiteMode:{value:cfg.white?1:0},
+   darkMode:{value:cfg.dark?1:0},
+   minY:{value:bounds.min.y},
+   height:{value:Math.max(.001,size.y)}
+  };
+  matte.userData.autosportPaintUniforms=uniforms;
+  matte.color.set('#ffffff');
+  const key='autosport-matte-paint-'+cfg.ref+'-'+(cfg.white?1:0)+'-'+(cfg.dark?1:0);
+  matte.onBeforeCompile=shader=>{
+   shader.uniforms.uAutosportPaintColor=uniforms.paintColor;
+   shader.uniforms.uAutosportPaintRef=uniforms.paintRef;
+   shader.uniforms.uAutosportWhiteMode=uniforms.whiteMode;
+   shader.uniforms.uAutosportDarkMode=uniforms.darkMode;
+   shader.uniforms.uAutosportMinY=uniforms.minY;
+   shader.uniforms.uAutosportHeight=uniforms.height;
+   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vAutosportLocalPos;');
+   shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAutosportLocalPos = position;');
+   shader.fragmentShader=shader.fragmentShader.replace(
+    '#include <common>',
+    '#include <common>\nuniform vec3 uAutosportPaintColor;\nuniform vec3 uAutosportPaintRef;\nuniform float uAutosportWhiteMode;\nuniform float uAutosportDarkMode;\nuniform float uAutosportMinY;\nuniform float uAutosportHeight;\nvarying vec3 vAutosportLocalPos;'
+   );
+   shader.fragmentShader=shader.fragmentShader.replace(
+    '#include <map_fragment>',
+    '#include <map_fragment>\n'+
+    'vec3 autosportSrc = diffuseColor.rgb;\n'+
+    'float autosportLuma = dot(autosportSrc, vec3(0.299,0.587,0.114));\n'+
+    'float autosportChroma = max(max(autosportSrc.r,autosportSrc.g),autosportSrc.b)-min(min(autosportSrc.r,autosportSrc.g),autosportSrc.b);\n'+
+    'float autosportRefMask = 1.0-smoothstep(0.18,0.54,distance(autosportSrc,uAutosportPaintRef));\n'+
+    'float autosportWhiteMask = smoothstep(0.53,0.80,autosportLuma)*(1.0-smoothstep(0.10,0.28,autosportChroma));\n'+
+    'float autosportY = (vAutosportLocalPos.y-uAutosportMinY)/uAutosportHeight;\n'+
+    'float autosportDarkBand = smoothstep(0.18,0.30,autosportY)*(1.0-smoothstep(0.54,0.67,autosportY));\n'+
+    'float autosportDarkMask = (1.0-smoothstep(0.07,0.30,autosportLuma))*autosportDarkBand;\n'+
+    'float autosportMask = max(autosportRefMask*smoothstep(0.13,0.27,autosportLuma),autosportWhiteMask*uAutosportWhiteMode);\n'+
+    'autosportMask = max(autosportMask,autosportDarkMask*uAutosportDarkMode);\n'+
+    'vec3 autosportTinted = uAutosportPaintColor*mix(0.42,1.0,clamp(autosportLuma,0.0,1.0));\n'+
+    'diffuseColor.rgb = mix(autosportSrc,autosportTinted,clamp(autosportMask,0.0,1.0));'
+   );
+  };
+  matte.customProgramCacheKey=()=>key;
  }
- material.needsUpdate=true;
- return material;
+ return matte;
 }
 function autosportCreateWheelSet(model,bounds,size,center,isPlayer){
  const radius=Math.min(size.y*.245,size.x*.195),tireWidth=Math.max(size.x*.105,.065);
  const xTrack=size.x*.405,zAxle=size.z*.295,yWheel=bounds.min.y+radius*1.08;
- const rubber=mat('#101316',.94,.02),rim=mat(isPlayer?(prefs.rim||'#9da6aa'):'#9da6aa',.25,.82),metal=mat('#c4ccd0',.30,.72);
+ const rubber=new THREE.MeshLambertMaterial({color:'#101316'}),rim=new THREE.MeshLambertMaterial({color:isPlayer?(prefs.rim||'#9da6aa'):'#9da6aa'}),metal=new THREE.MeshLambertMaterial({color:'#c4ccd0'});
  if(isPlayer)rimMat=rim;
  const tireGeo=new THREE.CylinderGeometry(radius,radius,tireWidth,40,1);
  const faceGeo=new THREE.CylinderGeometry(radius*.69,radius*.69,.038,40,1);
