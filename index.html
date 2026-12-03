@@ -2270,31 +2270,54 @@ function autosportGetVehicleAsset(id){
 }
 function autosportPaintMaterial(material,cfg){
  if(!material||!material.isMeshStandardMaterial||material.transparent||material.opacity<.96)return material;
- const uniforms={paintColor:{value:new THREE.Color(prefs.paint||'#dba14e')},paintRef:{value:new THREE.Color(cfg.ref||'#ffffff')}};
- material.userData.autosportPaintUniforms=uniforms;
- // Keep the source texture. Only pixels close to the car's source paint colour are recoloured.
- const key='autosport-paint-v2-'+cfg.ref;
- material.onBeforeCompile=shader=>{
+ let target=material;
+ if(!material.isMeshPhysicalMaterial){
+  target=new THREE.MeshPhysicalMaterial().copy(material);
+  target.name=material.name;
+  material.dispose();
+ }
+ const uniforms={
+  paintColor:{value:new THREE.Color(prefs.paint||'#dba14e')},
+  paintRef:{value:new THREE.Color(cfg.ref||'#ffffff')},
+  darkMode:{value:cfg.dark?1:0}
+ };
+ target.userData.autosportPaintUniforms=uniforms;
+ // Clean automotive clearcoat: source colour maps are used only to identify paint;
+ // body colour itself is replaced by a stable solid pigment to remove baked muddy blur.
+ const key='autosport-paint-v3-'+cfg.ref+'-'+(cfg.dark?1:0);
+ target.onBeforeCompile=shader=>{
   shader.uniforms.uAutosportPaintColor=uniforms.paintColor;
   shader.uniforms.uAutosportPaintRef=uniforms.paintRef;
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uAutosportPaintColor;\nuniform vec3 uAutosportPaintRef;');
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+
+  shader.uniforms.uAutosportDarkMode=uniforms.darkMode;
+  shader.fragmentShader=shader.fragmentShader.replace(
+   '#include <common>',
+   '#include <common>\nuniform vec3 uAutosportPaintColor;\nuniform vec3 uAutosportPaintRef;\nuniform float uAutosportDarkMode;'
+  );
+  shader.fragmentShader=shader.fragmentShader.replace(
+   '#include <map_fragment>',
+   '#include <map_fragment>\n'+
    'vec3 autosportSourceColor = diffuseColor.rgb;\n'+
-   'float autosportPaintDistance = distance(autosportSourceColor, uAutosportPaintRef);\n'+
-   'float autosportPaintMask = 1.0 - smoothstep(0.14, 0.40, autosportPaintDistance);\n'+
-   'float autosportPaintLuma = dot(autosportSourceColor, vec3(0.299, 0.587, 0.114));\n'+
-   'vec3 autosportPaintedColor = uAutosportPaintColor * mix(0.48, 1.0, clamp(autosportPaintLuma, 0.0, 1.0));\n'+
-   'diffuseColor.rgb = mix(autosportSourceColor, autosportPaintedColor, clamp(autosportPaintMask, 0.0, 1.0));');
+   'float autosportLuma = dot(autosportSourceColor, vec3(0.299,0.587,0.114));\n'+
+   'float autosportChroma = max(max(autosportSourceColor.r,autosportSourceColor.g),autosportSourceColor.b)-min(min(autosportSourceColor.r,autosportSourceColor.g),autosportSourceColor.b);\n'+
+   'float autosportRefMask = 1.0-smoothstep(0.16,0.62,distance(autosportSourceColor,uAutosportPaintRef));\n'+
+   'float autosportNeutralMask = (1.0-smoothstep(0.10,0.27,autosportChroma))*smoothstep(0.10,0.27,autosportLuma);\n'+
+   'float autosportMask = mix(max(autosportRefMask,autosportNeutralMask),autosportNeutralMask,uAutosportDarkMode);\n'+
+   'vec3 autosportSolidPaint = uAutosportPaintColor*mix(0.70,1.0,clamp(autosportLuma,0.0,1.0));\n'+
+   'diffuseColor.rgb = mix(autosportSourceColor,autosportSolidPaint,clamp(autosportMask,0.0,1.0));'
+  );
  };
- material.customProgramCacheKey=()=>key;
- // Tone down excessive white environment reflections without making the body flat.
- material.roughness=Math.max(Number(material.roughness)||.42,.30);
- material.metalness=Math.min(Number(material.metalness)||0,.32);
- if('envMapIntensity' in material)material.envMapIntensity=Math.min(Number(material.envMapIntensity)||1,.68);
- if('clearcoat' in material)material.clearcoat=Math.min(Number(material.clearcoat)||0,.42);
- if('clearcoatRoughness' in material)material.clearcoatRoughness=Math.max(Number(material.clearcoatRoughness)||0,.20);
- material.needsUpdate=true;
- return material;
+ target.customProgramCacheKey=()=>key;
+ // Use one stable metallic base coat and a separate clear lacquer layer.
+ target.color.set('#ffffff');
+ target.roughness=.205;
+ target.metalness=.34;
+ target.clearcoat=.94;
+ target.clearcoatRoughness=.075;
+ target.envMapIntensity=.48;
+ target.roughnessMap=null;
+ target.metalnessMap=null;
+ target.needsUpdate=true;
+ return target;
 }
 function autosportCreateWheelSet(model,bounds,size,center,isPlayer){
  const radius=Math.min(size.y*.245,size.x*.195),tireWidth=Math.max(size.x*.105,.065);
@@ -2342,11 +2365,11 @@ function autosportLoadVehicleVisual(root,oldBody,id,isPlayer){
      // Scene owns its GPU textures; cached GLB keeps reusable originals.
      for(const slot of textureSlots){
       const texture=source[slot];
-      if(texture&&texture.isTexture){copied[slot]=texture.clone();copied[slot].needsUpdate=true}
+      if(texture&&texture.isTexture){copied[slot]=texture.clone();copied[slot].needsUpdate=true;copied[slot].anisotropy=Math.min(renderer?.capabilities?.getMaxAnisotropy?.()||4,8);copied[slot].magFilter=THREE.LinearFilter;copied[slot].minFilter=THREE.LinearMipmapLinearFilter}
      }
-     autosportPaintMaterial(copied,cfg);
-     materialMap.set(source,copied);
-     if(!mainPaint&&copied.userData?.autosportPaintUniforms)mainPaint=copied;
+     const paintable=autosportPaintMaterial(copied,cfg);
+     materialMap.set(source,paintable);
+     if(!mainPaint&&paintable.userData?.autosportPaintUniforms)mainPaint=paintable;
     }
     return materialMap.get(source);
    };
@@ -3077,7 +3100,7 @@ function refreshGarageCarPreview(){
  garageCar.traverse(o=>{
   if(!o.isMesh)return;
   const copyMaterial=m=>{
-   if(!materialCopies.has(m)){const cloned=m.clone();materialCopies.set(m,cloned);if(m===paintMat)garagePaintMat=cloned;if(m===rimMat)garageRimMat=cloned}
+   if(!materialCopies.has(m)){const cloned=m.clone();if(m.userData&&m.userData.autosportPaintUniforms)cloned.userData.autosportPaintUniforms=m.userData.autosportPaintUniforms;materialCopies.set(m,cloned);if(m===paintMat)garagePaintMat=cloned;if(m===rimMat)garageRimMat=cloned}
    return materialCopies.get(m);
   };
   o.material=Array.isArray(o.material)?o.material.map(copyMaterial):copyMaterial(o.material);
@@ -3086,7 +3109,7 @@ function refreshGarageCarPreview(){
  garageScene.add(garageCar);applyGarage();
 }
 function buildGaragePreview(){
- garageScene=new THREE.Scene();garageScene.background=new THREE.Color('#263b48');garageScene.environment=scene.environment;garageScene.environmentIntensity=1.35;
+ garageScene=new THREE.Scene();garageScene.background=new THREE.Color('#263b48');garageScene.environment=scene.environment;garageScene.environmentIntensity=.82;
  garageCamera=new THREE.PerspectiveCamera(30,1,.1,80);
  const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:'#263943',roughness:.78,metalness:.08}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.14;garageScene.add(floor);
@@ -3098,11 +3121,11 @@ function buildGaragePreview(){
  for(const [radius,tube,color] of [[3.92,.018,'#526a76'],[4.22,.012,'#a87943']]){const inlay=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,6,128),new THREE.MeshStandardMaterial({color,metalness:.72,roughness:.34,emissive:color,emissiveIntensity:.12}));inlay.rotation.x=Math.PI/2;inlay.position.y=-.035;garageScene.add(inlay)}
  const halo=new THREE.Mesh(new THREE.TorusGeometry(2.78,.045,10,112),new THREE.MeshStandardMaterial({color:'#d6a65d',metalness:.72,roughness:.25,emissive:'#8c5927',emissiveIntensity:.32}));halo.position.set(0,2.15,-3.55);garageScene.add(halo);
  for(const side of [-1,1]){const blade=new THREE.Mesh(new THREE.BoxGeometry(.075,4.4,.13),new THREE.MeshStandardMaterial({color:side<0?'#c5dce8':'#e5b66e',metalness:.25,roughness:.24,emissive:side<0?'#739bb3':'#b87b36',emissiveIntensity:.8}));blade.position.set(side*4.35,2.25,-2.15);garageScene.add(blade)}
- garageScene.add(new THREE.HemisphereLight('#eaf4ff','#46535a',2.35));
- const key=new THREE.DirectionalLight('#fff4e3',4.2);key.position.set(-3.5,8,4.5);key.castShadow=true;garageScene.add(key);
- const fill=new THREE.DirectionalLight('#b5dfff',2.6);fill.position.set(6,4,-4);garageScene.add(fill);
- const front=new THREE.DirectionalLight('#ffffff',1.25);front.position.set(1.5,3.5,7);garageScene.add(front);
- const back=new THREE.PointLight('#e4ad62',52,20);back.position.set(0,4,-5);garageScene.add(back);
+ garageScene.add(new THREE.HemisphereLight('#eaf4ff','#46535a',1.8));
+ const key=new THREE.DirectionalLight('#fff4e3',3.65);key.position.set(-3.5,8,4.5);key.castShadow=true;garageScene.add(key);
+ const fill=new THREE.DirectionalLight('#b5dfff',1.65);fill.position.set(6,4,-4);garageScene.add(fill);
+ const front=new THREE.DirectionalLight('#ffffff',1.0);front.position.set(1.5,3.5,7);garageScene.add(front);
+ const back=new THREE.PointLight('#e4ad62',34,20);back.position.set(0,4,-5);garageScene.add(back);
  refreshGarageCarPreview();updateGarageCamera();
 }
 function renderGaragePreview(){
@@ -3115,7 +3138,7 @@ function renderGaragePreview(){
   garageRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));
   garageRenderer.outputColorSpace=THREE.SRGBColorSpace;
   garageRenderer.toneMapping=THREE.ACESFilmicToneMapping;
-  garageRenderer.toneMappingExposure=1.28;
+  garageRenderer.toneMappingExposure=1.12;
   garageRenderer.shadowMap.enabled=true;
   garageRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
   garageRenderer.domElement.className='garage-canvas';
