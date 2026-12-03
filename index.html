@@ -2259,56 +2259,59 @@ function autosportGetVehicleAsset(id){
  }
  return autosportVehicleAssetCache.get(id);
 }
-function autosportPaintMaterial(material,cfg){
+function autosportPaintMaterial(material,cfg,bounds,size){
  if(!material||!material.isMeshStandardMaterial||material.transparent||material.opacity<.96)return material;
- let target=material;
- if(!material.isMeshPhysicalMaterial){
-  target=new THREE.MeshPhysicalMaterial().copy(material);
-  target.name=material.name;
-  material.dispose();
- }
  const uniforms={
   paintColor:{value:new THREE.Color(prefs.paint||'#dba14e')},
   paintRef:{value:new THREE.Color(cfg.ref||'#ffffff')},
-  darkMode:{value:cfg.dark?1:0}
+  whiteMode:{value:cfg.white?1:0},
+  darkMode:{value:cfg.dark?1:0},
+  minY:{value:bounds.min.y},
+  height:{value:Math.max(.001,size.y)}
  };
- target.userData.autosportPaintUniforms=uniforms;
- // Clean automotive clearcoat: source colour maps are used only to identify paint;
- // body colour itself is replaced by a stable solid pigment to remove baked muddy blur.
- const key='autosport-paint-v3-'+cfg.ref+'-'+(cfg.dark?1:0);
- target.onBeforeCompile=shader=>{
+ material.userData.autosportPaintUniforms=uniforms;
+ const key='autosport-paint-stable-'+cfg.ref+'-'+(cfg.white?1:0)+'-'+(cfg.dark?1:0);
+ material.onBeforeCompile=shader=>{
   shader.uniforms.uAutosportPaintColor=uniforms.paintColor;
   shader.uniforms.uAutosportPaintRef=uniforms.paintRef;
+  shader.uniforms.uAutosportWhiteMode=uniforms.whiteMode;
   shader.uniforms.uAutosportDarkMode=uniforms.darkMode;
+  shader.uniforms.uAutosportMinY=uniforms.minY;
+  shader.uniforms.uAutosportHeight=uniforms.height;
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vAutosportLocalPos;');
+  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAutosportLocalPos = position;');
   shader.fragmentShader=shader.fragmentShader.replace(
    '#include <common>',
-   '#include <common>\nuniform vec3 uAutosportPaintColor;\nuniform vec3 uAutosportPaintRef;\nuniform float uAutosportDarkMode;'
+   '#include <common>\nuniform vec3 uAutosportPaintColor;\nuniform vec3 uAutosportPaintRef;\nuniform float uAutosportWhiteMode;\nuniform float uAutosportDarkMode;\nuniform float uAutosportMinY;\nuniform float uAutosportHeight;\nvarying vec3 vAutosportLocalPos;'
   );
   shader.fragmentShader=shader.fragmentShader.replace(
    '#include <map_fragment>',
    '#include <map_fragment>\n'+
-   'vec3 autosportSourceColor = diffuseColor.rgb;\n'+
-   'float autosportLuma = dot(autosportSourceColor, vec3(0.299,0.587,0.114));\n'+
-   'float autosportChroma = max(max(autosportSourceColor.r,autosportSourceColor.g),autosportSourceColor.b)-min(min(autosportSourceColor.r,autosportSourceColor.g),autosportSourceColor.b);\n'+
-   'float autosportRefMask = 1.0-smoothstep(0.16,0.62,distance(autosportSourceColor,uAutosportPaintRef));\n'+
-   'float autosportNeutralMask = (1.0-smoothstep(0.10,0.27,autosportChroma))*smoothstep(0.10,0.27,autosportLuma);\n'+
-   'float autosportMask = max(autosportRefMask,autosportNeutralMask*(1.0-uAutosportDarkMode));\n'+
-   'vec3 autosportSolidPaint = uAutosportPaintColor*mix(0.70,1.0,clamp(autosportLuma,0.0,1.0));\n'+
-   'diffuseColor.rgb = mix(autosportSourceColor,autosportSolidPaint,clamp(autosportMask,0.0,1.0));'
+   'vec3 autosportSrc = diffuseColor.rgb;\n'+
+   'float autosportLuma = dot(autosportSrc, vec3(0.299,0.587,0.114));\n'+
+   'float autosportChroma = max(max(autosportSrc.r,autosportSrc.g),autosportSrc.b)-min(min(autosportSrc.r,autosportSrc.g),autosportSrc.b);\n'+
+   'float autosportRefMask = 1.0-smoothstep(0.18,0.54,distance(autosportSrc,uAutosportPaintRef));\n'+
+   'float autosportWhiteMask = smoothstep(0.53,0.80,autosportLuma)*(1.0-smoothstep(0.10,0.28,autosportChroma));\n'+
+   'float autosportY = (vAutosportLocalPos.y-uAutosportMinY)/uAutosportHeight;\n'+
+   'float autosportDarkBand = smoothstep(0.18,0.30,autosportY)*(1.0-smoothstep(0.54,0.67,autosportY));\n'+
+   'float autosportDarkMask = (1.0-smoothstep(0.07,0.30,autosportLuma))*autosportDarkBand;\n'+
+   'float autosportMask = max(autosportRefMask*smoothstep(0.13,0.27,autosportLuma),autosportWhiteMask*uAutosportWhiteMode);\n'+
+   'autosportMask = max(autosportMask,autosportDarkMask*uAutosportDarkMode);\n'+
+   'vec3 autosportTinted = uAutosportPaintColor*mix(0.42,1.0,clamp(autosportLuma,0.0,1.0));\n'+
+   'diffuseColor.rgb = mix(autosportSrc,autosportTinted,clamp(autosportMask,0.0,1.0));'
   );
  };
- target.customProgramCacheKey=()=>key;
- // Use one stable metallic base coat and a separate clear lacquer layer.
- target.color.set('#ffffff');
- target.roughness=.205;
- target.metalness=.34;
- target.clearcoat=.94;
- target.clearcoatRoughness=.075;
- target.envMapIntensity=.48;
- if(target.roughnessMap){target.roughnessMap.dispose();target.roughnessMap=null;}
- if(target.metalnessMap){target.metalnessMap.dispose();target.metalnessMap=null;}
- target.needsUpdate=true;
- return target;
+ material.customProgramCacheKey=()=>key;
+ // Apply clearcoat only where supported, keeping the original glTF texture pipeline intact.
+ if(material.isMeshPhysicalMaterial){
+  material.roughness=Math.min(Math.max(material.roughness||.32,.19),.30);
+  material.metalness=Math.min(material.metalness||0,.34);
+  material.clearcoat=.88;
+  material.clearcoatRoughness=.10;
+  material.envMapIntensity=.70;
+ }
+ material.needsUpdate=true;
+ return material;
 }
 function autosportCreateWheelSet(model,bounds,size,center,isPlayer){
  const radius=Math.min(size.y*.245,size.x*.195),tireWidth=Math.max(size.x*.105,.065);
@@ -2332,33 +2335,34 @@ function autosportCreateWheelSet(model,bounds,size,center,isPlayer){
  return rim;
 }
 function autosportLoadVehicleVisual(root,oldBody,id,isPlayer){
- // Keep external GLBs for the selected/player car only. Seven separately textured
- // opponent models caused iOS Safari memory pressure when a race was constructed.
+ // Keep external GLBs for the selected/player car only to stay within iPhone memory.
  if(!isPlayer)return;
  const cfg=autosportVehicleAssets[id];if(!cfg)return;
+ let stage='запрос файла';
  autosportGetVehicleAsset(id).then(gltf=>{
-  // A rebuild can leave the old car object referenced by an unfinished promise.
-  // Only attach a model to the active scene; stale race builds are discarded.
+  stage='проверка сцены';
   if(!gltf||root!==player||root.parent!==scene)return;
-  const model=gltf.scene.clone(true);model.updateMatrixWorld(true);
-  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-  if(!Number.isFinite(size.z)||size.z<.1||size.x<.1||size.y<.1)return;
-  const scale=4.55/size.z;model.scale.setScalar(scale);
+  stage='подготовка геометрии';
+  const model=gltf.scene.clone(true);
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model);
+  const size=bounds.getSize(new THREE.Vector3());
+  const center=bounds.getCenter(new THREE.Vector3());
+  if(!Number.isFinite(size.z)||size.z<.1||size.x<.1||size.y<.1)throw new Error('модель имеет некорректные габариты');
+  const scale=4.55/size.z;
+  model.scale.setScalar(scale);
   model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-  const materialMap=new Map();let mainPaint=null;
-  const textureSlots=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap','bumpMap','displacementMap','lightMap','envMap'];
+  stage='подготовка материалов';
+  const materialMap=new Map();
+  let mainPaint=null;
   model.traverse(object=>{
    if(!object.isMesh)return;
-   object.castShadow=true;object.receiveShadow=false;
+   object.castShadow=true;
+   object.receiveShadow=false;
    const clone=source=>{
     if(!materialMap.has(source)){
      const copied=source.clone();
-     // Scene owns its GPU textures; cached GLB keeps reusable originals.
-     for(const slot of textureSlots){
-      const texture=source[slot];
-      if(texture&&texture.isTexture){copied[slot]=texture.clone();copied[slot].needsUpdate=true;copied[slot].anisotropy=Math.min(renderer?.capabilities?.getMaxAnisotropy?.()||4,8);copied[slot].magFilter=THREE.LinearFilter;copied[slot].minFilter=THREE.LinearMipmapLinearFilter}
-     }
-     const paintable=autosportPaintMaterial(copied,cfg);
+     const paintable=autosportPaintMaterial(copied,cfg,bounds,size);
      materialMap.set(source,paintable);
      if(!mainPaint&&paintable.userData?.autosportPaintUniforms)mainPaint=paintable;
     }
@@ -2366,22 +2370,29 @@ function autosportLoadVehicleVisual(root,oldBody,id,isPlayer){
    };
    object.material=Array.isArray(object.material)?object.material.map(clone):clone(object.material);
   });
+  stage='создание колёс';
   autosportCreateWheelSet(model,bounds,size,center,true);
-  const visual=new THREE.Group();visual.name='autosport-external-visual';visual.add(model);
+  stage='подключение модели';
+  const visual=new THREE.Group();
+  visual.name='autosport-external-visual';
+  visual.add(model);
   oldBody.visible=false;
   root.add(visual);
   root.userData.externalVehicleAsset=true;
   root.userData.assetSource='Mint CC0 1.0';
   if(mainPaint)paintMat=mainPaint;
   applyGarage();
-  if(player===root)refreshGarageCarPreview();
+  if(player===root&&mode!=='race')refreshGarageCarPreview();
+  const status=$('status');
+  if(status&&root===player)status.textContent='Внешняя 3D-модель загружена · '+id;
  }).catch(error=>{
-  console.error('[AUTOSPORT] GLB '+id+' не загрузился; оставлена встроенная модель.',error);
+  const detail=String(error?.message||error||'неизвестная ошибка').slice(0,180);
+  console.error('[AUTOSPORT] GLB '+id+' · '+stage,error);
   if(root===player){
    const status=$('status');
-   if(status)status.textContent='3D-модель '+id+' не загрузилась: '+String(error?.message||error).slice(0,120);
+   if(status)status.textContent='3D '+id+' · '+stage+' · '+detail;
    const title=$('garageViewTitle');
-   if(title)title.textContent=(getSelectedVehicleData()?.name||'АВТОМОБИЛЬ')+' · ОШИБКА 3D';
+   if(title)title.textContent=(getSelectedVehicleData()?.name||'АВТОМОБИЛЬ')+' · '+detail.slice(0,54);
   }
  });
 }
