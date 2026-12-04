@@ -2266,6 +2266,30 @@ function autosportGetVehicleAsset(id){
 }
 const autosportDetailNamePattern=/(glass|window|windshield|windscreen|tire|tyre|wheel|rim|hub|brake|rotor|disc|lamp|light|headlight|headlamp|taillight|tail.?light|stop.?light|turn.?signal|indicator|reflector|lens|chrome|grille|grill|mirror|interior|seat|dashboard|steering|trim|badge|logo|license|plate|exhaust|caliper|rubber|plastic|metal|carbon|engine|suspension|underbody)/i;
 const autosportBodyNamePattern=/(car.?paint|body|exterior|shell|paint|bonnet|hood|door|fender|bumper|roof|bodywork|quarter|side.?panel|body.?panel)/i;
+function autosportTriangleArea(mesh){
+ if(!mesh||!mesh.geometry)return 0;
+ const geometry=mesh.geometry;
+ const position=geometry.attributes&&geometry.attributes.position;
+ if(!position||position.count<3)return 0;
+ const index=geometry.index;
+ const total=index?index.count:position.count;
+ const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
+ const ab=new THREE.Vector3(),ac=new THREE.Vector3();
+ const matrix=mesh.matrixWorld;
+ let area=0;
+ for(let i=0;i+2<total;i+=3){
+  const ia=index?index.getX(i):i;
+  const ib=index?index.getX(i+1):i+1;
+  const ic=index?index.getX(i+2):i+2;
+  a.fromBufferAttribute(position,ia).applyMatrix4(matrix);
+  b.fromBufferAttribute(position,ib).applyMatrix4(matrix);
+  c.fromBufferAttribute(position,ic).applyMatrix4(matrix);
+  ab.subVectors(b,a);
+  ac.subVectors(c,a);
+  area+=ab.cross(ac).length()*.5;
+ }
+ return Number.isFinite(area)?area:0;
+}
 function autosportSelectBodyMeshes(model,bounds){
  const meshes=[];
  model.updateMatrixWorld(true);
