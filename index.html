@@ -2276,7 +2276,7 @@ function autosportSelectBodyMeshes(model,bounds){
   const materialNames=materials.map(m=>String(m&&m.name||'').toLowerCase()).join(' ');
   if(autosportDetailNamePattern.test(meshName))return;
   const names=meshName+' '+materialNames;
-  const hasBodyName=autosportBodyNamePattern.test(names);
+  const hasBodyName=autosportBodyNamePattern.test(meshName);
   if(!object.geometry.boundingBox)object.geometry.computeBoundingBox();
   const localBox=object.geometry.boundingBox;
   if(!localBox)return;
