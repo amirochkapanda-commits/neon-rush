@@ -2274,8 +2274,8 @@ function autosportSelectBodyMeshes(model,bounds){
   const meshName=String(object.name||'').toLowerCase();
   const materials=Array.isArray(object.material)?object.material:[object.material];
   const materialNames=materials.map(m=>String(m&&m.name||'').toLowerCase()).join(' ');
+  if(autosportDetailNamePattern.test(meshName))return;
   const names=meshName+' '+materialNames;
-  if(autosportDetailNamePattern.test(names))return;
   const hasBodyName=autosportBodyNamePattern.test(names);
   if(!object.geometry.boundingBox)object.geometry.computeBoundingBox();
   const localBox=object.geometry.boundingBox;
@@ -2422,7 +2422,12 @@ function autosportLoadVehicleVisual(root,oldBody,id,isPlayer){
    const meshName=String(object.name||'').toLowerCase();
    const clone=source=>{
     const sourceName=String(source&&source.name||'').toLowerCase();
-    const isDetail=autosportDetailNamePattern.test(sourceName+' '+meshName);
+    const emissiveLevel=source&&source.emissive&&source.emissive.isColor
+     ?source.emissive.r+source.emissive.g+source.emissive.b:0;
+    const isDetail=autosportDetailNamePattern.test(sourceName+' '+meshName)||
+     !!(source&&source.transparent)||(source&&source.opacity!==undefined&&Number(source.opacity)<.96)||
+     (Number(source&&source.transmission)||0)>.015||emissiveLevel>.045||
+     ((Number(source&&source.metalness)||0)>.9&&Number(source&&source.roughness!==undefined?source.roughness:1)<.24);
     const isBody=bodyMeshes.has(object)&&!isDetail;
     const role=isBody?(autosportBodyNamePattern.test(meshName+' '+sourceName)?'body-direct':'body-mask'):'black';
     let variants=materialVariants.get(source);
