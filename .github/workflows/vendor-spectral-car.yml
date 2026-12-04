@@ -1,0 +1,71 @@
+name: Vendor CC0 base vehicle asset
+
+on:
+  push:
+    paths:
+      - ".github/workflows/vendor-spectral-car.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  vendor-base-vehicle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout game repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Download and validate the original CC0 GLB
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/vehicles
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://raw.githubusercontent.com/JaronKBragg7337/spectral-gt-rs/main/spectral_gt_rs_game_ready.glb" \
+            --output assets/vehicles/spectral-gt-rs-base.glb
+          python - <<'PY'
+          import pathlib, struct
+          p = pathlib.Path("assets/vehicles/spectral-gt-rs-base.glb")
+          data = p.read_bytes()
+          if len(data) < 1024 * 1024:
+              raise SystemExit(f"GLB unexpectedly small: {len(data)} bytes")
+          if data[:4] != b"glTF":
+              raise SystemExit("Invalid GLB magic header")
+          version, declared_length = struct.unpack_from("<II", data, 4)
+          if version != 2 or declared_length != len(data):
+              raise SystemExit(f"Invalid GLB header: version={version}, declared={declared_length}, actual={len(data)}")
+          print(f"Validated GLB 2.0: {len(data)} bytes")
+          PY
+
+      - name: Preserve the original license and source note
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 --retry-all-errors \
+            "https://raw.githubusercontent.com/JaronKBragg7337/spectral-gt-rs/main/LICENSE" \
+            --output assets/vehicles/SPECTRAL-GT-RS-LICENSE.txt
+          cat > assets/vehicles/SPECTRAL-GT-RS-SOURCE.txt <<'EOF'
+          Asset: Spectral GT RS game-ready GLB
+          Original author: JaronKBragg7337
+          Source repository: https://github.com/JaronKBragg7337/spectral-gt-rs
+          Original file: spectral_gt_rs_game_ready.glb
+          License: CC0 1.0 Universal (see SPECTRAL-GT-RS-LICENSE.txt)
+          Source notes: separate body panels, glass, aero/trim, wheels/brakes, cockpit, lights and mechanics.
+          Coordinate notes: model front axis +X; the game integration rotates it to +Z.
+          EOF
+
+      - name: Commit the vendored model into AUTOSPORT
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/vehicles/
+          if git diff --cached --quiet; then
+            echo "Vehicle asset already vendored; nothing to commit."
+            exit 0
+          fi
+          git commit -m "Vendor CC0 Spectral GT RS base vehicle"
+          git push origin HEAD:main
