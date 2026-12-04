@@ -2651,7 +2651,7 @@ function car(color,isPlayer=false,requestedVehicleId='starter-subaru'){
  pm.userData.autosportPaintable=true;
  pm.userData.autosportPaintMode='native-body-material';
  if(isPlayer)paintMat=pm;
- const black=mat('#101519',.55,.18),deep=mat('#080c0f',.72,.12),rubber=mat('#090b0d',.94,.02),rim=mat(isPlayer?(prefs.rim||'#9da6aa'):'#9da6aa',.24,.84),metal=mat('#aeb9bd',.24,.82),darkMetal=mat('#252e33',.38,.72);
+ const black=mat('#101519',.55,.18),deep=mat('#080c0f',.72,.12),rubber=mat('#090b0d',.94,.02),rim=mat(isPlayer?(prefs.rim||'#9da6aa'):'#9da6aa',.30,.72),metal=mat('#aeb9bd',.24,.82),darkMetal=mat('#252e33',.38,.72);
  rim.name='AUTOSPORT_Rim_Paint';
  rim.userData.autosportRimPaintable=true;
  if(isPlayer)rimMat=rim;
@@ -2846,10 +2846,10 @@ function car(color,isPlayer=false,requestedVehicleId='starter-subaru'){
  for(const z of wheelZs)for(const side of [-1,1]){
   const tire=add(tireGeo,rubber,side*1.08,wheelCenterY,z);tire.rotation.z=-side*Math.PI/2;
   const rimFace=add(new THREE.CylinderGeometry(wheelRadius*.72,wheelRadius*.72,.045*modelProfile.wheel,48),rim,side*1.255,wheelCenterY,z);rimFace.rotation.z=-side*Math.PI/2;
-  const hub=add(new THREE.CylinderGeometry(wheelRadius*.22,wheelRadius*.22,.052*modelProfile.wheel,24),metal,side*1.285,wheelCenterY,z);hub.rotation.z=-side*Math.PI/2;
-  const lip=add(new THREE.TorusGeometry(wheelRadius*.69,.012*modelProfile.wheel,8,48),metal,side*1.282,wheelCenterY,z);lip.rotation.y=Math.PI/2;
+  const hub=add(new THREE.CylinderGeometry(wheelRadius*.22,wheelRadius*.22,.052*modelProfile.wheel,24),rim,side*1.285,wheelCenterY,z);hub.rotation.z=-side*Math.PI/2;
+  const lip=add(new THREE.TorusGeometry(wheelRadius*.69,.012*modelProfile.wheel,8,48),rim,side*1.282,wheelCenterY,z);lip.rotation.y=Math.PI/2;
   for(let k=0;k<10;k++){
-   const a=k*Math.PI/5,spoke=box(.038*modelProfile.wheel,.035*modelProfile.wheel,wheelRadius*.60,metal,side*1.286,wheelCenterY+Math.sin(a)*wheelRadius*.34,z+Math.cos(a)*wheelRadius*.34);spoke.rotation.x=a;
+   const a=k*Math.PI/5,spoke=box(.038*modelProfile.wheel,.035*modelProfile.wheel,wheelRadius*.60,rim,side*1.286,wheelCenterY+Math.sin(a)*wheelRadius*.34,z+Math.cos(a)*wheelRadius*.34);spoke.rotation.x=a;
   }
   const rotor=add(new THREE.CylinderGeometry(wheelRadius*.67,wheelRadius*.67,.025*modelProfile.wheel,32),reflector,side*1.17,wheelCenterY,z);rotor.rotation.z=-side*Math.PI/2;
   softBox(.07,.20*modelProfile.wheel,.13,mat('#6e302b',.48,.34),side*1.19,wheelCenterY+.05,z+.16,.025);
