@@ -2264,49 +2264,88 @@ function autosportGetVehicleAsset(id){
  }
  return autosportVehicleAssetCache.get(id);
 }
-function autosportPaintMaterial(source,cfg,bounds,size,mesh){
+const autosportDetailNamePattern=/(glass|window|windshield|windscreen|tire|tyre|wheel|rim|hub|brake|rotor|disc|lamp|light|headlight|headlamp|taillight|tail.?light|stop.?light|turn.?signal|indicator|reflector|lens|chrome|grille|grill|mirror|interior|seat|dashboard|steering|trim|badge|logo|license|plate|exhaust|caliper|rubber|plastic|metal|carbon|engine|suspension|underbody)/i;
+const autosportBodyNamePattern=/(car.?paint|body|exterior|shell|paint|bonnet|hood|door|fender|bumper|roof|bodywork|quarter|side.?panel|body.?panel)/i;
+function autosportTriangleArea(mesh,start=0,count){
+ const geometry=mesh.geometry,position=geometry&&geometry.attributes&&geometry.attributes.position;
+ if(!position)return 0;
+ const index=geometry.index,total=index?index.count:position.count;
+ const from=Math.max(0,Math.floor(start||0)),to=Math.min(total,from+Math.max(0,Math.floor(count??(total-from))));
+ const va=new THREE.Vector3(),vb=new THREE.Vector3(),vc=new THREE.Vector3(),ab=new THREE.Vector3(),ac=new THREE.Vector3();
+ const matrix=mesh.matrixWorld;let area=0;
+ for(let i=from;i+2<to;i+=3){
+  const ia=index?index.getX(i):i,ib=index?index.getX(i+1):i+1,ic=index?index.getX(i+2):i+2;
+  va.fromBufferAttribute(position,ia).applyMatrix4(matrix);
+  vb.fromBufferAttribute(position,ib).applyMatrix4(matrix);
+  vc.fromBufferAttribute(position,ic).applyMatrix4(matrix);
+  ab.subVectors(vb,va);ac.subVectors(vc,va);
+  area+=ab.cross(ac).length()*.5;
+ }
+ return Number.isFinite(area)?area:0;
+}
+function autosportSelectBodyMaterials(model){
+ const stats=new Map();
+ const add=(source,mesh,area)=>{
+  if(!source||!source.isMeshStandardMaterial||!Number.isFinite(area)||area<=0)return;
+  const matName=String(source.name||'').toLowerCase(),meshName=String(mesh.name||'').toLowerCase();
+  if(autosportDetailNamePattern.test(matName+' '+meshName))return;
+  const emissive=source.emissive&&source.emissive.isColor
+   ?source.emissive.r+source.emissive.g+source.emissive.b:0;
+  if(source.transparent||(source.opacity??1)<.96||(Number(source.transmission)||0)>.015||
+     emissive>.045||((Number(source.metalness)||0)>.9&&(Number(source.roughness??1))<.24))return;
+  let entry=stats.get(source);
+  if(!entry){entry={area:0,bodyNamed:false,meshNames:new Set()};stats.set(source,entry)}
+  entry.area+=area;
+  entry.meshNames.add(meshName);
+  if(autosportBodyNamePattern.test(matName+' '+meshName))entry.bodyNamed=true;
+ };
+ model.updateMatrixWorld(true);
+ model.traverse(mesh=>{
+  if(!mesh.isMesh||!mesh.geometry)return;
+  const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+  const groups=mesh.geometry.groups||[];
+  if(materials.length>1&&groups.length){
+   for(const group of groups){
+    const material=materials[group.materialIndex??0];
+    add(material,mesh,autosportTriangleArea(mesh,group.start,group.count));
+   }
+  }else{
+   add(materials[0],mesh,autosportTriangleArea(mesh,0));
+  }
+ });
+ const entries=[...stats.entries()].filter(([,v])=>v.area>0);
+ const named=entries.filter(([,v])=>v.bodyNamed);
+ if(named.length)return new Set(named.map(([material])=>material));
+ entries.sort((a,b)=>b[1].area-a[1].area);
+ if(!entries.length)return new Set();
+ // Unnamed GLB exports commonly call every surface "Material_0". In that case
+ // identify the dominant opaque exterior material by actual triangle surface area.
+ const total=entries.reduce((sum,item)=>sum+item[1].area,0);
+ const largest=entries[0][1].area;
+ const selected=[entries[0]];
+ for(const entry of entries.slice(1)){
+  if(selected.length>=3)break;
+  if(entry[1].area>=largest*.48&&entry[1].area>=total*.065)selected.push(entry);
+ }
+ return new Set(selected.map(([material])=>material));
+}
+function autosportPaintMaterial(source,cfg,paintable){
  if(!source)return source;
- const sourceName=String(source.name||'').toLowerCase();
- const meshName=String(mesh&&mesh.name||'').toLowerCase();
- // These surfaces must keep their original material and colour.
- const detailName=/(glass|window|windshield|windscreen|windscreen|tire|tyre|wheel|rim|hub|brake|rotor|disc|lamp|light|headlight|head.?lamp|taillight|tail.?light|stop.?light|turn.?signal|indicator|reflector|lens|chrome|grille|grill|mirror|interior|seat|dashboard|steering|trim|badge|logo|license|plate|exhaust|caliper|rubber|plastic|metal|carbon|carbonfiber)/i;
- const isTransparent=!!source.transparent||(source.opacity??1)<.96;
- const hasTransmission=(Number(source.transmission)||0)>.015;
- const emissive=source.emissive&&source.emissive.isColor
-  ?source.emissive.r+source.emissive.g+source.emissive.b:0;
- const isEmissive=emissive>.045||!!(source.emissiveMap&&(source.emissiveIntensity??1)>.05);
- const isPolishedTrim=(Number(source.metalness)||0)>.86&&(Number(source.roughness??1))<.28;
- const paintable=source.isMeshStandardMaterial&&!isTransparent&&!hasTransmission&&!isEmissive&&!isPolishedTrim&&!detailName.test(sourceName+' '+meshName);
  const target=source.clone();
  target.userData=Object.assign({},source.userData||{});
  if(!paintable)return target;
- const uniforms={
-  paintColor:{value:new THREE.Color(prefs.paint||'#dba14e')},
-  paintRef:{value:new THREE.Color(cfg.ref||'#ffffff')}
- };
- target.userData.autosportPaintUniforms=uniforms;
+ // Keep only the selected exterior/body material. Removing its baked colour map
+ // gives a crisp, user-selected pigment; separate glass/lamp/wheel materials retain
+ // their original textures and are never included in this branch.
+ target.map=null;
+ target.vertexColors=false;
+ if(target.color&&target.color.isColor)target.color.set(prefs.paint||'#dba14e');
+ if('roughness' in target)target.roughness=.34;
+ if('metalness' in target)target.metalness=.16;
+ if('roughnessMap' in target)target.roughnessMap=null;
+ if('metalnessMap' in target)target.metalnessMap=null;
+ if('clearcoat' in target){target.clearcoat=.42;target.clearcoatRoughness=.2}
  target.userData.autosportPaintable=true;
- // Recolour only pixels matching this model's original body-paint colour.
- // The original map stays intact, so lamps, glazing, trim and texture detail survive.
- target.onBeforeCompile=shader=>{
-  shader.uniforms.uAutosportPaintColor=uniforms.paintColor;
-  shader.uniforms.uAutosportPaintRef=uniforms.paintRef;
-  shader.fragmentShader=shader.fragmentShader.replace(
-   '#include <common>',
-   '#include <common>\nuniform vec3 uAutosportPaintColor;\nuniform vec3 uAutosportPaintRef;'
-  );
-  shader.fragmentShader=shader.fragmentShader.replace(
-   '#include <map_fragment>',
-   '#include <map_fragment>\n'+
-   'vec3 autosportOriginalPixel = diffuseColor.rgb;\n'+
-   'float autosportBodyDistance = distance(autosportOriginalPixel, uAutosportPaintRef);\n'+
-   'float autosportBodyMask = 1.0 - smoothstep(0.075, 0.235, autosportBodyDistance);\n'+
-   'float autosportBodyLight = dot(autosportOriginalPixel, vec3(0.2126, 0.7152, 0.0722));\n'+
-   'vec3 autosportNewPaint = uAutosportPaintColor * mix(0.68, 1.08, clamp(autosportBodyLight, 0.0, 1.0));\n'+
-   'diffuseColor.rgb = mix(autosportOriginalPixel, autosportNewPaint, autosportBodyMask);'
-  );
- };
- target.customProgramCacheKey=()=>'autosport-body-paint-v4-'+String(cfg.ref||'ffffff');
  target.needsUpdate=true;
  return target;
 }
@@ -2349,24 +2388,30 @@ function autosportLoadVehicleVisual(root,oldBody,id,isPlayer){
   const scale=4.55/size.z;
   model.scale.setScalar(scale);
   model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-  stage='подготовка материалов';
-  const materialMap=new Map();
+  stage='определение кузовных материалов';
+  const bodyMaterials=autosportSelectBodyMaterials(model);
+  const materialVariants=new Map();
   let mainPaint=null;
   model.traverse(object=>{
    if(!object.isMesh)return;
    object.castShadow=true;
    object.receiveShadow=false;
+   const meshName=String(object.name||'').toLowerCase();
    const clone=source=>{
-    if(!materialMap.has(source)){
-     const copied=source.clone();
-     const paintable=autosportPaintMaterial(copied,cfg,bounds,size,object);
-     materialMap.set(source,paintable);
-     if(!mainPaint&&paintable.userData?.autosportPaintUniforms)mainPaint=paintable;
+    const paintable=bodyMaterials.has(source)&&!autosportDetailNamePattern.test(String(source?.name||'').toLowerCase()+' '+meshName);
+    let variants=materialVariants.get(source);
+    if(!variants){variants=new Map();materialVariants.set(source,variants)}
+    const key=paintable?'body':'original';
+    if(!variants.has(key)){
+     const copied=autosportPaintMaterial(source,cfg,paintable);
+     variants.set(key,copied);
+     if(paintable&&!mainPaint)mainPaint=copied;
     }
-    return materialMap.get(source);
+    return variants.get(key);
    };
    object.material=Array.isArray(object.material)?object.material.map(clone):clone(object.material);
   });
+  if(!bodyMaterials.size)console.warn('[AUTOSPORT] Не удалось однозначно определить материал кузова для '+id);
   stage='создание колёс';
   autosportCreateWheelSet(model,bounds,size,center,true);
   stage='подключение модели';
