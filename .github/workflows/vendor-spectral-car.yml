@@ -1,7 +1,10 @@
 name: Vendor CC0 base vehicle asset
 
 on:
+  workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - ".github/workflows/vendor-spectral-car.yml"
 
