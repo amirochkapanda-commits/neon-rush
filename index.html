@@ -2223,7 +2223,7 @@ const defaults={wins:0,rep:0,credits:0,points:0,races:0,seasons:0,best:0,league:
 const championshipTracks=['coast','forest','desert'];const trackNames=['COAST RUN','ROCKY PASS','DESERT RING'];
 let prefs={paint:'#dba14e',track:'coast'};try{prefs={...prefs,...JSON.parse(localStorage.getItem('autosport-garage')||'{}')}}catch{}
 const currentStage=Math.min(2,save.races);if(!championshipTracks.includes(prefs.track)||championshipTracks.indexOf(prefs.track)>currentStage)prefs.track=championshipTracks[currentStage];let replayMode=championshipTracks.indexOf(prefs.track)<save.races,activeRaceReplay=false,selectedReplayLeague=null;
- prefs.engine=Number(prefs.engine||0);prefs.grip=Number(prefs.grip||0);prefs.paint=prefs.paint||'#dba14e';prefs.rim='#080b0f';$('paint').value=prefs.paint;$('rimPaint').value=prefs.rim;$('paintPreview').style.background=prefs.paint;$('rimPreview').style.background=prefs.rim;document.querySelectorAll('.track-card').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.track===prefs.track)));
+ prefs.engine=Number(prefs.engine||0);prefs.grip=Number(prefs.grip||0);prefs.paint=prefs.paint||'#dba14e';prefs.rim=prefs.rim||'#9da6aa';$('paint').value=prefs.paint;$('rimPaint').value=prefs.rim;$('paintPreview').style.background=prefs.paint;$('rimPreview').style.background=prefs.rim;document.querySelectorAll('.track-card').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.track===prefs.track)));
 let scene,camera,cameraAim,renderer,garageRenderer,composer,ssaoPass,bloomPass,pmremTarget,clock,curve,length=0,player,paintMat,rimMat,garageScene,garageCamera,garageCar,garagePaintMat,garageRimMat,garageDragging=false,garageDragPoint=null,garagePointerId=null,garageOrbitAzimuth=.82,garageOrbitElevation=1.05,ai=[],raf=0,mode='menu',paused=false,elapsed=0,progress=0,offset=0,steer=0,speed=0,heading=0,lateralSpeed=0,driftAmount=0,collisionFlash=0,boundaryHit=0,basePixelRatio=1,adaptiveScale=1,mobileQuality=false,mapCanvas=null,mapCtx=null,mapClock=0;let atmosphereLights=null,weatherCanvas=null,weatherCtx=null,weatherParticles=[];const held={left:false,right:false,gas:false,reverse:false};const ROAD=22.5;
 const BOT_STARTS=[{d:11,side:-6.3},{d:11,side:0},{d:11,side:6.3},{d:20,side:-6.3},{d:20,side:0},{d:20,side:6.3},{d:29,side:0}];
 const BOT_COLORS=['#d34e43','#e6e9e8','#4388b9','#e0a34f','#71a9a0','#b5a7dc','#d978a0'];
@@ -2243,7 +2243,6 @@ const autosportGLTFLoader=new GLTFLoader();
 let autosportAssetQueue=Promise.resolve();
 const autosportVehicleAssetCache=new Map();
 const autosportVehicleAssets={
- 'starter-subaru':{url:'https://toolbenchdev.com/gamedev/cc0-game-assets/low-poly-vehicles-kit/files/glb/sedan.glb',source:'Toolbench Low-poly Vehicles Kit · CC0 1.0'},
  'city-sedan':{url:'https://toolbenchdev.com/gamedev/cc0-game-assets/low-poly-vehicles-kit/files/glb/hatchback.glb',source:'Toolbench Low-poly Vehicles Kit · CC0 1.0'},
  'sport-suv':{url:'https://toolbenchdev.com/gamedev/cc0-game-assets/low-poly-vehicles-kit/files/glb/suv.glb',source:'Toolbench Low-poly Vehicles Kit · CC0 1.0'},
  'japanese-sedan':{url:'https://toolbenchdev.com/gamedev/cc0-game-assets/low-poly-vehicles-kit/files/glb/taxi.glb',source:'Toolbench Low-poly Vehicles Kit · CC0 1.0'},
@@ -2313,6 +2312,12 @@ function autosportSpinVehicleWheels(root,distance){
  for(const wheel of wheels)wheel.rotation.x+=angle;
 }
 function autosportLoadVehicleVisual(root,oldBody,id,isPlayer,botColor){
+ // The starter is an original in-engine Three.js model. Do not fetch a remote GLB.
+ if(id==='starter-subaru'){
+  root.userData.externalVehicleAsset=false;
+  root.userData.vehicleModelSource='AUTOSPORT original procedural Three.js model';
+  return;
+ }
  const cfg=autosportVehicleAssets[id];if(!cfg)return;
  let stage='запрос файла';
  autosportGetVehicleAsset(id).then(gltf=>{
@@ -2641,9 +2646,14 @@ function car(color,isPlayer=false,requestedVehicleId='starter-subaru'){
  cabinGroup.scale.set(cabinScale[0]/bodyScale[0],cabinScale[1]/bodyScale[1],cabinScale[2]/bodyScale[2]);
  const cabinPosition=modelProfile.cabinPosition||[0,0,0];cabinGroup.position.set(cabinPosition[0]/bodyScale[0],cabinPosition[1]/bodyScale[1],cabinPosition[2]/bodyScale[2]);
  const wheelZs=[-(modelProfile.wheelBase||1.42),(modelProfile.wheelBase||1.42)];
- const pm=new THREE.MeshPhysicalMaterial({color,roughness:.27,metalness:.38,clearcoat:1,clearcoatRoughness:.12,reflectivity:.72,envMapIntensity:1.35});
+ const pm=new THREE.MeshPhysicalMaterial({color:color||prefs.paint||'#dba14e',roughness:.265,metalness:.30,clearcoat:.88,clearcoatRoughness:.16,reflectivity:.72,envMapIntensity:.92});
+ pm.name='AUTOSPORT_Body_Paint';
+ pm.userData.autosportPaintable=true;
+ pm.userData.autosportPaintMode='native-body-material';
  if(isPlayer)paintMat=pm;
  const black=mat('#101519',.55,.18),deep=mat('#080c0f',.72,.12),rubber=mat('#090b0d',.94,.02),rim=mat(isPlayer?(prefs.rim||'#9da6aa'):'#9da6aa',.24,.84),metal=mat('#aeb9bd',.24,.82),darkMetal=mat('#252e33',.38,.72);
+ rim.name='AUTOSPORT_Rim_Paint';
+ rim.userData.autosportRimPaintable=true;
  if(isPlayer)rimMat=rim;
  const glass=new THREE.MeshPhysicalMaterial({color:'#9ebbc8',metalness:.12,roughness:.075,transparent:true,opacity:.72,clearcoat:1,clearcoatRoughness:.04,side:THREE.DoubleSide,depthWrite:false,envMapIntensity:1.2});
  const lampGlass=new THREE.MeshPhysicalMaterial({color:'#dce9ee',metalness:.12,roughness:.09,transparent:true,opacity:.94,clearcoat:1,side:THREE.DoubleSide});
@@ -3058,14 +3068,20 @@ function car(color,isPlayer=false,requestedVehicleId='starter-subaru'){
 }
 function applyGarage(){
  const paint=prefs.paint||$('paint').value;
+ const rim=prefs.rim||$('rimPaint').value;
  const updateRoot=root=>{
   if(!root)return;
   root.traverse(object=>{
    if(!object.isMesh)return;
    const materials=Array.isArray(object.material)?object.material:[object.material];
    materials.forEach(material=>{
-    if(material&&material.userData&&material.userData.autosportPaintable&&material.color){
+    if(!material||!material.userData)return;
+    if(material.userData.autosportPaintable&&material.color){
      material.color.set(paint);
+     material.needsUpdate=true;
+    }
+    if(material.userData.autosportRimPaintable&&material.color){
+     material.color.set(rim);
      material.needsUpdate=true;
     }
    });
@@ -3073,10 +3089,10 @@ function applyGarage(){
  };
  updateRoot(player);
  updateRoot(garageCar);
- if(paintMat&&paintMat.userData?.autosportPaintable&&paintMat.color)paintMat.color.set(paint);
- if(garagePaintMat&&garagePaintMat.userData?.autosportPaintable&&garagePaintMat.color)garagePaintMat.color.set(paint);
- if(rimMat&&rimMat.color)rimMat.color.set('#080b0f');
- if(garageRimMat&&garageRimMat.color)garageRimMat.color.set('#080b0f');
+ if(paintMat&&paintMat.color)paintMat.color.set(paint);
+ if(garagePaintMat&&garagePaintMat.color)garagePaintMat.color.set(paint);
+ if(rimMat&&rimMat.color)rimMat.color.set(rim);
+ if(garageRimMat&&garageRimMat.color)garageRimMat.color.set(rim);
 }
 function updateGarageCamera(){
  if(!garageCamera)return;
