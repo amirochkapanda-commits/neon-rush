@@ -2268,48 +2268,47 @@ function autosportPaintMaterial(source,cfg,bounds,size,mesh){
  if(!source)return source;
  const sourceName=String(source.name||'').toLowerCase();
  const meshName=String(mesh&&mesh.name||'').toLowerCase();
- const detailName=/(glass|window|windshield|windscreen|tire|tyre|wheel|rim|rubber|lamp|light|headlight|taillight|chrome|grille|grill|mirror|interior|seat|trim|brake|disc|license|plate|exhaust|badge|logo|plastic|caliper)/i;
+ // These surfaces must keep their original material and colour.
+ const detailName=/(glass|window|windshield|windscreen|windscreen|tire|tyre|wheel|rim|hub|brake|rotor|disc|lamp|light|headlight|head.?lamp|taillight|tail.?light|stop.?light|turn.?signal|indicator|reflector|lens|chrome|grille|grill|mirror|interior|seat|dashboard|steering|trim|badge|logo|license|plate|exhaust|caliper|rubber|plastic|metal|carbon|carbonfiber)/i;
  const isTransparent=!!source.transparent||(source.opacity??1)<.96;
- const paintable=!isTransparent&&!detailName.test(sourceName+' '+meshName)&&source.isMeshStandardMaterial;
- const sourceColor=source.color&&source.color.isColor?source.color.clone():new THREE.Color('#ffffff');
- // Keep the clean, solid colour directly on the material. No shader uniforms,
- // no colour-texture blending, and no dependency on custom shader compilation.
- const matte=new THREE.MeshLambertMaterial({
-  color:paintable?new THREE.Color(prefs.paint||'#dba14e'):sourceColor,
-  map:paintable?null:(source.map||null),
-  alphaMap:source.alphaMap||null,
-  aoMap:source.aoMap||null,
-  aoMapIntensity:source.aoMapIntensity??1,
-  lightMap:source.lightMap||null,
-  lightMapIntensity:source.lightMapIntensity??1,
-  emissive:source.emissive&&source.emissive.isColor?source.emissive.clone():new THREE.Color('#000000'),
-  emissiveMap:source.emissiveMap||null,
-  emissiveIntensity:source.emissiveIntensity??1,
-  normalMap:source.normalMap||null,
-  normalMapType:source.normalMapType,
-  normalScale:source.normalScale&&source.normalScale.isVector2?source.normalScale.clone():new THREE.Vector2(1,1),
-  bumpMap:source.bumpMap||null,
-  bumpScale:source.bumpScale??1,
-  displacementMap:source.displacementMap||null,
-  displacementScale:source.displacementScale??1,
-  displacementBias:source.displacementBias??0,
-  transparent:!!source.transparent,
-  opacity:source.opacity??1,
-  alphaTest:source.alphaTest??0,
-  side:source.side??THREE.FrontSide,
-  vertexColors:paintable?false:!!source.vertexColors,
-  flatShading:!!source.flatShading,
-  wireframe:!!source.wireframe,
-  fog:source.fog!==false,
-  depthTest:source.depthTest!==false,
-  depthWrite:source.depthWrite!==false,
-  colorWrite:source.colorWrite!==false,
-  toneMapped:source.toneMapped!==false
- });
- matte.name=source.name||'AUTOSPORT matte material';
- matte.userData=Object.assign({},source.userData||{});
- if(paintable)matte.userData.autosportPaintable=true;
- return matte;
+ const hasTransmission=(Number(source.transmission)||0)>.015;
+ const emissive=source.emissive&&source.emissive.isColor
+  ?source.emissive.r+source.emissive.g+source.emissive.b:0;
+ const isEmissive=emissive>.045||!!(source.emissiveMap&&(source.emissiveIntensity??1)>.05);
+ const isPolishedTrim=(Number(source.metalness)||0)>.86&&(Number(source.roughness??1))<.28;
+ const paintable=source.isMeshStandardMaterial&&!isTransparent&&!hasTransmission&&!isEmissive&&!isPolishedTrim&&!detailName.test(sourceName+' '+meshName);
+ const target=source.clone();
+ target.userData=Object.assign({},source.userData||{});
+ if(!paintable)return target;
+ const uniforms={
+  paintColor:{value:new THREE.Color(prefs.paint||'#dba14e')},
+  paintRef:{value:new THREE.Color(cfg.ref||'#ffffff')}
+ };
+ target.userData.autosportPaintUniforms=uniforms;
+ target.userData.autosportPaintable=true;
+ // Recolour only pixels matching this model's original body-paint colour.
+ // The original map stays intact, so lamps, glazing, trim and texture detail survive.
+ target.onBeforeCompile=shader=>{
+  shader.uniforms.uAutosportPaintColor=uniforms.paintColor;
+  shader.uniforms.uAutosportPaintRef=uniforms.paintRef;
+  shader.fragmentShader=shader.fragmentShader.replace(
+   '#include <common>',
+   '#include <common>\nuniform vec3 uAutosportPaintColor;\nuniform vec3 uAutosportPaintRef;'
+  );
+  shader.fragmentShader=shader.fragmentShader.replace(
+   '#include <map_fragment>',
+   '#include <map_fragment>\n'+
+   'vec3 autosportOriginalPixel = diffuseColor.rgb;\n'+
+   'float autosportBodyDistance = distance(autosportOriginalPixel, uAutosportPaintRef);\n'+
+   'float autosportBodyMask = 1.0 - smoothstep(0.075, 0.235, autosportBodyDistance);\n'+
+   'float autosportBodyLight = dot(autosportOriginalPixel, vec3(0.2126, 0.7152, 0.0722));\n'+
+   'vec3 autosportNewPaint = uAutosportPaintColor * mix(0.68, 1.08, clamp(autosportBodyLight, 0.0, 1.0));\n'+
+   'diffuseColor.rgb = mix(autosportOriginalPixel, autosportNewPaint, autosportBodyMask);'
+  );
+ };
+ target.customProgramCacheKey=()=>'autosport-body-paint-v4-'+String(cfg.ref||'ffffff');
+ target.needsUpdate=true;
+ return target;
 }
 function autosportCreateWheelSet(model,bounds,size,center,isPlayer){
  const radius=Math.min(size.y*.245,size.x*.195),tireWidth=Math.max(size.x*.105,.065);
@@ -3066,24 +3065,28 @@ function car(color,isPlayer=false,requestedVehicleId='starter-subaru'){
 }
 function applyGarage(){
  const paint=prefs.paint||$('paint').value,rim=prefs.rim||$('rimPaint').value;
+ const updateMaterialPaint=material=>{
+  if(!material)return;
+  const uniforms=material.userData&&material.userData.autosportPaintUniforms;
+  if(uniforms&&uniforms.paintColor&&uniforms.paintColor.value&&uniforms.paintColor.value.isColor){
+   uniforms.paintColor.value.set(paint);
+  }else if(material.userData&&material.userData.autosportPaintable&&material.color){
+   material.color.set(paint);
+  }
+ };
  const updateRoot=root=>{
   if(!root)return;
   root.traverse(object=>{
    if(!object.isMesh)return;
    const materials=Array.isArray(object.material)?object.material:[object.material];
-   materials.forEach(material=>{
-    if(material&&material.userData&&material.userData.autosportPaintable&&material.color){
-     material.color.set(paint);
-     material.needsUpdate=true;
-    }
-   });
+   materials.forEach(updateMaterialPaint);
   });
  };
  updateRoot(player);
  updateRoot(garageCar);
- if(paintMat&&paintMat.userData?.autosportPaintable&&paintMat.color)paintMat.color.set(paint);
+ updateMaterialPaint(paintMat);
+ updateMaterialPaint(garagePaintMat);
  if(rimMat&&rimMat.color)rimMat.color.set(rim);
- if(garagePaintMat&&garagePaintMat.color)garagePaintMat.color.set(paint);
  if(garageRimMat&&garageRimMat.color)garageRimMat.color.set(rim);
 }
 function updateGarageCamera(){
