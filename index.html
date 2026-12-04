@@ -2243,6 +2243,7 @@ const autosportGLTFLoader=new GLTFLoader();
 let autosportAssetQueue=Promise.resolve();
 const autosportVehicleAssetCache=new Map();
 const autosportVehicleAssets={
+ 'starter-subaru':{source:'Spectral GT RS · CC0 1.0 · bundled locally',local:true},
  'city-sedan':{url:'https://toolbenchdev.com/gamedev/cc0-game-assets/low-poly-vehicles-kit/files/glb/hatchback.glb',source:'Toolbench Low-poly Vehicles Kit · CC0 1.0'},
  'sport-suv':{url:'https://toolbenchdev.com/gamedev/cc0-game-assets/low-poly-vehicles-kit/files/glb/suv.glb',source:'Toolbench Low-poly Vehicles Kit · CC0 1.0'},
  'japanese-sedan':{url:'https://toolbenchdev.com/gamedev/cc0-game-assets/low-poly-vehicles-kit/files/glb/taxi.glb',source:'Toolbench Low-poly Vehicles Kit · CC0 1.0'},
@@ -2252,13 +2253,36 @@ const autosportVehicleAssets={
  'business-sedan':{url:'https://toolbenchdev.com/gamedev/cc0-game-assets/low-poly-vehicles-kit/files/glb/police_car.glb',source:'Toolbench Low-poly Vehicles Kit · CC0 1.0'},
  'supercar':{url:'https://toolbenchdev.com/gamedev/cc0-game-assets/low-poly-vehicles-kit/files/glb/race_car.glb',source:'Toolbench Low-poly Vehicles Kit · CC0 1.0'}
 };
+function autosportLoadBundledSpectralGLB(){
+ const paths=Array.from({length:8},(_,i)=>
+  './assets/vehicles/spectral-gt-rs/part-'+String(i+1).padStart(2,'0')+'.b64'
+ );
+ return Promise.all(paths.map(async path=>{
+  const response=await fetch(path,{cache:'force-cache'});
+  if(!response.ok)throw new Error('Файл модели недоступен: '+path+' · HTTP '+response.status);
+  return response.text();
+ })).then(parts=>{
+  const base64=parts.join('').replace(/\\s+/g,'');
+  if(!base64||base64.length%4!==0)throw new Error('Повреждены части локальной 3D-модели');
+  const binary=atob(base64);
+  const buffer=new ArrayBuffer(binary.length);
+  const bytes=new Uint8Array(buffer);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  const view=new DataView(buffer);
+  if(view.getUint32(0,true)!==0x46546c67||view.getUint32(4,true)!==2||view.getUint32(8,true)!==buffer.byteLength){
+   throw new Error('Локальный GLB не прошёл проверку заголовка');
+  }
+  return new Promise((resolve,reject)=>autosportGLTFLoader.parse(buffer,'',resolve,reject));
+ });
+}
 function autosportGetVehicleAsset(id){
  const cfg=autosportVehicleAssets[id];
  if(!cfg)return Promise.reject(new Error('Для машины '+id+' нет GLB-модели'));
  if(!autosportVehicleAssetCache.has(id)){
-  const request=autosportAssetQueue.then(()=>new Promise((resolve,reject)=>{
-   autosportGLTFLoader.load(cfg.url,resolve,undefined,reject);
-  }));
+  const request=autosportAssetQueue.then(()=>{
+   if(id==='starter-subaru')return autosportLoadBundledSpectralGLB();
+   return new Promise((resolve,reject)=>autosportGLTFLoader.load(cfg.url,resolve,undefined,reject));
+  });
   autosportVehicleAssetCache.set(id,request);
   autosportAssetQueue=request.catch(()=>undefined);
   request.catch(()=>autosportVehicleAssetCache.delete(id));
@@ -2304,12 +2328,48 @@ function autosportBodyPaintMaterial(source,paintColor,editable){
  target.needsUpdate=true;
  return target;
 }
+function autosportSpectralBodyMaterial(source){
+ const target=source.clone();
+ target.userData=Object.assign({},source.userData||{});
+ target.map=null;
+ target.vertexColors=false;
+ if(target.color&&target.color.isColor)target.color.set(prefs.paint||'#dba14e');
+ if('roughness' in target)target.roughness=.27;
+ if('metalness' in target)target.metalness=.42;
+ if('clearcoat' in target){target.clearcoat=.76;target.clearcoatRoughness=.16}
+ if('envMapIntensity' in target)target.envMapIntensity=.72;
+ if('roughnessMap' in target)target.roughnessMap=null;
+ if('metalnessMap' in target)target.metalnessMap=null;
+ target.userData.autosportPaintable=true;
+ target.needsUpdate=true;
+ return target;
+}
+function autosportSpectralRimMaterial(source){
+ const target=source.clone();
+ target.userData=Object.assign({},source.userData||{});
+ target.map=null;
+ target.vertexColors=false;
+ if(target.color&&target.color.isColor)target.color.set(prefs.rim||'#9da6aa');
+ if('roughness' in target)target.roughness=.26;
+ if('metalness' in target)target.metalness=.78;
+ if('clearcoat' in target){target.clearcoat=.28;target.clearcoatRoughness=.22}
+ if('envMapIntensity' in target)target.envMapIntensity=.55;
+ if('roughnessMap' in target)target.roughnessMap=null;
+ if('metalnessMap' in target)target.metalnessMap=null;
+ target.userData.autosportRimPaintable=true;
+ target.needsUpdate=true;
+ return target;
+}
 function autosportSpinVehicleWheels(root,distance){
  const wheels=root&&root.userData&&root.userData.externalWheels;
  const radius=root&&root.userData&&root.userData.externalWheelRadius;
  if(!wheels||!radius||!Number.isFinite(distance))return;
  const angle=distance/radius;
- for(const wheel of wheels)wheel.rotation.x+=angle;
+ const axis=root.userData.externalWheelAxis||'x';
+ for(const wheel of wheels){
+  if(axis==='y')wheel.rotation.y+=angle;
+  else wheel.rotation.x+=angle;
+ }
 }
 function autosportBuildBaseSedan(root,oldBody){
  const visual=new THREE.Group();
@@ -2561,18 +2621,18 @@ function autosportBuildBaseSedan(root,oldBody){
  return visual;
 }
 function autosportLoadVehicleVisual(root,oldBody,id,isPlayer,botColor){
- // The starter is built locally from original Three.js geometry; no external file request.
- if(id==='starter-subaru'){
-  autosportBuildBaseSedan(root,oldBody);
-  return;
- }
+ // Keep external GLBs player-only for iPhone memory stability. Opponents retain the
+ // native lightweight driving meshes and never block race creation.
+ if(!isPlayer)return;
  const cfg=autosportVehicleAssets[id];if(!cfg)return;
- let stage='запрос файла';
+ const isSpectral=id==='starter-subaru';
+ let stage=isSpectral?'загрузка локального GLB':'запрос файла';
  autosportGetVehicleAsset(id).then(gltf=>{
   stage='проверка сцены';
-  if(!gltf||root.parent!==scene||(isPlayer&&root!==player))return;
+  if(!gltf||root!==player||root.parent!==scene)return;
   stage='подготовка геометрии';
   const model=gltf.scene.clone(true);
+  if(isSpectral)model.rotation.y=-Math.PI/2;
   model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model);
   const size=bounds.getSize(new THREE.Vector3());
@@ -2581,36 +2641,80 @@ function autosportLoadVehicleVisual(root,oldBody,id,isPlayer,botColor){
   const scale=4.55/size.z;
   model.scale.setScalar(scale);
   model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
-  stage='назначение материалов Body/Paint';
+  model.updateMatrixWorld(true);
+  stage=isSpectral?'разделение кузова, дисков и деталей':'назначение материалов';
   const materialVariants=new Map();
-  let mainPaint=null,foundPaintSlot=false;
-  const externalWheels=[];
+  let mainPaint=null,mainRim=null,foundPaintSlot=false;
+  const wheelParts=new Map();
   model.traverse(object=>{
    const objectName=String(object.name||'').trim();
-   if(/^wheel[_ .-]/i.test(objectName))externalWheels.push(object);
    if(!object.isMesh)return;
    object.castShadow=true;
-   object.receiveShadow=false;
+   object.receiveShadow=true;
    const meshName=objectName.toLowerCase();
-   const isBody=/^body(?:$|[_ .-])/i.test(meshName);
-   const clone=source=>{
-    let variants=materialVariants.get(source);
-    if(!variants){variants=new Map();materialVariants.set(source,variants)}
-    const materialName=String(source&&source.name||'').trim().toLowerCase();
-    const isPaint=isBody&&/^paint(?:$|[_ .-])/i.test(materialName);
-    const role=isPaint?(isPlayer?'player-paint':'bot-paint'):'black';
-    if(!variants.has(role)){
-     const copied=isPaint
-      ?autosportBodyPaintMaterial(source,isPlayer?(prefs.paint||'#dba14e'):(botColor||'#718b9c'),isPlayer)
-      :autosportBlackPartMaterial(source);
-     variants.set(role,copied);
-     if(isPaint){foundPaintSlot=true;if(isPlayer)mainPaint=copied}
+   if(isSpectral){
+    const materialList=Array.isArray(object.material)?object.material:[object.material];
+    object.material=materialList.map(source=>{
+     let variants=materialVariants.get(source);
+     if(!variants){variants=new Map();materialVariants.set(source,variants)}
+     const materialName=String(source&&source.name||'').trim();
+     const isRim=/^(Front|Rear)_(Left|Right)_(?:Rim_Base|Spoke_\d+|Hub|Hub_Cap)$/i.test(objectName);
+     const isBody=/^Spectral Blue(?:\\s|—|-)/i.test(materialName);
+     const role=isRim?'rim':isBody?'body':'black';
+     if(!variants.has(role)){
+      let copied;
+      if(role==='rim')copied=autosportSpectralRimMaterial(source);
+      else if(role==='body')copied=autosportSpectralBodyMaterial(source);
+      else copied=autosportBlackPartMaterial(source);
+      variants.set(role,copied);
+      if(role==='body'){foundPaintSlot=true;if(!mainPaint)mainPaint=copied}
+      if(role==='rim'&&!mainRim)mainRim=copied;
+     }
+     return variants.get(role);
+    });
+    const wheelMatch=objectName.match(/^(Front|Rear)_(Left|Right)_(.+)$/i);
+    if(wheelMatch&&/^(?:Tire(?:_|$)|Sidewall_Bead|Brake_Disc|Brake_Hat|Rim_Base|Spoke_\d+|Hub|Hub_Cap|Tire_Block_\d+)$/i.test(wheelMatch[3])){
+     const key=wheelMatch[1]+'_'+wheelMatch[2];
+     if(!wheelParts.has(key))wheelParts.set(key,[]);
+     wheelParts.get(key).push(object);
     }
-    return variants.get(role);
-   };
-   object.material=Array.isArray(object.material)?object.material.map(clone):clone(object.material);
+   }else{
+    const clone=source=>{
+     let variants=materialVariants.get(source);
+     if(!variants){variants=new Map();materialVariants.set(source,variants)}
+     const materialName=String(source&&source.name||'').trim().toLowerCase();
+     const isBody=/^body(?:$|[_ .-])/i.test(meshName)&&/^paint(?:$|[_ .-])/i.test(materialName);
+     const role=isBody?'body':'black';
+     if(!variants.has(role)){
+      const copied=isBody?autosportBodyPaintMaterial(source,cfg,isPlayer?(prefs.paint||'#dba14e'):(botColor||'#718b9c'),isPlayer):autosportBlackPartMaterial(source);
+      variants.set(role,copied);
+      if(isBody){foundPaintSlot=true;if(!mainPaint)mainPaint=copied}
+     }
+     return variants.get(role);
+    };
+    object.material=Array.isArray(object.material)?object.material.map(clone):clone(object.material);
+   }
   });
-  if(!foundPaintSlot)throw new Error('В GLB не найдена пара Body → Paint; модель не подключена, чтобы не перекрасить детали');
+  if(isSpectral&&!foundPaintSlot)throw new Error('В GLB не найден материал Spectral Blue — Clearcoat');
+  if(!isSpectral&&!foundPaintSlot)throw new Error('В GLB не найдена пара Body/Paint; модель не подключена');
+  const externalWheels=[];
+  if(isSpectral){
+   // The original GLB stores each wheel as separate meshes. Group the tire, rim,
+   // spokes, hub and brake disc around their measured centre so the whole wheel spins.
+   for(const [key,parts] of wheelParts){
+    if(parts.length<4)continue;
+    const wheelBounds=new THREE.Box3();
+    parts.forEach(part=>wheelBounds.expandByObject(part));
+    const worldCenter=wheelBounds.getCenter(new THREE.Vector3());
+    const localCenter=model.worldToLocal(worldCenter.clone());
+    const pivot=new THREE.Group();pivot.name='AUTOSPORT_WheelPivot_'+key;
+    pivot.position.copy(localCenter);model.add(pivot);model.updateMatrixWorld(true);
+    parts.forEach(part=>pivot.attach(part));
+    externalWheels.push(pivot);
+   }
+  }else{
+   model.traverse(object=>{if(/^wheel[_ .-]/i.test(String(object.name||'')))externalWheels.push(object)});
+  }
   stage='подключение модели';
   const visual=new THREE.Group();
   visual.name='autosport-external-visual';
@@ -2620,18 +2724,18 @@ function autosportLoadVehicleVisual(root,oldBody,id,isPlayer,botColor){
   root.userData.externalVehicleAsset=true;
   root.userData.assetSource=cfg.source;
   root.userData.externalWheels=externalWheels;
-  root.userData.externalWheelRadius=Math.max(.18,Math.min(size.y*.22,.34))*scale;
-  if(isPlayer){
-   paintMat=mainPaint;
-   applyGarage();
-   if(mode!=='race')refreshGarageCarPreview();
-  }
+  root.userData.externalWheelRadius=isSpectral?Math.max(.24,.405*scale):Math.max(.18,Math.min(size.y*.22,.34))*scale;
+  root.userData.externalWheelAxis=isSpectral?'y':'x';
+  if(isSpectral&&mainRim)rimMat=mainRim;
+  if(mainPaint)paintMat=mainPaint;
+  applyGarage();
+  if(mode!=='race')refreshGarageCarPreview();
   const status=$('status');
-  if(status&&isPlayer&&root===player)status.textContent='Модель загружена · '+id;
+  if(status&&root===player)status.textContent='Готовая 3D-модель загружена · '+id;
  }).catch(error=>{
   const detail=String(error?.message||error||'неизвестная ошибка').slice(0,180);
   console.error('[AUTOSPORT] GLB '+id+' · '+stage,error);
-  if(isPlayer&&root===player){
+  if(root===player){
    const status=$('status');
    if(status)status.textContent='3D '+id+' · '+stage+' · '+detail;
    const title=$('garageViewTitle');
