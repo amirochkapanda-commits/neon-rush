@@ -3,6 +3,7 @@ const express=require('express'),cors=require('cors'),helmet=require('helmet'),r
 const bcrypt=require('bcryptjs'),{Pool}=require('pg'),crypto=require('node:crypto'),fs=require('node:fs'),path=require('node:path');
 const app=express(),PORT=Number(process.env.PORT||10000),ORIGIN=(process.env.ONE_ORIGIN||'').replace(/\/$/,'');
 const pool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,ssl:process.env.PGSSLMODE==='disable'?false:{rejectUnauthorized:false},max:5,connectionTimeoutMillis:5000}):null;
+app.set('trust proxy',1);
 const COOKIE='one_session',RESEND=process.env.RESEND_API_KEY||'',FROM=process.env.EMAIL_FROM||'';
 app.disable('x-powered-by');app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'}}));
 app.use(cors({origin:(o,cb)=>!o||o===ORIGIN?cb(null,true):cb(new Error('Origin not allowed')),credentials:true,methods:['GET','POST','PUT','DELETE','OPTIONS'],allowedHeaders:['Content-Type']}));
@@ -52,7 +53,7 @@ app.post('/api/auth/register',authLimit,origin,async(req,res,next)=>{
  try{const id=crypto.randomUUID(),ph=await bcrypt.hash(pw,12);await pool.query('INSERT INTO one_users(id,email,password_hash) VALUES($1,$2,$3)',[id,email,ph]);
  try{await emailToken(id,'verify',email)}catch(e){await pool.query('DELETE FROM one_users WHERE id=$1',[id]);throw e}
  res.status(202).json({ok:true,message:'Verification instructions sent if registration can be completed.'})
- }catch(e){if(e.code==='23505')return fail(res,409,'email_unavailable');next(e)}
+ }catch(e){if(e.code==='23505')return res.status(202).json({ok:true,message:'If registration can be completed, a verification email has been sent.'});next(e)}
 });
 app.post('/api/auth/verify-email',authLimit,origin,async(req,res,next)=>{
  if(!ready(res))return;const t=req.body&&req.body.token;if(typeof t!=='string'||t.length<20)return fail(res,400,'invalid_or_expired_token');
