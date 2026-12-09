@@ -23,6 +23,7 @@ self.addEventListener('fetch',event=>{
       if(response&&response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy)).catch(()=>{});}
       return response;
     }).catch(()=>cached);
+    event.waitUntil(fresh.then(()=>undefined));
     return cached||fresh;
   }));
 });
