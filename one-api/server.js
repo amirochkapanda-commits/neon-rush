@@ -41,10 +41,15 @@ async function auth(req,res,next){
 function validData(d){
  if(!d||typeof d!=='object'||Array.isArray(d)||!d.days||typeof d.days!=='object'||Array.isArray(d.days))return false;
  const entries=Object.entries(d.days);if(entries.length>2000)return false;
- for(const [date,day] of entries){if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!day||typeof day!=='object'||Array.isArray(day))return false;
- if(typeof day.main!=='string'||day.main.length>140||typeof day.reflection!=='string'||day.reflection.length>700)return false;
- for(const k of ['tasks','steps'])if(!Array.isArray(day[k])||day[k].length>100||day[k].some(x=>!x||typeof x.text!=='string'||x.text.length>100))return false;
- }return true
+ for(const [date,day] of entries){
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!day||typeof day!=='object'||Array.isArray(day))return false;
+  if(typeof day.main!=='string'||day.main.length>140||typeof day.reflection!=='string'||day.reflection.length>700)return false;
+  if(typeof day.mainDone!=='boolean'||!Array.isArray(day.tasks)||!Array.isArray(day.steps)||day.tasks.length>100||day.steps.length>100)return false;
+  for(const list of [day.tasks,day.steps])for(const item of list){if(!item||typeof item!=='object'||Array.isArray(item)||typeof item.text!=='string'||item.text.length>100||typeof item.done!=='boolean')return false}
+  if(day.focus!==undefined&&(!Number.isFinite(day.focus)||day.focus<0||day.focus>100000))return false;
+  if(day.focusSessions!==undefined){if(!Array.isArray(day.focusSessions)||day.focusSessions.length>100)return false;for(const session of day.focusSessions){if(!session||!Number.isFinite(session.at)||!Number.isFinite(session.minutes)||session.minutes<1||session.minutes>120)return false}}
+ }
+ return true
 }
 app.get('/api/health',async(req,res)=>{let db=false;if(pool)try{await pool.query('SELECT 1');db=true}catch(_){}res.json({ok:true,database:db,email:!!(RESEND&&FROM),configured:db&&!!ORIGIN})});
 app.post('/api/auth/register',authLimit,origin,async(req,res,next)=>{
