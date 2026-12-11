@@ -24,3 +24,31 @@ These checks require physical devices and must be completed before claiming devi
 - [ ] Fix critical/data-loss issues before ONE 1.0.
 
 No real-device or external-user tests are claimed as completed by this checklist alone.
+
+
+## Tester result sheet
+
+Use this sheet separately for each tester. Do not collect passwords, private task names, or other sensitive information.
+
+| Field | Result |
+|---|---|
+| Tester code (T01–T10) | |
+| Device / OS | |
+| Browser / version | |
+| Screen width | |
+| Completed the six acceptance tasks? | |
+| Time to finish (minutes) | |
+| Where did they hesitate? | |
+| Bugs / unexpected behavior | |
+| Severity (critical / major / minor) | |
+| Would they use ONE again? Why? | |
+
+### Release gate
+
+- [ ] At least 5 people have completed the flow; aim for 10.
+- [ ] Every critical issue is fixed and retested.
+- [ ] No data-loss issue remains open.
+- [ ] Testers confirmed that the core flow is understandable without coaching.
+- [ ] Results are dated and summarized before calling item 40 complete.
+
+**Status:** checklist and recording template prepared; no external participants have been tested yet.
