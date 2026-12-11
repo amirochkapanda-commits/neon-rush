@@ -1,5 +1,5 @@
-const CACHE='one-shell-v4';
-const CORE=['/','/index.html','/manifest.webmanifest','/icon.svg'];
+const CACHE='one-shell-v5';
+const CORE=['/','/index.html','/manifest.webmanifest','/icon.svg','/support.html','/privacy.html'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
 });
