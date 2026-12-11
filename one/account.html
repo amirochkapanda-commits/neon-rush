@@ -63,6 +63,7 @@ Object.entries(L).forEach(([code,copy])=>Object.assign(copy,cloudCopy[code]||clo
 const redirectUrl=location.origin+'/account.html';
 function localData(){try{return JSON.parse(localStorage.getItem('one-v1')||'null')}catch(_){return null}}
 function validLocalData(d){return !!d&&typeof d==='object'&&!Array.isArray(d)&&d.days&&typeof d.days==='object'&&!Array.isArray(d.days)}
+function accountHasContent(d){return validLocalData(d)&&Object.values(d.days).some(day=>day&&typeof day==='object'&&(String(day.main||'').trim()||day.mainDone||(day.tasks||[]).length||(day.steps||[]).length||String(day.reflection||'').trim()||Number(day.focus)>0||(day.focusSessions||[]).length))}
 let cloudBootstrapUserId=null,cloudBootstrapRunning=false;
 function accountFingerprint(value){if(Array.isArray(value))return value.map(accountFingerprint);if(value&&typeof value==='object'){const out={};Object.keys(value).sort().forEach(k=>out[k]=accountFingerprint(value[k]));return out}return value}
 async function bootstrapCloud(user){
@@ -71,7 +72,7 @@ async function bootstrapCloud(user){
  try{
   const {data:row,error}=await client.from('one_user_data').select('data,updated_at').eq('user_id',user.id).maybeSingle();
   if(error)throw error;
-  const local=localData(),localValid=validLocalData(local),localEmpty=!localValid||Object.keys(local.days).length===0;
+  const local=localData(),localValid=validLocalData(local),localEmpty=!accountHasContent(local);
   if(row){
    if(localEmpty){
     const old=localStorage.getItem('one-v1');if(old)localStorage.setItem('one-safety-v1',old);
