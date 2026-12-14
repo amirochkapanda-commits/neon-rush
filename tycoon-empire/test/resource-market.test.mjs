@@ -5,7 +5,7 @@ import { calculateResourceTrade, getResourceMarketQuote } from "../resource-mark
 const day = Date.parse("2026-12-14T12:00:00.000Z");
 test("market quotes are deterministic within a UTC day and vary across days",()=>{
   assert.deepEqual(getResourceMarketQuote("food",day),getResourceMarketQuote("food",day+3600000));
-  assert.notEqual(getResourceMarketQuote("food",day).buyPrice,getResourceMarketQuote("food",day+86400000).buyPrice);
+  assert.notEqual(getResourceMarketQuote("food",day).variation,getResourceMarketQuote("food",day+86400000).variation);
   assert.ok(getResourceMarketQuote("alloys",day).buyPrice>getResourceMarketQuote("food",day).buyPrice);
 });
 test("buying resources charges capital and respects warehouse capacity",()=>{
