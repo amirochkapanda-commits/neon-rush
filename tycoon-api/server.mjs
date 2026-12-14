@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import { createInitialState, accrueOffline, applyGameAction, GameError } from "./game.mjs";
 import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
+import { FixedWindowRateLimiter } from "./rate-limit.mjs";
 
 const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
@@ -21,6 +22,23 @@ const pool = DATABASE_URL ? new Pool({
 }) : null;
 
 let databaseReady = false;
+
+// Per-instance abuse protection. Move to a shared store before horizontal scaling.
+const sessionRateLimiter = new FixedWindowRateLimiter({ limit: 30, windowMs: 60_000 });
+const actionRateLimiter = new FixedWindowRateLimiter({ limit: 360, windowMs: 60_000 });
+
+function enforceRateLimit(limiter, playerId) {
+  const result = limiter.consume(playerId);
+  if (!result.allowed) {
+    const error = new GameError(
+      "RATE_LIMITED",
+      "Слишком много запросов. Попробуй немного позже.",
+      429
+    );
+    error.retryAfterSeconds = result.retryAfterSeconds;
+    throw error;
+  }
+}
 
 function json(res, status, payload) {
   const body = JSON.stringify(payload);
@@ -128,6 +146,7 @@ async function route(req, res) {
 
   if (req.method === "POST" && url.pathname === "/api/v1/session") {
     const identity = authenticatedUser(req);
+    enforceRateLimit(sessionRateLimiter, identity.id);
     const output = await withPlayer(identity, rawState => {
       const accrued = accrueOffline(rawState, Date.now());
       return { state: accrued.state, result: { offlineEarned: accrued.earned } };
@@ -142,6 +161,7 @@ async function route(req, res) {
 
   if (req.method === "POST" && url.pathname === "/api/v1/action") {
     const identity = authenticatedUser(req);
+    enforceRateLimit(actionRateLimiter, identity.id);
     const body = await readJson(req);
     const output = await withPlayer(identity, rawState => applyGameAction(rawState, body, Date.now()));
     return json(res, 200, { state: output.state, result: output.result, serverTime: new Date().toISOString() });
@@ -153,6 +173,7 @@ async function route(req, res) {
 const server = http.createServer((req, res) => {
   route(req, res).catch(error => {
     if (error instanceof GameError || error instanceof TelegramAuthError) {
+      if (error.retryAfterSeconds) res.setHeader("Retry-After", String(error.retryAfterSeconds));
       return json(res, error.status || 400, { error: error.code, message: error.message });
     }
     const status = Number(error?.statusCode) || 500;
