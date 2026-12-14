@@ -105,6 +105,47 @@ export function sanitizeGameState(raw, timestamp = Date.now()) {
   return state;
 }
 
+
+export const GAME_STATE_SCHEMA_VERSION = 1;
+
+export function decodePersistedGameState(raw, timestamp = Date.now()) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new GameError("INVALID_SAVE_FORMAT", "Сохранение игрока имеет неверный формат.", 500);
+  }
+
+  // Pre-versioned database rows stored the game state directly. Keep them readable
+  // and mark them for a one-time, transactional migration on the next player write.
+  if (!Object.hasOwn(raw, "schemaVersion")) {
+    return { state: sanitizeGameState(raw, timestamp), needsMigration: true };
+  }
+
+  if (!Number.isSafeInteger(raw.schemaVersion) || raw.schemaVersion < 0 ||
+      !raw.state || typeof raw.state !== "object" || Array.isArray(raw.state)) {
+    throw new GameError("INVALID_SAVE_FORMAT", "Версия или содержимое сохранения повреждены.", 500);
+  }
+  if (raw.schemaVersion > GAME_STATE_SCHEMA_VERSION) {
+    throw new GameError(
+      "SAVE_VERSION_UNSUPPORTED",
+      "Сохранение создано более новой версией игры. Обнови сервер перед продолжением.",
+      409
+    );
+  }
+
+  // Version 0 is the transitional envelope used by early migration tooling.
+  // Both v0 and v1 share the same validated state shape in this release.
+  return {
+    state: sanitizeGameState(raw.state, timestamp),
+    needsMigration: raw.schemaVersion !== GAME_STATE_SCHEMA_VERSION
+  };
+}
+
+export function encodePersistedGameState(state) {
+  return {
+    schemaVersion: GAME_STATE_SCHEMA_VERSION,
+    state: sanitizeGameState(state, Number.isFinite(state?.lastAt) ? state.lastAt : Date.now())
+  };
+}
+
 export function levelFromLifetime(lifetime) {
   return calculatePlayerLevel(lifetime);
 }
