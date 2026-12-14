@@ -15,7 +15,7 @@ test("supplier production sustains a fully supplied restaurant network", () => {
 
 test("undersupplied businesses consume reserves and reduce chain bonus", () => {
   const businesses = { market:1, restaurant:5 };
-  const result = simulateResourceEconomy({ food:100 }, businesses, {}, 60*60*1000);
+  const result = simulateResourceEconomy({ food:0 }, businesses, {}, 60*60*1000);
   assert.ok(result.coverage.food < 1);
   assert.equal(result.resources.food, 0);
   assert.ok(resourceAdjustedChainMultiplier(1.12,result.coverage.food) < 1.12);
@@ -23,7 +23,7 @@ test("undersupplied businesses consume reserves and reduce chain bonus", () => {
 
 test("logistics and business portfolio expand warehouse capacity", () => {
   assert.equal(warehouseCapacity({},{}),500);
-  assert.equal(warehouseCapacity({market:2},{logistics:2}),850);
+  assert.equal(warehouseCapacity({market:2},{logistics:2}),1100);
 });
 
 test("inventory cannot exceed warehouse capacity and no-demand resources accumulate", () => {

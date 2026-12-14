@@ -337,13 +337,13 @@
       }
       function renderResourceInventory(){
         const node=$("resourceList");if(!node)return;
-        const capacity=warehouseCapacity(state.businesses,state.research);
+        const capacity=warehouseCapacity(state.businesses,state.research)*RESOURCE_NETWORKS.length;
         const coverage=currentResourceCoverage();
         $("warehouseCapacity").textContent=fmt(Object.values(state.resources).reduce((sum,value)=>sum+value,0))+" / "+fmt(capacity)+" ед.";
         node.innerHTML=RESOURCE_NETWORKS.map(item=>{
           const stock=state.resources[item.id]||0,source=owned(item.sourceId),target=owned(item.targetId);
           const hourlyIn=source*item.outputPerSupplierHour,hourlyOut=target*item.demandPerTargetHour;
-          const pct=capacity?Math.min(100,stock/capacity*100):0;
+          const pct=capacity?Math.min(100,stock/(capacity/RESOURCE_NETWORKS.length)*100):0;
           return '<article class="synergy-card '+(coverage[item.id]>=0.999?'':'inactive')+'"><div class="synergy-icon">'+item.icon+'</div><div><div class="synergy-name">'+item.name+'</div><div class="synergy-desc">Запас: '+stock.toFixed(1)+' ед. · '+Math.round(pct)+'% склада</div><div class="synergy-progress">Производство '+hourlyIn.toFixed(1)+'/ч · потребление '+hourlyOut.toFixed(1)+'/ч</div></div><div class="synergy-bonus">'+Math.round(coverage[item.id]*100)+'% · обеспечение</div></article>';
         }).join("");
       }
