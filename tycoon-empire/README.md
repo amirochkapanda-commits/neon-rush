@@ -12,7 +12,7 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
   - Logistics: +2 hours of offline income per research level, up to 14 hours.
 - Offline earnings with a configurable cap.
 - Daily reward streak: rewards rise from 75 to 200 in-game coins. The browser and API use the same UTC day boundary and streak calculation.
-- Offline income is counted consistently toward the daily earned-coins quest.
+- Only offline income earned since the current UTC midnight counts toward today’s earned-coins quest, while the full eligible offline amount is still credited to the balance.
 - Three daily quests and eleven claimable achievements with one-time coin rewards, including first milestones and a seven-day daily reward streak. Client and server share the level curve and achievement criteria.
 - Local browser save with state validation, safe numeric bounds and legacy-save migration.
 - Automatic two-slot save rotation: keeps the current and previous valid progress snapshots, restores the previous copy if the current record is corrupted, and clears both copies on an explicit reset.
