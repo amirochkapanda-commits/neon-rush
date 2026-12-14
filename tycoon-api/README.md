@@ -20,7 +20,7 @@ The browser game is not connected to this API yet. Do not describe the current p
 - Achievement criteria, reward values and the player-level formula live in shared modules used by both the browser and API. UTC date boundaries, daily streak calculations, daily reward amounts and the current-day portion of offline accrual are also shared with the browser. Achievement payouts are recalculated on the server and each reward can be claimed only once per player. The catalog includes first-business, first-upgrade, first-research and seven-day streak milestones.
 - Each player update is performed inside a PostgreSQL transaction with a row lock.
 - Game actions require an `Idempotency-Key` header; the response and state update are committed atomically, so retries with the same key and payload return the original result instead of awarding/spending twice. Reusing a key for a different payload returns HTTP 409. A replay returns the latest player state, not an outdated snapshot. Receipts are retained for up to 24 hours and capped at the 1,000 most recent keys per player; after a receipt expires or is pruned, the same key can execute again. Existing databases from an earlier receipt format are upgraded in place; old receipts get a sentinel fingerprint and reject replay rather than risk applying an action twice.
-- The server enforces the tap cooldown and fixed-window request limits per Telegram player (30 session requests/minute and 360 action requests/minute).
+- The 160ms tap cooldown is defined once in a shared module and enforced identically by the local client and API; the server additionally enforces fixed-window request limits per Telegram player (30 session requests/minute and 360 action requests/minute).
 - The in-memory limiter is per server instance and resets on restart. It is an abuse-control layer for the current single-instance prototype, not a distributed limiter; use shared Redis/Valkey or an equivalent store before horizontal scaling.
 - The bot token and database URL must be stored as server-side environment variables, never in the frontend.
 
@@ -87,7 +87,7 @@ npm test covers:
 - business purchases/upgrades and insufficient-funds behavior;
 - versioned save envelopes, legacy-row migration, state sanitization and fail-closed handling of unknown future versions;
 - server-calculated research bonuses and offline cap;
-- tap cooldown, daily bonus streak and quest one-time claims;
+- shared client/server tap cooldown boundaries, daily bonus streak and quest one-time claims;
 - Telegram initData signature, expiry, duplicate fields and tampering.
 - Idempotency key validation, stable action fingerprints and rejection of malformed keys;
 - revision header parsing, monotonic player revisions, stale-write rejection and retry ordering;
