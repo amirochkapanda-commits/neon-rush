@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.4.4**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.7.1**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -9,8 +9,8 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
 - Corporate research tree:
   - Automation: +10% passive income per research level.
   - Marketing: +2 coins per tap per research level.
-  - Logistics: +2 hours of offline income per research level, up to 14 hours.
-- Offline earnings with a configurable cap.
+  - Logistics: +1 supplier capacity per research level. Offline income is hard-capped at 5 hours for every player.
+- Offline earnings with a strict 5-hour maximum cap. The cap cannot be increased by research.
 - Daily reward streak: rewards rise from 75 to 200 in-game coins. The browser and API use the same UTC day boundary and streak calculation.
 - Only offline income earned since the current UTC midnight counts toward today’s earned-coins quest, while the full eligible offline amount is still credited to the balance.
 - Three daily quests and eleven claimable achievements with one-time coin rewards, including first milestones and a seven-day daily reward streak. Client and server share the level curve and achievement criteria.
@@ -19,7 +19,7 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
 - Manual save export to a JSON backup and validated restore from a TYCOON EMPIRE backup file.
 - Telegram WebApp SDK bootstrap for preview/demo mode.
 
-## Known limitations — not ready for public competitive launch
+## UX direction\n- The home screen prioritizes balance, passive income and one clear tap action.\n- Advanced resource, market, production-chain and doctrine panels are grouped into a collapsed-by-default section to avoid overwhelming new players.\n\n## Known limitations — not ready for public competitive launch
 - Progress is stored only in this browser. It is not a secure multi-device account system.
 - Save backup transfer is manual; it does not sync devices automatically.
 - Telegram user data is read from the WebApp client but is **not server-verified**.
@@ -49,7 +49,7 @@ These tests do not replace testing on real iOS/Android devices, inside Telegram,
 5. Attempt an upgrade without owning the business or without enough coins; it must not spend coins.
 6. Reach level 2 and research Marketing; verify the tap reward increases by 2.
 7. Reach level 3 and research Automation; verify passive income increases by 10%.
-8. Research Logistics; verify the offline-income cap increases by two hours per level.
+8. Research Logistics; verify supplier capacity increases while the offline-income cap remains exactly 5 hours.
 9. Claim a daily quest only after its target is reached; verify it cannot be claimed twice.
 10. Claim the daily reward on two consecutive days; verify the streak and reward increase and persist after reload.
 11. Export a backup; verify a JSON file is created.

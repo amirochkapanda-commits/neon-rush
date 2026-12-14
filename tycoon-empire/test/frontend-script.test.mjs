@@ -76,6 +76,23 @@ test("resource market UI uses shared quotes and validated trade actions",()=>{
   assert.match(source,/else\{lastFullRenderAt=Date\.now\(\);render\(\);\}/);
 });
 
+test("offline income is strictly capped at five hours and logistics only improves supply capacity", () => {
+  assert.match(source, /function offlineCapHours\\(\\)\\{return 5;\\}/);
+  assert.match(source, /effect:"\\+1 поставка на поставщика за уровень"/);
+  assert.doesNotMatch(source, /офлайн-дохода за уровень/);
+  assert.match(html, /Оффлайн-накопление: <strong>до 5 часов<\\/strong>/);
+});
+
+test("advanced business systems are collapsed by default to keep the main view clear", () => {
+  assert.match(html, /<details class="advanced-group">/);
+  assert.match(html, /<summary><span>Складские запасы<\\/span>/);
+  assert.match(html, /id="resourceList"/);
+  assert.match(html, /id="resourceMarketList"/);
+  assert.match(html, /id="productionList"/);
+  assert.match(html, /id="doctrineList"/);
+  assert.match(html, /id="synergyList"/);
+});
+
 test("leaderboard copy is confined to the leaders tab and states that live data is not connected", () => {
   const start = html.indexOf('<section id="ratingScreen"');
   const end = html.indexOf('</section>', start);
