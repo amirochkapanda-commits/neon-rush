@@ -40,3 +40,12 @@ test("frontend tracks the daily upgrade quest and resets it with daily state", (
   assert.match(source, /id:"research1".*target:1,value:state\.daily\.researches\|\|0,reward:150/);
   assert.match(html, /id="questProgress">0 \/ 5/);
 });
+
+
+test("business cards show purchase and upgrade payback estimates", () => {
+  assert.match(source, /function totalIncomeFor\(businesses,upgrades=state\.upgrades\)/);
+  assert.match(source, /calculateInvestmentPayback\(cost\(item\),before,totalIncomeFor\(nextBusinesses\)\)/);
+  assert.match(source, /Окупаемость · покупка:/);
+  assert.match(source, /investment-analysis\.mjs\?v=0\.5\.4/);
+  assert.match(html, /Версия игры<\\/span><strong>0\.5\.4<\\/strong>/);
+});
