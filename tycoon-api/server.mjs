@@ -5,6 +5,7 @@ import { createInitialState, accrueOffline, applyGameAction, GameError } from ".
 import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
 import { FixedWindowRateLimiter } from "./rate-limit.mjs";
 import { requireIdempotencyKey, IdempotencyKeyError, hashActionPayload } from "./idempotency.mjs";
+import { createDatabaseReadiness } from "./database-ready.mjs";
 
 const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
@@ -22,7 +23,19 @@ const pool = DATABASE_URL ? new Pool({
   ssl: process.env.PG_SSL === "true" ? { rejectUnauthorized: true } : undefined
 }) : null;
 
-let databaseReady = false;
+const database = createDatabaseReadiness({
+  pool,
+  readSchema: () => readFile(new URL("./schema.sql", import.meta.url), "utf8"),
+  onReady: () => console.log("[tycoon-api] database ready"),
+  onError: error => console.error("[tycoon-api] database initialization failed:", error?.name || "Error")
+});
+
+if (pool) {
+  pool.on("error", error => {
+    database.markUnavailable();
+    console.error("[tycoon-api] database connection lost:", error?.name || "Error");
+  });
+}
 
 // Per-instance abuse protection. Move to a shared store before horizontal scaling.
 const sessionRateLimiter = new FixedWindowRateLimiter({ limit: 30, windowMs: 60_000 });
@@ -88,12 +101,14 @@ function authenticatedUser(req) {
   return verifyTelegramInitData(header.slice(4), BOT_TOKEN);
 }
 
-function requireDatabase() {
-  if (!pool || !databaseReady) throw new GameError("DATABASE_NOT_READY", "Game storage is not configured yet.", 503);
+async function requireDatabase() {
+  if (!pool || !(await database.ensureReady())) {
+    throw new GameError("DATABASE_NOT_READY", "Game storage is not configured yet.", 503);
+  }
 }
 
 async function withPlayer(identity, operation, idempotencyKey = null, actionHash = null) {
-  requireDatabase();
+  await requireDatabase();
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -177,10 +192,11 @@ async function route(req, res) {
   }
 
   if (req.method === "GET" && url.pathname === "/health/ready") {
-    const ready = Boolean(pool && databaseReady && BOT_TOKEN);
+    const databaseReady = await database.ensureReady();
+    const ready = Boolean(databaseReady && BOT_TOKEN);
     return json(res, ready ? 200 : 503, {
       status: ready ? "ready" : "not_configured",
-      database: pool && databaseReady ? "connected" : "not_connected",
+      database: databaseReady ? "connected" : "not_connected",
       telegramAuth: BOT_TOKEN ? "configured" : "not_configured"
     });
   }
@@ -239,16 +255,7 @@ const server = http.createServer((req, res) => {
 
 async function start() {
   if (pool) {
-    try {
-      const schema = await readFile(new URL("./schema.sql", import.meta.url), "utf8");
-      await pool.query(schema);
-      await pool.query("SELECT 1");
-      databaseReady = true;
-      console.log("[tycoon-api] database ready");
-    } catch (error) {
-      databaseReady = false;
-      console.error("[tycoon-api] database initialization failed:", error?.name || "Error");
-    }
+    await database.ensureReady();
   } else {
     console.log("[tycoon-api] DATABASE_URL is not configured; game routes are disabled");
   }
