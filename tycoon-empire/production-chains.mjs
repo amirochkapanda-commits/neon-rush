@@ -56,12 +56,15 @@ function validOwnedCount(businesses, id) {
   return Number.isSafeInteger(count) && count > 0 ? count : 0;
 }
 
-export function calculateProductionChains(businesses = {}) {
+export function calculateProductionChains(businesses = {}, research = {}) {
+  const logisticsLevel = Number.isSafeInteger(research?.logistics)
+    ? Math.min(3, Math.max(0, research.logistics))
+    : 0;
   const multipliers = Object.create(null);
   const items = PRODUCTION_CHAINS.map(chain => {
     const sourceOwned = validOwnedCount(businesses, chain.sourceId);
     const targetOwned = validOwnedCount(businesses, chain.targetId);
-    const capacity = sourceOwned * chain.unitsPerSupplier;
+    const capacity = sourceOwned * (chain.unitsPerSupplier + logisticsLevel);
     const supplied = Math.min(targetOwned, capacity);
     const coverage = targetOwned > 0 ? supplied / targetOwned : 0;
     const effectiveBonusPercent = chain.bonusPercent * coverage;
@@ -91,7 +94,7 @@ export function calculateProductionChains(businesses = {}) {
   });
 }
 
-export function productionChainMultiplier(businesses, businessId) {
-  const result = calculateProductionChains(businesses);
+export function productionChainMultiplier(businesses, businessId, research = {}) {
+  const result = calculateProductionChains(businesses, research);
   return result.multipliers[businessId] ?? 1;
 }

@@ -52,3 +52,26 @@ test("increasing downstream demand dilutes capacity without removing the network
   assert.equal(network.coverage, 0.5);
   assert.ok(Math.abs(network.effectiveBonusPercent - 7) < 1e-12);
 });
+
+
+test("logistics research expands supplier capacity and restores full coverage", () => {
+  const businesses = { market: 1, restaurant: 4 };
+  const base = calculateProductionChains(businesses).items.find(item => item.id === "food");
+  const researched = calculateProductionChains(businesses, { logistics: 1 }).items.find(item => item.id === "food");
+  const maxed = calculateProductionChains(businesses, { logistics: 3 }).items.find(item => item.id === "food");
+  assert.equal(base.capacity, 3);
+  assert.equal(base.supplied, 3);
+  assert.equal(researched.capacity, 4);
+  assert.equal(researched.supplied, 4);
+  assert.equal(researched.coverage, 1);
+  assert.equal(maxed.capacity, 6);
+  assert.equal(productionChainMultiplier(businesses, "restaurant", { logistics: 1 }), 1.12);
+});
+
+test("invalid logistics levels cannot inflate supplier capacity", () => {
+  const businesses = { market: 1, restaurant: 4 };
+  for (const logistics of [4, -1, 1.5, "3", NaN]) {
+    const item = calculateProductionChains(businesses, { logistics }).items.find(entry => entry.id === "food");
+    assert.equal(item.capacity, 3);
+  }
+});
