@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createInitialState, applyGameAction, passiveIncomePerSecond,
-  businessRate, BUSINESS_CATALOG, GameError, offlineCapHours, sanitizeGameState
+  businessRate, BUSINESS_CATALOG, GameError, offlineCapHours, sanitizeGameState, levelFromLifetime
 } from "../game.mjs";
-import { ACHIEVEMENTS, getAchievementProgress } from "../../tycoon-empire/achievements.mjs";
+import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../../tycoon-empire/achievements.mjs";
 
 const at = value => Date.parse(value + "T12:00:00.000Z");
 
@@ -117,7 +117,8 @@ test("achievement criteria are server-checkable and preserve legacy save compati
   const clean = sanitizeGameState(legacy, now);
   assert.equal(clean.achievementClaims.first, false);
   assert.equal(getAchievementProgress(clean, "first").unlocked, true);
-  assert.equal(ACHIEVEMENTS.length, 7);
+  assert.equal(ACHIEVEMENTS.length, 11);
+  assert.equal(levelFromLifetime(10000), calculatePlayerLevel(10000));
 });
 
 test("achievement reward is granted once after its server-side condition is met", () => {
@@ -155,4 +156,20 @@ test("server rejects unknown achievement IDs and migrates claimed achievements",
   const migrated = sanitizeGameState({ ...state, achievementClaims: { first: true, invented: true } }, now);
   assert.equal(migrated.achievementClaims.first, true);
   assert.equal("invented" in migrated.achievementClaims, false);
+});
+
+test("new milestone achievements are server-validated and streak is capped", () => {
+  const now = at("2026-12-14");
+  const state = createInitialState(now);
+  state.businesses.kiosk = 1;
+  state.upgrades.kiosk = 1;
+  state.research.marketing = 1;
+  state.streak = 7;
+  assert.equal(getAchievementProgress(state, "first-business").unlocked, true);
+  assert.equal(getAchievementProgress(state, "first-upgrade").unlocked, true);
+  assert.equal(getAchievementProgress(state, "first-research").unlocked, true);
+  assert.equal(getAchievementProgress(state, "week-streak").unlocked, true);
+  const migrated = sanitizeGameState({ ...state, streak: 9999 }, now);
+  assert.equal(getAchievementProgress(migrated, "week-streak").current, 365);
+  assert.equal(levelFromLifetime(10000), calculatePlayerLevel(10000));
 });
