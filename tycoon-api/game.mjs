@@ -188,7 +188,8 @@ export function businessRate(state, item) {
     * (1 + upgradeLevel(state, item.id) * 0.45)
     * (1 + researchLevel(state, "automation") * 0.1)
     * calculateBusinessSynergies(state.businesses).multiplier
-    * businessDoctrineMultiplier(state.doctrine, item.id)\n    * productionChainMultiplier(state.businesses, item.id);
+    * businessDoctrineMultiplier(state.doctrine, item.id)
+    * productionChainMultiplier(state.businesses, item.id);
 }
 export function passiveIncomePerSecond(state) {
   return BUSINESS_CATALOG.reduce((total, item) => total + ownedCount(state, item.id) * businessRate(state, item), 0);
