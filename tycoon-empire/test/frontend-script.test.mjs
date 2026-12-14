@@ -15,10 +15,10 @@ test("the complete inline frontend module parses as JavaScript", () => {
 test("frontend daily state uses shared UTC rules and counts offline income", () => {
   assert.match(match[1], /daily-rules\.mjs\?v=0\.4\.8/);
   assert.match(match[1], /passive-accrual\.mjs\?v=0\.4\.8/);
-  assert.match(match[1], /tap-rules\\.mjs\\?v=0\\.4\\.9/);
-  assert.match(match[1], /business-synergies\\.mjs\\?v=0\\.4\\.9/);
-  assert.match(source, /calculateBusinessSynergies\\(state\\.businesses\\)/);
-  assert.match(source, /function renderSynergies\\(\\)/);
+  assert.match(match[1], /tap-rules\.mjs\?v=0\.4\.9/);
+  assert.match(match[1], /business-synergies\.mjs\?v=0\.4\.9/);
+  assert.match(source, /calculateBusinessSynergies\(state\.businesses\)/);
+  assert.match(source, /function renderSynergies\(\)/);
   assert.match(html, /id="synergyList"/);
   assert.match(source, /const today = \(\) => utcDate\(Date\.now\(\)\)/);
   assert.match(source, /addMoney\(accrual\.earned,false\)/);
@@ -30,7 +30,6 @@ test("frontend daily state uses shared UTC rules and counts offline income", () 
   assert.match(source, /function save\(\)\{try\{saveStoredState\(localStorage,storageKey,state\);/);
   assert.match(source, /getDailyStreak\(state\.lastDailyClaim,state\.streak,Date\.now\(\)\)/);
 });
-
 
 test("frontend tracks the daily upgrade quest and resets it with daily state", () => {
   assert.match(source, /upgrades:Math\.floor\(safeNumber\(d\.upgrades\)\)/);
