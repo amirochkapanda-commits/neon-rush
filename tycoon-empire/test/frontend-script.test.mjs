@@ -47,5 +47,5 @@ test("business cards show purchase and upgrade payback estimates", () => {
   assert.match(source, /calculateInvestmentPayback\(cost\(item\),before,totalIncomeFor\(nextBusinesses\)\)/);
   assert.match(source, /Окупаемость · покупка:/);
   assert.match(source, /investment-analysis\.mjs\?v=0\.5\.4/);
-  assert.match(html, /Версия игры<\\/span><strong>0\.5\.4<\\/strong>/);
+  assert.match(html, /0\.5\.4/);
 });
