@@ -13,12 +13,16 @@ test("the complete inline frontend module parses as JavaScript", () => {
 });
 
 test("frontend daily state uses shared UTC rules and counts offline income", () => {
-  assert.match(match[1], /daily-rules\.mjs\?v=0\.4\.5/);
-  assert.match(match[1], /passive-accrual\.mjs\?v=0\.4\.5/);
+  assert.match(match[1], /daily-rules\.mjs\?v=0\.4\.6/);
+  assert.match(match[1], /passive-accrual\.mjs\?v=0\.4\.6/);
   assert.match(source, /const today = \(\) => utcDate\(Date\.now\(\)\)/);
   assert.match(source, /addMoney\(accrual\.earned,false\)/);
   assert.match(source, /accrual\.dailyEarned/);
   assert.match(source, /calculatePassiveAccrual/);
+  assert.match(match[1], /tap-rules\\.mjs\\?v=0\\.4\\.6/);
+  assert.match(source, /isTapAllowed\\(state\\.lastTapAt,now\\)/);
+  assert.match(source, /state\\.lastTapAt=now/);
+  assert.match(source, /s\\.lastAt=Math\\.min\\(safeNumber\\(raw\\.lastAt\\)\\|\\|now,now\\)/);
   assert.match(source, /function save\(\)\{try\{saveStoredState\(localStorage,storageKey,state\);/);
   assert.match(source, /getDailyStreak\(state\.lastDailyClaim,state\.streak,Date\.now\(\)\)/);
 });
