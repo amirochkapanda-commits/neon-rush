@@ -183,7 +183,10 @@ export function offlineCapHours(state) {
 export function tapReward(state) {
   return 1 + Math.max(0, levelForState(state) - 1) + researchLevel(state, "marketing") * 2;
 }
-export function businessRate(state, item) {
+export function businessRate(state, item, resourceCoverage = calculateResourceCoverage(state.resources, state.businesses)) {
+  const chain = productionChainMultiplier(state.businesses, item.id, state.research);
+  const network = RESOURCE_NETWORKS.find(entry => entry.targetId === item.id);
+  const chainFactor = network ? resourceAdjustedChainMultiplier(chain, resourceCoverage[network.id]) : chain;
   return item.rate
     * (1 + Math.max(0, levelForState(state) - 1) * 0.025)
     * (1 + upgradeLevel(state, item.id) * 0.45)
@@ -192,8 +195,8 @@ export function businessRate(state, item) {
     * businessDoctrineMultiplier(state.doctrine, item.id)
     * chainFactor;
 }
-export function passiveIncomePerSecond(state) {
-  return BUSINESS_CATALOG.reduce((total, item) => total + ownedCount(state, item.id) * businessRate(state, item), 0);
+export function passiveIncomePerSecond(state, resourceCoverage = calculateResourceCoverage(state.resources, state.businesses)) {
+  return BUSINESS_CATALOG.reduce((total, item) => total + ownedCount(state, item.id) * businessRate(state, item, resourceCoverage), 0);
 }
 
 function addMoney(state, amount, countTowardDaily = true) {
