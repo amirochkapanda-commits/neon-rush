@@ -4,6 +4,7 @@ import { Pool } from "pg";
 import { createInitialState, accrueOffline, applyGameAction, GameError } from "./game.mjs";
 import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
 import { FixedWindowRateLimiter } from "./rate-limit.mjs";
+import { requireIdempotencyKey, IdempotencyKeyError } from "./idempotency.mjs";
 
 const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
@@ -60,7 +61,8 @@ function applyCors(req, res) {
     res.setHeader("Vary", "Origin");
   }
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key");
+  res.setHeader("Access-Control-Expose-Headers", "Retry-After");
   res.setHeader("Access-Control-Max-Age", "600");
   return true;
 }
@@ -90,7 +92,7 @@ function requireDatabase() {
   if (!pool || !databaseReady) throw new GameError("DATABASE_NOT_READY", "Game storage is not configured yet.", 503);
 }
 
-async function withPlayer(identity, operation) {
+async function withPlayer(identity, operation, idempotencyKey = null) {
   requireDatabase();
   const client = await pool.connect();
   try {
@@ -106,14 +108,45 @@ async function withPlayer(identity, operation) {
     );
     if (selected.rowCount !== 1) throw new Error("Player row unavailable after upsert");
 
+    if (idempotencyKey) {
+      // Keep at most 24 hours of receipts; this cleanup runs within the player lock.
+      await client.query(
+        "DELETE FROM tycoon_action_receipts WHERE telegram_user_id = $1 AND created_at < NOW() - INTERVAL '24 hours'",
+        [identity.id]
+      );
+      const prior = await client.query(
+        "SELECT response FROM tycoon_action_receipts WHERE telegram_user_id = $1 AND idempotency_key = $2",
+        [identity.id, idempotencyKey]
+      );
+      if (prior.rowCount === 1) {
+        await client.query("COMMIT");
+        return { ...prior.rows[0].response, replayed: true };
+      }
+    }
+
     const output = await operation(selected.rows[0].game_state);
     await client.query(
       "UPDATE tycoon_players SET first_name = $2, username = $3, game_state = $4::jsonb, " +
       "updated_at = NOW(), last_seen_at = NOW() WHERE telegram_user_id = $1",
       [identity.id, identity.firstName, identity.username, JSON.stringify(output.state)]
     );
+
+    if (idempotencyKey) {
+      await client.query(
+        "INSERT INTO tycoon_action_receipts (telegram_user_id, idempotency_key, response) VALUES ($1, $2, $3::jsonb)",
+        [identity.id, idempotencyKey, JSON.stringify({ state: output.state, result: output.result })]
+      );
+      // Bound receipt storage per player even if they generate many unique action IDs.
+      await client.query(
+        "DELETE FROM tycoon_action_receipts WHERE telegram_user_id = $1 AND idempotency_key NOT IN (" +
+        "SELECT idempotency_key FROM tycoon_action_receipts WHERE telegram_user_id = $1 " +
+        "ORDER BY created_at DESC, idempotency_key DESC LIMIT 1000)",
+        [identity.id]
+      );
+    }
+
     await client.query("COMMIT");
-    return output;
+    return idempotencyKey ? { ...output, replayed: false } : output;
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     throw error;
@@ -162,9 +195,19 @@ async function route(req, res) {
   if (req.method === "POST" && url.pathname === "/api/v1/action") {
     const identity = authenticatedUser(req);
     enforceRateLimit(actionRateLimiter, identity.id);
+    const idempotencyKey = requireIdempotencyKey(req.headers["idempotency-key"]);
     const body = await readJson(req);
-    const output = await withPlayer(identity, rawState => applyGameAction(rawState, body, Date.now()));
-    return json(res, 200, { state: output.state, result: output.result, serverTime: new Date().toISOString() });
+    const output = await withPlayer(
+      identity,
+      rawState => applyGameAction(rawState, body, Date.now()),
+      idempotencyKey
+    );
+    return json(res, 200, {
+      state: output.state,
+      result: output.result,
+      replayed: output.replayed === true,
+      serverTime: new Date().toISOString()
+    });
   }
 
   return json(res, 404, { error: "NOT_FOUND" });
@@ -172,7 +215,7 @@ async function route(req, res) {
 
 const server = http.createServer((req, res) => {
   route(req, res).catch(error => {
-    if (error instanceof GameError || error instanceof TelegramAuthError) {
+    if (error instanceof GameError || error instanceof TelegramAuthError || error instanceof IdempotencyKeyError) {
       if (error.retryAfterSeconds) res.setHeader("Retry-After", String(error.retryAfterSeconds));
       return json(res, error.status || 400, { error: error.code, message: error.message });
     }
