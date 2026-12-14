@@ -32,7 +32,10 @@ jobs:
           node --check tycoon-api/server.mjs
           node --check tycoon-api/game.mjs
           node --check tycoon-api/telegram-auth.mjs
+          node --check tycoon-api/rate-limit.mjs
           node --check tycoon-api/test/game.test.mjs
+          node --check tycoon-api/test/telegram-auth.test.mjs
+          node --check tycoon-api/test/rate-limit.test.mjs
           node --check tycoon-api/test/telegram-auth.test.mjs
       - name: Run game and Telegram authentication tests
         run: npm test --prefix tycoon-api
