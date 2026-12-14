@@ -56,6 +56,9 @@ jobs:
           node --check tycoon-empire/tap-rules.mjs
           node --check tycoon-empire/business-synergies.mjs
           node --check tycoon-empire/business-doctrines.mjs
+          node --check tycoon-empire/production-chains.mjs
+          node --check tycoon-empire/test/production-chains.test.mjs
+          node --check tycoon-api/test/production-chains.test.mjs
           node --check tycoon-empire/test/business-doctrines.test.mjs
           node --check tycoon-api/test/business-doctrines.test.mjs
           node --check tycoon-empire/test/business-synergies.test.mjs
@@ -75,6 +78,8 @@ jobs:
         run: node --test tycoon-empire/test/daily-rules.test.mjs
       - name: Run shared tap cooldown tests
         run: node --test tycoon-empire/test/tap-rules.test.mjs
+      - name: Run shared production chain tests
+        run: node --test tycoon-empire/test/production-chains.test.mjs
       - name: Run shared business doctrine tests
         run: node --test tycoon-empire/test/business-doctrines.test.mjs
       - name: Run shared business synergy tests

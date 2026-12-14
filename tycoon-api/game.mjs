@@ -3,6 +3,7 @@ import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, utcDat
 import { isTapAllowed } from "../tycoon-empire/tap-rules.mjs";
 import { calculateBusinessSynergies } from "../tycoon-empire/business-synergies.mjs";
 import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultiplier } from "../tycoon-empire/business-doctrines.mjs";
+import { productionChainMultiplier } from "../tycoon-empire/production-chains.mjs";
 
 export const BUSINESS_CATALOG = Object.freeze([
   { id: "kiosk", name: "Кофейный киоск", base: 25, rate: 0.35, unlock: 1 },
@@ -187,7 +188,7 @@ export function businessRate(state, item) {
     * (1 + upgradeLevel(state, item.id) * 0.45)
     * (1 + researchLevel(state, "automation") * 0.1)
     * calculateBusinessSynergies(state.businesses).multiplier
-    * businessDoctrineMultiplier(state.doctrine, item.id);
+    * businessDoctrineMultiplier(state.doctrine, item.id)\n    * productionChainMultiplier(state.businesses, item.id);
 }
 export function passiveIncomePerSecond(state) {
   return BUSINESS_CATALOG.reduce((total, item) => total + ownedCount(state, item.id) * businessRate(state, item), 0);
