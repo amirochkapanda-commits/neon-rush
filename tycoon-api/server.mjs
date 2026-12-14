@@ -1,0 +1,198 @@
+import http from "node:http";
+import { readFile } from "node:fs/promises";
+import { Pool } from "pg";
+import { createInitialState, accrueOffline, applyGameAction, GameError } from "./game.mjs";
+import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
+
+const PORT = Number(process.env.PORT) || 10000;
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
+const DATABASE_URL = process.env.DATABASE_URL || "";
+const ALLOWED_ORIGINS = new Set(
+  (process.env.ALLOWED_ORIGINS || "https://tycoon-empire-p0us.onrender.com,http://localhost:5173")
+    .split(",").map(value => value.trim()).filter(Boolean)
+);
+
+const pool = DATABASE_URL ? new Pool({
+  connectionString: DATABASE_URL,
+  max: 5,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 5000,
+  ssl: process.env.PG_SSL === "true" ? { rejectUnauthorized: true } : undefined
+}) : null;
+
+let databaseReady = false;
+
+function json(res, status, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Content-Length": Buffer.byteLength(body),
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer"
+  });
+  res.end(body);
+}
+
+function applyCors(req, res) {
+  const origin = req.headers.origin;
+  if (origin && !ALLOWED_ORIGINS.has(origin)) return false;
+  if (origin) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+  res.setHeader("Access-Control-Max-Age", "600");
+  return true;
+}
+
+async function readJson(req, maxBytes = 4096) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > maxBytes) throw new GameError("BODY_TOO_LARGE", "Request body is too large.", 413);
+    chunks.push(chunk);
+  }
+  const text = Buffer.concat(chunks).toString("utf8");
+  if (!text) return {};
+  try { return JSON.parse(text); }
+  catch { throw new GameError("INVALID_JSON", "Request body must be valid JSON.", 400); }
+}
+
+function authenticatedUser(req) {
+  if (!BOT_TOKEN) throw new GameError("AUTH_NOT_CONFIGURED", "Telegram bot token is not configured.", 503);
+  const header = req.headers.authorization || "";
+  if (!header.startsWith("tma ")) throw new TelegramAuthError("AUTH_REQUIRED", "Telegram authentication is required.");
+  return verifyTelegramInitData(header.slice(4), BOT_TOKEN);
+}
+
+function requireDatabase() {
+  if (!pool || !databaseReady) throw new GameError("DATABASE_NOT_READY", "Game storage is not configured yet.", 503);
+}
+
+async function withPlayer(identity, operation) {
+  requireDatabase();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      "INSERT INTO tycoon_players (telegram_user_id, first_name, username, game_state) " +
+      "VALUES ($1, $2, $3, $4::jsonb) ON CONFLICT (telegram_user_id) DO NOTHING",
+      [identity.id, identity.firstName, identity.username, JSON.stringify(createInitialState())]
+    );
+    const selected = await client.query(
+      "SELECT game_state FROM tycoon_players WHERE telegram_user_id = $1 FOR UPDATE",
+      [identity.id]
+    );
+    if (selected.rowCount !== 1) throw new Error("Player row unavailable after upsert");
+
+    const output = await operation(selected.rows[0].game_state);
+    await client.query(
+      "UPDATE tycoon_players SET first_name = $2, username = $3, game_state = $4::jsonb, " +
+      "updated_at = NOW(), last_seen_at = NOW() WHERE telegram_user_id = $1",
+      [identity.id, identity.firstName, identity.username, JSON.stringify(output.state)]
+    );
+    await client.query("COMMIT");
+    return output;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+async function route(req, res) {
+  if (!applyCors(req, res)) return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
+  if (req.method === "OPTIONS") {
+    res.writeHead(204);
+    return res.end();
+  }
+
+  const url = new URL(req.url, "http://localhost");
+
+  if (req.method === "GET" && url.pathname === "/health/live") {
+    return json(res, 200, { status: "alive", service: "tycoon-empire-api" });
+  }
+
+  if (req.method === "GET" && url.pathname === "/health/ready") {
+    const ready = Boolean(pool && databaseReady && BOT_TOKEN);
+    return json(res, ready ? 200 : 503, {
+      status: ready ? "ready" : "not_configured",
+      database: pool && databaseReady ? "connected" : "not_connected",
+      telegramAuth: BOT_TOKEN ? "configured" : "not_configured"
+    });
+  }
+
+  if (req.method === "POST" && url.pathname === "/api/v1/session") {
+    const identity = authenticatedUser(req);
+    const output = await withPlayer(identity, rawState => {
+      const accrued = accrueOffline(rawState, Date.now());
+      return { state: accrued.state, result: { offlineEarned: accrued.earned } };
+    });
+    return json(res, 200, {
+      player: { id: identity.id, firstName: identity.firstName, username: identity.username },
+      state: output.state,
+      offlineEarned: output.result.offlineEarned,
+      serverTime: new Date().toISOString()
+    });
+  }
+
+  if (req.method === "POST" && url.pathname === "/api/v1/action") {
+    const identity = authenticatedUser(req);
+    const body = await readJson(req);
+    const output = await withPlayer(identity, rawState => applyGameAction(rawState, body, Date.now()));
+    return json(res, 200, { state: output.state, result: output.result, serverTime: new Date().toISOString() });
+  }
+
+  return json(res, 404, { error: "NOT_FOUND" });
+}
+
+const server = http.createServer((req, res) => {
+  route(req, res).catch(error => {
+    if (error instanceof GameError || error instanceof TelegramAuthError) {
+      return json(res, error.status || 400, { error: error.code, message: error.message });
+    }
+    const status = Number(error?.statusCode) || 500;
+    if (status >= 500) console.error("[tycoon-api] request failed:", error?.name || "Error");
+    return json(res, status, {
+      error: status === 413 ? "BODY_TOO_LARGE" : "INTERNAL_ERROR",
+      message: status >= 500 ? "Internal server error." : "Request failed."
+    });
+  });
+});
+
+async function start() {
+  if (pool) {
+    try {
+      const schema = await readFile(new URL("./schema.sql", import.meta.url), "utf8");
+      await pool.query(schema);
+      await pool.query("SELECT 1");
+      databaseReady = true;
+      console.log("[tycoon-api] database ready");
+    } catch (error) {
+      databaseReady = false;
+      console.error("[tycoon-api] database initialization failed:", error?.name || "Error");
+    }
+  } else {
+    console.log("[tycoon-api] DATABASE_URL is not configured; game routes are disabled");
+  }
+
+  server.listen(PORT, "0.0.0.0", () => {
+    console.log("[tycoon-api] listening on port " + PORT);
+  });
+}
+
+process.on("SIGTERM", () => {
+  server.close(async () => {
+    if (pool) await pool.end().catch(() => {});
+    process.exit(0);
+  });
+});
+
+start().catch(error => {
+  console.error("[tycoon-api] startup failed:", error?.name || "Error");
+  process.exit(1);
+});
