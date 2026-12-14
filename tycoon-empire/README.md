@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.3.0**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.4.0**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -14,10 +14,12 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
 - Daily reward streak: rewards rise from 75 to 200 in-game coins.
 - Three daily quests and seven achievements.
 - Local browser save with state validation, safe numeric bounds and legacy-save migration.
+- Manual save export to a JSON backup and validated restore from a TYCOON EMPIRE backup file.
 - Telegram WebApp SDK bootstrap for preview/demo mode.
 
 ## Known limitations — not ready for public competitive launch
 - Progress is stored only in this browser. It is not a secure multi-device account system.
+- Save backup transfer is manual; it does not sync devices automatically.
 - Telegram user data is read from the WebApp client but is **not server-verified**.
 - The economy runs on the client and can be modified by a user; there is no authoritative backend or anti-cheat validation.
 - The global leaderboard is a placeholder.
@@ -25,6 +27,15 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
 - There is no token, wallet, exchange listing, cash-out, or real-money reward. In-game coins have no cash value.
 
 These limitations must be resolved and tested before any public competitive launch.
+
+## Automated checks completed in an isolated DOM test harness
+- JavaScript syntax parsing.
+- Core interaction smoke tests for taps, business purchases, upgrades, quests and daily rewards.
+- Two-day daily reward streak continuity test after app restart.
+- Research unlock, cost deduction and effect checks.
+- Backup export, restore into a separate clean session, and rejection of an invalid backup without changing the current save.
+
+These tests do not replace testing on real iOS/Android devices, inside Telegram, or under load.
 
 ## Manual smoke-test checklist
 1. Open the home page and navigate through all five tabs.
@@ -37,11 +48,12 @@ These limitations must be resolved and tested before any public competitive laun
 8. Research Logistics; verify the offline-income cap increases by two hours per level.
 9. Claim a daily quest only after its target is reached; verify it cannot be claimed twice.
 10. Claim the daily reward on two consecutive days; verify the streak and reward increase and persist after reload.
-11. Reload the page; verify local progress and research are restored.
-12. Reset progress only after confirming the browser prompt.
-13. Open the app in Telegram test context; verify safe-area layout and navigation.
-
-The automated interaction checks cover key state transitions in an isolated DOM test environment. They do not replace testing on real iOS/Android devices or inside Telegram.
+11. Export a backup; verify a JSON file is created.
+12. Import the backup; verify the progress is restored after confirmation.
+13. Try an invalid JSON file; verify that the existing save remains unchanged.
+14. Reload the page; verify local progress and research are restored.
+15. Reset progress only after confirming the browser prompt.
+16. Open the app in Telegram test context; verify safe-area layout and navigation.
 
 ## Deploy
 Render Static Site:
