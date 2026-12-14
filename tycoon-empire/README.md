@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.4.0**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.4.1**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -14,6 +14,7 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
 - Daily reward streak: rewards rise from 75 to 200 in-game coins.
 - Three daily quests and seven achievements.
 - Local browser save with state validation, safe numeric bounds and legacy-save migration.
+- Automatic two-slot save rotation: keeps the current and previous valid progress snapshots, restores the previous copy if the current record is corrupted, and clears both copies on an explicit reset.
 - Manual save export to a JSON backup and validated restore from a TYCOON EMPIRE backup file.
 - Telegram WebApp SDK bootstrap for preview/demo mode.
 
@@ -34,6 +35,7 @@ These limitations must be resolved and tested before any public competitive laun
 - Two-day daily reward streak continuity test after app restart.
 - Research unlock, cost deduction and effect checks.
 - Backup export, restore into a separate clean session, and rejection of an invalid backup without changing the current save.
+- Automated storage tests for snapshot rotation, corruption recovery, missing/corrupt saves, quota errors and explicit reset.
 
 These tests do not replace testing on real iOS/Android devices, inside Telegram, or under load.
 
