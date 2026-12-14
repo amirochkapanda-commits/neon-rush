@@ -57,8 +57,9 @@ function validOwnedCount(businesses, id) {
 }
 
 export function calculateProductionChains(businesses = {}, research = {}) {
-  const logisticsLevel = Number.isSafeInteger(research?.logistics)
-    ? Math.min(3, Math.max(0, research.logistics))
+  const logisticsLevel = Number.isSafeInteger(research?.logistics) &&
+    research.logistics >= 0 && research.logistics <= 3
+    ? research.logistics
     : 0;
   const multipliers = Object.create(null);
   const items = PRODUCTION_CHAINS.map(chain => {
