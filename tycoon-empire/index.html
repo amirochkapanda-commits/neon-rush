@@ -214,7 +214,7 @@
       function downloadBackup(){
         try{
           save();
-          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.6.2",exportedAt:new Date().toISOString(),state:state};
+          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.6.3",exportedAt:new Date().toISOString(),state:state};
           const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
           const url=URL.createObjectURL(blob);
           const link=document.createElement("a");
@@ -480,6 +480,9 @@
         if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){try{clearStoredState(localStorage,storageKey);}catch(e){}state=initial();save();render();showToast("Прогресс сброшен");}
       });
       load();render();
+      // Keep economy accrual at 1 Hz, but avoid rebuilding every business,
+      // research and market card on every tick. Full UI refresh runs at 0.2 Hz.
+      let lastFullRenderAt=Date.now();
       setInterval(()=>{
         const now=Date.now();
         ensureDaily();
@@ -493,10 +496,14 @@
           const credited=addMoney(accrual.earned,false);
           state.daily.earned=Math.min(Number.MAX_SAFE_INTEGER,state.daily.earned+Math.min(credited,accrual.dailyEarned));
         }
-        state.lastAt=now;render();
+        state.lastAt=now;
+        if(now-lastFullRenderAt>=5000){lastFullRenderAt=now;render();}
       },1000);
       setInterval(save,5000);
-      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save();});
+      document.addEventListener("visibilitychange",()=>{
+        if(document.visibilityState==="hidden")save();
+        else{lastFullRenderAt=Date.now();render();}
+      });
       window.addEventListener("pagehide",save);
     })();
   </script>

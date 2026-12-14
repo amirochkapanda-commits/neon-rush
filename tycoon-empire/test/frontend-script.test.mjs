@@ -71,4 +71,7 @@ test("resource market UI uses shared quotes and validated trade actions",()=>{
   assert.match(source,/data-market-buy/);
   assert.match(source,/data-market-sell/);
   assert.match(html,/id="resourceMarketList"/);
+  assert.match(source,/let lastFullRenderAt=Date\.now\(\)/);
+  assert.match(source,/if\(now-lastFullRenderAt>=5000\)\{lastFullRenderAt=now;render\(\);\}/);
+  assert.match(source,/else\{lastFullRenderAt=Date\.now\(\);render\(\);\}/);
 });
