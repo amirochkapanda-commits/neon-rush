@@ -30,6 +30,7 @@
     .footer-note{text-align:center;color:#59677c;font-size:9px;line-height:1.5;margin:22px 10px 4px}
     @media(min-width:520px){.app{padding-left:20px;padding-right:20px}.nav{border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:18px 18px 0 0}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+    .market-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.market-actions button{font-size:11px;padding:7px 9px;border-radius:9px}
   </style>
 </head>
 <body>
@@ -70,6 +71,7 @@
         <p class="page-sub">Инвестируй в развитие компании. Исследования усиливают всю империю и открывают новые стратегии.</p>
         <div class="research-list" id="researchList"></div>
         <div class="section-head"><div class="section-title">Складские запасы</div><div class="section-note" id="warehouseCapacity">0 / 500 ед.</div></div><div class="synergy-list" id="resourceList" aria-live="polite"></div>
+        <div class="section-head"><div class="section-title">Рынок ресурсов</div><div class="section-note">Цены обновляются ежедневно</div></div><div class="synergy-list" id="resourceMarketList" aria-live="polite"></div>
         <div class="section-head"><div class="section-title">Производственные цепочки</div><div class="section-note" id="productionTotal">0 / 4 активно</div></div>
         <div class="synergy-list" id="productionList" aria-live="polite"></div>
         <div class="section-head"><div class="section-title">Корпоративная стратегия</div><div class="section-note">Выбор навсегда · с 5 уровня</div></div>
@@ -97,7 +99,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.6.0</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.6.1</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
@@ -130,7 +132,8 @@
     import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultiplier } from "./business-doctrines.mjs?v=0.5.0";
     import { calculateProductionChains, productionChainMultiplier } from "./production-chains.mjs?v=0.5.3";
     import { calculateInvestmentPayback, formatPayback } from "./investment-analysis.mjs?v=0.5.4";
-    import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "./resource-economy.mjs?v=0.6.0";
+    import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "./resource-economy.mjs?v=0.6.1";
+    import { calculateResourceTrade, getResourceMarketQuote } from "./resource-market.mjs?v=0.6.1";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -350,6 +353,30 @@
           return '<article class="synergy-card '+(coverage[item.id]>=0.999?'':'inactive')+'"><div class="synergy-icon">'+item.icon+'</div><div><div class="synergy-name">'+item.name+'</div><div class="synergy-desc">Запас: '+stock.toFixed(1)+' ед. · '+Math.round(pct)+'% склада</div><div class="synergy-progress">Производство '+hourlyIn.toFixed(1)+'/ч · потребление '+hourlyOut.toFixed(1)+'/ч</div></div><div class="synergy-bonus">'+Math.round(coverage[item.id]*100)+'% · обеспечение</div></article>';
         }).join("");
       }
+      function tradeResource(id,side,quantity){
+        const result=calculateResourceTrade({resources:state.resources,businesses:state.businesses,research:state.research,coins:state.coins,id,side,quantity,timestamp:Date.now()});
+        if(!result.ok){
+          const messages={WAREHOUSE_FULL:"На складе недостаточно места",INSUFFICIENT_FUNDS:"Не хватает капитала",INSUFFICIENT_STOCK:"Недостаточно ресурсов для продажи"};
+          showToast(messages[result.reason]||"Не удалось провести сделку");return;
+        }
+        state.resources=result.resources;
+        if(side==="buy")state.coins=Math.max(0,state.coins-result.total);
+        else addMoney(result.total);
+        save();render();
+        showToast((side==="buy"?"Куплено ":"Продано ")+quantity+" ед. · "+fmt(result.total)+" ◈");
+      }
+      function renderResourceMarket(){
+        const node=$("resourceMarketList");if(!node)return;
+        const capacity=warehouseCapacity(state.businesses,state.research);
+        node.innerHTML=RESOURCE_NETWORKS.map(item=>{
+          const stock=state.resources[item.id]||0,quote=getResourceMarketQuote(item.id,Date.now());
+          const buy10=calculateResourceTrade({resources:state.resources,businesses:state.businesses,research:state.research,coins:state.coins,id:item.id,side:"buy",quantity:10,timestamp:Date.now()});
+          const buy50=calculateResourceTrade({resources:state.resources,businesses:state.businesses,research:state.research,coins:state.coins,id:item.id,side:"buy",quantity:50,timestamp:Date.now()});
+          const sell10=calculateResourceTrade({resources:state.resources,businesses:state.businesses,research:state.research,coins:state.coins,id:item.id,side:"sell",quantity:10,timestamp:Date.now()});
+          const sellAll=Math.floor(stock);
+          return '<article class="synergy-card"><div class="synergy-icon">'+item.icon+'</div><div><div class="synergy-name">'+item.name+'</div><div class="synergy-desc">Запас '+stock.toFixed(1)+' / '+capacity+' · покупка '+quote.buyPrice+' ◈ · продажа '+quote.sellPrice+' ◈ за ед.</div><div class="market-actions"><button class="buy-btn" data-market-buy="'+item.id+'" data-quantity="10" '+(!buy10.ok?'disabled':'')+'>Купить 10</button><button class="buy-btn" data-market-buy="'+item.id+'" data-quantity="50" '+(!buy50.ok?'disabled':'')+'>Купить 50</button><button class="upgrade-btn" data-market-sell="'+item.id+'" data-quantity="10" '+(!sell10.ok?'disabled':'')+'>Продать 10</button><button class="upgrade-btn" data-market-sell="'+item.id+'" data-quantity="'+sellAll+'" '+(sellAll<1?'disabled':'')+'>Продать всё</button></div></div></article>';
+        }).join("");
+      }
       function renderProductionChains(){
         const node=$("productionList");if(!node)return;
         const result=calculateProductionChains(state.businesses,state.research);
@@ -410,7 +437,7 @@
         $("profileLevel").textContent="Уровень "+lvl+" · "+(lvl<3?"Начинающий":lvl<7?"Предприниматель":lvl<12?"Магнат":"Легенда");
         $("profileEarned").textContent=fmt(state.lifetime)+" ◈";$("profileTaps").textContent=fmt(state.taps);$("profileBuys").textContent=fmt(state.buys);$("profileResearch").textContent=researchCatalog.reduce((sum,x)=>sum+researchLevel(x.id),0)+" / 9";$("profileIncome").textContent=fmtRate(income)+" / сек";
         $("saveMode").textContent=tg?"Telegram · локально на устройстве":"Браузер · локально на устройстве";
-        renderBusiness("homeBusinesses",3);renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
+        renderBusiness("homeBusinesses",3);renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderResourceMarket();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
       }
       function go(tab){
         activeTab=tab;
@@ -428,6 +455,8 @@
         const researchBtn=e.target.closest("[data-research]");if(researchBtn){buyResearch(researchBtn.dataset.research);return;}
         const doctrineBtn=e.target.closest("[data-doctrine]");if(doctrineBtn){chooseDoctrine(doctrineBtn.dataset.doctrine);return;}
         const questBtn=e.target.closest("[data-quest]");if(questBtn){claimQuest(questBtn.dataset.quest);return;}
+        const marketBuy=e.target.closest("[data-market-buy]");if(marketBuy){tradeResource(marketBuy.dataset.marketBuy,"buy",Number(marketBuy.dataset.quantity));return;}
+        const marketSell=e.target.closest("[data-market-sell]");if(marketSell){tradeResource(marketSell.dataset.marketSell,"sell",Number(marketSell.dataset.quantity));return;}
         const achievementBtn=e.target.closest("[data-achievement]");if(achievementBtn){claimAchievement(achievementBtn.dataset.achievement);}
       });
       $("dailyClaim").addEventListener("click",claimDaily);
