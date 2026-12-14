@@ -17,7 +17,7 @@ The browser game is not connected to this API yet. Do not describe the current p
 - Every session/action request is authenticated against Telegram Web App initData using the bot token on the server.
 - Duplicate query fields, expired authentication data and invalid signatures are rejected.
 - The API accepts only named game actions. It never accepts a client-submitted balance, income, business count or arbitrary game-state update.
-- Achievement criteria, reward values and the player-level formula live in shared modules used by both the browser and API. UTC date boundaries, daily streak calculations and daily reward amounts are also shared with the browser. Achievement payouts are recalculated on the server and each reward can be claimed only once per player. The catalog includes first-business, first-upgrade, first-research and seven-day streak milestones.
+- Achievement criteria, reward values and the player-level formula live in shared modules used by both the browser and API. UTC date boundaries, daily streak calculations, daily reward amounts and the current-day portion of offline accrual are also shared with the browser. Achievement payouts are recalculated on the server and each reward can be claimed only once per player. The catalog includes first-business, first-upgrade, first-research and seven-day streak milestones.
 - Each player update is performed inside a PostgreSQL transaction with a row lock.
 - Game actions require an `Idempotency-Key` header; the response and state update are committed atomically, so retries with the same key and payload return the original result instead of awarding/spending twice. Reusing a key for a different payload returns HTTP 409. A replay returns the latest player state, not an outdated snapshot. Receipts are retained for up to 24 hours and capped at the 1,000 most recent keys per player; after a receipt expires or is pruned, the same key can execute again. Existing databases from an earlier receipt format are upgraded in place; old receipts get a sentinel fingerprint and reject replay rather than risk applying an action twice.
 - The server enforces the tap cooldown and fixed-window request limits per Telegram player (30 session requests/minute and 360 action requests/minute).
@@ -91,6 +91,6 @@ npm test covers:
 - Idempotency key validation, stable action fingerprints and rejection of malformed keys.
 - Regression checks for fresh database setup and safe upgrade of existing receipt tables.
 - Database initialization retry behavior, concurrent startup checks and recovery after a connection error.
-- Server-side achievement eligibility, one-time reward claims, unknown IDs, level-curve parity, UTC midnight streak boundaries, offline income quest progress and legacy-save migration.
+- Server-side achievement eligibility, one-time reward claims, unknown IDs, level-curve parity, UTC midnight streak boundaries, current-day-only offline quest progress across midnight and legacy-save migration.
 
 These tests do not replace production security review, real Telegram testing, DB migration/recovery testing, load testing or mobile QA.
