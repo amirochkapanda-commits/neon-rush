@@ -297,7 +297,8 @@ test("offline production simulates stock flow and applies supply coverage to inc
   const now = at("2026-12-14");
   const state = {
     ...createInitialState(now),
-    businesses: { market:1, restaurant:5 },
+    businesses: { market:2, restaurant:7 },
+    research: { logistics:1 },
     resources: { food:0 },
     lastAt: now
   };
