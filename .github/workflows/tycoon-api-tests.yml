@@ -39,6 +39,7 @@ jobs:
           node --check tycoon-api/request-body.mjs
           node --check tycoon-api/database-ready.mjs
           node --check tycoon-api/test/game.test.mjs
+          node --check tycoon-api/test/save-version.test.mjs
           node --check tycoon-api/test/telegram-auth.test.mjs
           node --check tycoon-api/test/rate-limit.test.mjs
           node --check tycoon-api/test/idempotency.test.mjs
