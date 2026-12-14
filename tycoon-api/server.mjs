@@ -2,6 +2,7 @@ import http from "node:http";
 import { configureHttpServer } from "./http-server-config.mjs";
 import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
+import { createDatabasePoolConfig } from "./database-pool-config.mjs";
 import { createInitialState, accrueOffline, applyGameAction, validateGameAction, decodePersistedGameState, encodePersistedGameState, GameError } from "./game.mjs";
 import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
 import { FixedWindowRateLimiter } from "./rate-limit.mjs";
@@ -18,13 +19,10 @@ const ALLOWED_ORIGINS = new Set(
     .split(",").map(value => value.trim()).filter(Boolean)
 );
 
-const pool = DATABASE_URL ? new Pool({
+const pool = DATABASE_URL ? new Pool(createDatabasePoolConfig({
   connectionString: DATABASE_URL,
-  max: 5,
-  idleTimeoutMillis: 10000,
-  connectionTimeoutMillis: 5000,
-  ssl: process.env.PG_SSL === "true" ? { rejectUnauthorized: true } : undefined
-}) : null;
+  sslEnabled: process.env.PG_SSL === "true"
+})) : null;
 
 const database = createDatabaseReadiness({
   pool,
