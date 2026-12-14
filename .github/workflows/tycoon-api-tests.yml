@@ -45,11 +45,15 @@ jobs:
           node --check tycoon-api/test/schema.test.mjs
           node --check tycoon-empire/save-storage.mjs
           node --check tycoon-empire/achievements.mjs
+          node --check tycoon-empire/daily-rules.mjs
           node --check tycoon-empire/test/save-storage.test.mjs
           node --check tycoon-empire/test/achievements.test.mjs
+          node --check tycoon-empire/test/daily-rules.test.mjs
       - name: Run API tests
         run: npm test --prefix tycoon-api
       - name: Run frontend save recovery tests
         run: node --test tycoon-empire/test/save-storage.test.mjs
       - name: Run shared achievement tests
         run: node --test tycoon-empire/test/achievements.test.mjs
+      - name: Run shared daily rules tests
+        run: node --test tycoon-empire/test/daily-rules.test.mjs
