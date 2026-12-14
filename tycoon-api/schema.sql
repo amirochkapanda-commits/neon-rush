@@ -44,7 +44,7 @@ ALTER TABLE tycoon_players
 
 -- Shared fixed-window abuse limits across every API instance.
 CREATE TABLE IF NOT EXISTS tycoon_rate_limits (
-  telegram_user_id BIGINT NOT NULL REFERENCES tycoon_players(telegram_user_id) ON DELETE CASCADE,
+  telegram_user_id BIGINT NOT NULL,
   limiter_name VARCHAR(32) NOT NULL,
   window_start TIMESTAMPTZ NOT NULL,
   request_count INTEGER NOT NULL CHECK (request_count > 0),

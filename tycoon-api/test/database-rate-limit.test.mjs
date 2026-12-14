@@ -53,3 +53,10 @@ test("database failures propagate so callers can fail closed", async () => {
     playerId: "42", scope: "action", limit: 10, windowMs: 1000, timestamp: 0
   }), /database unavailable/);
 });
+
+test("rate limit schema permits the first authenticated session before a player row exists", async () => {
+  const schema = await (await import("node:fs/promises")).readFile(new URL("../schema.sql", import.meta.url), "utf8");
+  const section = schema.slice(schema.indexOf("CREATE TABLE IF NOT EXISTS tycoon_rate_limits"));
+  assert.match(section, /telegram_user_id BIGINT NOT NULL,/);
+  assert.doesNotMatch(section.split(");")[0], /REFERENCES tycoon_players/);
+});
