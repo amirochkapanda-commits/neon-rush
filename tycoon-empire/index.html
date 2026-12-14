@@ -88,7 +88,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.4.4</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.4.5</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
@@ -114,7 +114,8 @@
   <script type="module">
     import { loadStoredState, saveStoredState, clearStoredState } from "./save-storage.mjs?v=0.4.1";
     import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "./achievements.mjs?v=0.4.4";
-    import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, utcDate } from "./daily-rules.mjs?v=0.4.4";
+    import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, utcDate } from "./daily-rules.mjs?v=0.4.5";
+    import { calculatePassiveAccrual } from "./passive-accrual.mjs?v=0.4.5";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -174,12 +175,12 @@
           }
         }catch(e){state=initial();showToast("Хранилище недоступно — прогресс не удалось прочитать");}
         if(!state.daily || state.daily.date!==today()) state.daily=emptyDaily();
-        const now=Date.now(), elapsed=Math.max(0,Math.min(offlineCapHours()*60*60*1000,now-(Number(state.lastAt)||now)));
-        const rate=incomePerSecond(),offline=rate*elapsed/1000;
-        if(offline>0){
-          const credited=addMoney(offline,false);
-          state.daily.earned=Math.min(Number.MAX_SAFE_INTEGER,state.daily.earned+Math.min(credited,rate*getTodayElapsedMs(now,elapsed)/1000));
-          showToast("Пока тебя не было: +"+fmt(offline)+" ◈");
+        const now=Date.now();
+        const accrual=calculatePassiveAccrual(incomePerSecond(),now,Number(state.lastAt)||now,offlineCapHours());
+        if(accrual.earned>0){
+          const credited=addMoney(accrual.earned,false);
+          state.daily.earned=Math.min(Number.MAX_SAFE_INTEGER,state.daily.earned+Math.min(credited,accrual.dailyEarned));
+          showToast("Пока тебя не было: +"+fmt(accrual.earned)+" ◈");
         }
         state.lastAt=now;save();
       }
@@ -188,7 +189,7 @@
       function downloadBackup(){
         try{
           save();
-          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.4.4",exportedAt:new Date().toISOString(),state:state};
+          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.4.5",exportedAt:new Date().toISOString(),state:state};
           const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
           const url=URL.createObjectURL(blob);
           const link=document.createElement("a");
@@ -351,8 +352,13 @@
       });
       load();render();
       setInterval(()=>{
-        const now=Date.now(),elapsed=Math.max(0,Math.min(10, (now-(Number(state.lastAt)||now))/1000));
-        const inc=incomePerSecond()*elapsed;if(inc>0)addMoney(inc);
+        const now=Date.now();
+        ensureDaily();
+        const accrual=calculatePassiveAccrual(incomePerSecond(),now,Number(state.lastAt)||now,offlineCapHours());
+        if(accrual.earned>0){
+          const credited=addMoney(accrual.earned,false);
+          state.daily.earned=Math.min(Number.MAX_SAFE_INTEGER,state.daily.earned+Math.min(credited,accrual.dailyEarned));
+        }
         state.lastAt=now;render();
       },1000);
       setInterval(save,5000);
