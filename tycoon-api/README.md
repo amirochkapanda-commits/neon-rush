@@ -92,6 +92,7 @@ npm test covers:
 - Idempotency key validation, stable action fingerprints and rejection of malformed keys;
 - revision header parsing, monotonic player revisions, stale-write rejection and retry ordering;
 - Strict JSON request parsing: content type, declared and streamed body size, UTF-8 validity, empty bodies and malformed JSON.
+- HTTP connection hardening: 10-second header timeout, 20-second full-request timeout, 5-second keep-alive timeout, 100 requests per socket and a 100-header cap.
 - Regression checks for fresh database setup and safe upgrade of existing receipt tables.
 - Database initialization retry behavior, concurrent startup checks and recovery after a connection error.
 - Server-side achievement eligibility, one-time reward claims, unknown IDs, level-curve parity, UTC midnight streak boundaries, current-day-only offline quest progress across midnight and legacy-save migration.
