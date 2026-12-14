@@ -7,6 +7,7 @@ import { FixedWindowRateLimiter } from "./rate-limit.mjs";
 import { requireIdempotencyKey, IdempotencyKeyError, hashActionPayload } from "./idempotency.mjs";
 import { createDatabaseReadiness } from "./database-ready.mjs";
 import { readJsonRequest, RequestBodyError } from "./request-body.mjs";
+import { parseExpectedRevision, RevisionHeaderError } from "./revision.mjs";
 
 const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
@@ -75,7 +76,7 @@ function applyCors(req, res) {
     res.setHeader("Vary", "Origin");
   }
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key");
+  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key, X-Game-Revision");
   res.setHeader("Access-Control-Expose-Headers", "Retry-After");
   res.setHeader("Access-Control-Max-Age", "600");
   return true;
@@ -94,7 +95,7 @@ async function requireDatabase() {
   }
 }
 
-async function withPlayer(identity, operation, idempotencyKey = null, actionHash = null) {
+async function withPlayer(identity, operation, idempotencyKey = null, actionHash = null, expectedRevision = null) {
   await requireDatabase();
   const client = await pool.connect();
   try {
@@ -105,12 +106,16 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
       [identity.id, identity.firstName, identity.username, JSON.stringify(encodePersistedGameState(createInitialState()))]
     );
     const selected = await client.query(
-      "SELECT game_state FROM tycoon_players WHERE telegram_user_id = $1 FOR UPDATE",
+      "SELECT game_state, revision FROM tycoon_players WHERE telegram_user_id = $1 FOR UPDATE",
       [identity.id]
     );
     if (selected.rowCount !== 1) throw new Error("Player row unavailable after upsert");
 
     const decodedSave = decodePersistedGameState(selected.rows[0].game_state);
+    const currentRevision = Number(selected.rows[0].revision);
+    if (!Number.isSafeInteger(currentRevision) || currentRevision < 0) {
+      throw new GameError("INVALID_PLAYER_REVISION", "Player save revision is invalid.", 500);
+    }
     if (idempotencyKey) {
       // Keep at most 24 hours of receipts; this cleanup runs within the player lock.
       await client.query(
@@ -137,16 +142,21 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
         }
         await client.query("COMMIT");
         // Return the latest locked player state, not the historical snapshot from the original response.
-        return { state: decodedSave.state, result: prior.rows[0].response.result, replayed: true };
+        return { state: decodedSave.state, result: prior.rows[0].response.result, replayed: true, revision: currentRevision };
       }
+    }
+
+    if (expectedRevision !== null && expectedRevision !== currentRevision) {
+      throw new GameError("REVISION_CONFLICT", "Прогресс уже обновился на другом устройстве. Обнови сохранение и повтори действие.", 409);
     }
 
     const output = await operation(decodedSave.state);
     await client.query(
       "UPDATE tycoon_players SET first_name = $2, username = $3, game_state = $4::jsonb, " +
-      "updated_at = NOW(), last_seen_at = NOW() WHERE telegram_user_id = $1",
+      "revision = revision + 1, updated_at = NOW(), last_seen_at = NOW() WHERE telegram_user_id = $1 RETURNING revision",
       [identity.id, identity.firstName, identity.username, JSON.stringify(encodePersistedGameState(output.state))]
     );
+    const nextRevision = currentRevision + 1;
 
     if (idempotencyKey) {
       await client.query(
@@ -163,7 +173,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
     }
 
     await client.query("COMMIT");
-    return idempotencyKey ? { ...output, replayed: false } : output;
+    return { ...output, revision: nextRevision, replayed: false };
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     throw error;
@@ -206,6 +216,7 @@ async function route(req, res) {
       player: { id: identity.id, firstName: identity.firstName, username: identity.username },
       state: output.state,
       offlineEarned: output.result.offlineEarned,
+      revision: output.revision,
       serverTime: new Date().toISOString()
     });
   }
@@ -214,17 +225,20 @@ async function route(req, res) {
     const identity = authenticatedUser(req);
     enforceRateLimit(actionRateLimiter, identity.id);
     const idempotencyKey = requireIdempotencyKey(req.headers["idempotency-key"]);
+    const expectedRevision = parseExpectedRevision(req.headers["x-game-revision"]);
     const body = validateGameAction(await readJsonRequest(req));
     const output = await withPlayer(
       identity,
       rawState => applyGameAction(rawState, body, Date.now()),
       idempotencyKey,
-      hashActionPayload(body)
+      hashActionPayload(body),
+      expectedRevision
     );
     return json(res, 200, {
       state: output.state,
       result: output.result,
       replayed: output.replayed === true,
+      revision: output.revision,
       serverTime: new Date().toISOString()
     });
   }
@@ -234,7 +248,7 @@ async function route(req, res) {
 
 const server = http.createServer((req, res) => {
   route(req, res).catch(error => {
-    if (error instanceof GameError || error instanceof TelegramAuthError || error instanceof IdempotencyKeyError || error instanceof RequestBodyError) {
+    if (error instanceof GameError || error instanceof TelegramAuthError || error instanceof IdempotencyKeyError || error instanceof RequestBodyError || error instanceof RevisionHeaderError) {
       if (error.retryAfterSeconds) res.setHeader("Retry-After", String(error.retryAfterSeconds));
       return json(res, error.status || 400, { error: error.code, message: error.message });
     }
