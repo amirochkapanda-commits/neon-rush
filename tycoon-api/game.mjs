@@ -2,6 +2,7 @@ import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../t
 import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, utcDate } from "../tycoon-empire/daily-rules.mjs";
 import { isTapAllowed } from "../tycoon-empire/tap-rules.mjs";
 import { calculateBusinessSynergies } from "../tycoon-empire/business-synergies.mjs";
+import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultiplier } from "../tycoon-empire/business-doctrines.mjs";
 
 export const BUSINESS_CATALOG = Object.freeze([
   { id: "kiosk", name: "Кофейный киоск", base: 25, rate: 0.35, unlock: 1 },
@@ -56,7 +57,7 @@ function emptyDaily(timestamp) {
 export function createInitialState(timestamp = Date.now()) {
   return {
     coins: 100, lifetime: 0, taps: 0, buys: 0,
-    businesses: {}, upgrades: {}, research: {},
+    businesses: {}, upgrades: {}, research: {}, doctrine: null,
     streak: 0, lastDailyClaim: null,
     achievementClaims: {},
     daily: emptyDaily(timestamp),
@@ -80,7 +81,7 @@ export function sanitizeGameState(raw, timestamp = Date.now()) {
   for (const research of RESEARCH_CATALOG) {
     state.research[research.id] = Math.min(research.max, Math.floor(safeNumber(raw.research?.[research.id])));
   }
-  state.achievementClaims = {};
+  state.doctrine = BUSINESS_DOCTRINES.some(item => item.id === raw.doctrine) ? raw.doctrine : null;\n  state.achievementClaims = {};
   for (const achievement of ACHIEVEMENTS) {
     state.achievementClaims[achievement.id] = raw.achievementClaims?.[achievement.id] === true;
   }
@@ -184,7 +185,8 @@ export function businessRate(state, item) {
     * (1 + Math.max(0, levelForState(state) - 1) * 0.025)
     * (1 + upgradeLevel(state, item.id) * 0.45)
     * (1 + researchLevel(state, "automation") * 0.1)
-    * calculateBusinessSynergies(state.businesses).multiplier;
+    * calculateBusinessSynergies(state.businesses).multiplier
+    * businessDoctrineMultiplier(state.doctrine, item.id);
 }
 export function passiveIncomePerSecond(state) {
   return BUSINESS_CATALOG.reduce((total, item) => total + ownedCount(state, item.id) * businessRate(state, item), 0);
@@ -231,7 +233,7 @@ const ACTION_FIELDS = Object.freeze({
   research: ["id"],
   claim_daily: [],
   claim_quest: ["id"],
-  claim_achievement: ["id"]
+  claim_achievement: ["id"],\n  choose_doctrine: ["id"]
 });
 
 export function validateGameAction(action) {
@@ -300,6 +302,17 @@ export function applyGameAction(rawState, action, timestamp = Date.now()) {
       state.upgrades[item.id] = tier + 1;
       state.daily.upgrades += 1;
       return { state, result: { type, id: item.id, tier: tier + 1, price, offlineEarned: accrued.earned } };
+    }
+    case "choose_doctrine": {
+      if (state.doctrine) throw new GameError("DOCTRINE_ALREADY_CHOSEN", "Корпоративная стратегия уже выбрана.");
+      if (levelForState(state) < 5) throw new GameError("DOCTRINE_LOCKED", "Корпоративная стратегия откроется с 5 уровня.");
+      const doctrine = BUSINESS_DOCTRINES.find(entry => entry.id === action.id);
+      if (!doctrine) throw new GameError("UNKNOWN_DOCTRINE", "Такой корпоративной стратегии нет.");
+      if (!canChooseBusinessDoctrine(doctrine.id, state.businesses, levelForState(state))) {
+        throw new GameError("DOCTRINE_REQUIREMENT", "Для этой стратегии нужно владеть предприятием соответствующей отрасли.");
+      }
+      state.doctrine = doctrine.id;
+      return { state, result: { type, id: doctrine.id, bonusPercent: doctrine.bonusPercent, offlineEarned: accrued.earned } };
     }
     case "research": {
       const item = RESEARCH_CATALOG.find(entry => entry.id === action.id);
