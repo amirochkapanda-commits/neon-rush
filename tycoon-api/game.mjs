@@ -1,6 +1,7 @@
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../tycoon-empire/achievements.mjs";
 import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, utcDate } from "../tycoon-empire/daily-rules.mjs";
 import { isTapAllowed } from "../tycoon-empire/tap-rules.mjs";
+import { calculateBusinessSynergies } from "../tycoon-empire/business-synergies.mjs";
 
 export const BUSINESS_CATALOG = Object.freeze([
   { id: "kiosk", name: "Кофейный киоск", base: 25, rate: 0.35, unlock: 1 },
@@ -182,7 +183,8 @@ export function businessRate(state, item) {
   return item.rate
     * (1 + Math.max(0, levelForState(state) - 1) * 0.025)
     * (1 + upgradeLevel(state, item.id) * 0.45)
-    * (1 + researchLevel(state, "automation") * 0.1);
+    * (1 + researchLevel(state, "automation") * 0.1)
+    * calculateBusinessSynergies(state.businesses).multiplier;
 }
 export function passiveIncomePerSecond(state) {
   return BUSINESS_CATALOG.reduce((total, item) => total + ownedCount(state, item.id) * businessRate(state, item), 0);
