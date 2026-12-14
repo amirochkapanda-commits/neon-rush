@@ -13,6 +13,7 @@ on:
       - tycoon-empire
     paths:
       - "tycoon-api/**"
+      - "tycoon-empire/**"
       - ".github/workflows/tycoon-api-tests.yml"
 
 permissions:
