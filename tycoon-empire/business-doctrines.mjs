@@ -34,7 +34,7 @@ export function canChooseBusinessDoctrine(id, businesses = {}, level = 0) {
   if (!doctrine || !Number.isSafeInteger(level) || level < 5) return false;
   const source = businesses && typeof businesses === "object" && !Array.isArray(businesses) ? businesses : {};
   return doctrine.businessIds.some(key => {
-    const count = Number(source[key]);
+    const count = source[key];
     return Number.isSafeInteger(count) && count > 0;
   });
 }

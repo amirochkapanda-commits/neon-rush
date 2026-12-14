@@ -12,10 +12,10 @@ test("doctrine selection requires level five and ownership in its sector", () =>
 });
 
 test("doctrine bonuses apply only to businesses in the selected portfolio", () => {
-  assert.equal(businessDoctrineMultiplier("consumer", "market"), 1.14);
+  assert.ok(Math.abs(businessDoctrineMultiplier("consumer", "market") - 1.14) < 1e-12);
   assert.equal(businessDoctrineMultiplier("consumer", "factory"), 1);
-  assert.equal(businessDoctrineMultiplier("industrial", "factory"), 1.17);
-  assert.equal(businessDoctrineMultiplier("innovation", "space"), 1.2);
+  assert.ok(Math.abs(businessDoctrineMultiplier("industrial", "factory") - 1.17) < 1e-12);
+  assert.ok(Math.abs(businessDoctrineMultiplier("innovation", "space") - 1.2) < 1e-12);
 });
 
 test("unknown doctrines and malformed ownership cannot grant bonuses", () => {
