@@ -17,7 +17,7 @@ The browser game is not connected to this API yet. Do not describe the current p
 - Duplicate query fields, expired authentication data and invalid signatures are rejected.
 - The API accepts only named game actions. It never accepts a client-submitted balance, income, business count or arbitrary game-state update.
 - Each player update is performed inside a PostgreSQL transaction with a row lock.
-- Tap rate limiting and all game costs/rewards are calculated on the server.
+- The server enforces the tap cooldown and fixed-window request limits per Telegram player (30 session requests/minute and 360 action requests/minute).\n- The in-memory limiter is per server instance and resets on restart. It is an abuse-control layer for the current single-instance prototype, not a distributed limiter; use shared Redis/Valkey or an equivalent store before horizontal scaling.
 - The bot token and database URL must be stored as server-side environment variables, never in the frontend.
 
 ## Endpoints
