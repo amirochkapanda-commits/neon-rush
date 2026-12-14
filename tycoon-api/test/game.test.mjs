@@ -287,3 +287,23 @@ test("daily research quest is server-validated and pays once", () => {
     error => error instanceof GameError && error.code === "QUEST_ALREADY_CLAIMED"
   );
 });
+
+test("legacy states receive an empty resource inventory", () => {
+  const state = sanitizeGameState({ coins: 200, businesses: { market: 1 } }, at("2026-12-14"));
+  assert.deepEqual(state.resources, { food:0, components:0, data:0, alloys:0 });
+});
+
+test("offline production simulates stock flow and applies supply coverage to income", () => {
+  const now = at("2026-12-14");
+  const state = {
+    ...createInitialState(now),
+    businesses: { market:1, restaurant:5 },
+    resources: { food:0 },
+    lastAt: now
+  };
+  const fullSupply = passiveIncomePerSecond({ ...state, resources:{ food:1000 } });
+  const result = accrueOffline(state, now + 60 * 60 * 1000);
+  assert.ok(result.state.resources.food < 0.001);
+  assert.ok(result.earned < fullSupply * 3600);
+  assert.ok(result.earned > 0);
+});
