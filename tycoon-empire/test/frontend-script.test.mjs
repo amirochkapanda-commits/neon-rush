@@ -80,12 +80,12 @@ test("offline income is strictly capped at five hours and logistics only improve
   assert.match(source, /function offlineCapHours\\(\\)\\{return 5;\\}/);
   assert.match(source, /effect:"\\+1 поставка на поставщика за уровень"/);
   assert.doesNotMatch(source, /офлайн-дохода за уровень/);
-  assert.match(html, /Оффлайн-накопление: <strong>до 5 часов<\\/strong>/);
+  assert.ok(html.includes("Оффлайн-накопление: <strong>до 5 часов</strong>"));
 });
 
 test("advanced business systems are collapsed by default to keep the main view clear", () => {
   assert.match(html, /<details class="advanced-group">/);
-  assert.match(html, /<summary><span>Складские запасы<\\/span>/);
+  assert.ok(html.includes("<summary><span>Складские запасы</span>"));
   assert.match(html, /id="resourceList"/);
   assert.match(html, /id="resourceMarketList"/);
   assert.match(html, /id="productionList"/);
