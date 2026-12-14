@@ -114,7 +114,7 @@
   <script type="module">
     import { loadStoredState, saveStoredState, clearStoredState } from "./save-storage.mjs?v=0.4.1";
     import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "./achievements.mjs?v=0.4.4";
-    import { getDailyReward, getDailyStreak, isUtcDateKey, utcDate } from "./daily-rules.mjs?v=0.4.4";
+    import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, utcDate } from "./daily-rules.mjs?v=0.4.4";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -175,8 +175,12 @@
         }catch(e){state=initial();showToast("Хранилище недоступно — прогресс не удалось прочитать");}
         if(!state.daily || state.daily.date!==today()) state.daily=emptyDaily();
         const now=Date.now(), elapsed=Math.max(0,Math.min(offlineCapHours()*60*60*1000,now-(Number(state.lastAt)||now)));
-        const offline=incomePerSecond()*elapsed/1000;
-        if(offline>0){addMoney(offline);showToast("Пока тебя не было: +"+fmt(offline)+" ◈");}
+        const rate=incomePerSecond(),offline=rate*elapsed/1000;
+        if(offline>0){
+          const credited=addMoney(offline,false);
+          state.daily.earned=Math.min(Number.MAX_SAFE_INTEGER,state.daily.earned+Math.min(credited,rate*getTodayElapsedMs(now,elapsed)/1000));
+          showToast("Пока тебя не было: +"+fmt(offline)+" ◈");
+        }
         state.lastAt=now;save();
       }
       function save(){try{state.lastAt=Date.now();saveStoredState(localStorage,storageKey,state);}catch(e){}}
@@ -207,9 +211,10 @@
         }catch(e){showToast("Файл повреждён или не является копией TYCOON EMPIRE");}
       }
       function addMoney(amount, daily=true){
-        const value=Math.min(Number.MAX_SAFE_INTEGER-state.coins,Math.max(0,Number(amount)||0));if(!Number.isFinite(value)||value<=0)return;
+        const value=Math.min(Number.MAX_SAFE_INTEGER-state.coins,Math.max(0,Number(amount)||0));if(!Number.isFinite(value)||value<=0)return 0;
         state.coins+=value;state.lifetime=Math.min(Number.MAX_SAFE_INTEGER,state.lifetime+value);
         if(daily)state.daily.earned=Math.min(Number.MAX_SAFE_INTEGER,(state.daily.earned||0)+value);
+        return value;
       }
       function owned(id){return Math.max(0,Math.floor(Number(state.businesses[id])||0));}
       function upgradeLevel(id){return Math.max(0,Math.min(5,Math.floor(Number(state.upgrades[id])||0)));}
