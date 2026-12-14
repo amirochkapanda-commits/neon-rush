@@ -184,7 +184,7 @@
         }
         state.lastAt=now;save();
       }
-      function save(){try{state.lastAt=Date.now();saveStoredState(localStorage,storageKey,state);}catch(e){}}
+      function save(){try{saveStoredState(localStorage,storageKey,state);}catch(e){}}
       const BACKUP_FORMAT="TYCOON_EMPIRE_SAVE";
       function downloadBackup(){
         try{
