@@ -88,7 +88,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.4.1</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.4.2</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
@@ -113,6 +113,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script type="module">
     import { loadStoredState, saveStoredState, clearStoredState } from "./save-storage.mjs?v=0.4.1";
+    import { ACHIEVEMENTS, getAchievementProgress } from "./achievements.mjs?v=0.4.2";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -136,13 +137,14 @@
         {id:"marketing",name:"Маркетинг",icon:"📣",desc:"Привлекай клиентов и усиливай активный заработок.",effect:"+2 ◈ за нажатие за уровень",unlock:2,base:350,max:3},
         {id:"logistics",name:"Логистика",icon:"🚚",desc:"Настрой цепочки поставок и офлайн-процессы.",effect:"+2 часа офлайн-дохода за уровень",unlock:4,base:700,max:3}
       ];
-      const initial = () => ({coins:100,lifetime:0,taps:0,buys:0,businesses:{},upgrades:{},research:{},streak:0,lastDailyClaim:null,daily:{date:today(),taps:0,buys:0,earned:0,claimed:false,quests:{}},lastAt:Date.now()});
+      const initial = () => ({coins:100,lifetime:0,taps:0,buys:0,businesses:{},upgrades:{},research:{},achievementClaims:{},streak:0,lastDailyClaim:null,daily:{date:today(),taps:0,buys:0,earned:0,claimed:false,quests:{}},lastAt:Date.now()});
       const safeNumber = (value) => { const n=Number(value); return Number.isFinite(n)?Math.min(Number.MAX_SAFE_INTEGER,Math.max(0,n)):0; };
       function sanitizeState(raw){
         const s=initial(); if(!raw || typeof raw!=="object")return s;
         s.coins=safeNumber(raw.coins);s.lifetime=safeNumber(raw.lifetime);s.taps=Math.floor(safeNumber(raw.taps));s.buys=Math.floor(safeNumber(raw.buys));
         for(const item of catalog){s.businesses[item.id]=Math.min(1000000,Math.floor(safeNumber(raw.businesses&&raw.businesses[item.id])));s.upgrades[item.id]=Math.min(5,Math.floor(safeNumber(raw.upgrades&&raw.upgrades[item.id])));}
         for(const item of researchCatalog)s.research[item.id]=Math.min(item.max,Math.floor(safeNumber(raw.research&&raw.research[item.id])));
+        s.achievementClaims={};for(const item of ACHIEVEMENTS)s.achievementClaims[item.id]=!!(raw.achievementClaims&&raw.achievementClaims[item.id]===true);
         s.streak=Math.min(365,Math.floor(safeNumber(raw.streak)));
         s.lastDailyClaim=(typeof raw.lastDailyClaim==="string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.lastDailyClaim))?raw.lastDailyClaim:null;
         const d=raw.daily&&typeof raw.daily==="object"?raw.daily:{};
@@ -183,7 +185,7 @@
       function downloadBackup(){
         try{
           save();
-          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.4.1",exportedAt:new Date().toISOString(),state:state};
+          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.4.2",exportedAt:new Date().toISOString(),state:state};
           const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
           const url=URL.createObjectURL(blob);
           const link=document.createElement("a");
@@ -253,16 +255,21 @@
         {id:"earn500",icon:"💰",title:"Первые результаты",desc:"Заработай 500 монет сегодня",target:500,value:state.daily.earned||0,reward:75}
       ];}
       function claimQuest(id){const q=questItems().find(x=>x.id===id);if(!q || q.value<q.target || state.daily.quests[id])return;state.daily.quests[id]=true;addMoney(q.reward,false);save();render();showToast("Награда получена: +"+q.reward+" ◈");}
+      function claimAchievement(id){
+        const achievement=ACHIEVEMENTS.find(item=>item.id===id);
+        const progress=getAchievementProgress(state,id);
+        if(!achievement||!progress?.unlocked||state.achievementClaims[id])return;
+        state.achievementClaims[id]=true;
+        addMoney(achievement.reward,false);
+        save();render();
+        showToast("Достижение получено: +"+fmt(achievement.reward)+" ◈");
+      }
       function claimDaily(){if(state.daily.claimed)return;const streak=nextDailyStreak(),reward=dailyReward();state.streak=streak;state.lastDailyClaim=today();state.daily.claimed=true;addMoney(reward,false);save();render();showToast("День серии "+streak+": +"+reward+" ◈");}
-      function achievements(){return [
-        {id:"first",icon:"🌱",title:"Первые шаги",desc:"Заработай первые 100 монет",ok:state.lifetime>=100},
-        {id:"owner",icon:"🏪",title:"Владелец бизнеса",desc:"Купи 5 предприятий",ok:countBusinesses()>=5},
-        {id:"million",icon:"💎",title:"Большие амбиции",desc:"Заработай 10 000 монет",ok:state.lifetime>=10000},
-        {id:"magnate",icon:"👑",title:"Магнат",desc:"Достигни 10 уровня",ok:level()>=10},
-        {id:"engineer",icon:"🧰",title:"Эффективный менеджер",desc:"Улучши предприятия 3 раза",ok:Object.values(state.upgrades).reduce((a,b)=>a+b,0)>=3},
-        {id:"portfolio",icon:"🌐",title:"Диверсификация",desc:"Владей 5 разными видами бизнеса",ok:catalog.filter(x=>owned(x.id)>0).length>=5},
-        {id:"researcher",icon:"🔬",title:"Инноватор",desc:"Заверши 3 уровня корпоративных исследований",ok:researchCatalog.reduce((sum,x)=>sum+researchLevel(x.id),0)>=3}
-      ];}
+      function achievements(){return ACHIEVEMENTS.map(item=>({
+        ...item,
+        ...getAchievementProgress(state,item.id),
+        claimed:!!state.achievementClaims[item.id]
+      }));}
       function renderBusiness(containerId,limit){
         const node=$(containerId);if(!node)return;
         const arr=catalog.slice(0,limit||catalog.length);
@@ -290,7 +297,7 @@
         $("dailyClaim").textContent=state.daily.claimed?"Получено":"Забрать +"+dailyReward();
         $("dailyText").textContent=state.daily.claimed?"Бонус получен. Продолжай серию завтра. Следующая награда будет "+(75+Math.min(5,Math.max(0,state.streak))*25)+" ◈.":"Заходи каждый день: серия повышает награду до 200 ◈.";
         $("streakInfo").textContent="🔥 Серия: "+(state.daily.claimed?state.streak:Math.max(0,nextDailyStreak()-1))+" дн.";
-        $("achievementList").innerHTML=achievements().map(a=>'<div class="achievement"><div class="ach-icon">'+a.icon+'</div><div><div class="ach-title">'+a.title+'</div><div class="ach-desc">'+a.desc+'</div></div><div class="ach-status">'+(a.ok?'ОТКРЫТО':'В ПУТИ')+'</div></div>').join("");
+        $("achievementList").innerHTML=achievements().map(a=>'<div class="achievement"><div class="ach-icon">'+a.icon+'</div><div><div class="ach-title">'+a.title+'</div><div class="ach-desc">'+a.description+'</div><div class="ach-desc">Прогресс: '+fmt(a.progress)+' / '+fmt(a.target)+(a.unit?' '+a.unit:'')+'</div><div class="reward">Награда: +'+fmt(a.reward)+' ◈</div></div>'+(a.claimed?'<div class="ach-status">ПОЛУЧЕНО</div>':a.unlocked?'<button class="claim-btn ready" data-achievement="'+a.id+'">Забрать</button>':'<div class="ach-status">В ПУТИ</div>')+'</div>').join("");
       }
       function render(){
         const income=incomePerSecond(),count=countBusinesses(),lvl=level();
@@ -321,7 +328,8 @@
         const buyBtn=e.target.closest("[data-buy]");if(buyBtn){buy(buyBtn.dataset.buy);return;}
         const upgradeBtn=e.target.closest("[data-upgrade]");if(upgradeBtn){buyUpgrade(upgradeBtn.dataset.upgrade);return;}
         const researchBtn=e.target.closest("[data-research]");if(researchBtn){buyResearch(researchBtn.dataset.research);return;}
-        const questBtn=e.target.closest("[data-quest]");if(questBtn){claimQuest(questBtn.dataset.quest);}
+        const questBtn=e.target.closest("[data-quest]");if(questBtn){claimQuest(questBtn.dataset.quest);return;}
+        const achievementBtn=e.target.closest("[data-achievement]");if(achievementBtn){claimAchievement(achievementBtn.dataset.achievement);}
       });
       $("dailyClaim").addEventListener("click",claimDaily);
       $("exportSave").addEventListener("click",downloadBackup);
