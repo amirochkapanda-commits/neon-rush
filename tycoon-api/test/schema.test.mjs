@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const schema = await readFile(new URL("../schema.sql", import.meta.url), "utf8");
+
+test("player and action receipt tables are created safely on a new database", () => {
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS tycoon_players/);
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS tycoon_action_receipts/);
+  assert.match(schema, /PRIMARY KEY \(telegram_user_id, idempotency_key\)/);
+  assert.match(schema, /request_hash CHAR\(64\) NOT NULL/);
+});
+
+test("existing receipt tables are upgraded without dropping records", () => {
+  assert.match(schema, /ADD COLUMN IF NOT EXISTS request_hash CHAR\(64\)/);
+  assert.match(schema, /WHERE request_hash IS NULL/);
+  assert.match(schema, /ALTER COLUMN request_hash SET NOT NULL/);
+  assert.doesNotMatch(schema, /DROP TABLE\s+tycoon_action_receipts/i);
+});
+
