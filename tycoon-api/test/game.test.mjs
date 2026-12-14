@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  createInitialState, applyGameAction, passiveIncomePerSecond,
+  createInitialState, applyGameAction, passiveIncomePerSecond, accrueOffline,
   businessRate, BUSINESS_CATALOG, GameError, offlineCapHours, sanitizeGameState, levelFromLifetime
 } from "../game.mjs";
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../../tycoon-empire/achievements.mjs";
@@ -172,4 +172,26 @@ test("new milestone achievements are server-validated and streak is capped", () 
   const migrated = sanitizeGameState({ ...state, streak: 9999 }, now);
   assert.equal(getAchievementProgress(migrated, "week-streak").current, 365);
   assert.equal(levelFromLifetime(10000), calculatePlayerLevel(10000));
+});
+
+test("offline income counts toward the daily earn quest on the server", () => {
+  const now = at("2026-12-14");
+  const state = createInitialState(now);
+  state.businesses.kiosk = 1_000_000;
+  state.lastAt = now;
+  const accrued = accrueOffline(state, now + 1000);
+  assert.ok(accrued.earned >= 500);
+  assert.equal(accrued.state.daily.earned, accrued.earned);
+  const claimed = applyGameAction(state, { type: "claim_quest", id: "earn500" }, now + 1000);
+  assert.equal(claimed.result.reward, 75);
+  assert.equal(claimed.state.daily.quests.earn500, true);
+});
+
+test("daily claim reward and streak use shared UTC rules at the midnight boundary", () => {
+  const firstDay = Date.parse("2026-12-14T23:59:59.000Z");
+  const first = applyGameAction(createInitialState(firstDay), { type: "claim_daily" }, firstDay);
+  const nextDay = Date.parse("2026-12-15T00:00:01.000Z");
+  const second = applyGameAction(first.state, { type: "claim_daily" }, nextDay);
+  assert.equal(second.result.streak, 2);
+  assert.equal(second.result.reward, 100);
 });
