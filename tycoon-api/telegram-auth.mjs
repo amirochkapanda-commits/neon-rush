@@ -9,6 +9,13 @@ export class TelegramAuthError extends Error {
   }
 }
 
+// Telegram's data-check string uses ordinal key ordering. Do not use
+// localeCompare here: locale collation can differ from the byte/code-unit
+// ordering used by Telegram and make valid signatures locale-dependent.
+function compareTelegramKeys(left, right) {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 export function verifyTelegramInitData(initData, botToken, now = Date.now(), maxAgeSeconds = 86400) {
   if (typeof initData !== "string" || initData.length < 20 || initData.length > 8192) {
     throw new TelegramAuthError("INVALID_INIT_DATA", "Telegram authentication data is missing or invalid.");
@@ -36,7 +43,7 @@ export function verifyTelegramInitData(initData, botToken, now = Date.now(), max
 
   const dataCheckString = [...values.entries()]
     .filter(([key]) => key !== "hash")
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => compareTelegramKeys(a, b))
     .map(([key, value]) => key + "=" + value)
     .join("\n");
 
