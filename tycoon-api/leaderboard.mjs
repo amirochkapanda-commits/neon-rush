@@ -45,7 +45,7 @@ export async function recordLeaderboardAction(client, {
   const weekStart = getWeekStart(timestamp);
   const league = getLeaderboardLeague(createdAt, weekStart);
   const values = [
-    playerId, weekStart.toISOString(), league,
+    playerId, weekStart.toISOString().slice(0, 10), league,
     points.activity ?? 0, points.empire ?? 0, points.strategy ?? 0, points.events ?? 0
   ];
   const result = await client.query(
@@ -111,7 +111,7 @@ export async function getLeaderboard(pool, {
        FROM ranked
        WHERE rank <= 50 OR telegram_user_id = $3
        ORDER BY rank`,
-      [weekStart.toISOString(), league, playerId]
+      [weekStart.toISOString().slice(0, 10), league, playerId]
     );
   } else {
     result = await pool.query(
