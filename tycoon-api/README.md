@@ -8,6 +8,7 @@ This is backend foundation code, not an enabled production game backend. It is i
 - GET /health/live reports that the process is running.
 - GET /health/ready reports whether PostgreSQL and Telegram authentication are configured.
 - Game endpoints return a controlled service-unavailable response until both are configured.
+- If a configured database is temporarily unreachable, readiness checks retry schema initialization after a short cooldown; a transient startup outage no longer requires a manual service restart.
 
 The browser game is not connected to this API yet. Do not describe the current public game as server-authoritative until the frontend is migrated and end-to-end tested.
 
@@ -87,5 +88,6 @@ npm test covers:
 - Telegram initData signature, expiry, duplicate fields and tampering.
 - Idempotency key validation, stable action fingerprints and rejection of malformed keys.
 - Regression checks for fresh database setup and safe upgrade of existing receipt tables.
+- Database initialization retry behavior, concurrent startup checks and recovery after a connection error.
 
 These tests do not replace production security review, real Telegram testing, DB migration/recovery testing, load testing or mobile QA.
