@@ -26,3 +26,11 @@ export function getDailyReward(streak) {
   const value = Number.isFinite(Number(streak)) ? Math.floor(Number(streak)) : 1;
   return 75 + Math.min(5, Math.max(0, value - 1)) * 25;
 }
+
+export function getTodayElapsedMs(timestamp, elapsedMs) {
+  const now = Number(timestamp);
+  const elapsed = Number(elapsedMs);
+  if (!Number.isFinite(now) || !Number.isFinite(elapsed) || elapsed <= 0) return 0;
+  const dayStart = Date.parse(utcDate(now) + "T00:00:00.000Z");
+  return Math.max(0, Math.min(elapsed, now - dayStart));
+}
