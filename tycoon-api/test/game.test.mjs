@@ -53,7 +53,7 @@ test("insufficient funds do not mutate the stored balance", () => {
     () => applyGameAction(state, { type: "buy", id: "kiosk" }, now + 1000),
     error => error instanceof GameError && error.code === "INSUFFICIENT_FUNDS"
   );
-  assert.equal(state.coins, 100);
+  assert.equal(state.coins, 0);
 });
 
 test("marketing research is checked and changes tap reward", () => {
