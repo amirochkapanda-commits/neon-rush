@@ -10,3 +10,15 @@ CREATE TABLE IF NOT EXISTS tycoon_players (
 
 CREATE INDEX IF NOT EXISTS tycoon_players_last_seen_idx
   ON tycoon_players (last_seen_at DESC);
+
+-- Stores action responses so transient client retries cannot award/spend twice.
+CREATE TABLE IF NOT EXISTS tycoon_action_receipts (
+  telegram_user_id BIGINT NOT NULL REFERENCES tycoon_players(telegram_user_id) ON DELETE CASCADE,
+  idempotency_key VARCHAR(128) NOT NULL,
+  response JSONB NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (telegram_user_id, idempotency_key)
+);
+
+CREATE INDEX IF NOT EXISTS tycoon_action_receipts_retention_idx
+  ON tycoon_action_receipts (telegram_user_id, created_at DESC);
