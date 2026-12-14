@@ -1,4 +1,5 @@
 import http from "node:http";
+import { configureHttpServer } from "./http-server-config.mjs";
 import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import { createInitialState, accrueOffline, applyGameAction, validateGameAction, decodePersistedGameState, encodePersistedGameState, GameError } from "./game.mjs";
@@ -245,7 +246,7 @@ async function route(req, res) {
   return json(res, 404, { error: "NOT_FOUND" });
 }
 
-const server = http.createServer((req, res) => {
+const server = configureHttpServer(http.createServer((req, res) => {
   route(req, res).catch(error => {
     if (error instanceof GameError || error instanceof TelegramAuthError || error instanceof IdempotencyKeyError || error instanceof RequestBodyError || error instanceof RevisionHeaderError || error instanceof RevisionConflictError || error instanceof RevisionStateError) {
       if (error.retryAfterSeconds) res.setHeader("Retry-After", String(error.retryAfterSeconds));
@@ -258,7 +259,7 @@ const server = http.createServer((req, res) => {
       message: status >= 500 ? "Internal server error." : "Request failed."
     });
   });
-});
+}));
 
 async function start() {
   if (pool) {
