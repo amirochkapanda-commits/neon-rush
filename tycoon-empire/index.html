@@ -214,7 +214,7 @@
       function downloadBackup(){
         try{
           save();
-          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.6.0",exportedAt:new Date().toISOString(),state:state};
+          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.6.2",exportedAt:new Date().toISOString(),state:state};
           const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
           const url=URL.createObjectURL(blob);
           const link=document.createElement("a");
@@ -258,10 +258,16 @@
       }
       function totalIncomeFor(businesses,upgrades=state.upgrades){
         const synergy=calculateBusinessSynergies(businesses).multiplier;
+        const coverage=calculateResourceCoverage(state.resources,businesses);
+        const chainData=calculateProductionChains(businesses,state.research);
         return catalog.reduce((sum,item)=>{
           const qty=Math.max(0,Math.floor(Number(businesses[item.id])||0));
           const tier=Math.max(0,Math.min(5,Math.floor(Number(upgrades[item.id])||0)));
-          const rate=item.rate*(1+Math.max(0,level()-1)*0.025)*(1+tier*0.45)*(1+researchLevel("automation")*0.1)*synergy*businessDoctrineMultiplier(state.doctrine,item.id)*(()=>{const chainData=calculateProductionChains(businesses,state.research);const chain=chainData.multipliers[item.id]??1;const chainEntry=chainData.items.find(entry=>entry.targetId===item.id);const network=RESOURCE_NETWORKS.find(entry=>entry.targetId===item.id);return network?resourceAdjustedChainMultiplier(chain,coverage[network.id],chainEntry?.coverage??0):chain;})();
+          const chain=chainData.multipliers[item.id]??1;
+          const chainEntry=chainData.items.find(entry=>entry.targetId===item.id);
+          const network=RESOURCE_NETWORKS.find(entry=>entry.targetId===item.id);
+          const chainFactor=network?resourceAdjustedChainMultiplier(chain,coverage[network.id]??0,chainEntry?.coverage??0):chain;
+          const rate=item.rate*(1+Math.max(0,level()-1)*0.025)*(1+tier*0.45)*(1+researchLevel("automation")*0.1)*synergy*businessDoctrineMultiplier(state.doctrine,item.id)*chainFactor;
           return sum+qty*rate;
         },0);
       }

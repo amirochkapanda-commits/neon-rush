@@ -44,6 +44,9 @@ test("frontend tracks the daily upgrade quest and resets it with daily state", (
 
 test("business cards show purchase and upgrade payback estimates", () => {
   assert.match(source, /function totalIncomeFor\(businesses,upgrades=state\.upgrades\)/);
+  assert.match(source, /const coverage=calculateResourceCoverage\(state\.resources,businesses\)/);
+  assert.match(source, /const chainData=calculateProductionChains\(businesses,state\.research\)/);
+  assert.match(source, /coverage\[network\.id\]\?\?0/);
   assert.match(source, /calculateInvestmentPayback\(cost\(item\),before,totalIncomeFor\(nextBusinesses\)\)/);
   assert.match(source, /Окупаемость · покупка:/);
   assert.match(match[1], /investment-analysis\.mjs\?v=0\.5\.4/);
