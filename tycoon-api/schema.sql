@@ -15,6 +15,7 @@ CREATE INDEX IF NOT EXISTS tycoon_players_last_seen_idx
 CREATE TABLE IF NOT EXISTS tycoon_action_receipts (
   telegram_user_id BIGINT NOT NULL REFERENCES tycoon_players(telegram_user_id) ON DELETE CASCADE,
   idempotency_key VARCHAR(128) NOT NULL,
+  request_hash CHAR(64) NOT NULL,
   response JSONB NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (telegram_user_id, idempotency_key)
