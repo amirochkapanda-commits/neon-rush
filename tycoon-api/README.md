@@ -1,0 +1,85 @@
+# TYCOON EMPIRE API — prototype
+
+A separate Node.js API foundation for moving game state and economic decisions off the browser.
+
+## Status
+
+This is backend foundation code, not an enabled production game backend. It is intentionally safe to run without credentials:
+- GET /health/live reports that the process is running.
+- GET /health/ready reports whether PostgreSQL and Telegram authentication are configured.
+- Game endpoints return a controlled service-unavailable response until both are configured.
+
+The browser game is not connected to this API yet. Do not describe the current public game as server-authoritative until the frontend is migrated and end-to-end tested.
+
+## Security model
+
+- Every session/action request is authenticated against Telegram Web App initData using the bot token on the server.
+- Duplicate query fields, expired authentication data and invalid signatures are rejected.
+- The API accepts only named game actions. It never accepts a client-submitted balance, income, business count or arbitrary game-state update.
+- Each player update is performed inside a PostgreSQL transaction with a row lock.
+- Tap rate limiting and all game costs/rewards are calculated on the server.
+- The bot token and database URL must be stored as server-side environment variables, never in the frontend.
+
+## Endpoints
+
+### GET /health/live
+Process liveness.
+
+### GET /health/ready
+Readiness indicator. Returns HTTP 503 until DATABASE_URL, a reachable database, and TELEGRAM_BOT_TOKEN are configured.
+
+### POST /api/v1/session
+Header: Authorization: tma <Telegram.WebApp.initData>
+
+Verifies Telegram identity, creates a player record if needed, accrues capped offline income, and returns the canonical server state.
+
+### POST /api/v1/action
+Header: Authorization: tma <Telegram.WebApp.initData>
+
+JSON body examples:
+- {"type":"tap"}
+- {"type":"buy","id":"kiosk"}
+- {"type":"upgrade","id":"kiosk"}
+- {"type":"research","id":"marketing"}
+- {"type":"claim_daily"}
+- {"type":"claim_quest","id":"tap10"}
+
+The API does not expose a generic state-write endpoint.
+
+## Configuration
+
+Copy .env.example and set:
+- TELEGRAM_BOT_TOKEN: token created by the project owner in BotFather. Keep it secret.
+- DATABASE_URL: connection string for a persistent PostgreSQL database.
+- PG_SSL=true only when required by the database provider and its TLS certificate setup.
+- ALLOWED_ORIGINS: exact frontend origins, comma-separated.
+
+Never commit real secrets to GitHub. Do not use a temporary/expiring database for real player progress.
+
+## Run
+
+    npm install
+    npm test
+    npm start
+
+The service binds to 0.0.0.0:$PORT.
+
+## Deploy on Render
+
+- Runtime: Node
+- Build command: cd tycoon-api && npm install --omit=dev
+- Start command: cd tycoon-api && npm start
+- Branch: tycoon-empire
+- Plan: Free is suitable only for preview/testing (cold starts and monthly limits). It is not a production availability promise.
+
+After deployment, set the required environment variables in the Render Dashboard. No bot token or database credentials are included in this repository.
+
+## Tests
+
+npm test covers:
+- business purchases/upgrades and insufficient-funds behavior;
+- server-calculated research bonuses and offline cap;
+- tap cooldown, daily bonus streak and quest one-time claims;
+- Telegram initData signature, expiry, duplicate fields and tampering.
+
+These tests do not replace production security review, real Telegram testing, DB migration/recovery testing, load testing or mobile QA.
