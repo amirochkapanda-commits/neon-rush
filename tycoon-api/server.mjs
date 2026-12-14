@@ -1,7 +1,7 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
-import { createInitialState, accrueOffline, applyGameAction, validateGameAction, GameError } from "./game.mjs";
+import { createInitialState, accrueOffline, applyGameAction, validateGameAction, decodePersistedGameState, encodePersistedGameState, GameError } from "./game.mjs";
 import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
 import { FixedWindowRateLimiter } from "./rate-limit.mjs";
 import { requireIdempotencyKey, IdempotencyKeyError, hashActionPayload } from "./idempotency.mjs";
@@ -102,7 +102,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
     await client.query(
       "INSERT INTO tycoon_players (telegram_user_id, first_name, username, game_state) " +
       "VALUES ($1, $2, $3, $4::jsonb) ON CONFLICT (telegram_user_id) DO NOTHING",
-      [identity.id, identity.firstName, identity.username, JSON.stringify(createInitialState())]
+      [identity.id, identity.firstName, identity.username, JSON.stringify(encodePersistedGameState(createInitialState()))]
     );
     const selected = await client.query(
       "SELECT game_state FROM tycoon_players WHERE telegram_user_id = $1 FOR UPDATE",
@@ -110,6 +110,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
     );
     if (selected.rowCount !== 1) throw new Error("Player row unavailable after upsert");
 
+    const decodedSave = decodePersistedGameState(selected.rows[0].game_state);
     if (idempotencyKey) {
       // Keep at most 24 hours of receipts; this cleanup runs within the player lock.
       await client.query(
@@ -130,15 +131,15 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
         }
         await client.query("COMMIT");
         // Return the latest locked player state, not the historical snapshot from the original response.
-        return { state: selected.rows[0].game_state, result: prior.rows[0].response.result, replayed: true };
+        return { state: decodedSave.state, result: prior.rows[0].response.result, replayed: true };
       }
     }
 
-    const output = await operation(selected.rows[0].game_state);
+    const output = await operation(decodedSave.state);
     await client.query(
       "UPDATE tycoon_players SET first_name = $2, username = $3, game_state = $4::jsonb, " +
       "updated_at = NOW(), last_seen_at = NOW() WHERE telegram_user_id = $1",
-      [identity.id, identity.firstName, identity.username, JSON.stringify(output.state)]
+      [identity.id, identity.firstName, identity.username, JSON.stringify(encodePersistedGameState(output.state))]
     );
 
     if (idempotencyKey) {
