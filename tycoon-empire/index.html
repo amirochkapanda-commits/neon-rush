@@ -23,7 +23,7 @@
     .achievement{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.achievement:last-child{border:0}.ach-icon{font-size:22px}.ach-title{font-size:12px;font-weight:800}.ach-desc{font-size:10px;color:var(--muted);margin-top:3px}.ach-status{margin-left:auto;font-size:10px;color:var(--green);font-weight:800}
     .tab-screen{display:none}.tab-screen.active{display:block}.nav{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);padding:9px 12px calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:rgba(10,16,27,.94);border-top:1px solid var(--line);backdrop-filter:blur(18px)}.nav-btn{background:transparent;border:0;border-radius:13px;padding:7px 2px 5px;color:#718199;display:grid;justify-items:center;gap:4px;font-size:9px;font-weight:700}.nav-btn .nav-icon{font-size:18px}.nav-btn.active{color:var(--cyan);background:#5be3ed12}
     .page-title{font:800 22px Manrope,sans-serif;margin:8px 0 5px}.page-sub{font-size:11px;color:var(--muted);margin:0 0 18px;line-height:1.5}.notice{font-size:10px;line-height:1.55;color:#91a1b7;background:#141f30;border:1px solid var(--line);padding:12px 13px;border-radius:14px;margin-top:15px}.notice strong{color:#d6e1f1}.daily-card{background:linear-gradient(120deg,#20364a,#17283c);border:1px solid #5be3ed26;border-radius:19px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.daily-card h3{font-size:13px;margin:0 0 5px}.daily-card p{font-size:10px;color:#a9bbce;margin:0}.daily-big{font-size:27px}.primary-btn{border:0;border-radius:13px;padding:12px 15px;background:linear-gradient(145deg,#7aefec,#30bbca);color:#06202a;font-size:11px;font-weight:900}.primary-btn:disabled{background:#26364b;color:#74839a}.ranking-empty{text-align:center;padding:35px 20px}.ranking-empty .big{font-size:35px}.ranking-empty h3{font:800 15px Manrope;margin:12px 0 6px}.ranking-empty p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
-    .profile-card{display:flex;align-items:center;gap:13px}.profile-avatar{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#ffdb8d,#d99439);display:grid;place-items:center;color:#34220c;font-size:22px;font-weight:900}.profile-data strong{font-size:14px}.profile-data span{display:block;color:var(--muted);font-size:10px;margin-top:4px}.setting-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:11px}.setting-row:last-child{border:0}.tiny{font-size:10px;color:var(--muted)}
+    .profile-card{display:flex;align-items:center;gap:13px}.profile-avatar{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#ffdb8d,#d99439);display:grid;place-items:center;color:#34220c;font-size:22px;font-weight:900}.profile-data strong{font-size:14px}.profile-data span{display:block;color:var(--muted);font-size:10px;margin-top:4px}.setting-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:11px}.setting-row:last-child{border:0}.backup-panel{margin-top:12px}.backup-title{font-size:12px;font-weight:800}.backup-desc{font-size:10px;color:var(--muted);line-height:1.55;margin:6px 0 12px}.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.backup-actions button{width:100%;min-height:42px;padding:10px 8px;font-size:10px}.secondary-btn{border:1px solid rgba(91,227,237,.25);border-radius:13px;background:#1a2a3d;color:#bceff0;font-weight:900}.tiny{font-size:10px;color:var(--muted)}
     .toast{position:fixed;z-index:10;left:50%;bottom:calc(87px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;pointer-events:none;padding:11px 15px;border-radius:12px;background:#e4ffff;color:#08212a;font-size:11px;font-weight:800;box-shadow:0 10px 30px #0006;transition:.2s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
     .footer-note{text-align:center;color:#59677c;font-size:9px;line-height:1.5;margin:22px 10px 4px}
     @media(min-width:520px){.app{padding-left:20px;padding-right:20px}.nav{border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:18px 18px 0 0}}
@@ -88,8 +88,14 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.3.0</strong></div></div>
-        <div class="notice">Пока данные сохраняются в памяти браузера на этом устройстве. Для входа с разных устройств, общего рейтинга и защиты экономики понадобится серверная авторизация и база данных.</div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.4.0</strong></div></div>
+        <div class="panel backup-panel">
+          <div class="backup-title">Резервная копия прогресса</div>
+          <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
+          <div class="backup-actions"><button class="primary-btn" id="exportSave">↓ Скачать копию</button><button class="secondary-btn" id="importSave">↑ Восстановить</button></div>
+          <input id="saveImportInput" type="file" accept=".json,application/json" hidden>
+        </div>
+        <div class="notice">Автосохранение работает только в этом браузере. Резервная копия помогает перенести прогресс, но не синхронизирует устройства автоматически. Серверное сохранение и авторизация Telegram ещё не подключены.</div>
         <div style="margin-top:14px"><button class="primary-btn" id="resetButton" style="background:#3a2630;color:#ffb5b5">Сбросить прогресс</button></div>
       </section>
     </main>
@@ -166,6 +172,32 @@
         state.lastAt=now;save();
       }
       function save(){try{state.lastAt=Date.now();localStorage.setItem(storageKey,JSON.stringify(state));}catch(e){}}
+      const BACKUP_FORMAT="TYCOON_EMPIRE_SAVE";
+      function downloadBackup(){
+        try{
+          save();
+          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.4.0",exportedAt:new Date().toISOString(),state:state};
+          const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+          const url=URL.createObjectURL(blob);
+          const link=document.createElement("a");
+          link.href=url;link.download="tycoon-empire-backup-"+today()+".json";
+          document.body.appendChild(link);link.click();link.remove();
+          setTimeout(()=>URL.revokeObjectURL(url),1500);
+          showToast("Резервная копия создана");
+        }catch(e){showToast("Не удалось создать файл резервной копии");}
+      }
+      function restoreBackupText(rawText){
+        try{
+          if(typeof rawText!=="string"||rawText.length>65536)throw new Error("invalid size");
+          const payload=JSON.parse(rawText);
+          if(!payload||payload.format!==BACKUP_FORMAT||payload.schemaVersion!==1||!payload.state||typeof payload.state!=="object"||!payload.state.businesses)throw new Error("invalid backup");
+          if(!window.confirm("Восстановить этот файл? Текущий прогресс на этом устройстве будет заменён."))return;
+          const restored=sanitizeState(payload.state);
+          if(!restored.daily||restored.daily.date!==today())restored.daily=emptyDaily();
+          restored.lastAt=Date.now();
+          state=restored;save();render();showToast("Прогресс успешно восстановлен");
+        }catch(e){showToast("Файл повреждён или не является копией TYCOON EMPIRE");}
+      }
       function addMoney(amount, daily=true){
         const value=Math.min(Number.MAX_SAFE_INTEGER-state.coins,Math.max(0,Number(amount)||0));if(!Number.isFinite(value)||value<=0)return;
         state.coins+=value;state.lifetime=Math.min(Number.MAX_SAFE_INTEGER,state.lifetime+value);
@@ -285,6 +317,16 @@
         const questBtn=e.target.closest("[data-quest]");if(questBtn){claimQuest(questBtn.dataset.quest);}
       });
       $("dailyClaim").addEventListener("click",claimDaily);
+      $("exportSave").addEventListener("click",downloadBackup);
+      $("importSave").addEventListener("click",()=> $("saveImportInput").click());
+      $("saveImportInput").addEventListener("change",e=>{
+        const file=e.target.files&&e.target.files[0];if(!file)return;
+        if(file.size>65536){showToast("Файл слишком большой");e.target.value="";return;}
+        const reader=new FileReader();
+        reader.onload=()=>{restoreBackupText(String(reader.result||""));e.target.value="";};
+        reader.onerror=()=>{showToast("Не удалось прочитать файл");e.target.value="";};
+        reader.readAsText(file);
+      });
       $("resetButton").addEventListener("click",()=>{
         if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){state=initial();save();render();showToast("Прогресс сброшен");}
       });
