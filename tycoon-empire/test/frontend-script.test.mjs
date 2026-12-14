@@ -77,8 +77,8 @@ test("resource market UI uses shared quotes and validated trade actions",()=>{
 });
 
 test("offline income is strictly capped at five hours and logistics only improves supply capacity", () => {
-  assert.match(source, /function offlineCapHours\\(\\)\\{return 5;\\}/);
-  assert.match(source, /effect:"\\+1 поставка на поставщика за уровень"/);
+  assert.ok(source.includes("function offlineCapHours(){return 5;}"));
+  assert.ok(source.includes('effect:"+1 поставка на поставщика за уровень"'));
   assert.doesNotMatch(source, /офлайн-дохода за уровень/);
   assert.ok(html.includes("Оффлайн-накопление: <strong>до 5 часов</strong>"));
 });
