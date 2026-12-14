@@ -14,7 +14,7 @@ test("server passive income applies supplier networks to downstream businesses",
 test("server scales network bonus to supplier capacity", () => {
   const now = Date.parse("2026-12-14T12:00:00.000Z");
   const item = BUSINESS_CATALOG.find(entry => entry.id === "restaurant");
-  const state = { ...createInitialState(now), lifetime: 10000, businesses: { market: 1, restaurant: 5 } };
-  const expectedRate = item.rate * 1.072;
-  assert.ok(Math.abs(businessRate(state, item) / expectedRate - 1) < 1e-10);
+  const base = { ...createInitialState(now), lifetime: 10000, businesses: { restaurant: 5 } };
+  const supplied = { ...base, businesses: { market: 1, restaurant: 5 } };
+  assert.ok(Math.abs(businessRate(supplied, item) / businessRate(base, item) - 1.072) < 1e-10);
 });
