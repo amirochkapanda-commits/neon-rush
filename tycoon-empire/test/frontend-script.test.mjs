@@ -102,5 +102,5 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /TP/);
   assert.match(rating, /не активны/);
   assert.match(rating, /не подменяются локальными или вымышленными данными/);
-  assert.match(html, /<strong>0\.7\.0<\/strong>/);
+  assert.match(html, /<strong>0\.7\.1<\/strong>/);
 });
