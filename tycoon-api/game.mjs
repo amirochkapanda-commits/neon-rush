@@ -22,6 +22,7 @@ export const RESEARCH_CATALOG = Object.freeze([
 export const DAILY_QUESTS = Object.freeze([
   { id: "tap10", target: 10, reward: 40 },
   { id: "buy3", target: 3, reward: 100 },
+  { id: "upgrade1", target: 1, reward: 125 },
   { id: "earn500", target: 500, reward: 75 }
 ]);
 
@@ -47,7 +48,7 @@ function safeNumber(value) {
 
 
 function emptyDaily(timestamp) {
-  return { date: utcDate(timestamp), taps: 0, buys: 0, earned: 0, claimed: false, quests: {} };
+  return { date: utcDate(timestamp), taps: 0, buys: 0, upgrades: 0, earned: 0, claimed: false, quests: {} };
 }
 
 export function createInitialState(timestamp = Date.now()) {
@@ -90,12 +91,14 @@ export function sanitizeGameState(raw, timestamp = Date.now()) {
     date: isUtcDateKey(daily.date) ? daily.date : utcDate(timestamp),
     taps: Math.floor(safeNumber(daily.taps)),
     buys: Math.floor(safeNumber(daily.buys)),
+    upgrades: Math.floor(safeNumber(daily.upgrades)),
     earned: safeNumber(daily.earned),
     claimed: daily.claimed === true,
     quests: {
       tap10: daily.quests?.tap10 === true,
       buy3: daily.quests?.buy3 === true,
-      earn500: daily.quests?.earn500 === true
+      earn500: daily.quests?.earn500 === true,
+      upgrade1: daily.quests?.upgrade1 === true
     }
   };
 
@@ -210,6 +213,7 @@ export function accrueOffline(rawState, timestamp = Date.now()) {
 function questValue(state, id) {
   if (id === "tap10") return state.daily.taps;
   if (id === "buy3") return state.daily.buys;
+  if (id === "upgrade1") return state.daily.upgrades;
   if (id === "earn500") return state.daily.earned;
   return -1;
 }
@@ -288,6 +292,7 @@ export function applyGameAction(rawState, action, timestamp = Date.now()) {
       if (state.coins < price) throw new GameError("INSUFFICIENT_FUNDS", "Не хватает игрового капитала.");
       state.coins -= price;
       state.upgrades[item.id] = tier + 1;
+      state.daily.upgrades += 1;
       return { state, result: { type, id: item.id, tier: tier + 1, price, offlineEarned: accrued.earned } };
     }
     case "research": {
