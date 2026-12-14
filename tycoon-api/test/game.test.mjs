@@ -307,3 +307,21 @@ test("offline production simulates stock flow and applies supply coverage to inc
   assert.ok(result.earned < fullSupply * 3600);
   assert.ok(result.earned > 0);
 });
+
+test("resource market trade is server-validated and updates inventory and capital",()=>{
+  const now=at("2026-12-14");
+  const state={...createInitialState(now),coins:10000};
+  const bought=applyGameAction(state,{type:"trade_resource",id:"food",side:"buy",quantity:10},now+1000);
+  assert.equal(bought.state.resources.food,10);
+  assert.equal(bought.state.coins,10000-bought.result.total);
+  const sold=applyGameAction(bought.state,{type:"trade_resource",id:"food",side:"sell",quantity:5},now+2000);
+  assert.equal(sold.state.resources.food,5);
+  assert.equal(sold.state.coins,bought.state.coins+sold.result.total);
+});
+test("resource market rejects oversized, invalid and unaffordable trades",()=>{
+  const now=at("2026-12-14");
+  const state=createInitialState(now);
+  assert.throws(()=>applyGameAction(state,{type:"trade_resource",id:"food",side:"buy",quantity:1},now+1000),e=>e.code==="INSUFFICIENT_FUNDS");
+  assert.throws(()=>applyGameAction(state,{type:"trade_resource",id:"food",side:"buy",quantity:10001},now+1000),e=>e.code==="INVALID_ACTION");
+  assert.throws(()=>applyGameAction(state,{type:"trade_resource",id:"food",side:"gift",quantity:1},now+1000),e=>e.code==="INVALID_ACTION");
+});

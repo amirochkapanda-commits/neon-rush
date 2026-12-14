@@ -5,6 +5,7 @@ import { calculateBusinessSynergies } from "../tycoon-empire/business-synergies.
 import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultiplier } from "../tycoon-empire/business-doctrines.mjs";
 import { calculateProductionChains } from "../tycoon-empire/production-chains.mjs";
 import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "../tycoon-empire/resource-economy.mjs";
+import { calculateResourceTrade } from "../tycoon-empire/resource-market.mjs";
 
 export const BUSINESS_CATALOG = Object.freeze([
   { id: "kiosk", name: "Кофейный киоск", base: 25, rate: 0.35, unlock: 1 },
@@ -248,7 +249,8 @@ const ACTION_FIELDS = Object.freeze({
   claim_daily: [],
   claim_quest: ["id"],
   claim_achievement: ["id"],
-  choose_doctrine: ["id"]
+  choose_doctrine: ["id"],
+  trade_resource: ["id","side","quantity"]
 });
 
 export function validateGameAction(action) {
@@ -274,6 +276,9 @@ export function validateGameAction(action) {
     throw new GameError("INVALID_ACTION", "Некорректный идентификатор действия.");
   }
 
+  if (type === "trade_resource" && (typeof action.side !== "string" || !Number.isSafeInteger(action.quantity))) {
+    throw new GameError("INVALID_ACTION", "Некорректные параметры сделки.");
+  }
   return action;
 }
 
@@ -341,6 +346,28 @@ export function applyGameAction(rawState, action, timestamp = Date.now()) {
       state.research[item.id] = tier + 1;
       state.daily.researches += 1;
       return { state, result: { type, id: item.id, tier: tier + 1, price, offlineEarned: accrued.earned } };
+    }
+    case "trade_resource": {
+      const trade = calculateResourceTrade({
+        resources: state.resources, businesses: state.businesses, research: state.research,
+        coins: state.coins, id: action.id, side: action.side, quantity: action.quantity, timestamp
+      });
+      if (!trade.ok) {
+        const errors = {
+          UNKNOWN_RESOURCE: ["UNKNOWN_RESOURCE","Неизвестный ресурс."],
+          INVALID_SIDE: ["INVALID_TRADE_SIDE","Некорректное направление сделки."],
+          INVALID_QUANTITY: ["INVALID_TRADE_QUANTITY","Некорректное количество."],
+          WAREHOUSE_FULL: ["WAREHOUSE_FULL","На складе недостаточно места."],
+          INSUFFICIENT_FUNDS: ["INSUFFICIENT_FUNDS","Не хватает игрового капитала."],
+          INSUFFICIENT_STOCK: ["INSUFFICIENT_STOCK","Недостаточно ресурсов для продажи."]
+        };
+        const [code,message] = errors[trade.reason] ?? ["TRADE_REJECTED","Сделка отклонена."];
+        throw new GameError(code,message);
+      }
+      state.resources = trade.resources;
+      if (trade.side === "buy") state.coins -= trade.total;
+      else addMoney(state,trade.total);
+      return { state, result:{ type, id:trade.id, side:trade.side, quantity:trade.quantity, unitPrice:trade.unitPrice, total:trade.total, offlineEarned:accrued.earned } };
     }
     case "claim_daily": {
       if (state.daily.claimed || state.lastDailyClaim === utcDate(timestamp)) {

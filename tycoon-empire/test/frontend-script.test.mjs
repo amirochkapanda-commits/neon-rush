@@ -59,3 +59,13 @@ test("resource economy is integrated into saves, accrual, income and business UI
   assert.match(html, /id="resourceList"/);
   assert.match(html, /0\.6\.0/);
 });
+
+test("resource market UI uses shared quotes and validated trade actions",()=>{
+  assert.match(match[1],/resource-market\.mjs\?v=0\.6\.1/);
+  assert.match(source,/function tradeResource\(id,side,quantity\)/);
+  assert.match(source,/calculateResourceTrade\(/);
+  assert.match(source,/function renderResourceMarket\(\)/);
+  assert.match(source,/data-market-buy/);
+  assert.match(source,/data-market-sell/);
+  assert.match(html,/id="resourceMarketList"/);
+});

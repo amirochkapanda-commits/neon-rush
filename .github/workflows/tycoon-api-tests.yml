@@ -59,6 +59,8 @@ jobs:
           node --check tycoon-empire/production-chains.mjs
           node --check tycoon-empire/investment-analysis.mjs
           node --check tycoon-empire/resource-economy.mjs
+          node --check tycoon-empire/resource-market.mjs
+          node --check tycoon-empire/test/resource-market.test.mjs
           node --check tycoon-empire/test/investment-analysis.test.mjs
           node --check tycoon-empire/test/production-chains.test.mjs
           node --check tycoon-api/test/production-chains.test.mjs
@@ -89,6 +91,8 @@ jobs:
         run: node --test tycoon-empire/test/business-synergies.test.mjs
       - name: Run resource economy tests
         run: node --test tycoon-empire/test/resource-economy.test.mjs
+      - name: Run resource market tests
+        run: node --test tycoon-empire/test/resource-market.test.mjs
       - name: Run investment payback tests
         run: node --test tycoon-empire/test/investment-analysis.test.mjs
       - name: Run frontend module syntax and daily regression tests
