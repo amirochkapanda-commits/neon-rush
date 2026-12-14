@@ -88,14 +88,14 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.4.0</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.4.1</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
           <div class="backup-actions"><button class="primary-btn" id="exportSave">↓ Скачать копию</button><button class="secondary-btn" id="importSave">↑ Восстановить</button></div>
           <input id="saveImportInput" type="file" accept=".json,application/json" hidden>
         </div>
-        <div class="notice">Автосохранение работает только в этом браузере. Резервная копия помогает перенести прогресс, но не синхронизирует устройства автоматически. Серверное сохранение и авторизация Telegram ещё не подключены.</div>
+        <div class="notice">Игра хранит текущую и предыдущую версии прогресса в этом браузере. Если последняя запись повредится, предыдущая копия будет восстановлена автоматически. Для переноса на другое устройство используй файл резервной копии. Серверное сохранение и авторизация Telegram ещё не подключены.</div>
         <div style="margin-top:14px"><button class="primary-btn" id="resetButton" style="background:#3a2630;color:#ffb5b5">Сбросить прогресс</button></div>
       </section>
     </main>
@@ -111,7 +111,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script>
+  <script type="module">
+    import { loadStoredState, saveStoredState, clearStoredState } from "./save-storage.mjs?v=0.4.1";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -162,21 +163,27 @@
       const storageKey="tycoon_empire_v1_"+((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) ? tg.initDataUnsafe.user.id : "guest");
       function load(){
         try{
-          const raw=localStorage.getItem(storageKey);
-          if(raw)state=sanitizeState(JSON.parse(raw));
-        }catch(e){state=initial();showToast("Сохранение не удалось прочитать — начата новая игра");}
+          const stored=loadStoredState(localStorage,storageKey);
+          if(stored.state){
+            state=sanitizeState(stored.state);
+            if(stored.recovered)showToast("Прогресс восстановлен из резервной копии");
+          }else if(stored.corrupt){
+            state=initial();
+            showToast("Сохранение повреждено — резервной копии нет");
+          }
+        }catch(e){state=initial();showToast("Хранилище недоступно — прогресс не удалось прочитать");}
         if(!state.daily || state.daily.date!==today()) state.daily=emptyDaily();
         const now=Date.now(), elapsed=Math.max(0,Math.min(offlineCapHours()*60*60*1000,now-(Number(state.lastAt)||now)));
         const offline=incomePerSecond()*elapsed/1000;
         if(offline>0){addMoney(offline,false);showToast("Пока тебя не было: +"+fmt(offline)+" ◈");}
         state.lastAt=now;save();
       }
-      function save(){try{state.lastAt=Date.now();localStorage.setItem(storageKey,JSON.stringify(state));}catch(e){}}
+      function save(){try{state.lastAt=Date.now();saveStoredState(localStorage,storageKey,state);}catch(e){}}
       const BACKUP_FORMAT="TYCOON_EMPIRE_SAVE";
       function downloadBackup(){
         try{
           save();
-          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.4.0",exportedAt:new Date().toISOString(),state:state};
+          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.4.1",exportedAt:new Date().toISOString(),state:state};
           const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
           const url=URL.createObjectURL(blob);
           const link=document.createElement("a");
@@ -328,7 +335,7 @@
         reader.readAsText(file);
       });
       $("resetButton").addEventListener("click",()=>{
-        if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){state=initial();save();render();showToast("Прогресс сброшен");}
+        if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){try{clearStoredState(localStorage,storageKey);}catch(e){}state=initial();save();render();showToast("Прогресс сброшен");}
       });
       load();render();
       setInterval(()=>{
