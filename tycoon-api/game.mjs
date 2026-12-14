@@ -234,7 +234,8 @@ const ACTION_FIELDS = Object.freeze({
   research: ["id"],
   claim_daily: [],
   claim_quest: ["id"],
-  claim_achievement: ["id"],\n  choose_doctrine: ["id"]
+  claim_achievement: ["id"],
+  choose_doctrine: ["id"]
 });
 
 export function validateGameAction(action) {
