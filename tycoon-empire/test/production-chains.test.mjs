@@ -20,9 +20,9 @@ test("each network boosts only its receiving business", () => {
   assert.equal(productionChainMultiplier(businesses, "market"), 1);
 });
 
-test("linked production chains compound only on the downstream space business", () => {
+test("separate production networks boost only their direct recipient", () => {
   const businesses = { workshop: 1, factory: 1, space: 1 };
-  assert.ok(Math.abs(productionChainMultiplier(businesses, "space") - 1.15 * 1.18) < 1e-12);
+  assert.ok(Math.abs(productionChainMultiplier(businesses, "space") - 1.18) < 1e-12);
   assert.equal(calculateProductionChains(businesses).activeCount, 2);
 });
 
