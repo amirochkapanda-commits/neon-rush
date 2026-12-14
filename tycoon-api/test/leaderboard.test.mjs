@@ -39,7 +39,7 @@ test("recording a score uses a single atomic capped upsert", async () => {
   assert.equal(result.weekly_tp, 42.5);
   assert.match(call.sql, /ON CONFLICT \(telegram_user_id, week_start\)/);
   assert.match(call.sql, /LEAST\(100/);
-  assert.deepEqual(call.values, ["12345", "2026-12-14T00:00:00.000Z", "rookie", 0, 0, 5, 0]);
+  assert.deepEqual(call.values, ["12345", "2026-12-14", "rookie", 0, 0, 5, 0]);
 });
 
 test("non-scoring action does not write to the leaderboard", async () => {

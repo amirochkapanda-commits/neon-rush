@@ -51,20 +51,20 @@ export async function recordLeaderboardAction(client, {
   const result = await client.query(
     `INSERT INTO tycoon_weekly_scores
        (telegram_user_id, week_start, league, activity_tp, empire_tp, strategy_tp, event_tp, weekly_tp)
-     VALUES ($1, $2, $3, LEAST(40, $4), LEAST(25, $5), LEAST(20, $6), LEAST(15, $7),
-       LEAST(100, LEAST(40, $4) + LEAST(25, $5) + LEAST(20, $6) + LEAST(15, $7)))
+     VALUES ($1, $2, $3, LEAST(40::numeric, $4::numeric), LEAST(25::numeric, $5::numeric), LEAST(20::numeric, $6::numeric), LEAST(15::numeric, $7::numeric),
+       LEAST(100::numeric, LEAST(40::numeric, $4::numeric) + LEAST(25::numeric, $5::numeric) + LEAST(20::numeric, $6::numeric) + LEAST(15::numeric, $7::numeric)))
      ON CONFLICT (telegram_user_id, week_start)
      DO UPDATE SET
-       activity_tp = LEAST(40, tycoon_weekly_scores.activity_tp + EXCLUDED.activity_tp),
-       empire_tp = LEAST(25, tycoon_weekly_scores.empire_tp + EXCLUDED.empire_tp),
-       strategy_tp = LEAST(20, tycoon_weekly_scores.strategy_tp + EXCLUDED.strategy_tp),
-       event_tp = LEAST(15, tycoon_weekly_scores.event_tp + EXCLUDED.event_tp),
-       weekly_tp = LEAST(100,
+       activity_tp = LEAST(40::numeric, tycoon_weekly_scores.activity_tp + EXCLUDED.activity_tp),
+       empire_tp = LEAST(25::numeric, tycoon_weekly_scores.empire_tp + EXCLUDED.empire_tp),
+       strategy_tp = LEAST(20::numeric, tycoon_weekly_scores.strategy_tp + EXCLUDED.strategy_tp),
+       event_tp = LEAST(15::numeric, tycoon_weekly_scores.event_tp + EXCLUDED.event_tp),
+       weekly_tp = LEAST(100::numeric,
          tycoon_weekly_scores.weekly_tp
-         + GREATEST(0, LEAST(40, tycoon_weekly_scores.activity_tp + EXCLUDED.activity_tp) - tycoon_weekly_scores.activity_tp)
-         + GREATEST(0, LEAST(25, tycoon_weekly_scores.empire_tp + EXCLUDED.empire_tp) - tycoon_weekly_scores.empire_tp)
-         + GREATEST(0, LEAST(20, tycoon_weekly_scores.strategy_tp + EXCLUDED.strategy_tp) - tycoon_weekly_scores.strategy_tp)
-         + GREATEST(0, LEAST(15, tycoon_weekly_scores.event_tp + EXCLUDED.event_tp) - tycoon_weekly_scores.event_tp)),
+         + GREATEST(0, LEAST(40::numeric, tycoon_weekly_scores.activity_tp + EXCLUDED.activity_tp) - tycoon_weekly_scores.activity_tp)
+         + GREATEST(0, LEAST(25::numeric, tycoon_weekly_scores.empire_tp + EXCLUDED.empire_tp) - tycoon_weekly_scores.empire_tp)
+         + GREATEST(0, LEAST(20::numeric, tycoon_weekly_scores.strategy_tp + EXCLUDED.strategy_tp) - tycoon_weekly_scores.strategy_tp)
+         + GREATEST(0, LEAST(15::numeric, tycoon_weekly_scores.event_tp + EXCLUDED.event_tp) - tycoon_weekly_scores.event_tp)),
        updated_at = NOW()
      RETURNING weekly_tp, activity_tp, empire_tp, strategy_tp, event_tp`,
     values
