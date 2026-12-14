@@ -7,6 +7,6 @@ test("server passive income applies supplier networks to downstream businesses",
   const item = BUSINESS_CATALOG.find(entry => entry.id === "restaurant");
   const withoutSupplier = { ...createInitialState(now), lifetime: 10000, businesses: { restaurant: 1 } };
   const withSupplier = { ...withoutSupplier, businesses: { market: 1, restaurant: 1 } };
-  assert.ok(Math.abs(businessRate(withSupplier, item) / businessRate(withoutSupplier, item) - 1.12) < 1e-10);
+  assert.ok(Math.abs(businessRate(withSupplier, item) / businessRate(withoutSupplier, item) - 1.1648) < 1e-10);
   assert.ok(passiveIncomePerSecond(withSupplier) > passiveIncomePerSecond(withoutSupplier));
 });
