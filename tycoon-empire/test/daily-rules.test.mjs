@@ -39,3 +39,33 @@ test("offline daily progress includes only income earned after the current UTC m
   assert.equal(getTodayElapsedMs(now, -1), 0);
   assert.equal(getTodayElapsedMs(Number.NaN, elapsed), 0);
 });
+
+
+import { calculatePassiveAccrual } from "../passive-accrual.mjs";
+
+test("active income catches up after throttled background timers instead of dropping elapsed time", () => {
+  const lastAt = Date.parse("2026-12-14T10:00:00.000Z");
+  const now = Date.parse("2026-12-14T11:00:00.000Z");
+  const result = calculatePassiveAccrual(2, now, lastAt, 14);
+  assert.equal(result.elapsedMs, 60 * 60 * 1000);
+  assert.equal(result.earned, 7200);
+  assert.equal(result.dailyEarned, 7200);
+});
+
+test("active income counts only the current UTC day's portion toward daily quests", () => {
+  const lastAt = Date.parse("2026-12-14T22:00:00.000Z");
+  const now = Date.parse("2026-12-15T02:00:00.000Z");
+  const result = calculatePassiveAccrual(1, now, lastAt, 14);
+  assert.equal(result.elapsedMs, 4 * 60 * 60 * 1000);
+  assert.equal(result.earned, 14400);
+  assert.equal(result.dailyEarned, 7200);
+});
+
+test("passive accrual respects the offline cap and ignores invalid or reversed time", () => {
+  const now = Date.parse("2026-12-15T12:00:00.000Z");
+  const capped = calculatePassiveAccrual(1, now, now - 20 * 60 * 60 * 1000, 8);
+  assert.equal(capped.elapsedMs, 8 * 60 * 60 * 1000);
+  assert.equal(capped.earned, 28800);
+  assert.equal(calculatePassiveAccrual(1, now, now + 1000).earned, 0);
+  assert.equal(calculatePassiveAccrual(1, Number.NaN, now).earned, 0);
+});
