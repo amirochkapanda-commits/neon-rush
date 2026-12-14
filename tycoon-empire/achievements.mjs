@@ -1,16 +1,28 @@
 export const ACHIEVEMENTS = Object.freeze([
   { id: "first", icon: "🌱", title: "Первые шаги", description: "Заработай первые 100 монет", metric: "lifetime", target: 100, unit: "◈", reward: 75 },
-  { id: "owner", icon: "🏪", title: "Владелец бизнеса", description: "Купи 5 предприятий", metric: "businesses", target: 5, unit: "объектов", reward: 150 },
+  { id: "first-business", icon: "🏪", title: "Первое предприятие", description: "Купи своё первое предприятие", metric: "businesses", target: 1, unit: "объект", reward: 50 },
+  { id: "owner", icon: "🏬", title: "Владелец бизнеса", description: "Купи 5 предприятий", metric: "businesses", target: 5, unit: "объектов", reward: 150 },
   { id: "million", icon: "💎", title: "Большие амбиции", description: "Заработай 10 000 монет", metric: "lifetime", target: 10000, unit: "◈", reward: 300 },
   { id: "magnate", icon: "👑", title: "Магнат", description: "Достигни 10 уровня", metric: "level", target: 10, unit: "ур.", reward: 750 },
+  { id: "first-upgrade", icon: "🛠️", title: "Первое улучшение", description: "Улучши любое предприятие", metric: "upgrades", target: 1, unit: "улучшение", reward: 100 },
   { id: "engineer", icon: "🧰", title: "Эффективный менеджер", description: "Улучши предприятия 3 раза", metric: "upgrades", target: 3, unit: "улучшений", reward: 250 },
+  { id: "first-research", icon: "🧪", title: "Любознательный ум", description: "Открой первый уровень исследования", metric: "research", target: 1, unit: "уровень", reward: 100 },
   { id: "portfolio", icon: "🌐", title: "Диверсификация", description: "Владей 5 разными видами бизнеса", metric: "businessTypes", target: 5, unit: "видов", reward: 500 },
-  { id: "researcher", icon: "🔬", title: "Инноватор", description: "Заверши 3 уровня корпоративных исследований", metric: "research", target: 3, unit: "уровней", reward: 300 }
+  { id: "researcher", icon: "🔬", title: "Инноватор", description: "Заверши 3 уровня корпоративных исследований", metric: "research", target: 3, unit: "уровней", reward: 300 },
+  { id: "week-streak", icon: "📅", title: "Неделя дисциплины", description: "Забирай ежедневную награду 7 дней подряд", metric: "streak", target: 7, unit: "дней", reward: 400 }
 ]);
 
-function safeCount(value) {
+function safeValue(value) {
   const number = Number(value);
-  return Number.isFinite(number) ? Math.max(0, Math.floor(number)) : 0;
+  return Number.isFinite(number) ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, number)) : 0;
+}
+
+function safeCount(value) {
+  return Math.floor(safeValue(value));
+}
+
+export function calculatePlayerLevel(lifetime) {
+  return 1 + Math.floor(Math.log10(1 + safeValue(lifetime) / 1000) * 2.1);
 }
 
 function readMetric(state, metric) {
@@ -24,7 +36,9 @@ function readMetric(state, metric) {
     case "businesses":
       return Object.values(businesses).reduce((total, value) => total + safeCount(value), 0);
     case "level":
-      return 1 + Math.floor(Math.log10(1 + Math.max(0, Number(state?.lifetime) || 0) / 1000) * 2.1);
+      return calculatePlayerLevel(state?.lifetime);
+    case "streak":
+      return Math.min(365, safeCount(state?.streak));
     case "upgrades":
       return Object.values(upgrades).reduce((total, value) => total + safeCount(value), 0);
     case "businessTypes":
