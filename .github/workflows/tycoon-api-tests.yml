@@ -6,6 +6,7 @@ on:
       - tycoon-empire
     paths:
       - "tycoon-api/**"
+      - "tycoon-empire/**"
       - ".github/workflows/tycoon-api-tests.yml"
   pull_request:
     branches:
@@ -41,5 +42,9 @@ jobs:
           node --check tycoon-api/test/idempotency.test.mjs
           node --check tycoon-api/test/database-ready.test.mjs
           node --check tycoon-api/test/schema.test.mjs
-      - name: Run game and Telegram authentication tests
+          node --check tycoon-empire/save-storage.mjs
+          node --check tycoon-empire/test/save-storage.test.mjs
+      - name: Run API tests
         run: npm test --prefix tycoon-api
+      - name: Run frontend save recovery tests
+        run: node --test tycoon-empire/test/save-storage.test.mjs
