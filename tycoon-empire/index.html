@@ -128,7 +128,7 @@
         s.coins=safeNumber(raw.coins);s.lifetime=safeNumber(raw.lifetime);s.taps=Math.floor(safeNumber(raw.taps));s.buys=Math.floor(safeNumber(raw.buys));
         for(const item of catalog){s.businesses[item.id]=Math.min(1000000,Math.floor(safeNumber(raw.businesses&&raw.businesses[item.id])));s.upgrades[item.id]=Math.min(5,Math.floor(safeNumber(raw.upgrades&&raw.upgrades[item.id])));}
         s.streak=Math.min(365,Math.floor(safeNumber(raw.streak)));
-        s.lastDailyClaim=(typeof raw.lastDailyClaim==="string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(raw.lastDailyClaim))?raw.lastDailyClaim:null;
+        s.lastDailyClaim=(typeof raw.lastDailyClaim==="string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.lastDailyClaim))?raw.lastDailyClaim:null;
         const d=raw.daily&&typeof raw.daily==="object"?raw.daily:{};
         s.daily={date:typeof d.date==="string"?d.date:today(),taps:Math.floor(safeNumber(d.taps)),buys:Math.floor(safeNumber(d.buys)),earned:safeNumber(d.earned),claimed:d.claimed===true,quests:{}};
         for(const id of ["tap10","buy3","earn500"])s.daily.quests[id]=!!(d.quests&&d.quests[id]);
