@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS tycoon_players (
   first_name VARCHAR(64) NOT NULL,
   username VARCHAR(64),
   game_state JSONB NOT NULL,
+  revision BIGINT NOT NULL DEFAULT 0 CHECK (revision >= 0),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -36,3 +37,7 @@ WHERE request_hash IS NULL;
 
 ALTER TABLE tycoon_action_receipts
   ALTER COLUMN request_hash SET NOT NULL;
+
+-- Add a monotonic revision to existing player tables without resetting saves.
+ALTER TABLE tycoon_players
+  ADD COLUMN IF NOT EXISTS revision BIGINT NOT NULL DEFAULT 0;
