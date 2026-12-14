@@ -22,7 +22,7 @@ test("server refuses early, unsupported and repeated doctrine choices", () => {
     error => error instanceof GameError && error.code === "DOCTRINE_LOCKED");
   const noSector = createInitialState(now);
   noSector.coins = 10000;
-  noSector.lifetime = 10000;
+  noSector.lifetime = 100000;
   noSector.businesses.factory = 1;
   assert.throws(() => applyGameAction(noSector, { type: "choose_doctrine", id: "consumer" }, now + 1000),
     error => error instanceof GameError && error.code === "DOCTRINE_REQUIREMENT");
