@@ -1,5 +1,6 @@
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../tycoon-empire/achievements.mjs";
 import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, utcDate } from "../tycoon-empire/daily-rules.mjs";
+import { isTapAllowed } from "../tycoon-empire/tap-rules.mjs";
 
 export const BUSINESS_CATALOG = Object.freeze([
   { id: "kiosk", name: "Кофейный киоск", base: 25, rate: 0.35, unlock: 1 },
@@ -257,7 +258,7 @@ export function applyGameAction(rawState, action, timestamp = Date.now()) {
 
   switch (type) {
     case "tap": {
-      if (timestamp - state.lastTapAt < 160) throw new GameError("TAP_TOO_FAST", "Слишком быстро. Попробуй ещё раз.", 429);
+      if (!isTapAllowed(state.lastTapAt, timestamp)) throw new GameError("TAP_TOO_FAST", "Слишком быстро. Попробуй ещё раз.", 429);
       const reward = tapReward(state);
       addMoney(state, reward, true);
       state.taps += 1;
