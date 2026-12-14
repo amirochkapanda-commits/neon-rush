@@ -1,7 +1,7 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
-import { createInitialState, accrueOffline, applyGameAction, GameError } from "./game.mjs";
+import { createInitialState, accrueOffline, applyGameAction, validateGameAction, GameError } from "./game.mjs";
 import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
 import { FixedWindowRateLimiter } from "./rate-limit.mjs";
 import { requireIdempotencyKey, IdempotencyKeyError, hashActionPayload } from "./idempotency.mjs";
@@ -220,7 +220,7 @@ async function route(req, res) {
     const identity = authenticatedUser(req);
     enforceRateLimit(actionRateLimiter, identity.id);
     const idempotencyKey = requireIdempotencyKey(req.headers["idempotency-key"]);
-    const body = await readJson(req);
+    const body = validateGameAction(await readJson(req));
     const output = await withPlayer(
       identity,
       rawState => applyGameAction(rawState, body, Date.now()),
