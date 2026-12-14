@@ -81,7 +81,8 @@ export function sanitizeGameState(raw, timestamp = Date.now()) {
   for (const research of RESEARCH_CATALOG) {
     state.research[research.id] = Math.min(research.max, Math.floor(safeNumber(raw.research?.[research.id])));
   }
-  state.doctrine = BUSINESS_DOCTRINES.some(item => item.id === raw.doctrine) ? raw.doctrine : null;\n  state.achievementClaims = {};
+  state.doctrine = BUSINESS_DOCTRINES.some(item => item.id === raw.doctrine) ? raw.doctrine : null;
+  state.achievementClaims = {};
   for (const achievement of ACHIEVEMENTS) {
     state.achievementClaims[achievement.id] = raw.achievementClaims?.[achievement.id] === true;
   }
