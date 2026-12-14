@@ -19,6 +19,6 @@ test("frontend daily state uses shared UTC rules and counts offline income", () 
   assert.match(source, /addMoney\(accrual\.earned,false\)/);
   assert.match(source, /accrual\.dailyEarned/);
   assert.match(source, /calculatePassiveAccrual/);
-  assert.match(source, /function save\\(\\)\\{try\\{saveStoredState\\(localStorage,storageKey,state\\);/);
+  assert.match(source, /function save\(\)\{try\{saveStoredState\(localStorage,storageKey,state\);/);
   assert.match(source, /getDailyStreak\(state\.lastDailyClaim,state\.streak,Date\.now\(\)\)/);
 });
