@@ -1,3 +1,5 @@
+import { ACHIEVEMENTS, getAchievementProgress } from "../tycoon-empire/achievements.mjs";
+
 export const BUSINESS_CATALOG = Object.freeze([
   { id: "kiosk", name: "Кофейный киоск", base: 25, rate: 0.35, unlock: 1 },
   { id: "market", name: "Мини-маркет", base: 140, rate: 1.5, unlock: 1 },
@@ -58,6 +60,7 @@ export function createInitialState(timestamp = Date.now()) {
     coins: 100, lifetime: 0, taps: 0, buys: 0,
     businesses: {}, upgrades: {}, research: {},
     streak: 0, lastDailyClaim: null,
+    achievementClaims: {},
     daily: emptyDaily(timestamp),
     lastAt: timestamp, lastTapAt: 0
   };
@@ -78,6 +81,10 @@ export function sanitizeGameState(raw, timestamp = Date.now()) {
   }
   for (const research of RESEARCH_CATALOG) {
     state.research[research.id] = Math.min(research.max, Math.floor(safeNumber(raw.research?.[research.id])));
+  }
+  state.achievementClaims = {};
+  for (const achievement of ACHIEVEMENTS) {
+    state.achievementClaims[achievement.id] = raw.achievementClaims?.[achievement.id] === true;
   }
 
   state.streak = Math.min(365, Math.floor(safeNumber(raw.streak)));
@@ -251,6 +258,23 @@ export function applyGameAction(rawState, action, timestamp = Date.now()) {
       state.daily.quests[quest.id] = true;
       addMoney(state, quest.reward, false);
       return { state, result: { type, id: quest.id, reward: quest.reward, offlineEarned: accrued.earned } };
+    }
+    case "claim_achievement": {
+      const achievement = ACHIEVEMENTS.find(entry => entry.id === action.id);
+      if (!achievement) throw new GameError("UNKNOWN_ACHIEVEMENT", "Такого достижения нет.");
+      if (state.achievementClaims[achievement.id]) {
+        throw new GameError("ACHIEVEMENT_ALREADY_CLAIMED", "Награда за это достижение уже получена.");
+      }
+      const progress = getAchievementProgress(state, achievement.id);
+      if (!progress?.unlocked) {
+        throw new GameError("ACHIEVEMENT_NOT_UNLOCKED", "Сначала выполни условия достижения.");
+      }
+      state.achievementClaims[achievement.id] = true;
+      addMoney(state, achievement.reward, false);
+      return {
+        state,
+        result: { type, id: achievement.id, reward: achievement.reward, offlineEarned: accrued.earned }
+      };
     }
     default:
       throw new GameError("UNKNOWN_ACTION", "Неизвестное игровое действие.");
