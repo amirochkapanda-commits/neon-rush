@@ -69,7 +69,8 @@
         <div class="section-head"><div class="section-title">Корпоративные исследования</div><div class="section-note">Постоянные бонусы</div></div>
         <p class="page-sub">Инвестируй в развитие компании. Исследования усиливают всю империю и открывают новые стратегии.</p>
         <div class="research-list" id="researchList"></div>
-        <div class="section-head"><div class="section-title">Складские запасы</div><div class="section-note" id="warehouseCapacity">0 / 500 ед.</div></div><div class="synergy-list" id="resourceList" aria-live="polite"></div>\n        <div class="section-head"><div class="section-title">Производственные цепочки</div><div class="section-note" id="productionTotal">0 / 4 активно</div></div>
+        <div class="section-head"><div class="section-title">Складские запасы</div><div class="section-note" id="warehouseCapacity">0 / 500 ед.</div></div><div class="synergy-list" id="resourceList" aria-live="polite"></div>
+        <div class="section-head"><div class="section-title">Производственные цепочки</div><div class="section-note" id="productionTotal">0 / 4 активно</div></div>
         <div class="synergy-list" id="productionList" aria-live="polite"></div>
         <div class="section-head"><div class="section-title">Корпоративная стратегия</div><div class="section-note">Выбор навсегда · с 5 уровня</div></div>
         <div class="doctrine-list" id="doctrineList" aria-live="polite"></div>
@@ -128,7 +129,8 @@
     import { BUSINESS_SYNERGIES, calculateBusinessSynergies } from "./business-synergies.mjs?v=0.4.9";
     import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultiplier } from "./business-doctrines.mjs?v=0.5.0";
     import { calculateProductionChains, productionChainMultiplier } from "./production-chains.mjs?v=0.5.3";
-    import { calculateInvestmentPayback, formatPayback } from "./investment-analysis.mjs?v=0.5.4";\n    import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "./resource-economy.mjs?v=0.6.0";
+    import { calculateInvestmentPayback, formatPayback } from "./investment-analysis.mjs?v=0.5.4";
+    import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "./resource-economy.mjs?v=0.6.0";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -157,7 +159,8 @@
         s.coins=safeNumber(raw.coins);s.lifetime=safeNumber(raw.lifetime);s.taps=Math.floor(safeNumber(raw.taps));s.buys=Math.floor(safeNumber(raw.buys));
         for(const item of catalog){s.businesses[item.id]=Math.min(1000000,Math.floor(safeNumber(raw.businesses&&raw.businesses[item.id])));s.upgrades[item.id]=Math.min(5,Math.floor(safeNumber(raw.upgrades&&raw.upgrades[item.id])));}
         for(const item of researchCatalog)s.research[item.id]=Math.min(item.max,Math.floor(safeNumber(raw.research&&raw.research[item.id])));
-        s.resources=sanitizeResources(raw.resources);\n        s.doctrine=BUSINESS_DOCTRINES.some(item=>item.id===raw.doctrine)?raw.doctrine:null;
+        s.resources=sanitizeResources(raw.resources);
+        s.doctrine=BUSINESS_DOCTRINES.some(item=>item.id===raw.doctrine)?raw.doctrine:null;
         s.achievementClaims={};for(const item of ACHIEVEMENTS)s.achievementClaims[item.id]=!!(raw.achievementClaims&&raw.achievementClaims[item.id]===true);
         s.streak=Math.min(365,Math.floor(safeNumber(raw.streak)));
         s.lastDailyClaim=isUtcDateKey(raw.lastDailyClaim)?raw.lastDailyClaim:null;
@@ -341,7 +344,7 @@
           const stock=state.resources[item.id]||0,source=owned(item.sourceId),target=owned(item.targetId);
           const hourlyIn=source*item.outputPerSupplierHour,hourlyOut=target*item.demandPerTargetHour;
           const pct=capacity?Math.min(100,stock/capacity*100):0;
-          return '<article class="synergy-card '+(coverage[item.id]>=0.999?'':'inactive')+'"><div class="synergy-icon">'+item.icon+'</div><div><div class="synergy-name">'+item.name+'</div><div class="synergy-desc">Запас: '+stock.toFixed(1)+' ед. · '+Math.round(pct)+'% склада</div><div class="synergy-progress">Производство '+hourlyIn.toFixed(1)+'/ч · потребление '+hourlyOut.toFixed(1)+'/ч</div></div><div class="synergy-bonus">'+Math.round(coverage[item.id]*100)+'%\nобеспечение</div></article>';
+          return '<article class="synergy-card '+(coverage[item.id]>=0.999?'':'inactive')+'"><div class="synergy-icon">'+item.icon+'</div><div><div class="synergy-name">'+item.name+'</div><div class="synergy-desc">Запас: '+stock.toFixed(1)+' ед. · '+Math.round(pct)+'% склада</div><div class="synergy-progress">Производство '+hourlyIn.toFixed(1)+'/ч · потребление '+hourlyOut.toFixed(1)+'/ч</div></div><div class="synergy-bonus">'+Math.round(coverage[item.id]*100)+'% · обеспечение</div></article>';
         }).join("");
       }
       function renderProductionChains(){
