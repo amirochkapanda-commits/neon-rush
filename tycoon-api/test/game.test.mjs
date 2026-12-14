@@ -48,7 +48,7 @@ test("business upgrade increases effective income by 45 percent", () => {
 
 test("insufficient funds do not mutate the stored balance", () => {
   const now = at("2026-12-14");
-  const state = createInitialState(now);
+  const state = { ...createInitialState(now), coins: 0 };
   assert.throws(
     () => applyGameAction(state, { type: "buy", id: "kiosk" }, now + 1000),
     error => error instanceof GameError && error.code === "INSUFFICIENT_FUNDS"
