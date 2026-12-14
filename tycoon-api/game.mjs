@@ -3,7 +3,7 @@ import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, utcDat
 import { isTapAllowed } from "../tycoon-empire/tap-rules.mjs";
 import { calculateBusinessSynergies } from "../tycoon-empire/business-synergies.mjs";
 import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultiplier } from "../tycoon-empire/business-doctrines.mjs";
-import { productionChainMultiplier } from "../tycoon-empire/production-chains.mjs";
+import { calculateProductionChains } from "../tycoon-empire/production-chains.mjs";
 import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "../tycoon-empire/resource-economy.mjs";
 
 export const BUSINESS_CATALOG = Object.freeze([
@@ -185,9 +185,13 @@ export function tapReward(state) {
   return 1 + Math.max(0, levelForState(state) - 1) + researchLevel(state, "marketing") * 2;
 }
 export function businessRate(state, item, resourceCoverage = calculateResourceCoverage(state.resources, state.businesses)) {
-  const chain = productionChainMultiplier(state.businesses, item.id, state.research);
   const network = RESOURCE_NETWORKS.find(entry => entry.targetId === item.id);
-  const chainFactor = network ? resourceAdjustedChainMultiplier(chain, resourceCoverage[network.id]) : chain;
+  const chainData = calculateProductionChains(state.businesses, state.research);
+  const chain = chainData.multipliers[item.id] ?? 1;
+  const chainEntry = chainData.items.find(entry => entry.targetId === item.id);
+  const chainFactor = network
+    ? resourceAdjustedChainMultiplier(chain, resourceCoverage[network.id], chainEntry?.coverage ?? 0)
+    : chain;
   return item.rate
     * (1 + Math.max(0, levelForState(state) - 1) * 0.025)
     * (1 + upgradeLevel(state, item.id) * 0.45)

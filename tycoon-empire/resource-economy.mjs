@@ -33,10 +33,11 @@ export function calculateResourceCoverage(resources = {}, businesses = {}) {
     return [item.id, coverage];
   }));
 }
-export function resourceAdjustedChainMultiplier(chainMultiplier, resourceCoverage = 1) {
+export function resourceAdjustedChainMultiplier(chainMultiplier, resourceCoverage = 1, baselineCoverage = 0) {
   const multiplier = Number.isFinite(chainMultiplier) && chainMultiplier >= 1 ? chainMultiplier : 1;
-  const coverage = Number.isFinite(resourceCoverage) ? Math.min(1, Math.max(0, resourceCoverage)) : 0;
-  return 1 + (multiplier - 1) * coverage;
+  const available = Number.isFinite(resourceCoverage) ? Math.min(1, Math.max(0, resourceCoverage)) : 0;
+  const baseline = Number.isFinite(baselineCoverage) ? Math.min(1, Math.max(0, baselineCoverage)) : 0;
+  return 1 + (multiplier - 1) * Math.max(available, baseline);
 }
 export function simulateResourceEconomy(resources, businesses, research, elapsedMs) {
   const inventory = sanitizeResources(resources);

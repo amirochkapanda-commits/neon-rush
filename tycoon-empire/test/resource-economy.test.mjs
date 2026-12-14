@@ -18,7 +18,8 @@ test("undersupplied businesses consume reserves and reduce chain bonus", () => {
   const result = simulateResourceEconomy({ food:0 }, businesses, {}, 60*60*1000);
   assert.ok(result.coverage.food < 1);
   assert.equal(result.resources.food, 0);
-  assert.ok(resourceAdjustedChainMultiplier(1.12,result.coverage.food) < 1.12);
+  assert.equal(resourceAdjustedChainMultiplier(1.12,result.coverage.food,0.6),1.072);
+  assert.equal(resourceAdjustedChainMultiplier(1.12,1,0.6),1.12);
 });
 
 test("logistics and business portfolio expand warehouse capacity", () => {
