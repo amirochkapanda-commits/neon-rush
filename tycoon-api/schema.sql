@@ -23,3 +23,16 @@ CREATE TABLE IF NOT EXISTS tycoon_action_receipts (
 
 CREATE INDEX IF NOT EXISTS tycoon_action_receipts_retention_idx
   ON tycoon_action_receipts (telegram_user_id, created_at DESC);
+
+-- Upgrade databases created by earlier API revisions where the receipts table
+-- existed before request fingerprints were introduced. Legacy receipts receive
+-- a sentinel fingerprint, so an old key cannot silently replay a different action.
+ALTER TABLE tycoon_action_receipts
+  ADD COLUMN IF NOT EXISTS request_hash CHAR(64);
+
+UPDATE tycoon_action_receipts
+SET request_hash = repeat('0', 64)
+WHERE request_hash IS NULL;
+
+ALTER TABLE tycoon_action_receipts
+  ALTER COLUMN request_hash SET NOT NULL;
