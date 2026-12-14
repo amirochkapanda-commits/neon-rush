@@ -88,7 +88,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.4.5</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.4.6</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
@@ -114,8 +114,9 @@
   <script type="module">
     import { loadStoredState, saveStoredState, clearStoredState } from "./save-storage.mjs?v=0.4.1";
     import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "./achievements.mjs?v=0.4.4";
-    import { getDailyReward, getDailyStreak, isUtcDateKey, utcDate } from "./daily-rules.mjs?v=0.4.5";
-    import { calculatePassiveAccrual } from "./passive-accrual.mjs?v=0.4.5";
+    import { getDailyReward, getDailyStreak, isUtcDateKey, utcDate } from "./daily-rules.mjs?v=0.4.6";
+    import { calculatePassiveAccrual } from "./passive-accrual.mjs?v=0.4.6";
+    import { isTapAllowed } from "./tap-rules.mjs?v=0.4.6";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -137,7 +138,7 @@
         {id:"marketing",name:"Маркетинг",icon:"📣",desc:"Привлекай клиентов и усиливай активный заработок.",effect:"+2 ◈ за нажатие за уровень",unlock:2,base:350,max:3},
         {id:"logistics",name:"Логистика",icon:"🚚",desc:"Настрой цепочки поставок и офлайн-процессы.",effect:"+2 часа офлайн-дохода за уровень",unlock:4,base:700,max:3}
       ];
-      const initial = () => ({coins:100,lifetime:0,taps:0,buys:0,businesses:{},upgrades:{},research:{},achievementClaims:{},streak:0,lastDailyClaim:null,daily:{date:today(),taps:0,buys:0,earned:0,claimed:false,quests:{}},lastAt:Date.now()});
+      const initial = () => ({coins:100,lifetime:0,taps:0,buys:0,businesses:{},upgrades:{},research:{},achievementClaims:{},streak:0,lastDailyClaim:null,daily:{date:today(),taps:0,buys:0,earned:0,claimed:false,quests:{}},lastAt:Date.now(),lastTapAt:0});
       const safeNumber = (value) => { const n=Number(value); return Number.isFinite(n)?Math.min(Number.MAX_SAFE_INTEGER,Math.max(0,n)):0; };
       function sanitizeState(raw){
         const s=initial(); if(!raw || typeof raw!=="object")return s;
@@ -150,7 +151,7 @@
         const d=raw.daily&&typeof raw.daily==="object"?raw.daily:{};
         s.daily={date:isUtcDateKey(d.date)?d.date:today(),taps:Math.floor(safeNumber(d.taps)),buys:Math.floor(safeNumber(d.buys)),earned:safeNumber(d.earned),claimed:d.claimed===true,quests:{}};
         for(const id of ["tap10","buy3","earn500"])s.daily.quests[id]=!!(d.quests&&d.quests[id]);
-        s.lastAt=safeNumber(raw.lastAt)||Date.now();
+        const now=Date.now();s.lastAt=Math.min(safeNumber(raw.lastAt)||now,now);s.lastTapAt=Math.min(safeNumber(raw.lastTapAt),now);
         return s;
       }
       const emptyDaily = () => ({date:today(),taps:0,buys:0,earned:0,claimed:false,quests:{}});
@@ -189,7 +190,7 @@
       function downloadBackup(){
         try{
           save();
-          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.4.5",exportedAt:new Date().toISOString(),state:state};
+          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.4.6",exportedAt:new Date().toISOString(),state:state};
           const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
           const url=URL.createObjectURL(blob);
           const link=document.createElement("a");
@@ -231,7 +232,7 @@
       function incomePerSecond(){return catalog.reduce((sum,item)=>sum+owned(item.id)*effectiveRate(item),0);}
       function countBusinesses(){return catalog.reduce((sum,item)=>sum+owned(item.id),0);}
       function showToast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1900);}
-      function tap(){const reward=tapReward();addMoney(reward);state.taps++;state.daily.taps++;save();render();if(state.taps===1)showToast("Первый капитал заработан! +"+reward+" ◈");}
+      function tap(){const now=Date.now();if(!isTapAllowed(state.lastTapAt,now))return;state.lastTapAt=now;const reward=tapReward();addMoney(reward);state.taps++;state.daily.taps++;save();render();if(state.taps===1)showToast("Первый капитал заработан! +"+reward+" ◈");}
       function buy(id){
         const item=catalog.find(x=>x.id===id);if(!item)return;
         if(level()<item.unlock){showToast("Откроется на "+item.unlock+" уровне");return;}
