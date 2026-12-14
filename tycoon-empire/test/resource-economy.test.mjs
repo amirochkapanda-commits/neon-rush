@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "../resource-economy.mjs";
+
+test("legacy and malformed inventories sanitize to safe resource balances", () => {
+  assert.deepEqual(sanitizeResources(null), { food:0, components:0, data:0, alloys:0 });
+  assert.deepEqual(sanitizeResources({ food:Infinity, components:-5, data:25.5, unknown:999 }), { food:0, components:0, data:25.5, alloys:0 });
+});
+
+test("supplier production sustains a fully supplied restaurant network", () => {
+  const result = simulateResourceEconomy({ food:0 }, { market:1, restaurant:3 }, {}, 60*60*1000);
+  assert.equal(result.coverage.food, 1);
+  assert.equal(result.resources.food, 0);
+});
+
+test("undersupplied businesses consume reserves and reduce chain bonus", () => {
+  const businesses = { market:1, restaurant:5 };
+  const result = simulateResourceEconomy({ food:100 }, businesses, {}, 60*60*1000);
+  assert.ok(result.coverage.food < 1);
+  assert.equal(result.resources.food, 0);
+  assert.ok(resourceAdjustedChainMultiplier(1.12,result.coverage.food) < 1.12);
+});
+
+test("logistics and business portfolio expand warehouse capacity", () => {
+  assert.equal(warehouseCapacity({},{}),500);
+  assert.equal(warehouseCapacity({market:2},{logistics:2}),850);
+});
+
+test("inventory cannot exceed warehouse capacity and no-demand resources accumulate", () => {
+  const result=simulateResourceEconomy({food:1000000},{market:1},{},60*60*1000);
+  assert.equal(result.resources.food,result.capacity);
+  assert.equal(calculateResourceCoverage({food:0},{market:1}).food,1);
+});

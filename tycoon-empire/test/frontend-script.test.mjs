@@ -49,3 +49,13 @@ test("business cards show purchase and upgrade payback estimates", () => {
   assert.match(match[1], /investment-analysis\.mjs\?v=0\.5\.4/);
   assert.match(html, /0\.5\.4/);
 });
+
+
+test("resource economy is integrated into saves, accrual, income and business UI", () => {
+  assert.match(match[1], /resource-economy\.mjs\?v=0\.6\.0/);
+  assert.match(source, /s\.resources=sanitizeResources\(raw\.resources\)/);
+  assert.match(source, /simulateResourceEconomy\(state\.resources,state\.businesses,state\.research,accrual\.elapsedMs\)/);
+  assert.match(source, /function renderResourceInventory\(\)/);
+  assert.match(html, /id="resourceList"/);
+  assert.match(html, /0\.6\.0/);
+});

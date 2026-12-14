@@ -4,6 +4,7 @@ import { isTapAllowed } from "../tycoon-empire/tap-rules.mjs";
 import { calculateBusinessSynergies } from "../tycoon-empire/business-synergies.mjs";
 import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultiplier } from "../tycoon-empire/business-doctrines.mjs";
 import { productionChainMultiplier } from "../tycoon-empire/production-chains.mjs";
+import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "../tycoon-empire/resource-economy.mjs";
 
 export const BUSINESS_CATALOG = Object.freeze([
   { id: "kiosk", name: "Кофейный киоск", base: 25, rate: 0.35, unlock: 1 },
@@ -58,7 +59,7 @@ function emptyDaily(timestamp) {
 export function createInitialState(timestamp = Date.now()) {
   return {
     coins: 100, lifetime: 0, taps: 0, buys: 0,
-    businesses: {}, upgrades: {}, research: {}, doctrine: null,
+    businesses: {}, upgrades: {}, research: {}, resources: sanitizeResources(null), doctrine: null,
     streak: 0, lastDailyClaim: null,
     achievementClaims: {},
     daily: emptyDaily(timestamp),
@@ -82,7 +83,7 @@ export function sanitizeGameState(raw, timestamp = Date.now()) {
   for (const research of RESEARCH_CATALOG) {
     state.research[research.id] = Math.min(research.max, Math.floor(safeNumber(raw.research?.[research.id])));
   }
-  state.doctrine = BUSINESS_DOCTRINES.some(item => item.id === raw.doctrine) ? raw.doctrine : null;
+  state.resources = sanitizeResources(raw.resources);\n  state.doctrine = BUSINESS_DOCTRINES.some(item => item.id === raw.doctrine) ? raw.doctrine : null;
   state.achievementClaims = {};
   for (const achievement of ACHIEVEMENTS) {
     state.achievementClaims[achievement.id] = raw.achievementClaims?.[achievement.id] === true;
@@ -189,7 +190,7 @@ export function businessRate(state, item) {
     * (1 + researchLevel(state, "automation") * 0.1)
     * calculateBusinessSynergies(state.businesses).multiplier
     * businessDoctrineMultiplier(state.doctrine, item.id)
-    * productionChainMultiplier(state.businesses, item.id, state.research);
+    * chainFactor;
 }
 export function passiveIncomePerSecond(state) {
   return BUSINESS_CATALOG.reduce((total, item) => total + ownedCount(state, item.id) * businessRate(state, item), 0);
