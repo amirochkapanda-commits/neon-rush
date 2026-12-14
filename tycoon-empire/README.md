@@ -1,15 +1,19 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current version: **0.2.0**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.3.0**.
 
-## Implemented
-- Responsive single-page interface with five navigation sections.
-- Tap-to-earn, eight business types, progressive purchase prices and passive income.
-- Up to five upgrades per business; each tier increases that business's income by 45%.
-- Offline earnings, capped at eight hours.
-- Daily bonus with a consecutive-day streak: reward grows from 75 to 200 in-game coins.
-- Three daily quests and six achievements.
-- Local browser save with state validation and safe numeric bounds.
+## Implemented gameplay
+- Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
+- Tap-to-earn economy, eight business types, rising purchase prices and passive income.
+- Up to five upgrade tiers per business; each tier adds 45% to that business's income.
+- Corporate research tree:
+  - Automation: +10% passive income per research level.
+  - Marketing: +2 coins per tap per research level.
+  - Logistics: +2 hours of offline income per research level, up to 14 hours.
+- Offline earnings with a configurable cap.
+- Daily reward streak: rewards rise from 75 to 200 in-game coins.
+- Three daily quests and seven achievements.
+- Local browser save with state validation, safe numeric bounds and legacy-save migration.
 - Telegram WebApp SDK bootstrap for preview/demo mode.
 
 ## Known limitations — not ready for public competitive launch
@@ -24,15 +28,20 @@ These limitations must be resolved and tested before any public competitive laun
 
 ## Manual smoke-test checklist
 1. Open the home page and navigate through all five tabs.
-2. Tap to earn; verify balance, lifetime earnings, and daily tap progress increase.
+2. Tap to earn; verify balance, lifetime earnings and daily tap progress increase.
 3. Buy a kiosk; verify passive income begins increasing the balance.
-4. Buy an upgrade; verify the upgrade tier increases and the displayed passive income rises by 45%.
+4. Buy a business upgrade; verify its tier rises and displayed income increases by 45%.
 5. Attempt an upgrade without owning the business or without enough coins; it must not spend coins.
-6. Claim a daily quest only after its target is reached; verify it cannot be claimed twice.
-7. Claim the daily reward; verify the button becomes disabled and the streak is shown.
-8. Reload the page; verify local progress is restored.
-9. Reset progress only after confirming the browser prompt.
-10. Open the app in Telegram test context; verify safe-area layout and navigation.
+6. Reach level 2 and research Marketing; verify the tap reward increases by 2.
+7. Reach level 3 and research Automation; verify passive income increases by 10%.
+8. Research Logistics; verify the offline-income cap increases by two hours per level.
+9. Claim a daily quest only after its target is reached; verify it cannot be claimed twice.
+10. Claim the daily reward on two consecutive days; verify the streak and reward increase and persist after reload.
+11. Reload the page; verify local progress and research are restored.
+12. Reset progress only after confirming the browser prompt.
+13. Open the app in Telegram test context; verify safe-area layout and navigation.
+
+The automated interaction checks cover key state transitions in an isolated DOM test environment. They do not replace testing on real iOS/Android devices or inside Telegram.
 
 ## Deploy
 Render Static Site:
@@ -41,4 +50,4 @@ Render Static Site:
 - Publish directory: `tycoon-empire`
 - Auto-deploy: enabled on commits to this branch.
 
-This is still a frontend prototype. A successful static-site deployment does not prove that every browser interaction works, and it does not replace backend or security testing.
+This remains a frontend prototype. A successful static-site deployment does not prove that every interaction works on every device, and it does not replace backend or security testing.
