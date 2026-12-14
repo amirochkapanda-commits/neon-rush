@@ -51,6 +51,8 @@ jobs:
           node --check tycoon-empire/save-storage.mjs
           node --check tycoon-empire/achievements.mjs
           node --check tycoon-empire/daily-rules.mjs
+          node --check tycoon-empire/tap-rules.mjs
+          node --check tycoon-empire/test/tap-rules.test.mjs
           node --check tycoon-empire/test/save-storage.test.mjs
           node --check tycoon-empire/test/achievements.test.mjs
           node --check tycoon-empire/test/daily-rules.test.mjs
@@ -63,5 +65,7 @@ jobs:
         run: node --test tycoon-empire/test/achievements.test.mjs
       - name: Run shared daily rules tests
         run: node --test tycoon-empire/test/daily-rules.test.mjs
+      - name: Run shared tap cooldown tests
+        run: node --test tycoon-empire/test/tap-rules.test.mjs
       - name: Run frontend module syntax and daily regression tests
         run: node --test tycoon-empire/test/frontend-script.test.mjs
