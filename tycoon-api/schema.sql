@@ -41,3 +41,15 @@ ALTER TABLE tycoon_action_receipts
 -- Add a monotonic revision to existing player tables without resetting saves.
 ALTER TABLE tycoon_players
   ADD COLUMN IF NOT EXISTS revision BIGINT NOT NULL DEFAULT 0;
+
+-- Shared fixed-window abuse limits across every API instance.
+CREATE TABLE IF NOT EXISTS tycoon_rate_limits (
+  telegram_user_id BIGINT NOT NULL REFERENCES tycoon_players(telegram_user_id) ON DELETE CASCADE,
+  limiter_name VARCHAR(32) NOT NULL,
+  window_start TIMESTAMPTZ NOT NULL,
+  request_count INTEGER NOT NULL CHECK (request_count > 0),
+  PRIMARY KEY (telegram_user_id, limiter_name, window_start)
+);
+
+CREATE INDEX IF NOT EXISTS tycoon_rate_limits_window_idx
+  ON tycoon_rate_limits (window_start);

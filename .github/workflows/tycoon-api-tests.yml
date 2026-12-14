@@ -33,6 +33,8 @@ jobs:
         run: |
           node --check tycoon-api/server.mjs
           node --check tycoon-api/database-pool-config.mjs
+          node --check tycoon-api/database-rate-limit.mjs
+          node --check tycoon-api/test/database-rate-limit.test.mjs
           node --check tycoon-api/test/database-pool-config.test.mjs
           node --check tycoon-api/http-server-config.mjs
           node --check tycoon-api/test/http-server-config.test.mjs

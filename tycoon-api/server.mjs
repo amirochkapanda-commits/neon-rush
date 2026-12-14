@@ -5,7 +5,7 @@ import { Pool } from "pg";
 import { createDatabasePoolConfig } from "./database-pool-config.mjs";
 import { createInitialState, accrueOffline, applyGameAction, validateGameAction, decodePersistedGameState, encodePersistedGameState, GameError } from "./game.mjs";
 import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
-import { FixedWindowRateLimiter } from "./rate-limit.mjs";
+import { consumeDatabaseRateLimit } from "./database-rate-limit.mjs";
 import { requireIdempotencyKey, IdempotencyKeyError, hashActionPayload } from "./idempotency.mjs";
 import { createDatabaseReadiness } from "./database-ready.mjs";
 import { readJsonRequest, RequestBodyError } from "./request-body.mjs";
@@ -38,12 +38,15 @@ if (pool) {
   });
 }
 
-// Per-instance abuse protection. Move to a shared store before horizontal scaling.
-const sessionRateLimiter = new FixedWindowRateLimiter({ limit: 30, windowMs: 60_000 });
-const actionRateLimiter = new FixedWindowRateLimiter({ limit: 360, windowMs: 60_000 });
-
-function enforceRateLimit(limiter, playerId) {
-  const result = limiter.consume(playerId);
+async function enforceRateLimit(playerId, scope, limit, windowMs) {
+  await requireDatabase();
+  const result = await consumeDatabaseRateLimit(pool, {
+    playerId,
+    scope,
+    limit,
+    windowMs,
+    timestamp: Date.now()
+  });
   if (!result.allowed) {
     const error = new GameError(
       "RATE_LIMITED",
@@ -205,7 +208,7 @@ async function route(req, res) {
 
   if (req.method === "POST" && url.pathname === "/api/v1/session") {
     const identity = authenticatedUser(req);
-    enforceRateLimit(sessionRateLimiter, identity.id);
+    await enforceRateLimit(identity.id, "session", 30, 60_000);
     const output = await withPlayer(identity, rawState => {
       const accrued = accrueOffline(rawState, Date.now());
       return { state: accrued.state, result: { offlineEarned: accrued.earned } };
@@ -221,7 +224,7 @@ async function route(req, res) {
 
   if (req.method === "POST" && url.pathname === "/api/v1/action") {
     const identity = authenticatedUser(req);
-    enforceRateLimit(actionRateLimiter, identity.id);
+    await enforceRateLimit(identity.id, "action", 360, 60_000);
     const idempotencyKey = requireIdempotencyKey(req.headers["idempotency-key"]);
     const expectedRevision = parseExpectedRevision(req.headers["x-game-revision"]);
     const body = validateGameAction(await readJsonRequest(req));
