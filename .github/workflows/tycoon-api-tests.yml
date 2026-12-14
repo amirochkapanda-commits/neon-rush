@@ -37,6 +37,7 @@ jobs:
           node --check tycoon-api/rate-limit.mjs
           node --check tycoon-api/idempotency.mjs
           node --check tycoon-api/request-body.mjs
+          node --check tycoon-api/revision.mjs
           node --check tycoon-api/database-ready.mjs
           node --check tycoon-api/test/game.test.mjs
           node --check tycoon-api/test/save-version.test.mjs
@@ -44,6 +45,7 @@ jobs:
           node --check tycoon-api/test/rate-limit.test.mjs
           node --check tycoon-api/test/idempotency.test.mjs
           node --check tycoon-api/test/request-body.test.mjs
+          node --check tycoon-api/test/revision.test.mjs
           node --check tycoon-api/test/database-ready.test.mjs
           node --check tycoon-api/test/schema.test.mjs
           node --check tycoon-empire/save-storage.mjs
