@@ -51,7 +51,7 @@ JSON body examples:
 - {"type":"claim_quest","id":"tap10"}
 - {"type":"claim_achievement","id":"first"}
 
-The API does not expose a generic state-write endpoint. Player rows store a versioned save envelope (`schemaVersion` + validated state). Existing unversioned rows are migrated transactionally on their next successful session/action write. Unknown future versions are rejected without overwriting player progress.
+The API does not expose a generic state-write endpoint. Player rows store a versioned save envelope (`schemaVersion` + validated state) and a monotonic `revision`. Existing unversioned rows are migrated transactionally on their next successful session/action write. Unknown future versions are rejected without overwriting player progress. Session responses return the current revision; action requests must send it in `X-Game-Revision`. A stale revision is rejected with HTTP 409 before applying the action. Idempotent retries are resolved before revision comparison, so a retry after a successful-but-unacknowledged commit does not execute twice.
 
 ## Configuration
 
@@ -89,7 +89,8 @@ npm test covers:
 - server-calculated research bonuses and offline cap;
 - tap cooldown, daily bonus streak and quest one-time claims;
 - Telegram initData signature, expiry, duplicate fields and tampering.
-- Idempotency key validation, stable action fingerprints and rejection of malformed keys.
+- Idempotency key validation, stable action fingerprints and rejection of malformed keys;
+- revision header parsing, monotonic player revisions, stale-write rejection and retry ordering;
 - Strict JSON request parsing: content type, declared and streamed body size, UTF-8 validity, empty bodies and malformed JSON.
 - Regression checks for fresh database setup and safe upgrade of existing receipt tables.
 - Database initialization retry behavior, concurrent startup checks and recovery after a connection error.
