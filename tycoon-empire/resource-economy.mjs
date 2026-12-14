@@ -37,7 +37,7 @@ export function resourceAdjustedChainMultiplier(chainMultiplier, resourceCoverag
   const multiplier = Number.isFinite(chainMultiplier) && chainMultiplier >= 1 ? chainMultiplier : 1;
   const available = Number.isFinite(resourceCoverage) ? Math.min(1, Math.max(0, resourceCoverage)) : 0;
   const baseline = Number.isFinite(baselineCoverage) ? Math.min(1, Math.max(0, baselineCoverage)) : 0;
-  return 1 + (multiplier - 1) * Math.max(available, baseline);
+  return 1 + (multiplier - 1) * Math.min(available, baseline);
 }
 export function simulateResourceEconomy(resources, businesses, research, elapsedMs) {
   const inventory = sanitizeResources(resources);

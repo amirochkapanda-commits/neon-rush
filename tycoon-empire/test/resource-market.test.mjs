@@ -1,0 +1,35 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { calculateResourceTrade, getResourceMarketQuote } from "../resource-market.mjs";
+
+const day = Date.parse("2026-12-14T12:00:00.000Z");
+test("market quotes are deterministic within a UTC day and vary across days",()=>{
+  assert.deepEqual(getResourceMarketQuote("food",day),getResourceMarketQuote("food",day+3600000));
+  assert.notEqual(getResourceMarketQuote("food",day).buyPrice,getResourceMarketQuote("food",day+86400000).buyPrice);
+  assert.ok(getResourceMarketQuote("alloys",day).buyPrice>getResourceMarketQuote("food",day).buyPrice);
+});
+test("buying resources charges capital and respects warehouse capacity",()=>{
+  const result=calculateResourceTrade({resources:{},businesses:{},research:{},coins:1000,id:"food",side:"buy",quantity:10,timestamp:day});
+  assert.equal(result.ok,true);
+  assert.equal(result.resources.food,10);
+  assert.equal(result.coinDelta,-result.total);
+  const full=calculateResourceTrade({resources:{food:495},businesses:{},research:{},coins:10000,id:"food",side:"buy",quantity:10,timestamp:day});
+  assert.equal(full.reason,"WAREHOUSE_FULL");
+});
+test("selling resources pays a spread-adjusted price and rejects overselling",()=>{
+  const quote=getResourceMarketQuote("components",day);
+  const result=calculateResourceTrade({resources:{components:25},businesses:{},research:{},coins:0,id:"components",side:"sell",quantity:10,timestamp:day});
+  assert.equal(result.ok,true);
+  assert.equal(result.resources.components,15);
+  assert.equal(result.total,quote.sellPrice*10);
+  assert.equal(result.coinDelta,result.total);
+  const invalid=calculateResourceTrade({resources:{components:2},businesses:{},research:{},coins:0,id:"components",side:"sell",quantity:10,timestamp:day});
+  assert.equal(invalid.reason,"INSUFFICIENT_STOCK");
+});
+test("market rejects invalid side, quantity, resource and insufficient funds",()=>{
+  const input={resources:{},businesses:{},research:{},coins:0,id:"food",side:"buy",quantity:1,timestamp:day};
+  assert.equal(calculateResourceTrade({...input,side:"gift"}).reason,"INVALID_SIDE");
+  assert.equal(calculateResourceTrade({...input,quantity:0}).reason,"INVALID_QUANTITY");
+  assert.equal(calculateResourceTrade({...input,id:"unknown"}).reason,"UNKNOWN_RESOURCE");
+  assert.equal(calculateResourceTrade(input).reason,"INSUFFICIENT_FUNDS");
+});
