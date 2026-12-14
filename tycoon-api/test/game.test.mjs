@@ -195,3 +195,16 @@ test("daily claim reward and streak use shared UTC rules at the midnight boundar
   assert.equal(second.result.streak, 2);
   assert.equal(second.result.reward, 100);
 });
+
+test("offline income crossing UTC midnight counts only today's portion toward daily quests", () => {
+  const previousDay = Date.parse("2026-12-14T20:00:00.000Z");
+  const afterMidnight = Date.parse("2026-12-15T02:00:00.000Z");
+  const state = createInitialState(previousDay);
+  state.businesses.kiosk = 1;
+  state.lastAt = previousDay;
+  const accrued = accrueOffline(state, afterMidnight);
+  assert.equal(accrued.elapsedMs, 6 * 60 * 60 * 1000);
+  assert.equal(accrued.todayElapsedMs, 2 * 60 * 60 * 1000);
+  assert.ok(Math.abs(accrued.earned - 0.35 * 6 * 60 * 60) < 1e-8);
+  assert.ok(Math.abs(accrued.state.daily.earned - 0.35 * 2 * 60 * 60) < 1e-8);
+});
