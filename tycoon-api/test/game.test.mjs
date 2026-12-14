@@ -208,3 +208,44 @@ test("offline income crossing UTC midnight counts only today's portion toward da
   assert.ok(Math.abs(accrued.earned - 0.35 * 6 * 60 * 60) < 1e-8);
   assert.ok(Math.abs(accrued.state.daily.earned - 0.35 * 2 * 60 * 60) < 1e-8);
 });
+
+test("game actions reject unknown types and extra fields before mutating player state", () => {
+  const now = at("2026-12-14");
+  const original = createInitialState(now);
+  original.businesses.kiosk = 1;
+  original.lastAt = now;
+  const before = structuredClone(original);
+
+  assert.throws(
+    () => applyGameAction(original, { type: "tap", coins: 999999 }, now + 60_000),
+    error => error instanceof GameError && error.code === "INVALID_ACTION_FIELDS"
+  );
+  assert.throws(
+    () => applyGameAction(original, { type: "invented" }, now + 60_000),
+    error => error instanceof GameError && error.code === "UNKNOWN_ACTION"
+  );
+  assert.deepEqual(original, before);
+});
+
+test("actions requiring an identifier reject missing, blank, padded and oversized IDs", () => {
+  const now = at("2026-12-14");
+  for (const action of [
+    { type: "buy" },
+    { type: "buy", id: "" },
+    { type: "buy", id: " kiosk" },
+    { type: "buy", id: "k".repeat(65) }
+  ]) {
+    assert.throws(
+      () => applyGameAction(createInitialState(now), action, now + 1000),
+      error => error instanceof GameError && error.code === "INVALID_ACTION"
+    );
+  }
+});
+
+test("known action payloads remain accepted with their exact documented fields", () => {
+  const now = at("2026-12-14");
+  const tap = applyGameAction(createInitialState(now), { type: "tap" }, now + 1000);
+  assert.equal(tap.result.type, "tap");
+  const purchase = applyGameAction({ ...createInitialState(now), coins: 100 }, { type: "buy", id: "kiosk" }, now + 1000);
+  assert.equal(purchase.result.id, "kiosk");
+});
