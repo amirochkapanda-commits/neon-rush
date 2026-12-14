@@ -194,6 +194,11 @@
         if(!state.daily || state.daily.date!==today()) state.daily=emptyDaily();
         const now=Date.now();
         const accrual=calculatePassiveAccrual(incomePerSecond(),now,Number(state.lastAt)||now,offlineCapHours());
+        const resourceRun=simulateResourceEconomy(state.resources,state.businesses,state.research,accrual.elapsedMs);
+        const resourceIncome=incomePerSecond(resourceRun.coverage);
+        accrual.earned=resourceIncome*accrual.elapsedMs/1000;
+        accrual.dailyEarned=resourceIncome*accrual.todayElapsedMs/1000;
+        state.resources=resourceRun.resources;
         if(accrual.earned>0){
           const credited=addMoney(accrual.earned,false);
           state.daily.earned=Math.min(Number.MAX_SAFE_INTEGER,state.daily.earned+Math.min(credited,accrual.dailyEarned));
@@ -446,6 +451,11 @@
         const now=Date.now();
         ensureDaily();
         const accrual=calculatePassiveAccrual(incomePerSecond(),now,Number(state.lastAt)||now,offlineCapHours());
+        const resourceRun=simulateResourceEconomy(state.resources,state.businesses,state.research,accrual.elapsedMs);
+        const resourceIncome=incomePerSecond(resourceRun.coverage);
+        accrual.earned=resourceIncome*accrual.elapsedMs/1000;
+        accrual.dailyEarned=resourceIncome*accrual.todayElapsedMs/1000;
+        state.resources=resourceRun.resources;
         if(accrual.earned>0){
           const credited=addMoney(accrual.earned,false);
           state.daily.earned=Math.min(Number.MAX_SAFE_INTEGER,state.daily.earned+Math.min(credited,accrual.dailyEarned));
