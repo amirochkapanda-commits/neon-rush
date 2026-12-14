@@ -37,7 +37,7 @@ export async function recordLeaderboardAction(client, {
   playerId, createdAt, actionType, timestamp = Date.now()
 } = {}) {
   if (!client || typeof client.query !== "function") throw new TypeError("transaction client is required");
-  if (typeof playerId !== "string" || !/^\\d{1,20}$/.test(playerId)) throw new TypeError("playerId is invalid");
+  if (typeof playerId !== "string" || !/^\d{1,20}$/.test(playerId)) throw new TypeError("playerId is invalid");
   if (!Number.isFinite(timestamp)) throw new TypeError("timestamp must be finite");
   const points = leaderboardPointsForAction(actionType);
   if (!points) return null;
@@ -80,7 +80,7 @@ export async function getLeaderboard(pool, {
   playerId, period = "weekly", timestamp = Date.now()
 } = {}) {
   if (!pool || typeof pool.query !== "function") throw new TypeError("database pool is required");
-  if (typeof playerId !== "string" || !/^\\d{1,20}$/.test(playerId)) throw new TypeError("playerId is invalid");
+  if (typeof playerId !== "string" || !/^\d{1,20}$/.test(playerId)) throw new TypeError("playerId is invalid");
   if (!["weekly", "all-time"].includes(period)) throw new TypeError("period must be weekly or all-time");
   if (!Number.isFinite(timestamp)) throw new TypeError("timestamp must be finite");
 
