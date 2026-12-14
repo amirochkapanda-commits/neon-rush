@@ -51,7 +51,7 @@ JSON body examples:
 - {"type":"claim_quest","id":"tap10"}
 - {"type":"claim_achievement","id":"first"}
 
-The API does not expose a generic state-write endpoint.
+The API does not expose a generic state-write endpoint. Player rows store a versioned save envelope (`schemaVersion` + validated state). Existing unversioned rows are migrated transactionally on their next successful session/action write. Unknown future versions are rejected without overwriting player progress.
 
 ## Configuration
 
@@ -85,6 +85,7 @@ After deployment, set the required environment variables in the Render Dashboard
 
 npm test covers:
 - business purchases/upgrades and insufficient-funds behavior;
+- versioned save envelopes, legacy-row migration, state sanitization and fail-closed handling of unknown future versions;
 - server-calculated research bonuses and offline cap;
 - tap cooldown, daily bonus streak and quest one-time claims;
 - Telegram initData signature, expiry, duplicate fields and tampering.
