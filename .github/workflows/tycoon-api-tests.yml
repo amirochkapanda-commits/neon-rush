@@ -1,0 +1,38 @@
+name: TYCOON API CI
+
+on:
+  push:
+    branches:
+      - tycoon-empire
+    paths:
+      - "tycoon-api/**"
+      - ".github/workflows/tycoon-api-tests.yml"
+  pull_request:
+    branches:
+      - tycoon-empire
+    paths:
+      - "tycoon-api/**"
+      - ".github/workflows/tycoon-api-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check tycoon-api/server.mjs
+          node --check tycoon-api/game.mjs
+          node --check tycoon-api/telegram-auth.mjs
+          node --check tycoon-api/test/game.test.mjs
+          node --check tycoon-api/test/telegram-auth.test.mjs
+      - name: Run game and Telegram authentication tests
+        run: npm test --prefix tycoon-api
