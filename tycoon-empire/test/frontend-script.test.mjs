@@ -26,3 +26,10 @@ test("frontend daily state uses shared UTC rules and counts offline income", () 
   assert.match(source, /function save\(\)\{try\{saveStoredState\(localStorage,storageKey,state\);/);
   assert.match(source, /getDailyStreak\(state\.lastDailyClaim,state\.streak,Date\.now\(\)\)/);
 });
+
+
+test("frontend tracks the daily upgrade quest and resets it with daily state", () => {
+  assert.match(source, /upgrades:Math\.floor\(safeNumber\(d\.upgrades\)\)/);
+  assert.match(source, /state\.daily\.upgrades=\(state\.daily\.upgrades\|\|0\)\+1/);
+  assert.match(source, /id:"upgrade1".*target:1,value:state\.daily\.upgrades\|\|0,reward:125/);
+});
