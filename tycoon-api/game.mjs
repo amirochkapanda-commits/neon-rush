@@ -172,11 +172,44 @@ function questValue(state, id) {
   return -1;
 }
 
-export function applyGameAction(rawState, action, timestamp = Date.now()) {
-  if (!action || typeof action !== "object" || Array.isArray(action)) {
+const ACTION_FIELDS = Object.freeze({
+  tap: [],
+  buy: ["id"],
+  upgrade: ["id"],
+  research: ["id"],
+  claim_daily: [],
+  claim_quest: ["id"],
+  claim_achievement: ["id"]
+});
+
+export function validateGameAction(action) {
+  if (!action || typeof action !== "object" || Array.isArray(action) ||
+      Object.getPrototypeOf(action) !== Object.prototype) {
     throw new GameError("INVALID_ACTION", "Некорректное действие.");
   }
 
+  const type = action.type;
+  if (typeof type !== "string" || !Object.hasOwn(ACTION_FIELDS, type)) {
+    throw new GameError("UNKNOWN_ACTION", "Неизвестное игровое действие.");
+  }
+
+  const allowed = new Set(["type", ...ACTION_FIELDS[type]]);
+  for (const key of Object.keys(action)) {
+    if (!allowed.has(key)) {
+      throw new GameError("INVALID_ACTION_FIELDS", "Действие содержит недопустимые поля.");
+    }
+  }
+
+  if (ACTION_FIELDS[type].includes("id") &&
+      (typeof action.id !== "string" || action.id.length < 1 || action.id.length > 64 || action.id.trim() !== action.id)) {
+    throw new GameError("INVALID_ACTION", "Некорректный идентификатор действия.");
+  }
+
+  return action;
+}
+
+export function applyGameAction(rawState, action, timestamp = Date.now()) {
+  validateGameAction(action);
   const accrued = accrueOffline(rawState, timestamp);
   const state = accrued.state;
   const type = typeof action.type === "string" ? action.type : "";
