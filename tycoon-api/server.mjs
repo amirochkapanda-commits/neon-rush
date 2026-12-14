@@ -4,7 +4,7 @@ import { Pool } from "pg";
 import { createInitialState, accrueOffline, applyGameAction, GameError } from "./game.mjs";
 import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
 import { FixedWindowRateLimiter } from "./rate-limit.mjs";
-import { requireIdempotencyKey, IdempotencyKeyError } from "./idempotency.mjs";
+import { requireIdempotencyKey, IdempotencyKeyError, hashActionPayload } from "./idempotency.mjs";
 
 const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
@@ -92,7 +92,7 @@ function requireDatabase() {
   if (!pool || !databaseReady) throw new GameError("DATABASE_NOT_READY", "Game storage is not configured yet.", 503);
 }
 
-async function withPlayer(identity, operation, idempotencyKey = null) {
+async function withPlayer(identity, operation, idempotencyKey = null, actionHash = null) {
   requireDatabase();
   const client = await pool.connect();
   try {
@@ -115,12 +115,20 @@ async function withPlayer(identity, operation, idempotencyKey = null) {
         [identity.id]
       );
       const prior = await client.query(
-        "SELECT response FROM tycoon_action_receipts WHERE telegram_user_id = $1 AND idempotency_key = $2",
+        "SELECT request_hash, response FROM tycoon_action_receipts WHERE telegram_user_id = $1 AND idempotency_key = $2",
         [identity.id, idempotencyKey]
       );
       if (prior.rowCount === 1) {
+        if (prior.rows[0].request_hash !== actionHash) {
+          throw new GameError(
+            "IDEMPOTENCY_KEY_REUSED",
+            "Этот ключ уже использован для другого действия.",
+            409
+          );
+        }
         await client.query("COMMIT");
-        return { ...prior.rows[0].response, replayed: true };
+        // Return the latest locked player state, not the historical snapshot from the original response.
+        return { state: selected.rows[0].game_state, result: prior.rows[0].response.result, replayed: true };
       }
     }
 
@@ -133,8 +141,8 @@ async function withPlayer(identity, operation, idempotencyKey = null) {
 
     if (idempotencyKey) {
       await client.query(
-        "INSERT INTO tycoon_action_receipts (telegram_user_id, idempotency_key, response) VALUES ($1, $2, $3::jsonb)",
-        [identity.id, idempotencyKey, JSON.stringify({ state: output.state, result: output.result })]
+        "INSERT INTO tycoon_action_receipts (telegram_user_id, idempotency_key, request_hash, response) VALUES ($1, $2, $3, $4::jsonb)",
+        [identity.id, idempotencyKey, actionHash, JSON.stringify({ result: output.result })]
       );
       // Bound receipt storage per player even if they generate many unique action IDs.
       await client.query(
@@ -200,7 +208,8 @@ async function route(req, res) {
     const output = await withPlayer(
       identity,
       rawState => applyGameAction(rawState, body, Date.now()),
-      idempotencyKey
+      idempotencyKey,
+      hashActionPayload(body)
     );
     return json(res, 200, {
       state: output.state,
