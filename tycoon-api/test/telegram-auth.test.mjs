@@ -6,6 +6,10 @@ import { verifyTelegramInitData, TelegramAuthError } from "../telegram-auth.mjs"
 const token = "123456:example-test-token-value-for-unit-test";
 const now = Date.parse("2026-12-14T12:00:00.000Z");
 
+function ordinalCompare(left, right) {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 function signedInitData(overrides = {}) {
   const params = new URLSearchParams({
     auth_date: String(Math.floor(now / 1000)),
@@ -14,7 +18,7 @@ function signedInitData(overrides = {}) {
     ...overrides
   });
   const check = [...params.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => ordinalCompare(a, b))
     .map(([key, value]) => key + "=" + value)
     .join("\n");
   const secret = createHmac("sha256", "WebAppData").update(token).digest();
@@ -28,6 +32,12 @@ test("valid Telegram initData is verified and normalized", () => {
   assert.equal(user.id, "123456789");
   assert.equal(user.firstName, "Test");
   assert.equal(user.username, "test_user");
+});
+
+test("signature uses ordinal key ordering independent of server locale", () => {
+  const data = signedInitData({ z: "last", A: "upper-a", a: "lower-a", Z: "upper-z", "_": "underscore" });
+  const user = verifyTelegramInitData(data, token, now);
+  assert.equal(user.id, "123456789");
 });
 
 test("tampered initData is rejected", () => {
