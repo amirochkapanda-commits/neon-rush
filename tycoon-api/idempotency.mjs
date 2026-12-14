@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 export class IdempotencyKeyError extends Error {
   constructor() {
     super("A valid Idempotency-Key header is required.");
@@ -6,8 +8,6 @@ export class IdempotencyKeyError extends Error {
     this.status = 400;
   }
 }
-
-import { createHash } from "node:crypto";
 
 const SAFE_KEY = /^[A-Za-z0-9._:-]{8,128}$/;
 
