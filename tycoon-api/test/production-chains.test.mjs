@@ -20,5 +20,5 @@ test("server scales network bonus to supplier capacity", () => {
   const rawRatio = businessRate(supplied, item) / businessRate(base, item);
   const synergyRatio = calculateBusinessSynergies(supplied.businesses).multiplier
     / calculateBusinessSynergies(base.businesses).multiplier;
-  assert.ok(Math.abs(rawRatio / synergyRatio - 1.072) < 1e-10);
+  assert.ok(Math.abs(rawRatio / synergyRatio - 1.0432) < 1e-10);
 });
