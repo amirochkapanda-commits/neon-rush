@@ -32,3 +32,23 @@ test("invalid or fractional ownership cannot activate a production chain", () =>
   assert.equal(calculateProductionChains(null).activeCount, 0);
   assert.equal(PRODUCTION_CHAINS.length, 4);
 });
+
+test("supplier capacity scales with owned supplier count and target demand", () => {
+  const partial = calculateProductionChains({ market: 1, restaurant: 5 });
+  const food = partial.items.find(item => item.id === "food");
+  assert.equal(food.capacity, 3);
+  assert.equal(food.supplied, 3);
+  assert.equal(food.coverage, 0.6);
+  assert.ok(Math.abs(food.effectiveBonusPercent - 7.2) < 1e-12);
+  assert.ok(Math.abs(productionChainMultiplier({ market: 1, restaurant: 5 }, "restaurant") - 1.072) < 1e-12);
+  assert.ok(Math.abs(productionChainMultiplier({ market: 2, restaurant: 5 }, "restaurant") - 1.12) < 1e-12);
+});
+
+test("increasing downstream demand dilutes capacity without removing the network", () => {
+  const result = calculateProductionChains({ tech: 1, tower: 4 });
+  const network = result.items.find(item => item.id === "smart-city");
+  assert.equal(network.active, true);
+  assert.equal(network.supplied, 2);
+  assert.equal(network.coverage, 0.5);
+  assert.ok(Math.abs(network.effectiveBonusPercent - 7) < 1e-12);
+});

@@ -8,7 +8,8 @@ export const PRODUCTION_CHAINS = Object.freeze([
     sourceName: "Мини-маркет",
     targetName: "Ресторан",
     description: "Розничная сеть обеспечивает рестораны товарами.",
-    bonusPercent: 12
+    bonusPercent: 12,
+    unitsPerSupplier: 3
   }),
   Object.freeze({
     id: "manufacturing",
@@ -19,7 +20,8 @@ export const PRODUCTION_CHAINS = Object.freeze([
     sourceName: "Мастерская",
     targetName: "Фабрика",
     description: "Мастерские поставляют детали для массового производства.",
-    bonusPercent: 15
+    bonusPercent: 15,
+    unitsPerSupplier: 3
   }),
   Object.freeze({
     id: "smart-city",
@@ -30,7 +32,8 @@ export const PRODUCTION_CHAINS = Object.freeze([
     sourceName: "IT-компания",
     targetName: "Бизнес-центр",
     description: "Цифровые системы повышают эффективность недвижимости.",
-    bonusPercent: 14
+    bonusPercent: 14,
+    unitsPerSupplier: 2
   }),
   Object.freeze({
     id: "aerospace",
@@ -41,7 +44,8 @@ export const PRODUCTION_CHAINS = Object.freeze([
     sourceName: "Фабрика",
     targetName: "Космическая корпорация",
     description: "Промышленная база снабжает космические проекты.",
-    bonusPercent: 18
+    bonusPercent: 18,
+    unitsPerSupplier: 2
   })
 ]);
 
@@ -57,16 +61,24 @@ export function calculateProductionChains(businesses = {}) {
   const items = PRODUCTION_CHAINS.map(chain => {
     const sourceOwned = validOwnedCount(businesses, chain.sourceId);
     const targetOwned = validOwnedCount(businesses, chain.targetId);
+    const capacity = sourceOwned * chain.unitsPerSupplier;
+    const supplied = Math.min(targetOwned, capacity);
+    const coverage = targetOwned > 0 ? supplied / targetOwned : 0;
+    const effectiveBonusPercent = chain.bonusPercent * coverage;
     const active = sourceOwned > 0 && targetOwned > 0;
     if (active) {
       multipliers[chain.targetId] = (multipliers[chain.targetId] ?? 1)
-        * (1 + chain.bonusPercent / 100);
+        * (1 + effectiveBonusPercent / 100);
     }
     return Object.freeze({
       ...chain,
       active,
       sourceOwned,
       targetOwned,
+      capacity,
+      supplied,
+      coverage,
+      effectiveBonusPercent,
       progress: Number(sourceOwned > 0) + Number(targetOwned > 0)
     });
   });

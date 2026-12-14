@@ -96,7 +96,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.5.1</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.5.2</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
@@ -127,7 +127,7 @@
     import { isTapAllowed } from "./tap-rules.mjs?v=0.4.9";
     import { BUSINESS_SYNERGIES, calculateBusinessSynergies } from "./business-synergies.mjs?v=0.4.9";
     import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultiplier } from "./business-doctrines.mjs?v=0.5.0";
-    import { calculateProductionChains, productionChainMultiplier } from "./production-chains.mjs?v=0.5.1";
+    import { calculateProductionChains, productionChainMultiplier } from "./production-chains.mjs?v=0.5.2";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -312,8 +312,10 @@
         const result=calculateProductionChains(state.businesses);
         $("productionTotal").textContent=result.activeCount+" / "+result.totalCount+" активно";
         node.innerHTML=result.items.map(item=>{
-          const status=item.active?"+"+item.bonusPercent+"% к доходу":"Ожидает поставщика";
-          const progress=(item.sourceOwned>0?"✓":"○")+" Поставщик · "+(item.targetOwned>0?"✓":"○")+" Предприятие";
+          const status=item.active?"+"+item.effectiveBonusPercent.toFixed(1)+"% к доходу":"Ожидает предприятия";
+          const progress=item.active
+            ? "Обеспечено "+item.supplied+" из "+item.targetOwned+" · мощность "+item.capacity
+            : item.sourceOwned>0?"Есть поставщик · нужны предприятия":"Нужен поставщик и предприятие";
           return '<article class="synergy-card '+(item.active?'':'inactive')+'"><div class="synergy-icon">'+item.icon+'</div><div><div class="synergy-name">'+item.name+'</div><div class="synergy-desc">'+item.description+'</div><div class="synergy-progress">'+item.sourceName+' → '+item.targetName+' · '+progress+'</div></div><div class="synergy-bonus">'+status+'</div></article>';
         }).join("");
       }
