@@ -18,3 +18,9 @@ test("existing receipt tables are upgraded without dropping records", () => {
   assert.doesNotMatch(schema, /DROP TABLE\s+tycoon_action_receipts/i);
 });
 
+
+test("player rows have a monotonic non-negative revision for optimistic concurrency", () => {
+  assert.match(schema, /revision BIGINT NOT NULL DEFAULT 0 CHECK \(revision >= 0\)/);
+  assert.match(schema, /ADD COLUMN IF NOT EXISTS revision BIGINT NOT NULL DEFAULT 0/);
+  assert.doesNotMatch(schema, /DROP TABLE\s+tycoon_players/i);
+});
