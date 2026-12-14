@@ -73,7 +73,7 @@
       <section id="tasksScreen" class="tab-screen">
         <h1 class="page-title">Задания и награды</h1><p class="page-sub">Небольшие цели помогают развивать империю каждый день.</p>
         <div class="daily-card"><div><h3>Ежедневный бонус</h3><p id="dailyText">Забирай награду раз в день.</p></div><div style="text-align:right"><div class="streak-pill" id="streakInfo">🔥 Серия: 0 дней</div><div class="daily-big">🎁</div><button id="dailyClaim" class="primary-btn">Забрать +75</button></div></div>
-        <div class="section-head"><div class="section-title">Задания на сегодня</div><div class="section-note" id="questProgress">0 / 3</div></div><div class="quest-list" id="questList"></div>
+        <div class="section-head"><div class="section-title">Задания на сегодня</div><div class="section-note" id="questProgress">0 / 5</div></div><div class="quest-list" id="questList"></div>
         <div class="section-head"><div class="section-title">Достижения</div><div class="section-note">Твои рекорды</div></div><div class="panel" id="achievementList"></div>
       </section>
 
@@ -88,7 +88,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.4.7</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.4.8</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
@@ -114,9 +114,9 @@
   <script type="module">
     import { loadStoredState, saveStoredState, clearStoredState } from "./save-storage.mjs?v=0.4.1";
     import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "./achievements.mjs?v=0.4.4";
-    import { getDailyReward, getDailyStreak, isUtcDateKey, utcDate } from "./daily-rules.mjs?v=0.4.7";
-    import { calculatePassiveAccrual } from "./passive-accrual.mjs?v=0.4.7";
-    import { isTapAllowed } from "./tap-rules.mjs?v=0.4.7";
+    import { getDailyReward, getDailyStreak, isUtcDateKey, utcDate } from "./daily-rules.mjs?v=0.4.8";
+    import { calculatePassiveAccrual } from "./passive-accrual.mjs?v=0.4.8";
+    import { isTapAllowed } from "./tap-rules.mjs?v=0.4.8";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -138,7 +138,7 @@
         {id:"marketing",name:"Маркетинг",icon:"📣",desc:"Привлекай клиентов и усиливай активный заработок.",effect:"+2 ◈ за нажатие за уровень",unlock:2,base:350,max:3},
         {id:"logistics",name:"Логистика",icon:"🚚",desc:"Настрой цепочки поставок и офлайн-процессы.",effect:"+2 часа офлайн-дохода за уровень",unlock:4,base:700,max:3}
       ];
-      const initial = () => ({coins:100,lifetime:0,taps:0,buys:0,businesses:{},upgrades:{},research:{},achievementClaims:{},streak:0,lastDailyClaim:null,daily:{date:today(),taps:0,buys:0,earned:0,claimed:false,quests:{}},lastAt:Date.now(),lastTapAt:0});
+      const initial = () => ({coins:100,lifetime:0,taps:0,buys:0,businesses:{},upgrades:{},research:{},achievementClaims:{},streak:0,lastDailyClaim:null,daily:{date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}},lastAt:Date.now(),lastTapAt:0});
       const safeNumber = (value) => { const n=Number(value); return Number.isFinite(n)?Math.min(Number.MAX_SAFE_INTEGER,Math.max(0,n)):0; };
       function sanitizeState(raw){
         const s=initial(); if(!raw || typeof raw!=="object")return s;
@@ -149,12 +149,12 @@
         s.streak=Math.min(365,Math.floor(safeNumber(raw.streak)));
         s.lastDailyClaim=isUtcDateKey(raw.lastDailyClaim)?raw.lastDailyClaim:null;
         const d=raw.daily&&typeof raw.daily==="object"?raw.daily:{};
-        s.daily={date:isUtcDateKey(d.date)?d.date:today(),taps:Math.floor(safeNumber(d.taps)),buys:Math.floor(safeNumber(d.buys)),upgrades:Math.floor(safeNumber(d.upgrades)),earned:safeNumber(d.earned),claimed:d.claimed===true,quests:{}};
-        for(const id of ["tap10","buy3","upgrade1","earn500"])s.daily.quests[id]=!!(d.quests&&d.quests[id]);
+        s.daily={date:isUtcDateKey(d.date)?d.date:today(),taps:Math.floor(safeNumber(d.taps)),buys:Math.floor(safeNumber(d.buys)),upgrades:Math.floor(safeNumber(d.upgrades)),researches:Math.floor(safeNumber(d.researches)),earned:safeNumber(d.earned),claimed:d.claimed===true,quests:{}};
+        for(const id of ["tap10","buy3","upgrade1","research1","earn500"])s.daily.quests[id]=!!(d.quests&&d.quests[id]);
         const now=Date.now();s.lastAt=Math.min(safeNumber(raw.lastAt)||now,now);s.lastTapAt=Math.min(safeNumber(raw.lastTapAt),now);
         return s;
       }
-      const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,earned:0,claimed:false,quests:{}});
+      const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
       let state=initial(), activeTab="home", toastTimer=null;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let playerName="Предприниматель", playerInitial="T";
@@ -190,7 +190,7 @@
       function downloadBackup(){
         try{
           save();
-          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.4.7",exportedAt:new Date().toISOString(),state:state};
+          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.4.8",exportedAt:new Date().toISOString(),state:state};
           const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
           const url=URL.createObjectURL(blob);
           const link=document.createElement("a");
@@ -251,7 +251,7 @@
         if(level()<item.unlock){showToast("Исследование откроется на "+item.unlock+" уровне");return;}
         const tier=researchLevel(id);if(tier>=item.max){showToast("Исследование полностью завершено");return;}
         const price=researchCost(item);if(state.coins<price){showToast("Не хватает капитала на исследование");return;}
-        state.coins-=price;state.research[id]=tier+1;save();render();showToast("Исследование завершено: "+item.name);
+        state.coins-=price;state.research[id]=tier+1;state.daily.researches=(state.daily.researches||0)+1;save();render();showToast("Исследование завершено: "+item.name);
       }
       function nextDailyStreak(){return getDailyStreak(state.lastDailyClaim,state.streak,Date.now());}
       function dailyReward(){return getDailyReward(nextDailyStreak());}
@@ -259,6 +259,7 @@
         {id:"tap10",icon:"👆",title:"Активный предприниматель",desc:"Сделай 10 нажатий сегодня",target:10,value:state.daily.taps||0,reward:40},
         {id:"buy3",icon:"🏢",title:"Расширение портфеля",desc:"Купи 3 предприятия сегодня",target:3,value:state.daily.buys||0,reward:100},
         {id:"upgrade1",icon:"🛠️",title:"Рост эффективности",desc:"Улучши предприятие сегодня",target:1,value:state.daily.upgrades||0,reward:125},
+        {id:"research1",icon:"🧪",title:"Инновации",desc:"Заверши одно корпоративное исследование",target:1,value:state.daily.researches||0,reward:150},
         {id:"earn500",icon:"💰",title:"Первые результаты",desc:"Заработай 500 монет сегодня",target:500,value:state.daily.earned||0,reward:75}
       ];}
       function claimQuest(id){const q=questItems().find(x=>x.id===id);if(!q || q.value<q.target || state.daily.quests[id])return;state.daily.quests[id]=true;addMoney(q.reward,false);save();render();showToast("Награда получена: +"+q.reward+" ◈");}

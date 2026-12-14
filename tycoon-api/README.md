@@ -87,7 +87,7 @@ npm test covers:
 - business purchases/upgrades and insufficient-funds behavior;
 - versioned save envelopes, legacy-row migration, state sanitization and fail-closed handling of unknown future versions;
 - server-calculated research bonuses and offline cap;
-- shared client/server tap cooldown boundaries, daily bonus streak and quest one-time claims;
+- shared client/server tap cooldown boundaries, daily bonus streak, business-upgrade and corporate-research daily quests with one-time claims;
 - Telegram initData signature, expiry, duplicate fields and tampering.
 - Idempotency key validation, stable action fingerprints and rejection of malformed keys;
 - revision header parsing, monotonic player revisions, stale-write rejection and retry ordering;

@@ -268,3 +268,22 @@ test("daily upgrade quest tracks a purchased upgrade and can be claimed once", (
     error => error instanceof GameError && error.code === "QUEST_ALREADY_CLAIMED"
   );
 });
+
+
+test("daily research quest is server-validated and pays once", () => {
+  const now = at("2026-12-14");
+  const state = { ...createInitialState(now), coins: 10000, lifetime: 10000 };
+  assert.throws(
+    () => applyGameAction(state, { type: "claim_quest", id: "research1" }, now + 1000),
+    error => error instanceof GameError && error.code === "QUEST_NOT_COMPLETE"
+  );
+  const researched = applyGameAction(state, { type: "research", id: "automation" }, now + 1000);
+  assert.equal(researched.state.daily.researches, 1);
+  const claimed = applyGameAction(researched.state, { type: "claim_quest", id: "research1" }, now + 2000);
+  assert.equal(claimed.result.reward, 150);
+  assert.equal(claimed.state.daily.quests.research1, true);
+  assert.throws(
+    () => applyGameAction(claimed.state, { type: "claim_quest", id: "research1" }, now + 3000),
+    error => error instanceof GameError && error.code === "QUEST_ALREADY_CLAIMED"
+  );
+});
