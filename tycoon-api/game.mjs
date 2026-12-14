@@ -1,4 +1,5 @@
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../tycoon-empire/achievements.mjs";
+import { getDailyReward, getDailyStreak, isUtcDateKey, utcDate } from "../tycoon-empire/daily-rules.mjs";
 
 export const BUSINESS_CATALOG = Object.freeze([
   { id: "kiosk", name: "Кофейный киоск", base: 25, rate: 0.35, unlock: 1 },
@@ -35,9 +36,7 @@ export class GameError extends Error {
   }
 }
 
-export function utcDate(timestamp = Date.now()) {
-  return new Date(timestamp).toISOString().slice(0, 10);
-}
+export { utcDate } from "../tycoon-empire/daily-rules.mjs";
 
 function safeNumber(value) {
   const number = Number(value);
@@ -45,11 +44,6 @@ function safeNumber(value) {
   return Math.min(MAX_SAFE, Math.max(0, number));
 }
 
-function isDateKey(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(value + "T00:00:00.000Z");
-  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
-}
 
 function emptyDaily(timestamp) {
   return { date: utcDate(timestamp), taps: 0, buys: 0, earned: 0, claimed: false, quests: {} };
@@ -88,11 +82,11 @@ export function sanitizeGameState(raw, timestamp = Date.now()) {
   }
 
   state.streak = Math.min(365, Math.floor(safeNumber(raw.streak)));
-  state.lastDailyClaim = isDateKey(raw.lastDailyClaim) ? raw.lastDailyClaim : null;
+  state.lastDailyClaim = isUtcDateKey(raw.lastDailyClaim) ? raw.lastDailyClaim : null;
 
   const daily = raw.daily && typeof raw.daily === "object" && !Array.isArray(raw.daily) ? raw.daily : {};
   state.daily = {
-    date: isDateKey(daily.date) ? daily.date : utcDate(timestamp),
+    date: isUtcDateKey(daily.date) ? daily.date : utcDate(timestamp),
     taps: Math.floor(safeNumber(daily.taps)),
     buys: Math.floor(safeNumber(daily.buys)),
     earned: safeNumber(daily.earned),
@@ -168,14 +162,6 @@ export function accrueOffline(rawState, timestamp = Date.now()) {
   return { state, earned, elapsedMs: elapsed };
 }
 
-function dailyStreakForClaim(state, timestamp) {
-  const today = utcDate(timestamp);
-  if (state.lastDailyClaim === today) return state.streak;
-  return state.lastDailyClaim === utcDate(timestamp - DAY_MS) ? state.streak + 1 : 1;
-}
-function dailyRewardForStreak(streak) {
-  return 75 + Math.min(5, Math.max(0, streak - 1)) * 25;
-}
 function questValue(state, id) {
   if (id === "tap10") return state.daily.taps;
   if (id === "buy3") return state.daily.buys;
@@ -242,8 +228,8 @@ export function applyGameAction(rawState, action, timestamp = Date.now()) {
       if (state.daily.claimed || state.lastDailyClaim === utcDate(timestamp)) {
         throw new GameError("DAILY_ALREADY_CLAIMED", "Ежедневный бонус уже получен.");
       }
-      const streak = dailyStreakForClaim(state, timestamp);
-      const reward = dailyRewardForStreak(streak);
+      const streak = getDailyStreak(state.lastDailyClaim, state.streak, timestamp);
+      const reward = getDailyReward(streak);
       state.streak = streak;
       state.lastDailyClaim = utcDate(timestamp);
       state.daily.claimed = true;
