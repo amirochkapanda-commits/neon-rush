@@ -89,6 +89,7 @@ npm test covers:
 - tap cooldown, daily bonus streak and quest one-time claims;
 - Telegram initData signature, expiry, duplicate fields and tampering.
 - Idempotency key validation, stable action fingerprints and rejection of malformed keys.
+- Strict JSON request parsing: content type, declared and streamed body size, UTF-8 validity, empty bodies and malformed JSON.
 - Regression checks for fresh database setup and safe upgrade of existing receipt tables.
 - Database initialization retry behavior, concurrent startup checks and recovery after a connection error.
 - Server-side achievement eligibility, one-time reward claims, unknown IDs, level-curve parity, UTC midnight streak boundaries, current-day-only offline quest progress across midnight and legacy-save migration.
