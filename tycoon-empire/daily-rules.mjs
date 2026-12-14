@@ -1,0 +1,28 @@
+const DAY_MS = 86_400_000;
+
+export function utcDate(timestamp = Date.now()) {
+  const value = Number(timestamp);
+  if (!Number.isFinite(value)) throw new TypeError("timestamp must be finite");
+  return new Date(value).toISOString().slice(0, 10);
+}
+
+export function isUtcDateKey(value) {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+export function getDailyStreak(lastDailyClaim, streak, timestamp = Date.now()) {
+  const today = utcDate(timestamp);
+  const current = Number.isFinite(Number(streak))
+    ? Math.min(365, Math.max(0, Math.floor(Number(streak))))
+    : 0;
+  if (lastDailyClaim === today) return Math.max(1, current);
+  if (lastDailyClaim === utcDate(timestamp - DAY_MS)) return Math.min(365, current + 1);
+  return 1;
+}
+
+export function getDailyReward(streak) {
+  const value = Number.isFinite(Number(streak)) ? Math.floor(Number(streak)) : 1;
+  return 75 + Math.min(5, Math.max(0, value - 1)) * 25;
+}
