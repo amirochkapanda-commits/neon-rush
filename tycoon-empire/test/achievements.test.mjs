@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ACHIEVEMENTS, getAchievementProgress } from "../achievements.mjs";
+import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../achievements.mjs";
 
 test("achievement catalog uses unique IDs and positive one-time rewards", () => {
   const ids = ACHIEVEMENTS.map(item => item.id);
@@ -13,7 +13,9 @@ test("lifetime and level achievements use the same level curve as the game", () 
   assert.equal(getAchievementProgress({ lifetime: 9999 }, "million").unlocked, false);
   assert.equal(getAchievementProgress({ lifetime: 10000 }, "million").unlocked, true);
   const targetLifetime = 1000 * (10 ** (9 / 2.1) - 1);
+  assert.equal(calculatePlayerLevel(targetLifetime), 10);
   assert.equal(getAchievementProgress({ lifetime: targetLifetime }, "magnate").unlocked, true);
+  assert.equal(getAchievementProgress({ lifetime: targetLifetime - 1 }, "magnate").unlocked, false);
 });
 
 test("business, upgrade, portfolio and research achievements count the correct metrics", () => {
@@ -27,6 +29,17 @@ test("business, upgrade, portfolio and research achievements count the correct m
   assert.equal(getAchievementProgress(state, "portfolio").unlocked, false);
   assert.equal(getAchievementProgress(state, "engineer").unlocked, true);
   assert.equal(getAchievementProgress(state, "researcher").unlocked, true);
+  assert.equal(getAchievementProgress(state, "first-business").unlocked, true);
+  assert.equal(getAchievementProgress(state, "first-upgrade").unlocked, true);
+  assert.equal(getAchievementProgress(state, "first-research").unlocked, true);
+  assert.equal(getAchievementProgress({ streak: 7 }, "week-streak").unlocked, true);
+  assert.equal(getAchievementProgress({ streak: 6 }, "week-streak").unlocked, false);
+});
+
+test("player level calculation is finite and bounded for invalid or extreme values", () => {
+  assert.equal(calculatePlayerLevel(-100), 1);
+  assert.equal(calculatePlayerLevel("invalid"), 1);
+  assert.ok(Number.isSafeInteger(calculatePlayerLevel(Number.MAX_SAFE_INTEGER)));
 });
 
 test("invalid metrics are safely treated as zero", () => {
