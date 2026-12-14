@@ -52,12 +52,12 @@ test("business cards show purchase and upgrade payback estimates", () => {
 
 
 test("resource economy is integrated into saves, accrual, income and business UI", () => {
-  assert.match(match[1], /resource-economy\\.mjs\\?v=0\\.6\\.1/);
+  assert.match(match[1], /resource-economy\.mjs\?v=0\.6\.1/);
   assert.match(source, /s\.resources=sanitizeResources\(raw\.resources\)/);
   assert.equal((source.match(/simulateResourceEconomy\(state\.resources,state\.businesses,state\.research,accrual\.elapsedMs\)/g)||[]).length, 2);
   assert.match(source, /function renderResourceInventory\(\)/);
   assert.match(html, /id="resourceList"/);
-  assert.match(html, /0\\.6\\.1/);
+  assert.match(html, /0\.6\.1/);
 });
 
 test("resource market UI uses shared quotes and validated trade actions",()=>{
