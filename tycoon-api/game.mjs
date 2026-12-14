@@ -1,5 +1,5 @@
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../tycoon-empire/achievements.mjs";
-import { getDailyReward, getDailyStreak, isUtcDateKey, utcDate } from "../tycoon-empire/daily-rules.mjs";
+import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, utcDate } from "../tycoon-empire/daily-rules.mjs";
 
 export const BUSINESS_CATALOG = Object.freeze([
   { id: "kiosk", name: "Кофейный киоск", base: 25, rate: 0.35, unlock: 1 },
@@ -157,9 +157,12 @@ export function accrueOffline(rawState, timestamp = Date.now()) {
   const state = sanitizeGameState(rawState, timestamp);
   refreshDaily(state, timestamp);
   const elapsed = Math.max(0, Math.min(offlineCapHours(state) * 60 * 60 * 1000, timestamp - state.lastAt));
-  const earned = addMoney(state, passiveIncomePerSecond(state) * elapsed / 1000, true);
+  const rate = passiveIncomePerSecond(state);
+  const earned = addMoney(state, rate * elapsed / 1000, false);
+  const todayElapsed = getTodayElapsedMs(timestamp, elapsed);
+  state.daily.earned = Math.min(MAX_SAFE, state.daily.earned + Math.min(earned, rate * todayElapsed / 1000));
   state.lastAt = timestamp;
-  return { state, earned, elapsedMs: elapsed };
+  return { state, earned, elapsedMs: elapsed, todayElapsedMs: todayElapsed };
 }
 
 function questValue(state, id) {
