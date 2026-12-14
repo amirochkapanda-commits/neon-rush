@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.4.3**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.4.4**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -11,7 +11,8 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
   - Marketing: +2 coins per tap per research level.
   - Logistics: +2 hours of offline income per research level, up to 14 hours.
 - Offline earnings with a configurable cap.
-- Daily reward streak: rewards rise from 75 to 200 in-game coins.
+- Daily reward streak: rewards rise from 75 to 200 in-game coins. The browser and API use the same UTC day boundary and streak calculation.
+- Offline income is counted consistently toward the daily earned-coins quest.
 - Three daily quests and eleven claimable achievements with one-time coin rewards, including first milestones and a seven-day daily reward streak. Client and server share the level curve and achievement criteria.
 - Local browser save with state validation, safe numeric bounds and legacy-save migration.
 - Automatic two-slot save rotation: keeps the current and previous valid progress snapshots, restores the previous copy if the current record is corrupted, and clears both copies on an explicit reset.
@@ -36,7 +37,7 @@ These limitations must be resolved and tested before any public competitive laun
 - Research unlock, cost deduction and effect checks.
 - Backup export, restore into a separate clean session, and rejection of an invalid backup without changing the current save.
 - Automated storage tests for snapshot rotation, corruption recovery, missing/corrupt saves, quota errors and explicit reset.
-- Shared achievement criteria, level-boundary and streak milestone tests, plus API tests for one-time server-calculated reward claims.
+- Shared achievement criteria, UTC daily-cycle rules, level-boundary and streak milestone tests, plus API tests for one-time server-calculated reward claims and offline quest progress.
 
 These tests do not replace testing on real iOS/Android devices, inside Telegram, or under load.
 
