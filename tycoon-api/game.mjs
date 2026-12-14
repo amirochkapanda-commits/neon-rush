@@ -216,7 +216,9 @@ export function accrueOffline(rawState, timestamp = Date.now()) {
   const state = sanitizeGameState(rawState, timestamp);
   refreshDaily(state, timestamp);
   const elapsed = Math.max(0, Math.min(offlineCapHours(state) * 60 * 60 * 1000, timestamp - state.lastAt));
-  const rate = passiveIncomePerSecond(state);
+  const simulation = simulateResourceEconomy(state.resources, state.businesses, state.research, elapsed);
+  state.resources = simulation.resources;
+  const rate = passiveIncomePerSecond(state, simulation.coverage);
   const earned = addMoney(state, rate * elapsed / 1000, false);
   const todayElapsed = getTodayElapsedMs(timestamp, elapsed);
   state.daily.earned = Math.min(MAX_SAFE, state.daily.earned + Math.min(earned, rate * todayElapsed / 1000));
