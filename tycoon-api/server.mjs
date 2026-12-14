@@ -129,6 +129,12 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
             409
           );
         }
+        if (decodedSave.needsMigration) {
+          await client.query(
+            "UPDATE tycoon_players SET game_state = $2::jsonb, updated_at = NOW(), last_seen_at = NOW() WHERE telegram_user_id = $1",
+            [identity.id, JSON.stringify(encodePersistedGameState(decodedSave.state))]
+          );
+        }
         await client.query("COMMIT");
         // Return the latest locked player state, not the historical snapshot from the original response.
         return { state: decodedSave.state, result: prior.rows[0].response.result, replayed: true };
