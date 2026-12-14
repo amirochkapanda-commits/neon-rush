@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, getAchievementProgress } from "../tycoon-empire/achievements.mjs";
+import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../tycoon-empire/achievements.mjs";
 
 export const BUSINESS_CATALOG = Object.freeze([
   { id: "kiosk", name: "Кофейный киоск", base: 25, rate: 0.35, unlock: 1 },
@@ -112,7 +112,7 @@ export function sanitizeGameState(raw, timestamp = Date.now()) {
 }
 
 export function levelFromLifetime(lifetime) {
-  return 1 + Math.floor(Math.log10(1 + safeNumber(lifetime) / 1000) * 2.1);
+  return calculatePlayerLevel(lifetime);
 }
 export function levelForState(state) { return levelFromLifetime(state.lifetime); }
 export function ownedCount(state, id) { return Math.max(0, Math.floor(safeNumber(state.businesses[id]))); }
