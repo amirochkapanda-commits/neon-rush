@@ -1,0 +1,90 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  getWeekStart, getLeaderboardLeague, leaderboardPointsForAction,
+  recordLeaderboardAction, getLeaderboard, LEADERBOARD_CATEGORY_CAPS
+} from "../leaderboard.mjs";
+
+test("weekly windows begin Monday at 00:00 UTC", () => {
+  assert.equal(getWeekStart(Date.parse("2026-12-14T15:00:00Z")).toISOString(), "2026-12-14T00:00:00.000Z");
+  assert.equal(getWeekStart(Date.parse("2026-12-13T23:59:59Z")).toISOString(), "2026-12-07T00:00:00.000Z");
+});
+
+test("weekly leagues separate new, developing and established accounts", () => {
+  const monday = "2026-12-14T00:00:00Z";
+  assert.equal(getLeaderboardLeague("2026-12-10T00:00:00Z", monday), "rookie");
+  assert.equal(getLeaderboardLeague("2026-11-20T00:00:00Z", monday), "rising");
+  assert.equal(getLeaderboardLeague("2026-10-01T00:00:00Z", monday), "veteran");
+  assert.equal(getLeaderboardLeague("2026-12-20T00:00:00Z", monday), "rookie");
+});
+
+test("TP scoring is separate, weighted by category and unknown actions earn nothing", () => {
+  assert.deepEqual(leaderboardPointsForAction("tap"), { activity: 0.05 });
+  assert.deepEqual(leaderboardPointsForAction("research"), { strategy: 5 });
+  assert.deepEqual(leaderboardPointsForAction("claim_achievement"), { events: 5 });
+  assert.equal(leaderboardPointsForAction("not_a_game_action"), null);
+  assert.deepEqual(LEADERBOARD_CATEGORY_CAPS, { activity: 40, empire: 25, strategy: 20, events: 15 });
+});
+
+test("recording a score uses a single atomic capped upsert", async () => {
+  let call;
+  const client = { async query(sql, values) {
+    call = { sql, values };
+    return { rowCount: 1, rows: [{ weekly_tp: "42.50", activity_tp: "10", empire_tp: "12", strategy_tp: "15", event_tp: "5.5" }] };
+  }};
+  const result = await recordLeaderboardAction(client, {
+    playerId: "12345", createdAt: "2026-12-01T00:00:00Z",
+    actionType: "research", timestamp: Date.parse("2026-12-14T12:00:00Z")
+  });
+  assert.equal(result.weekly_tp, 42.5);
+  assert.match(call.sql, /ON CONFLICT \(telegram_user_id, week_start\)/);
+  assert.match(call.sql, /LEAST\(100/);
+  assert.deepEqual(call.values, ["12345", "2026-12-14T00:00:00.000Z", "rookie", 0, 0, 5, 0]);
+});
+
+test("non-scoring action does not write to the leaderboard", async () => {
+  let called = false;
+  const client = { query: async () => { called = true; } };
+  const result = await recordLeaderboardAction(client, {
+    playerId: "123", createdAt: "2026-12-01", actionType: "unknown"
+  });
+  assert.equal(result, null);
+  assert.equal(called, false);
+});
+
+test("weekly leaderboard is league-filtered and returns only safe display fields", async () => {
+  const calls = [];
+  const pool = { async query(sql, values) {
+    calls.push({ sql, values });
+    if (calls.length === 1) return { rowCount: 1, rows: [{ created_at: "2026-12-10T00:00:00Z" }] };
+    return { rows: [{ telegram_user_id: "7", first_name: "Player", score: "24.5", rank: "3" }] };
+  }};
+  const result = await getLeaderboard(pool, {
+    playerId: "7", period: "weekly", timestamp: Date.parse("2026-12-14T12:00:00Z")
+  });
+  assert.equal(result.league, "rookie");
+  assert.equal(result.playerRank, 3);
+  assert.equal(result.playerTp, 24.5);
+  assert.deepEqual(result.entries, [{ rank: 3, name: "Player", tp: 24.5 }]);
+  assert.match(calls[1].sql, /s\.league = \$2/);
+  assert.match(calls[1].sql, /rank <= 50 OR telegram_user_id = \$3/);
+});
+
+test("all-time leaderboard sums weekly TP", async () => {
+  const pool = { async query(sql) {
+    if (sql.includes("SELECT created_at")) return { rowCount: 1, rows: [{ created_at: "2026-12-01T00:00:00Z" }] };
+    return { rows: [{ telegram_user_id: "7", first_name: "Player", score: "90", rank: "1" }] };
+  }};
+  const result = await getLeaderboard(pool, { playerId: "7", period: "all-time" });
+  assert.equal(result.period, "all-time");
+  assert.equal(result.playerTp, 90);
+  assert.equal(result.playerRank, 1);
+  assert.equal(result.league, null);
+});
+
+test("leaderboard rejects invalid input and requires an existing player", async () => {
+  await assert.rejects(getLeaderboard({}, { playerId: "1" }), TypeError);
+  const pool = { query: async () => ({ rowCount: 0, rows: [] }) };
+  await assert.rejects(getLeaderboard(pool, { playerId: "1" }), error => error.code === "PLAYER_NOT_FOUND");
+  await assert.rejects(getLeaderboard(pool, { playerId: "1", period: "daily" }), TypeError);
+});

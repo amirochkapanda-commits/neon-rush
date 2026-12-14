@@ -53,3 +53,23 @@ CREATE TABLE IF NOT EXISTS tycoon_rate_limits (
 
 CREATE INDEX IF NOT EXISTS tycoon_rate_limits_window_idx
   ON tycoon_rate_limits (window_start);
+
+
+-- Server-authoritative weekly TP. The metric is separate from spendable game coins.
+CREATE TABLE IF NOT EXISTS tycoon_weekly_scores (
+  telegram_user_id BIGINT NOT NULL REFERENCES tycoon_players(telegram_user_id) ON DELETE CASCADE,
+  week_start DATE NOT NULL,
+  league VARCHAR(16) NOT NULL CHECK (league IN ('rookie', 'rising', 'veteran')),
+  activity_tp NUMERIC(8,2) NOT NULL DEFAULT 0 CHECK (activity_tp BETWEEN 0 AND 40),
+  empire_tp NUMERIC(8,2) NOT NULL DEFAULT 0 CHECK (empire_tp BETWEEN 0 AND 25),
+  strategy_tp NUMERIC(8,2) NOT NULL DEFAULT 0 CHECK (strategy_tp BETWEEN 0 AND 20),
+  event_tp NUMERIC(8,2) NOT NULL DEFAULT 0 CHECK (event_tp BETWEEN 0 AND 15),
+  weekly_tp NUMERIC(8,2) NOT NULL DEFAULT 0 CHECK (weekly_tp BETWEEN 0 AND 100),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (telegram_user_id, week_start),
+  CHECK (weekly_tp = activity_tp + empire_tp + strategy_tp + event_tp)
+);
+CREATE INDEX IF NOT EXISTS tycoon_weekly_scores_rank_idx
+  ON tycoon_weekly_scores (week_start, league, weekly_tp DESC, updated_at ASC);
+CREATE INDEX IF NOT EXISTS tycoon_weekly_scores_player_idx
+  ON tycoon_weekly_scores (telegram_user_id, week_start DESC);

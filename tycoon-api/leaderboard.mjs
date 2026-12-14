@@ -1,0 +1,152 @@
+const CATEGORY_CAPS = Object.freeze({ activity: 40, empire: 25, strategy: 20, events: 15 });
+
+export function getWeekStart(timestamp = Date.now()) {
+  if (!Number.isFinite(timestamp)) throw new TypeError("timestamp must be finite");
+  const date = new Date(timestamp);
+  const daysSinceMonday = (date.getUTCDay() + 6) % 7;
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - daysSinceMonday));
+}
+
+export function getLeaderboardLeague(createdAt, weekStart) {
+  const created = new Date(createdAt).getTime();
+  const start = new Date(weekStart).getTime();
+  if (!Number.isFinite(created) || !Number.isFinite(start)) throw new TypeError("valid account and week dates are required");
+  const ageDays = Math.max(0, Math.floor((start - created) / 86_400_000));
+  if (ageDays < 14) return "rookie";
+  if (ageDays < 60) return "rising";
+  return "veteran";
+}
+
+// TP is a separate, non-spendable ranking metric, not currency or a listing promise.
+export function leaderboardPointsForAction(actionType) {
+  const points = {
+    tap: { activity: 0.05 },
+    claim_daily: { activity: 3 },
+    claim_quest: { activity: 2 },
+    buy: { empire: 2 },
+    upgrade: { empire: 3 },
+    research: { strategy: 5 },
+    choose_doctrine: { strategy: 10 },
+    trade_resource: { strategy: 0.5 },
+    claim_achievement: { events: 5 }
+  }[actionType];
+  return points ? Object.freeze({ ...points }) : null;
+}
+
+export async function recordLeaderboardAction(client, {
+  playerId, createdAt, actionType, timestamp = Date.now()
+} = {}) {
+  if (!client || typeof client.query !== "function") throw new TypeError("transaction client is required");
+  if (typeof playerId !== "string" || !/^\\d{1,20}$/.test(playerId)) throw new TypeError("playerId is invalid");
+  if (!Number.isFinite(timestamp)) throw new TypeError("timestamp must be finite");
+  const points = leaderboardPointsForAction(actionType);
+  if (!points) return null;
+
+  const weekStart = getWeekStart(timestamp);
+  const league = getLeaderboardLeague(createdAt, weekStart);
+  const values = [
+    playerId, weekStart.toISOString(), league,
+    points.activity ?? 0, points.empire ?? 0, points.strategy ?? 0, points.events ?? 0
+  ];
+  const result = await client.query(
+    `INSERT INTO tycoon_weekly_scores
+       (telegram_user_id, week_start, league, activity_tp, empire_tp, strategy_tp, event_tp, weekly_tp)
+     VALUES ($1, $2, $3, LEAST(40, $4), LEAST(25, $5), LEAST(20, $6), LEAST(15, $7),
+       LEAST(100, LEAST(40, $4) + LEAST(25, $5) + LEAST(20, $6) + LEAST(15, $7)))
+     ON CONFLICT (telegram_user_id, week_start)
+     DO UPDATE SET
+       activity_tp = LEAST(40, tycoon_weekly_scores.activity_tp + EXCLUDED.activity_tp),
+       empire_tp = LEAST(25, tycoon_weekly_scores.empire_tp + EXCLUDED.empire_tp),
+       strategy_tp = LEAST(20, tycoon_weekly_scores.strategy_tp + EXCLUDED.strategy_tp),
+       event_tp = LEAST(15, tycoon_weekly_scores.event_tp + EXCLUDED.event_tp),
+       weekly_tp = LEAST(100,
+         tycoon_weekly_scores.weekly_tp
+         + GREATEST(0, LEAST(40, tycoon_weekly_scores.activity_tp + EXCLUDED.activity_tp) - tycoon_weekly_scores.activity_tp)
+         + GREATEST(0, LEAST(25, tycoon_weekly_scores.empire_tp + EXCLUDED.empire_tp) - tycoon_weekly_scores.empire_tp)
+         + GREATEST(0, LEAST(20, tycoon_weekly_scores.strategy_tp + EXCLUDED.strategy_tp) - tycoon_weekly_scores.strategy_tp)
+         + GREATEST(0, LEAST(15, tycoon_weekly_scores.event_tp + EXCLUDED.event_tp) - tycoon_weekly_scores.event_tp)),
+       updated_at = NOW()
+     RETURNING weekly_tp, activity_tp, empire_tp, strategy_tp, event_tp`,
+    values
+  );
+  if (result.rowCount !== 1) throw new Error("Leaderboard score was not recorded");
+  return Object.freeze(Object.fromEntries(
+    ["weekly_tp", "activity_tp", "empire_tp", "strategy_tp", "event_tp"]
+      .map(key => [key, Number(result.rows[0][key])])
+  ));
+}
+
+export async function getLeaderboard(pool, {
+  playerId, period = "weekly", timestamp = Date.now()
+} = {}) {
+  if (!pool || typeof pool.query !== "function") throw new TypeError("database pool is required");
+  if (typeof playerId !== "string" || !/^\\d{1,20}$/.test(playerId)) throw new TypeError("playerId is invalid");
+  if (!["weekly", "all-time"].includes(period)) throw new TypeError("period must be weekly or all-time");
+  if (!Number.isFinite(timestamp)) throw new TypeError("timestamp must be finite");
+
+  const player = await pool.query(
+    "SELECT created_at FROM tycoon_players WHERE telegram_user_id = $1",
+    [playerId]
+  );
+  if (player.rowCount !== 1) {
+    const error = new Error("Player session is required before viewing the leaderboard");
+    error.code = "PLAYER_NOT_FOUND";
+    error.status = 404;
+    throw error;
+  }
+
+  let result, weekStart = null, league = null;
+  if (period === "weekly") {
+    weekStart = getWeekStart(timestamp);
+    league = getLeaderboardLeague(player.rows[0].created_at, weekStart);
+    result = await pool.query(
+      `WITH ranked AS (
+         SELECT p.telegram_user_id, p.first_name, s.weekly_tp,
+           ROW_NUMBER() OVER (ORDER BY s.weekly_tp DESC, s.updated_at ASC, p.created_at ASC) AS rank
+         FROM tycoon_weekly_scores s
+         JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id
+         WHERE s.week_start = $1 AND s.league = $2
+       )
+       SELECT telegram_user_id, first_name, weekly_tp AS score, rank
+       FROM ranked
+       WHERE rank <= 50 OR telegram_user_id = $3
+       ORDER BY rank`,
+      [weekStart.toISOString(), league, playerId]
+    );
+  } else {
+    result = await pool.query(
+      `WITH totals AS (
+         SELECT p.telegram_user_id, p.first_name, p.created_at, SUM(s.weekly_tp) AS score
+         FROM tycoon_players p
+         JOIN tycoon_weekly_scores s ON s.telegram_user_id = p.telegram_user_id
+         GROUP BY p.telegram_user_id, p.first_name, p.created_at
+       ), ranked AS (
+         SELECT telegram_user_id, first_name, score,
+           ROW_NUMBER() OVER (ORDER BY score DESC, created_at ASC) AS rank
+         FROM totals
+       )
+       SELECT telegram_user_id, first_name, score, rank
+       FROM ranked
+       WHERE rank <= 50 OR telegram_user_id = $1
+       ORDER BY rank`,
+      [playerId]
+    );
+  }
+
+  const entries = result.rows.map(row => Object.freeze({
+    rank: Number(row.rank),
+    name: String(row.first_name || "Предприниматель").slice(0, 64),
+    tp: Number(row.score)
+  }));
+  const own = result.rows.find(row => row.telegram_user_id === playerId);
+  return Object.freeze({
+    period,
+    weekStart: weekStart?.toISOString().slice(0, 10) ?? null,
+    league,
+    entries,
+    playerRank: own ? Number(own.rank) : null,
+    playerTp: own ? Number(own.score) : 0
+  });
+}
+
+export const LEADERBOARD_CATEGORY_CAPS = CATEGORY_CAPS;

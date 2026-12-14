@@ -89,8 +89,10 @@
       </section>
 
       <section id="ratingScreen" class="tab-screen">
-        <h1 class="page-title">Рейтинг империй</h1><p class="page-sub">Сравнивай развитие с другими предпринимателями.</p>
-        <div class="panel ranking-empty"><div class="big">🏆</div><h3>Глобальный рейтинг скоро появится</h3><p>Сейчас прогресс хранится на этом устройстве. После подключения серверной версии появится общий рейтинг игроков, синхронизация аккаунтов и честная таблица лидеров.</p></div>
+        <h1 class="page-title">Лидеры империй</h1><p class="page-sub">Недельный и общий рейтинги. TP — отдельный показатель достижений, а не игровая валюта.</p>
+        <div class="panel"><div class="section-head"><div class="section-title">Недельный рейтинг</div><span class="badge">UTC · Понедельник</span></div><p class="setting-note">Соревнование внутри лиги аккаунтов: Новички, Развитие и Ветераны. Итоги недели не зависят от размера игрового баланса.</p><div class="setting-row"><span>Награда обычной валютой</span><strong>Не предусмотрена</strong></div></div>
+        <div class="panel"><div class="section-head"><div class="section-title">За всё время</div><span class="badge">Общий зачёт</span></div><p class="setting-note">Сумма заработанных TP за все недели. Очки нельзя потратить, передать или обменять на ◈.</p></div>
+        <div class="panel ranking-empty"><div class="big">🏆</div><h3>Глобальные таблицы пока не активны</h3><p>Серверная логика рейтингов подготовлена. Для реального общего списка нужны PostgreSQL, авторизация Telegram и интеграция клиента с API. Пока эти условия не выполнены, результаты не подменяются локальными или вымышленными данными.</p></div>
       </section>
 
       <section id="profileScreen" class="tab-screen">
@@ -99,7 +101,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.6.1</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.7.0</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
@@ -214,7 +216,7 @@
       function downloadBackup(){
         try{
           save();
-          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.6.3",exportedAt:new Date().toISOString(),state:state};
+          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.7.0",exportedAt:new Date().toISOString(),state:state};
           const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
           const url=URL.createObjectURL(blob);
           const link=document.createElement("a");

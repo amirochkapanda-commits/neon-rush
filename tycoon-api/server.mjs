@@ -6,6 +6,7 @@ import { createDatabasePoolConfig } from "./database-pool-config.mjs";
 import { createInitialState, accrueOffline, applyGameAction, validateGameAction, decodePersistedGameState, encodePersistedGameState, GameError } from "./game.mjs";
 import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
 import { consumeDatabaseRateLimit } from "./database-rate-limit.mjs";
+import { getLeaderboard, recordLeaderboardAction } from "./leaderboard.mjs";
 import { requireIdempotencyKey, IdempotencyKeyError, hashActionPayload } from "./idempotency.mjs";
 import { createDatabaseReadiness } from "./database-ready.mjs";
 import { readJsonRequest, RequestBodyError } from "./request-body.mjs";
@@ -108,7 +109,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
       [identity.id, identity.firstName, identity.username, JSON.stringify(encodePersistedGameState(createInitialState()))]
     );
     const selected = await client.query(
-      "SELECT game_state, revision FROM tycoon_players WHERE telegram_user_id = $1 FOR UPDATE",
+      "SELECT game_state, revision, created_at FROM tycoon_players WHERE telegram_user_id = $1 FOR UPDATE",
       [identity.id]
     );
     if (selected.rowCount !== 1) throw new Error("Player row unavailable after upsert");
@@ -159,6 +160,10 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
     const nextRevision = Number(updated.rows[0]?.revision);
     if (nextRevision !== incrementRevision(currentRevision)) throw new RevisionStateError();
 
+    if (output.result?.type) {
+      await recordLeaderboardAction(client, { playerId: identity.id, createdAt: selected.rows[0].created_at, actionType: output.result.type, timestamp: Date.now() });
+    }
+
     if (idempotencyKey) {
       await client.query(
         "INSERT INTO tycoon_action_receipts (telegram_user_id, idempotency_key, request_hash, response) VALUES ($1, $2, $3, $4::jsonb)",
@@ -204,6 +209,14 @@ async function route(req, res) {
       database: databaseReady ? "connected" : "not_connected",
       telegramAuth: BOT_TOKEN ? "configured" : "not_configured"
     });
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/v1/leaderboard") {
+    const identity = authenticatedUser(req);
+    await enforceRateLimit(identity.id, "leaderboard", 60, 60_000);
+    const period = url.searchParams.get("period") || "weekly";
+    const result = await getLeaderboard(pool, { playerId: identity.id, period, timestamp: Date.now() });
+    return json(res, 200, result);
   }
 
   if (req.method === "POST" && url.pathname === "/api/v1/session") {

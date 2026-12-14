@@ -7,6 +7,10 @@ const schema = await readFile(new URL("../schema.sql", import.meta.url), "utf8")
 test("player and action receipt tables are created safely on a new database", () => {
   assert.match(schema, /CREATE TABLE IF NOT EXISTS tycoon_players/);
   assert.match(schema, /CREATE TABLE IF NOT EXISTS tycoon_action_receipts/);
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS tycoon_weekly_scores/);
+  assert.match(schema, /PRIMARY KEY \(telegram_user_id, week_start\)/);
+  assert.match(schema, /weekly_tp BETWEEN 0 AND 100/);
+  assert.match(schema, /CHECK \(weekly_tp = activity_tp \+ empire_tp \+ strategy_tp \+ event_tp\)/);
   assert.match(schema, /PRIMARY KEY \(telegram_user_id, idempotency_key\)/);
   assert.match(schema, /request_hash CHAR\(64\) NOT NULL/);
 });

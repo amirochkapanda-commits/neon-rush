@@ -32,6 +32,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check tycoon-api/server.mjs
+          node --check tycoon-api/leaderboard.mjs
+          node --check tycoon-api/test/leaderboard.test.mjs
           node --check tycoon-api/database-pool-config.mjs
           node --check tycoon-api/database-rate-limit.mjs
           node --check tycoon-api/test/database-rate-limit.test.mjs

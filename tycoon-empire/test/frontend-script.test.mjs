@@ -75,3 +75,15 @@ test("resource market UI uses shared quotes and validated trade actions",()=>{
   assert.match(source,/if\(now-lastFullRenderAt>=5000\)\{lastFullRenderAt=now;render\(\);\}/);
   assert.match(source,/else\{lastFullRenderAt=Date\.now\(\);render\(\);\}/);
 });
+
+test("leaderboard copy is confined to the leaders tab and states that live data is not connected", () => {
+  const start = html.indexOf('<section id="ratingScreen"');
+  const end = html.indexOf('</section>', start);
+  const rating = html.slice(start, end);
+  assert.match(rating, /Недельный рейтинг/);
+  assert.match(rating, /За всё время/);
+  assert.match(rating, /TP/);
+  assert.match(rating, /не активны/);
+  assert.match(rating, /не подменяются локальными или вымышленными данными/);
+  assert.match(html, /<strong>0\.7\.0<\/strong>/);
+});
