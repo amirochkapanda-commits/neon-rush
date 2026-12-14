@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createInitialState, applyGameAction, passiveIncomePerSecond,
-  businessRate, BUSINESS_CATALOG, GameError, offlineCapHours
+  businessRate, BUSINESS_CATALOG, GameError, offlineCapHours, sanitizeGameState
 } from "../game.mjs";
+import { ACHIEVEMENTS, getAchievementProgress } from "../../tycoon-empire/achievements.mjs";
 
 const at = value => Date.parse(value + "T12:00:00.000Z");
 
@@ -107,4 +108,51 @@ test("daily quest cannot be claimed before completion or twice", () => {
     () => applyGameAction(claimed.state, { type: "claim_quest", id: "tap10" }, now + 3000),
     error => error instanceof GameError && error.code === "QUEST_ALREADY_CLAIMED"
   );
+});
+
+test("achievement criteria are server-checkable and preserve legacy save compatibility", () => {
+  const now = at("2026-12-14");
+  const legacy = createInitialState(now);
+  legacy.lifetime = 100;
+  const clean = sanitizeGameState(legacy, now);
+  assert.equal(clean.achievementClaims.first, false);
+  assert.equal(getAchievementProgress(clean, "first").unlocked, true);
+  assert.equal(ACHIEVEMENTS.length, 7);
+});
+
+test("achievement reward is granted once after its server-side condition is met", () => {
+  const now = at("2026-12-14");
+  const state = createInitialState(now);
+  state.lifetime = 100;
+  const before = state.coins;
+  const claimed = applyGameAction(state, { type: "claim_achievement", id: "first" }, now + 1000);
+  assert.equal(claimed.result.reward, 75);
+  assert.equal(claimed.state.coins, before + 75);
+  assert.equal(claimed.state.achievementClaims.first, true);
+  assert.throws(
+    () => applyGameAction(claimed.state, { type: "claim_achievement", id: "first" }, now + 2000),
+    error => error instanceof GameError && error.code === "ACHIEVEMENT_ALREADY_CLAIMED"
+  );
+});
+
+test("server refuses an achievement reward before completion", () => {
+  const now = at("2026-12-14");
+  const state = createInitialState(now);
+  assert.throws(
+    () => applyGameAction(state, { type: "claim_achievement", id: "first" }, now + 1000),
+    error => error instanceof GameError && error.code === "ACHIEVEMENT_NOT_UNLOCKED"
+  );
+  assert.equal(state.coins, 100);
+});
+
+test("server rejects unknown achievement IDs and migrates claimed achievements", () => {
+  const now = at("2026-12-14");
+  const state = createInitialState(now);
+  assert.throws(
+    () => applyGameAction(state, { type: "claim_achievement", id: "forged" }, now + 1000),
+    error => error instanceof GameError && error.code === "UNKNOWN_ACHIEVEMENT"
+  );
+  const migrated = sanitizeGameState({ ...state, achievementClaims: { first: true, invented: true } }, now);
+  assert.equal(migrated.achievementClaims.first, true);
+  assert.equal("invented" in migrated.achievementClaims, false);
 });
