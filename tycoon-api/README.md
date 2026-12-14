@@ -16,7 +16,7 @@ The browser game is not connected to this API yet. Do not describe the current p
 - Every session/action request is authenticated against Telegram Web App initData using the bot token on the server.
 - Duplicate query fields, expired authentication data and invalid signatures are rejected.
 - The API accepts only named game actions. It never accepts a client-submitted balance, income, business count or arbitrary game-state update.
-- Each player update is performed inside a PostgreSQL transaction with a row lock.
+- Each player update is performed inside a PostgreSQL transaction with a row lock.\n- Game actions require an `Idempotency-Key` header; the response and state update are committed atomically, so retries with the same key return the original result instead of awarding/spending twice. Receipts are retained for 24 hours, with at most 1,000 recent keys per player.
 - The server enforces the tap cooldown and fixed-window request limits per Telegram player (30 session requests/minute and 360 action requests/minute).\n- The in-memory limiter is per server instance and resets on restart. It is an abuse-control layer for the current single-instance prototype, not a distributed limiter; use shared Redis/Valkey or an equivalent store before horizontal scaling.
 - The bot token and database URL must be stored as server-side environment variables, never in the frontend.
 
