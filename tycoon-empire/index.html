@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090e18">
+  <meta name="description" content="TYCOON EMPIRE — построй собственную бизнес-империю.">
+  <title>TYCOON EMPIRE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
+    *{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;color:var(--text);font-family:"DM Sans",sans-serif;background:radial-gradient(ellipse at 50% -18%,rgba(38,109,142,.23),transparent 42%),var(--bg);min-height:100vh}
+    button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.app{width:min(100%,520px);margin:0 auto;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(104px + env(safe-area-inset-bottom))}
+    .top{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 20px}.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#68edf0,#2489a8);display:grid;place-items:center;color:#07131b;font-size:21px;font-weight:900;box-shadow:0 6px 24px #31c9d433}.brand-name{font:800 16px Manrope,sans-serif;letter-spacing:1.6px}.brand-sub{font-size:9px;color:var(--muted);letter-spacing:2px;margin-top:1px}.profile-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:100px;padding:6px 11px 6px 6px;background:#111a2a}.avatar{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffd27c,#e9a94f);color:#32220b;font-weight:800}.profile-name{font-size:12px;font-weight:700;max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .hero{position:relative;overflow:hidden;border:1px solid rgba(91,227,237,.2);border-radius:26px;padding:22px;background:linear-gradient(135deg,#13283b 0%,#132033 49%,#1b2435 100%);box-shadow:0 14px 44px #0005}.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-75px;top:-95px;border:1px solid #5be3ed24;box-shadow:0 0 0 22px #5be3ed08,0 0 0 48px #5be3ed06}.eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;color:var(--cyan);text-transform:uppercase}.balance-label{font-size:12px;color:#aab8ca;margin-top:17px}.balance{font:800 clamp(31px,9vw,42px) Manrope,sans-serif;letter-spacing:-1.6px;margin:2px 0 3px;display:flex;align-items:center;gap:9px}.coin{color:var(--gold);font-size:.77em}.hero-foot{display:flex;justify-content:space-between;align-items:center;margin-top:19px;gap:10px}.income-line{font-size:12px;color:#b5c5d6}.income-line b{color:var(--green);font-size:13px}.level-pill{border-radius:100px;padding:7px 11px;background:#5be3ed19;border:1px solid #5be3ed35;color:var(--cyan);font-size:11px;font-weight:800;white-space:nowrap}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0 18px}.stat{padding:13px 11px;background:var(--panel);border:1px solid var(--line);border-radius:16px;min-width:0}.stat-icon{font-size:15px}.stat-label{font-size:10px;color:var(--muted);margin:6px 0 3px}.stat-value{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}.section-title{font:800 15px Manrope,sans-serif;letter-spacing:.1px}.section-note{font-size:10px;color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:15px}
+    .tap-panel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:15px}.tap-copy h3{margin:0 0 5px;font:800 14px Manrope,sans-serif}.tap-copy p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}.tap-button{width:83px;height:83px;border:0;border-radius:25px;background:linear-gradient(145deg,#76f3f0,#26bacb);color:#07141c;font-size:28px;box-shadow:0 8px 26px #23b9cb35;transition:transform .12s,filter .12s}.tap-button:active{transform:scale(.94);filter:brightness(1.12)}.tap-hint{margin-top:8px;color:var(--muted);font-size:10px}
+    .business-list{display:grid;gap:10px}.business{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:13px;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:11px;align-items:center}.biz-icon{width:48px;height:48px;border-radius:15px;background:var(--panel2);display:grid;place-items:center;font-size:24px}.biz-name{font-size:13px;font-weight:800}.biz-meta{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.4}.biz-income{color:var(--green);font-size:10px;font-weight:700;margin-top:4px}.buy-btn{border:0;border-radius:12px;padding:10px 11px;background:linear-gradient(145deg,#74e9e9,#2ebccc);color:#08202a;font-size:10px;font-weight:900;min-width:82px}.buy-btn:disabled{background:#26364b;color:#74839a;cursor:not-allowed}.buy-cost{display:block;font-size:10px;margin-top:3px;font-weight:700}.locked{opacity:.55}.progress-wrap{height:5px;border-radius:20px;background:#253349;overflow:hidden;margin-top:9px}.progress{height:100%;background:var(--cyan);border-radius:20px;width:0}
+    .quest-list{display:grid;gap:9px}.quest{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;border-radius:15px;background:var(--panel);border:1px solid var(--line)}.quest-icon{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#26344a}.quest-title{font-size:11px;font-weight:800}.quest-progress{font-size:10px;color:var(--muted);margin-top:4px}.reward{font-size:10px;color:var(--gold);font-weight:800;margin-top:3px}.claim-btn{border:0;border-radius:10px;background:#26384d;color:#8395ad;padding:9px 10px;font-size:10px;font-weight:800}.claim-btn.ready{background:#ffe0a2;color:#33220b}.claim-btn.done{background:#1b3d39;color:var(--green)}
+    .achievement{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.achievement:last-child{border:0}.ach-icon{font-size:22px}.ach-title{font-size:12px;font-weight:800}.ach-desc{font-size:10px;color:var(--muted);margin-top:3px}.ach-status{margin-left:auto;font-size:10px;color:var(--green);font-weight:800}
+    .tab-screen{display:none}.tab-screen.active{display:block}.nav{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);padding:9px 12px calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:rgba(10,16,27,.94);border-top:1px solid var(--line);backdrop-filter:blur(18px)}.nav-btn{background:transparent;border:0;border-radius:13px;padding:7px 2px 5px;color:#718199;display:grid;justify-items:center;gap:4px;font-size:9px;font-weight:700}.nav-btn .nav-icon{font-size:18px}.nav-btn.active{color:var(--cyan);background:#5be3ed12}
+    .page-title{font:800 22px Manrope,sans-serif;margin:8px 0 5px}.page-sub{font-size:11px;color:var(--muted);margin:0 0 18px;line-height:1.5}.notice{font-size:10px;line-height:1.55;color:#91a1b7;background:#141f30;border:1px solid var(--line);padding:12px 13px;border-radius:14px;margin-top:15px}.notice strong{color:#d6e1f1}.daily-card{background:linear-gradient(120deg,#20364a,#17283c);border:1px solid #5be3ed26;border-radius:19px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.daily-card h3{font-size:13px;margin:0 0 5px}.daily-card p{font-size:10px;color:#a9bbce;margin:0}.daily-big{font-size:27px}.primary-btn{border:0;border-radius:13px;padding:12px 15px;background:linear-gradient(145deg,#7aefec,#30bbca);color:#06202a;font-size:11px;font-weight:900}.primary-btn:disabled{background:#26364b;color:#74839a}.ranking-empty{text-align:center;padding:35px 20px}.ranking-empty .big{font-size:35px}.ranking-empty h3{font:800 15px Manrope;margin:12px 0 6px}.ranking-empty p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
+    .profile-card{display:flex;align-items:center;gap:13px}.profile-avatar{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#ffdb8d,#d99439);display:grid;place-items:center;color:#34220c;font-size:22px;font-weight:900}.profile-data strong{font-size:14px}.profile-data span{display:block;color:var(--muted);font-size:10px;margin-top:4px}.setting-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:11px}.setting-row:last-child{border:0}.tiny{font-size:10px;color:var(--muted)}
+    .toast{position:fixed;z-index:10;left:50%;bottom:calc(87px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;pointer-events:none;padding:11px 15px;border-radius:12px;background:#e4ffff;color:#08212a;font-size:11px;font-weight:800;box-shadow:0 10px 30px #0006;transition:.2s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .footer-note{text-align:center;color:#59677c;font-size:9px;line-height:1.5;margin:22px 10px 4px}
+    @media(min-width:520px){.app{padding-left:20px;padding-right:20px}.nav{border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:18px 18px 0 0}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="brand"><div class="brand-mark">T</div><div><div class="brand-name">TYCOON EMPIRE</div><div class="brand-sub">BUILD YOUR LEGACY</div></div></div>
+      <div class="profile-chip"><div class="avatar" id="avatar">T</div><div class="profile-name" id="playerName">Предприниматель</div></div>
+    </header>
+
+    <main>
+      <section id="homeScreen" class="tab-screen active">
+        <div class="hero">
+          <div class="eyebrow">◈ ТВОЯ БИЗНЕС-ИМПЕРИЯ</div>
+          <div class="balance-label">Доступный капитал</div>
+          <div class="balance"><span class="coin">◈</span><span id="balance">0</span></div>
+          <div class="hero-foot"><div class="income-line">Пассивный доход <b id="income">+0 / сек</b></div><div class="level-pill" id="level">УРОВЕНЬ 1</div></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-icon">🏢</div><div class="stat-label">Предприятий</div><div class="stat-value" id="businessCount">0</div></div>
+          <div class="stat"><div class="stat-icon">📈</div><div class="stat-label">Всего заработано</div><div class="stat-value" id="lifetime">0</div></div>
+          <div class="stat"><div class="stat-icon">⚡</div><div class="stat-label">Доход в минуту</div><div class="stat-value" id="incomeMinute">0</div></div>
+        </div>
+        <div class="section-head"><div class="section-title">Быстрый заработок</div><div class="section-note">Каждое нажатие приносит капитал</div></div>
+        <div class="panel tap-panel">
+          <div class="tap-copy"><h3>Запусти экономику</h3><p>Начни с малого. Покупай предприятия, автоматизируй доход и расширяй свою империю.</p><div class="tap-hint" id="tapHint">Нажатие: +1 ◈</div></div>
+          <button class="tap-button" id="tapButton" aria-label="Заработать монеты">◈</button>
+        </div>
+        <div class="section-head"><div class="section-title">Твои предприятия</div><button class="section-note" data-go="business" style="border:0;background:none">Все предприятия →</button></div>
+        <div class="business-list" id="homeBusinesses"></div>
+        <div class="footer-note">Игровая валюта действует только внутри игры и не имеет денежной стоимости.</div>
+      </section>
+
+      <section id="businessScreen" class="tab-screen">
+        <h1 class="page-title">Бизнес-портфель</h1><p class="page-sub">Покупай предприятия, увеличивай их эффективность и открывай новые отрасли.</p>
+        <div class="stats"><div class="stat"><div class="stat-icon">🏭</div><div class="stat-label">Всего объектов</div><div class="stat-value" id="businessCount2">0</div></div><div class="stat"><div class="stat-icon">💹</div><div class="stat-label">Доход / сек</div><div class="stat-value" id="income2">0</div></div><div class="stat"><div class="stat-icon">⭐</div><div class="stat-label">Уровень</div><div class="stat-value" id="level2">1</div></div></div>
+        <div class="business-list" id="allBusinesses"></div>
+        <div class="notice"><strong>Стратегия:</strong> ранние предприятия дешевле и быстрее окупаются. Сравнивай стоимость покупки с будущим доходом и не забывай про улучшения.</div>
+      </section>
+
+      <section id="tasksScreen" class="tab-screen">
+        <h1 class="page-title">Задания и награды</h1><p class="page-sub">Небольшие цели помогают развивать империю каждый день.</p>
+        <div class="daily-card"><div><h3>Ежедневный бонус</h3><p id="dailyText">Забирай награду раз в день.</p></div><div style="text-align:right"><div class="daily-big">🎁</div><button id="dailyClaim" class="primary-btn">Забрать +75</button></div></div>
+        <div class="section-head"><div class="section-title">Задания на сегодня</div><div class="section-note" id="questProgress">0 / 3</div></div><div class="quest-list" id="questList"></div>
+        <div class="section-head"><div class="section-title">Достижения</div><div class="section-note">Твои рекорды</div></div><div class="panel" id="achievementList"></div>
+      </section>
+
+      <section id="ratingScreen" class="tab-screen">
+        <h1 class="page-title">Рейтинг империй</h1><p class="page-sub">Сравнивай развитие с другими предпринимателями.</p>
+        <div class="panel ranking-empty"><div class="big">🏆</div><h3>Глобальный рейтинг скоро появится</h3><p>Сейчас прогресс хранится на этом устройстве. После подключения серверной версии появится общий рейтинг игроков, синхронизация аккаунтов и честная таблица лидеров.</p></div>
+      </section>
+
+      <section id="profileScreen" class="tab-screen">
+        <h1 class="page-title">Профиль</h1><p class="page-sub">Твоя история развития и настройки игры.</p>
+        <div class="panel profile-card"><div class="profile-avatar" id="profileAvatar">T</div><div class="profile-data"><strong id="profileName">Предприниматель</strong><span id="profileLevel">Уровень 1 · Начинающий</span></div></div>
+        <div class="section-head"><div class="section-title">Статистика</div></div>
+        <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
+        <div class="section-head"><div class="section-title">Сохранение</div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.1.0</strong></div></div>
+        <div class="notice">Пока данные сохраняются в памяти браузера на этом устройстве. Для входа с разных устройств, общего рейтинга и защиты экономики понадобится серверная авторизация и база данных.</div>
+        <div style="margin-top:14px"><button class="primary-btn" id="resetButton" style="background:#3a2630;color:#ffb5b5">Сбросить прогресс</button></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="nav" aria-label="Главная навигация">
+    <button class="nav-btn active" data-tab="home"><span class="nav-icon">⌂</span><span>Главная</span></button>
+    <button class="nav-btn" data-tab="business"><span class="nav-icon">▦</span><span>Бизнес</span></button>
+    <button class="nav-btn" data-tab="tasks"><span class="nav-icon">✦</span><span>Задания</span></button>
+    <button class="nav-btn" data-tab="rating"><span class="nav-icon">♛</span><span>Рейтинг</span></button>
+    <button class="nav-btn" data-tab="profile"><span class="nav-icon">◉</span><span>Профиль</span></button>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    (function(){
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const fmt = (n) => Math.floor(Math.max(0, Number(n)||0)).toLocaleString("ru-RU");
+      const today = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+      const catalog = [
+        {id:"kiosk",name:"Кофейный киоск",icon:"☕",base:25,rate:0.35,unlock:1,desc:"Первый шаг в большом бизнесе"},
+        {id:"market",name:"Мини-маркет",icon:"🛒",base:140,rate:1.5,unlock:1,desc:"Ежедневный поток покупателей"},
+        {id:"workshop",name:"Мастерская",icon:"🔧",base:780,rate:8,unlock:2,desc:"Производство и первые контракты"},
+        {id:"restaurant",name:"Ресторан",icon:"🍽️",base:4200,rate:39,unlock:3,desc:"Сервис, кухня и постоянные гости"},
+        {id:"factory",name:"Фабрика",icon:"🏭",base:23000,rate:220,unlock:5,desc:"Масштабное производство"},
+        {id:"tech",name:"IT-компания",icon:"💻",base:125000,rate:1250,unlock:7,desc:"Технологии и цифровые продукты"},
+        {id:"tower",name:"Бизнес-центр",icon:"🏙️",base:680000,rate:6900,unlock:10,desc:"Недвижимость в центре города"},
+        {id:"space",name:"Космическая корпорация",icon:"🚀",base:3800000,rate:42000,unlock:13,desc:"Выход на совершенно новый уровень"}
+      ];
+      const initial = () => ({coins:100,lifetime:0,taps:0,buys:0,businesses:{},daily:{date:today(),taps:0,buys:0,earned:0,claimed:false,quests:{}},lastAt:Date.now(),lastDaily:today()});
+      let state=initial(), activeTab="home", toastTimer=null;
+      const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      let playerName="Предприниматель", playerInitial="T";
+      if(tg){
+        try{tg.ready();tg.expand();if(tg.themeParams && tg.setHeaderColor)tg.setHeaderColor("#090e18");if(tg.setBackgroundColor)tg.setBackgroundColor("#090e18");}catch(e){}
+        const u=tg.initDataUnsafe && tg.initDataUnsafe.user;
+        if(u){playerName=(u.first_name||"Предприниматель").slice(0,24);playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
+      }
+      const storageKey="tycoon_empire_v1_"+((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) ? tg.initDataUnsafe.user.id : "guest");
+      function load(){
+        try{
+          const raw=localStorage.getItem(storageKey);
+          if(raw){const parsed=JSON.parse(raw);if(parsed && typeof parsed==="object"){state=Object.assign(initial(),parsed);state.businesses=state.businesses||{};state.daily=Object.assign(initial().daily,state.daily||{});}}
+        }catch(e){state=initial();}
+        if(!state.daily || state.daily.date!==today()) state.daily={date:today(),taps:0,buys:0,earned:0,claimed:false,quests:{}};
+        const now=Date.now(), elapsed=Math.max(0,Math.min(8*60*60*1000,now-(Number(state.lastAt)||now)));
+        const offline=incomePerSecond()*elapsed/1000;
+        if(offline>0){addMoney(offline,false);showToast("Пока тебя не было: +"+fmt(offline)+" ◈");}
+        state.lastAt=now;save();
+      }
+      function save(){try{state.lastAt=Date.now();localStorage.setItem(storageKey,JSON.stringify(state));}catch(e){}}
+      function addMoney(amount, daily=true){
+        const value=Math.max(0,Number(amount)||0);state.coins+=value;state.lifetime+=value;
+        if(daily)state.daily.earned=(state.daily.earned||0)+value;
+      }
+      function owned(id){return Math.max(0,Math.floor(Number(state.businesses[id])||0));}
+      function cost(item){return Math.ceil(item.base*Math.pow(1.16,owned(item.id)));}
+      function level(){return 1+Math.floor(Math.log10(1+state.lifetime/1000)*2.1);}
+      function incomePerSecond(){return catalog.reduce((sum,item)=>sum+owned(item.id)*item.rate*(1+Math.max(0,level()-1)*0.025),0);}
+      function countBusinesses(){return catalog.reduce((sum,item)=>sum+owned(item.id),0);}
+      function showToast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1900);}
+      function tap(){const reward=1+Math.max(0,level()-1);addMoney(reward);state.taps++;state.daily.taps++;save();render();if(state.taps===1)showToast("Первый капитал заработан! +"+reward+" ◈");}
+      function buy(id){
+        const item=catalog.find(x=>x.id===id);if(!item)return;
+        if(level()<item.unlock){showToast("Откроется на "+item.unlock+" уровне");return;}
+        const price=cost(item);if(state.coins<price){showToast("Пока не хватает капитала");return;}
+        state.coins-=price;state.businesses[id]=owned(id)+1;state.buys++;state.daily.buys++;save();render();showToast(item.name+": покупка успешна");
+      }
+      function questItems(){return [
+        {id:"tap10",icon:"👆",title:"Активный предприниматель",desc:"Сделай 10 нажатий сегодня",target:10,value:state.daily.taps||0,reward:40},
+        {id:"buy3",icon:"🏢",title:"Расширение портфеля",desc:"Купи 3 предприятия сегодня",target:3,value:state.daily.buys||0,reward:100},
+        {id:"earn500",icon:"💰",title:"Первые результаты",desc:"Заработай 500 монет сегодня",target:500,value:state.daily.earned||0,reward:75}
+      ];}
+      function claimQuest(id){const q=questItems().find(x=>x.id===id);if(!q || q.value<q.target || state.daily.quests[id])return;state.daily.quests[id]=true;addMoney(q.reward,false);save();render();showToast("Награда получена: +"+q.reward+" ◈");}
+      function claimDaily(){if(state.daily.claimed)return;state.daily.claimed=true;addMoney(75,false);save();render();showToast("Ежедневный бонус: +75 ◈");}
+      function achievements(){return [
+        {id:"first",icon:"🌱",title:"Первые шаги",desc:"Заработай первые 100 монет",ok:state.lifetime>=100},
+        {id:"owner",icon:"🏪",title:"Владелец бизнеса",desc:"Купи 5 предприятий",ok:countBusinesses()>=5},
+        {id:"million",icon:"💎",title:"Большие амбиции",desc:"Заработай 10 000 монет",ok:state.lifetime>=10000},
+        {id:"magnate",icon:"👑",title:"Магнат",desc:"Достигни 10 уровня",ok:level()>=10}
+      ];}
+      function renderBusiness(containerId,limit){
+        const node=$(containerId);if(!node)return;
+        const arr=catalog.slice(0,limit||catalog.length);
+        node.innerHTML=arr.map(item=>{
+          const qty=owned(item.id),locked=level()<item.unlock,price=cost(item),afford=state.coins>=price;
+          const rate=item.rate*(1+Math.max(0,level()-1)*0.025);
+          return '<article class="business '+(locked?'locked':'')+'"><div class="biz-icon">'+item.icon+'</div><div><div class="biz-name">'+item.name+'</div><div class="biz-meta">'+item.desc+' · Владеешь: '+qty+'</div><div class="biz-income">+'+fmt(rate)+' ◈ / сек за объект</div></div><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+(locked?'🔒 Ур. '+item.unlock:'Купить')+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button></article>';
+        }).join("");
+      }
+      function renderQuests(){
+        const qs=questItems(),done=qs.filter(q=>state.daily.quests[q.id]).length;
+        $("questProgress").textContent=done+" / "+qs.length;
+        $("questList").innerHTML=qs.map(q=>{
+          const claimed=!!state.daily.quests[q.id],ready=q.value>=q.target;
+          return '<div class="quest"><div class="quest-icon">'+q.icon+'</div><div><div class="quest-title">'+q.title+'</div><div class="quest-progress">'+q.desc+' · '+fmt(Math.min(q.value,q.target))+' / '+fmt(q.target)+'</div><div class="reward">Награда: +'+q.reward+' ◈</div></div><button class="claim-btn '+(claimed?'done':ready?'ready':'')+'" data-quest="'+q.id+'" '+((claimed||!ready)?'disabled':'')+'>'+(claimed?'Готово':ready?'Забрать':'В процессе')+'</button></div>';
+        }).join("");
+        $("dailyClaim").disabled=!!state.daily.claimed;
+        $("dailyClaim").textContent=state.daily.claimed?"Получено":"Забрать +75";
+        $("dailyText").textContent=state.daily.claimed?"Ты уже получил бонус сегодня. Возвращайся завтра.":"Забирай награду один раз в день.";
+        $("achievementList").innerHTML=achievements().map(a=>'<div class="achievement"><div class="ach-icon">'+a.icon+'</div><div><div class="ach-title">'+a.title+'</div><div class="ach-desc">'+a.desc+'</div></div><div class="ach-status">'+(a.ok?'ОТКРЫТО':'В ПУТИ')+'</div></div>').join("");
+      }
+      function render(){
+        const income=incomePerSecond(),count=countBusinesses(),lvl=level();
+        $("balance").textContent=fmt(state.coins);$("income").textContent="+"+fmt(income)+" / сек";
+        $("level").textContent="УРОВЕНЬ "+lvl;$("businessCount").textContent=fmt(count);
+        $("lifetime").textContent=fmt(state.lifetime);$("incomeMinute").textContent=fmt(income*60);
+        $("businessCount2").textContent=fmt(count);$("income2").textContent=fmt(income);$("level2").textContent=fmt(lvl);
+        $("tapHint").textContent="Нажатие: +"+fmt(1+Math.max(0,lvl-1))+" ◈";
+        $("playerName").textContent=playerName;$("avatar").textContent=playerInitial;
+        $("profileName").textContent=playerName;$("profileAvatar").textContent=playerInitial;
+        $("profileLevel").textContent="Уровень "+lvl+" · "+(lvl<3?"Начинающий":lvl<7?"Предприниматель":lvl<12?"Магнат":"Легенда");
+        $("profileEarned").textContent=fmt(state.lifetime)+" ◈";$("profileTaps").textContent=fmt(state.taps);$("profileBuys").textContent=fmt(state.buys);$("profileIncome").textContent=fmt(income)+" / сек";
+        $("saveMode").textContent=tg?"Telegram · локально на устройстве":"Браузер · локально на устройстве";
+        renderBusiness("homeBusinesses",3);renderBusiness("allBusinesses");renderQuests();
+      }
+      function go(tab){
+        activeTab=tab;
+        document.querySelectorAll(".tab-screen").forEach(el=>el.classList.remove("active"));
+        const target=$(tab+"Screen");if(target)target.classList.add("active");
+        document.querySelectorAll(".nav-btn").forEach(el=>el.classList.toggle("active",el.dataset.tab===tab));
+        window.scrollTo({top:0,behavior:"smooth"});render();
+      }
+      document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>go(btn.dataset.tab)));
+      document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>go(btn.dataset.go)));
+      $("tapButton").addEventListener("click",tap);
+      document.addEventListener("click",e=>{
+        const buyBtn=e.target.closest("[data-buy]");if(buyBtn){buy(buyBtn.dataset.buy);return;}
+        const questBtn=e.target.closest("[data-quest]");if(questBtn){claimQuest(questBtn.dataset.quest);}
+      });
+      $("dailyClaim").addEventListener("click",claimDaily);
+      $("resetButton").addEventListener("click",()=>{
+        if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){state=initial();save();render();showToast("Прогресс сброшен");}
+      });
+      load();render();
+      setInterval(()=>{
+        const now=Date.now(),elapsed=Math.max(0,Math.min(10, (now-(Number(state.lastAt)||now))/1000));
+        const inc=incomePerSecond()*elapsed;if(inc>0)addMoney(inc);
+        state.lastAt=now;render();
+      },1000);
+      setInterval(save,5000);
+      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save();});
+      window.addEventListener("pagehide",save);
+    })();
+  </script>
+</body>
+</html>
