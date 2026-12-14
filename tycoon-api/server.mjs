@@ -6,6 +6,7 @@ import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
 import { FixedWindowRateLimiter } from "./rate-limit.mjs";
 import { requireIdempotencyKey, IdempotencyKeyError, hashActionPayload } from "./idempotency.mjs";
 import { createDatabaseReadiness } from "./database-ready.mjs";
+import { readJsonRequest, RequestBodyError } from "./request-body.mjs";
 
 const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
@@ -78,20 +79,6 @@ function applyCors(req, res) {
   res.setHeader("Access-Control-Expose-Headers", "Retry-After");
   res.setHeader("Access-Control-Max-Age", "600");
   return true;
-}
-
-async function readJson(req, maxBytes = 4096) {
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of req) {
-    size += chunk.length;
-    if (size > maxBytes) throw new GameError("BODY_TOO_LARGE", "Request body is too large.", 413);
-    chunks.push(chunk);
-  }
-  const text = Buffer.concat(chunks).toString("utf8");
-  if (!text) return {};
-  try { return JSON.parse(text); }
-  catch { throw new GameError("INVALID_JSON", "Request body must be valid JSON.", 400); }
 }
 
 function authenticatedUser(req) {
@@ -220,7 +207,7 @@ async function route(req, res) {
     const identity = authenticatedUser(req);
     enforceRateLimit(actionRateLimiter, identity.id);
     const idempotencyKey = requireIdempotencyKey(req.headers["idempotency-key"]);
-    const body = validateGameAction(await readJson(req));
+    const body = validateGameAction(await readJsonRequest(req));
     const output = await withPlayer(
       identity,
       rawState => applyGameAction(rawState, body, Date.now()),
@@ -240,7 +227,7 @@ async function route(req, res) {
 
 const server = http.createServer((req, res) => {
   route(req, res).catch(error => {
-    if (error instanceof GameError || error instanceof TelegramAuthError || error instanceof IdempotencyKeyError) {
+    if (error instanceof GameError || error instanceof TelegramAuthError || error instanceof IdempotencyKeyError || error instanceof RequestBodyError) {
       if (error.retryAfterSeconds) res.setHeader("Retry-After", String(error.retryAfterSeconds));
       return json(res, error.status || 400, { error: error.code, message: error.message });
     }
