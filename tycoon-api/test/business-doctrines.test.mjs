@@ -7,7 +7,7 @@ const now = Date.parse("2026-12-14T12:00:00.000Z");
 test("server allows a single doctrine choice after level and sector requirements", () => {
   const state = createInitialState(now);
   state.coins = 10000;
-  state.lifetime = 10000;
+  state.lifetime = 100000;
   state.businesses.kiosk = 1;
   const selected = applyGameAction(state, { type: "choose_doctrine", id: "consumer" }, now + 1000);
   assert.equal(selected.state.doctrine, "consumer");
@@ -35,7 +35,7 @@ test("server refuses early, unsupported and repeated doctrine choices", () => {
 test("doctrine improves only matching businesses and survives state sanitization", () => {
   const state = createInitialState(now);
   state.coins = 10000;
-  state.lifetime = 10000;
+  state.lifetime = 100000;
   state.businesses = { kiosk: 1, factory: 1 };
   const before = passiveIncomePerSecond(state);
   const selected = applyGameAction(state, { type: "choose_doctrine", id: "consumer" }, now + 1000);
