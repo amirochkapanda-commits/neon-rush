@@ -1,0 +1,258 @@
+export const BUSINESS_CATALOG = Object.freeze([
+  { id: "kiosk", name: "Кофейный киоск", base: 25, rate: 0.35, unlock: 1 },
+  { id: "market", name: "Мини-маркет", base: 140, rate: 1.5, unlock: 1 },
+  { id: "workshop", name: "Мастерская", base: 780, rate: 8, unlock: 2 },
+  { id: "restaurant", name: "Ресторан", base: 4200, rate: 39, unlock: 3 },
+  { id: "factory", name: "Фабрика", base: 23000, rate: 220, unlock: 5 },
+  { id: "tech", name: "IT-компания", base: 125000, rate: 1250, unlock: 7 },
+  { id: "tower", name: "Бизнес-центр", base: 680000, rate: 6900, unlock: 10 },
+  { id: "space", name: "Космическая корпорация", base: 3800000, rate: 42000, unlock: 13 }
+]);
+
+export const RESEARCH_CATALOG = Object.freeze([
+  { id: "automation", name: "Автоматизация", base: 500, max: 3, unlock: 3 },
+  { id: "marketing", name: "Маркетинг", base: 350, max: 3, unlock: 2 },
+  { id: "logistics", name: "Логистика", base: 700, max: 3, unlock: 4 }
+]);
+
+export const DAILY_QUESTS = Object.freeze([
+  { id: "tap10", target: 10, reward: 40 },
+  { id: "buy3", target: 3, reward: 100 },
+  { id: "earn500", target: 500, reward: 75 }
+]);
+
+const MAX_SAFE = Number.MAX_SAFE_INTEGER;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export class GameError extends Error {
+  constructor(code, message, status = 400) {
+    super(message);
+    this.name = "GameError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+export function utcDate(timestamp = Date.now()) {
+  return new Date(timestamp).toISOString().slice(0, 10);
+}
+
+function safeNumber(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 0;
+  return Math.min(MAX_SAFE, Math.max(0, number));
+}
+
+function isDateKey(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function emptyDaily(timestamp) {
+  return { date: utcDate(timestamp), taps: 0, buys: 0, earned: 0, claimed: false, quests: {} };
+}
+
+export function createInitialState(timestamp = Date.now()) {
+  return {
+    coins: 100, lifetime: 0, taps: 0, buys: 0,
+    businesses: {}, upgrades: {}, research: {},
+    streak: 0, lastDailyClaim: null,
+    daily: emptyDaily(timestamp),
+    lastAt: timestamp, lastTapAt: 0
+  };
+}
+
+export function sanitizeGameState(raw, timestamp = Date.now()) {
+  const state = createInitialState(timestamp);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return state;
+
+  state.coins = safeNumber(raw.coins);
+  state.lifetime = safeNumber(raw.lifetime);
+  state.taps = Math.floor(safeNumber(raw.taps));
+  state.buys = Math.floor(safeNumber(raw.buys));
+
+  for (const business of BUSINESS_CATALOG) {
+    state.businesses[business.id] = Math.min(1_000_000, Math.floor(safeNumber(raw.businesses?.[business.id])));
+    state.upgrades[business.id] = Math.min(5, Math.floor(safeNumber(raw.upgrades?.[business.id])));
+  }
+  for (const research of RESEARCH_CATALOG) {
+    state.research[research.id] = Math.min(research.max, Math.floor(safeNumber(raw.research?.[research.id])));
+  }
+
+  state.streak = Math.min(365, Math.floor(safeNumber(raw.streak)));
+  state.lastDailyClaim = isDateKey(raw.lastDailyClaim) ? raw.lastDailyClaim : null;
+
+  const daily = raw.daily && typeof raw.daily === "object" && !Array.isArray(raw.daily) ? raw.daily : {};
+  state.daily = {
+    date: isDateKey(daily.date) ? daily.date : utcDate(timestamp),
+    taps: Math.floor(safeNumber(daily.taps)),
+    buys: Math.floor(safeNumber(daily.buys)),
+    earned: safeNumber(daily.earned),
+    claimed: daily.claimed === true,
+    quests: {
+      tap10: daily.quests?.tap10 === true,
+      buy3: daily.quests?.buy3 === true,
+      earn500: daily.quests?.earn500 === true
+    }
+  };
+
+  const lastAt = safeNumber(raw.lastAt);
+  state.lastAt = lastAt > 0 ? Math.min(lastAt, timestamp) : timestamp;
+  const lastTapAt = safeNumber(raw.lastTapAt);
+  state.lastTapAt = lastTapAt > 0 ? Math.min(lastTapAt, timestamp) : 0;
+  return state;
+}
+
+export function levelFromLifetime(lifetime) {
+  return 1 + Math.floor(Math.log10(1 + safeNumber(lifetime) / 1000) * 2.1);
+}
+export function levelForState(state) { return levelFromLifetime(state.lifetime); }
+export function ownedCount(state, id) { return Math.max(0, Math.floor(safeNumber(state.businesses[id]))); }
+export function upgradeLevel(state, id) { return Math.min(5, Math.max(0, Math.floor(safeNumber(state.upgrades[id])))); }
+export function researchLevel(state, id) {
+  const item = RESEARCH_CATALOG.find(entry => entry.id === id);
+  return Math.min(item?.max ?? 0, Math.max(0, Math.floor(safeNumber(state.research[id]))));
+}
+export function businessCost(state, item) {
+  return Math.ceil(item.base * Math.pow(1.16, ownedCount(state, item.id)));
+}
+export function businessUpgradeCost(state, item) {
+  return Math.ceil(item.base * (0.9 + ownedCount(state, item.id) * 0.45) * Math.pow(2.05, upgradeLevel(state, item.id)));
+}
+export function researchCost(state, item) {
+  return Math.ceil(item.base * Math.pow(2.4, researchLevel(state, item.id)));
+}
+export function offlineCapHours(state) {
+  return Math.min(14, 8 + researchLevel(state, "logistics") * 2);
+}
+export function tapReward(state) {
+  return 1 + Math.max(0, levelForState(state) - 1) + researchLevel(state, "marketing") * 2;
+}
+export function businessRate(state, item) {
+  return item.rate
+    * (1 + Math.max(0, levelForState(state) - 1) * 0.025)
+    * (1 + upgradeLevel(state, item.id) * 0.45)
+    * (1 + researchLevel(state, "automation") * 0.1);
+}
+export function passiveIncomePerSecond(state) {
+  return BUSINESS_CATALOG.reduce((total, item) => total + ownedCount(state, item.id) * businessRate(state, item), 0);
+}
+
+function addMoney(state, amount, countTowardDaily = true) {
+  const value = Math.min(MAX_SAFE - state.coins, Math.max(0, Number(amount) || 0));
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  state.coins += value;
+  state.lifetime = Math.min(MAX_SAFE, state.lifetime + value);
+  if (countTowardDaily) state.daily.earned = Math.min(MAX_SAFE, state.daily.earned + value);
+  return value;
+}
+
+function refreshDaily(state, timestamp) {
+  if (state.daily.date !== utcDate(timestamp)) state.daily = emptyDaily(timestamp);
+}
+
+export function accrueOffline(rawState, timestamp = Date.now()) {
+  const state = sanitizeGameState(rawState, timestamp);
+  refreshDaily(state, timestamp);
+  const elapsed = Math.max(0, Math.min(offlineCapHours(state) * 60 * 60 * 1000, timestamp - state.lastAt));
+  const earned = addMoney(state, passiveIncomePerSecond(state) * elapsed / 1000, true);
+  state.lastAt = timestamp;
+  return { state, earned, elapsedMs: elapsed };
+}
+
+function dailyStreakForClaim(state, timestamp) {
+  const today = utcDate(timestamp);
+  if (state.lastDailyClaim === today) return state.streak;
+  return state.lastDailyClaim === utcDate(timestamp - DAY_MS) ? state.streak + 1 : 1;
+}
+function dailyRewardForStreak(streak) {
+  return 75 + Math.min(5, Math.max(0, streak - 1)) * 25;
+}
+function questValue(state, id) {
+  if (id === "tap10") return state.daily.taps;
+  if (id === "buy3") return state.daily.buys;
+  if (id === "earn500") return state.daily.earned;
+  return -1;
+}
+
+export function applyGameAction(rawState, action, timestamp = Date.now()) {
+  if (!action || typeof action !== "object" || Array.isArray(action)) {
+    throw new GameError("INVALID_ACTION", "Некорректное действие.");
+  }
+
+  const accrued = accrueOffline(rawState, timestamp);
+  const state = accrued.state;
+  const type = typeof action.type === "string" ? action.type : "";
+
+  switch (type) {
+    case "tap": {
+      if (timestamp - state.lastTapAt < 160) throw new GameError("TAP_TOO_FAST", "Слишком быстро. Попробуй ещё раз.", 429);
+      const reward = tapReward(state);
+      addMoney(state, reward, true);
+      state.taps += 1;
+      state.daily.taps += 1;
+      state.lastTapAt = timestamp;
+      return { state, result: { type, reward, offlineEarned: accrued.earned } };
+    }
+    case "buy": {
+      const item = BUSINESS_CATALOG.find(entry => entry.id === action.id);
+      if (!item) throw new GameError("UNKNOWN_BUSINESS", "Такого предприятия нет.");
+      if (levelForState(state) < item.unlock) throw new GameError("BUSINESS_LOCKED", "Предприятие пока недоступно.");
+      const price = businessCost(state, item);
+      if (state.coins < price) throw new GameError("INSUFFICIENT_FUNDS", "Не хватает игрового капитала.");
+      state.coins -= price;
+      state.businesses[item.id] = ownedCount(state, item.id) + 1;
+      state.buys += 1;
+      state.daily.buys += 1;
+      return { state, result: { type, id: item.id, price, offlineEarned: accrued.earned } };
+    }
+    case "upgrade": {
+      const item = BUSINESS_CATALOG.find(entry => entry.id === action.id);
+      if (!item) throw new GameError("UNKNOWN_BUSINESS", "Такого предприятия нет.");
+      if (ownedCount(state, item.id) < 1) throw new GameError("BUSINESS_NOT_OWNED", "Сначала приобрети предприятие.");
+      const tier = upgradeLevel(state, item.id);
+      if (tier >= 5) throw new GameError("UPGRADE_MAXED", "Достигнут максимальный уровень.");
+      const price = businessUpgradeCost(state, item);
+      if (state.coins < price) throw new GameError("INSUFFICIENT_FUNDS", "Не хватает игрового капитала.");
+      state.coins -= price;
+      state.upgrades[item.id] = tier + 1;
+      return { state, result: { type, id: item.id, tier: tier + 1, price, offlineEarned: accrued.earned } };
+    }
+    case "research": {
+      const item = RESEARCH_CATALOG.find(entry => entry.id === action.id);
+      if (!item) throw new GameError("UNKNOWN_RESEARCH", "Такого исследования нет.");
+      if (levelForState(state) < item.unlock) throw new GameError("RESEARCH_LOCKED", "Исследование пока недоступно.");
+      const tier = researchLevel(state, item.id);
+      if (tier >= item.max) throw new GameError("RESEARCH_MAXED", "Исследование полностью завершено.");
+      const price = researchCost(state, item);
+      if (state.coins < price) throw new GameError("INSUFFICIENT_FUNDS", "Не хватает игрового капитала.");
+      state.coins -= price;
+      state.research[item.id] = tier + 1;
+      return { state, result: { type, id: item.id, tier: tier + 1, price, offlineEarned: accrued.earned } };
+    }
+    case "claim_daily": {
+      if (state.daily.claimed || state.lastDailyClaim === utcDate(timestamp)) {
+        throw new GameError("DAILY_ALREADY_CLAIMED", "Ежедневный бонус уже получен.");
+      }
+      const streak = dailyStreakForClaim(state, timestamp);
+      const reward = dailyRewardForStreak(streak);
+      state.streak = streak;
+      state.lastDailyClaim = utcDate(timestamp);
+      state.daily.claimed = true;
+      addMoney(state, reward, false);
+      return { state, result: { type, reward, streak, offlineEarned: accrued.earned } };
+    }
+    case "claim_quest": {
+      const quest = DAILY_QUESTS.find(entry => entry.id === action.id);
+      if (!quest) throw new GameError("UNKNOWN_QUEST", "Такого задания нет.");
+      if (state.daily.quests[quest.id]) throw new GameError("QUEST_ALREADY_CLAIMED", "Награда за задание уже получена.");
+      if (questValue(state, quest.id) < quest.target) throw new GameError("QUEST_NOT_COMPLETE", "Задание ещё не выполнено.");
+      state.daily.quests[quest.id] = true;
+      addMoney(state, quest.reward, false);
+      return { state, result: { type, id: quest.id, reward: quest.reward, offlineEarned: accrued.earned } };
+    }
+    default:
+      throw new GameError("UNKNOWN_ACTION", "Неизвестное игровое действие.");
+  }
+}
