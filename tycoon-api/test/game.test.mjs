@@ -249,3 +249,22 @@ test("known action payloads remain accepted with their exact documented fields",
   const purchase = applyGameAction({ ...createInitialState(now), coins: 100 }, { type: "buy", id: "kiosk" }, now + 1000);
   assert.equal(purchase.result.id, "kiosk");
 });
+
+
+test("daily upgrade quest tracks a purchased upgrade and can be claimed once", () => {
+  const now = at("2026-12-14");
+  const state = { ...createInitialState(now), coins: 10000, businesses: { kiosk: 1 } };
+  assert.throws(
+    () => applyGameAction(state, { type: "claim_quest", id: "upgrade1" }, now + 1000),
+    error => error instanceof GameError && error.code === "QUEST_NOT_COMPLETE"
+  );
+  const upgraded = applyGameAction(state, { type: "upgrade", id: "kiosk" }, now + 1000);
+  assert.equal(upgraded.state.daily.upgrades, 1);
+  const claimed = applyGameAction(upgraded.state, { type: "claim_quest", id: "upgrade1" }, now + 2000);
+  assert.equal(claimed.result.reward, 125);
+  assert.equal(claimed.state.daily.quests.upgrade1, true);
+  assert.throws(
+    () => applyGameAction(claimed.state, { type: "claim_quest", id: "upgrade1" }, now + 3000),
+    error => error instanceof GameError && error.code === "QUEST_ALREADY_CLAIMED"
+  );
+});
