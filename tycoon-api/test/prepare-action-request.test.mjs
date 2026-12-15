@@ -38,5 +38,5 @@ test("rejects invalid content type before database work", async () => {
 });
 
 test("rejects unknown game actions before database work", async () => {
-  await assert.rejects(prepareActionRequest(request({ body: '{"type":"set_balance","balance":999999}' })), { code: "INVALID_ACTION" });
+  await assert.rejects(prepareActionRequest(request({ body: '{"type":"set_balance","balance":999999}' })), { code: "UNKNOWN_ACTION" });
 });
