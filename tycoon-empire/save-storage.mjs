@@ -63,3 +63,25 @@ export function clearStoredState(storage, key) {
   storage.removeItem(key);
   storage.removeItem(key + BACKUP_SUFFIX);
 }
+
+
+export function resetStoredState(storage, key, state) {
+  if (!storage || typeof key !== "string" || key.length === 0) {
+    throw new TypeError("A storage object and non-empty key are required.");
+  }
+
+  const serialized = JSON.stringify(state);
+  if (!decodeSavedState(serialized)) {
+    throw new TypeError("Refusing to store an invalid TYCOON EMPIRE save.");
+  }
+
+  // Write the clean primary snapshot first. If this fails, the old save remains intact.
+  storage.setItem(key, serialized);
+  try {
+    storage.removeItem(key + BACKUP_SUFFIX);
+    return true;
+  } catch {
+    // The primary snapshot is already the reset state and takes precedence on reload.
+    return false;
+  }
+}

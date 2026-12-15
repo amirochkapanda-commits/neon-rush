@@ -25,7 +25,7 @@
     .achievement{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.achievement:last-child{border:0}.ach-icon{font-size:22px}.ach-title{font-size:12px;font-weight:800}.ach-desc{font-size:10px;color:var(--muted);margin-top:3px}.ach-status{margin-left:auto;font-size:10px;color:var(--green);font-weight:800}
     .tab-screen{display:none}.tab-screen.active{display:block}.nav{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);padding:9px 12px calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:rgba(10,16,27,.94);border-top:1px solid var(--line);backdrop-filter:blur(18px)}.nav-btn{background:transparent;border:0;border-radius:13px;padding:7px 2px 5px;color:#718199;display:grid;justify-items:center;gap:4px;font-size:9px;font-weight:700}.nav-btn .nav-icon{font-size:18px}.nav-btn.active{color:var(--cyan);background:#5be3ed12}
     .page-title{font:800 22px Manrope,sans-serif;margin:8px 0 5px}.page-sub{font-size:11px;color:var(--muted);margin:0 0 18px;line-height:1.5}.notice{font-size:10px;line-height:1.55;color:#91a1b7;background:#141f30;border:1px solid var(--line);padding:12px 13px;border-radius:14px;margin-top:15px}.notice strong{color:#d6e1f1}.daily-card{background:linear-gradient(120deg,#20364a,#17283c);border:1px solid #5be3ed26;border-radius:19px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.daily-card h3{font-size:13px;margin:0 0 5px}.daily-card p{font-size:10px;color:#a9bbce;margin:0}.daily-big{font-size:27px}.primary-btn{border:0;border-radius:13px;padding:12px 15px;background:linear-gradient(145deg,#7aefec,#30bbca);color:#06202a;font-size:11px;font-weight:900}.primary-btn:disabled{background:#26364b;color:#74839a}.ranking-empty{text-align:center;padding:35px 20px}.ranking-empty .big{font-size:35px}.ranking-empty h3{font:800 15px Manrope;margin:12px 0 6px}.ranking-empty p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
-    .profile-card{display:flex;align-items:center;gap:13px}.profile-avatar{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#ffdb8d,#d99439);display:grid;place-items:center;color:#34220c;font-size:22px;font-weight:900}.profile-data strong{font-size:14px}.profile-data span{display:block;color:var(--muted);font-size:10px;margin-top:4px}.setting-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:11px}.setting-row:last-child{border:0}.backup-panel{margin-top:12px}.backup-title{font-size:12px;font-weight:800}.backup-desc{font-size:10px;color:var(--muted);line-height:1.55;margin:6px 0 12px}.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.backup-actions button{width:100%;min-height:42px;padding:10px 8px;font-size:10px}.secondary-btn{border:1px solid rgba(91,227,237,.25);border-radius:13px;background:#1a2a3d;color:#bceff0;font-weight:900}.tiny{font-size:10px;color:var(--muted)}
+    .profile-card{display:flex;align-items:center;gap:13px}.profile-avatar{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#ffdb8d,#d99439);display:grid;place-items:center;color:#34220c;font-size:22px;font-weight:900}.profile-data strong{font-size:14px}.profile-data span{display:block;color:var(--muted);font-size:10px;margin-top:4px}.setting-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:11px}.setting-row:last-child{border:0}.backup-panel{margin-top:12px}.backup-title{font-size:12px;font-weight:800}.backup-desc{font-size:10px;color:var(--muted);line-height:1.55;margin:6px 0 12px}.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.backup-actions button{width:100%;min-height:42px;padding:10px 8px;font-size:10px}.secondary-btn{border:1px solid rgba(91,227,237,.25);border-radius:13px;background:#1a2a3d;color:#bceff0;font-weight:900}.tiny{font-size:10px;color:var(--muted)}.save-status{font-size:10px;color:var(--green)}.save-status.failed{color:var(--danger)}
     .toast{position:fixed;z-index:10;left:50%;bottom:calc(87px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;pointer-events:none;padding:11px 15px;border-radius:12px;background:#e4ffff;color:#08212a;font-size:11px;font-weight:800;box-shadow:0 10px 30px #0006;transition:.2s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
     .footer-note{text-align:center;color:#59677c;font-size:9px;line-height:1.5;margin:22px 10px 4px}
     @media(min-width:520px){.app{padding-left:20px;padding-right:20px}.nav{border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:18px 18px 0 0}}
@@ -123,7 +123,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.7.3</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.7.4</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
@@ -147,8 +147,8 @@
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script type="module">
-    import { loadStoredState, saveStoredState, clearStoredState } from "./save-storage.mjs?v=0.4.1";
-    import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress, getPlayerLevelProgress } from "./achievements.mjs?v=0.7.3";
+    import { loadStoredState, saveStoredState, resetStoredState } from "./save-storage.mjs?v=0.7.4";
+    import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress, getPlayerLevelProgress } from "./achievements.mjs?v=0.7.4";
     import { getDailyReward, getDailyStreak, isUtcDateKey, utcDate } from "./daily-rules.mjs?v=0.4.8";
     import { calculatePassiveAccrual } from "./passive-accrual.mjs?v=0.4.8";
     import { isTapAllowed } from "./tap-rules.mjs?v=0.4.9";
@@ -158,7 +158,7 @@
     import { calculateInvestmentPayback, formatPayback } from "./investment-analysis.mjs?v=0.5.4";
     import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "./resource-economy.mjs?v=0.6.1";
     import { calculateResourceTrade, getResourceMarketQuote } from "./resource-market.mjs?v=0.6.1";
-    import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs?v=0.7.3";
+    import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs?v=0.7.4";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -199,7 +199,7 @@
         return s;
       }
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
-      let state=initial(), activeTab="home", toastTimer=null;
+      let state=initial(), activeTab="home", toastTimer=null, saveFailureAnnounced=false;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let playerName="Предприниматель", playerInitial="T";
       if(tg){
@@ -234,19 +234,20 @@
         }
         state.lastAt=now;save();
       }
-      function save(){try{saveStoredState(localStorage,storageKey,state);}catch(e){}}
+      function setSaveStatus(saved){const node=$("saveStatus");if(!node)return;node.textContent=saved?"Сохранено локально":"Ошибка записи";node.classList.toggle("failed",!saved);node.setAttribute("aria-label",saved?"Прогресс сохранён на этом устройстве":"Не удалось сохранить прогресс на этом устройстве");}
+      function save(){try{saveStoredState(localStorage,storageKey,state);setSaveStatus(true);saveFailureAnnounced=false;return true;}catch(e){setSaveStatus(false);if(!saveFailureAnnounced){showToast("Не удалось сохранить прогресс. Скачай копию");saveFailureAnnounced=true;}return false;}}
       const BACKUP_FORMAT="TYCOON_EMPIRE_SAVE";
       function downloadBackup(){
         try{
-          save();
-          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.7.3",exportedAt:new Date().toISOString(),state:state};
+          const saved=save();
+          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.7.4",exportedAt:new Date().toISOString(),state:state};
           const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
           const url=URL.createObjectURL(blob);
           const link=document.createElement("a");
           link.href=url;link.download="tycoon-empire-backup-"+today()+".json";
           document.body.appendChild(link);link.click();link.remove();
           setTimeout(()=>URL.revokeObjectURL(url),1500);
-          showToast("Резервная копия создана");
+          showToast(saved?"Резервная копия скачана":"Копия скачана, но автосохранение недоступно");
         }catch(e){showToast("Не удалось создать файл резервной копии");}
       }
       function restoreBackupText(rawText){
@@ -258,7 +259,8 @@
           const restored=sanitizeState(payload.state);
           if(!restored.daily||restored.daily.date!==today())restored.daily=emptyDaily();
           restored.lastAt=Date.now();
-          state=restored;save();render();showToast("Прогресс успешно восстановлен");
+          try{saveStoredState(localStorage,storageKey,restored);}catch(e){setSaveStatus(false);showToast("Не удалось сохранить копию — текущий прогресс не изменён");return;}
+          state=restored;setSaveStatus(true);saveFailureAnnounced=false;render();showToast("Прогресс успешно восстановлен");
         }catch(e){showToast("Файл повреждён или не является копией TYCOON EMPIRE");}
       }
       function addMoney(amount, daily=true){
@@ -552,7 +554,7 @@
         reader.readAsText(file);
       });
       $("resetButton").addEventListener("click",()=>{
-        if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){try{clearStoredState(localStorage,storageKey);}catch(e){}state=initial();save();render();showToast("Прогресс сброшен");}
+        if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){try{state=initial();const backupCleared=resetStoredState(localStorage,storageKey,state);setSaveStatus(true);saveFailureAnnounced=false;render();showToast(backupCleared?"Прогресс сброшен":"Прогресс сброшен, но старая копия не удалена");}catch(e){setSaveStatus(false);showToast("Не удалось сбросить прогресс — данные не изменены");}}
       });
       load();render();
       // Keep economy accrual at 1 Hz, but avoid rebuilding every business,

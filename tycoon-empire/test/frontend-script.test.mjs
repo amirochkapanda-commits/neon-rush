@@ -80,7 +80,7 @@ test("resource market UI uses shared quotes and validated trade actions",()=>{
 
 test("offline income is strictly capped at five hours and logistics only improves supply capacity", () => {
   assert.ok(source.includes("function offlineCapHours(){return OFFLINE_CAP_HOURS;}"));
-  assert.match(match[1], /offline-rules\.mjs\?v=0\.7\.3/);
+  assert.match(match[1], /offline-rules\.mjs\?v=0\.7\.4/);
   assert.ok(source.includes('effect:"+1 поставка на поставщика за уровень"'));
   assert.doesNotMatch(source, /офлайн-дохода за уровень/);
   assert.ok(html.includes("Оффлайн-накопление: <strong>до 5 часов</strong>"));
@@ -105,7 +105,7 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /TP/);
   assert.match(rating, /не активны/);
   assert.match(rating, /не подменяются локальными или вымышленными данными/);
-  assert.match(html, /<strong>0\.7\.3<\/strong>/);
+  assert.match(html, /<strong>0\.7\.4<\/strong>/);
 });
 
 
@@ -125,6 +125,20 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.match(source,/button\.dataset\.action=available\?"buy":"tap"/);
   assert.match(source,/if\(action==="buy"\)buy\(id\)/);
   assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
-  assert.match(match[1],/achievements\.mjs\?v=0\.7\.3/);
-  assert.match(html,/<strong>0\.7\.3<\/strong>/);
+  assert.match(match[1],/achievements\.mjs\?v=0\.7\.4/);
+  assert.match(html,/<strong>0\.7\.4<\/strong>/);
+});
+
+
+test("save failures are visible and imports only replace progress after a successful write", () => {
+  assert.match(match[1], /save-storage\.mjs\?v=0\.7\.4/);
+  assert.match(html, /id="saveStatus"/);
+  assert.match(html, /Сохранено локально/);
+  assert.match(source, /function setSaveStatus\(saved\)/);
+  assert.match(source, /function save\(\)\{try\{saveStoredState\(localStorage,storageKey,state\);setSaveStatus\(true\);/);
+  assert.match(source, /catch\(e\)\{setSaveStatus\(false\);if\(!saveFailureAnnounced\)/);
+  const persistAt = source.indexOf("saveStoredState(localStorage,storageKey,restored)");
+  const applyAt = source.indexOf("state=restored;setSaveStatus(true)", persistAt);
+  assert.ok(persistAt >= 0 && applyAt > persistAt, "restored state must be persisted before replacing the active state");
+  assert.match(source, /resetStoredState\(localStorage,storageKey,state\)/);
 });

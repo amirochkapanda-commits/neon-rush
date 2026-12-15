@@ -1,16 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clearStoredState, loadStoredState, saveStoredState } from "../save-storage.mjs";
+import { clearStoredState, loadStoredState, resetStoredState, saveStoredState } from "../save-storage.mjs";
 
 class MemoryStorage {
   values = new Map();
   failBackupWrites = false;
+  failPrimaryWrites = false;
+  failBackupRemovals = false;
 
   getItem(key) {
     return this.values.has(key) ? this.values.get(key) : null;
   }
 
   setItem(key, value) {
+    if (this.failPrimaryWrites && key === "player") throw new Error("quota exceeded");
     if (this.failBackupWrites && key.endsWith("::previous")) {
       throw new Error("quota exceeded");
     }
@@ -18,6 +21,7 @@ class MemoryStorage {
   }
 
   removeItem(key) {
+    if (this.failBackupRemovals && key.endsWith("::previous")) throw new Error("blocked");
     this.values.delete(key);
   }
 }
@@ -100,4 +104,33 @@ test("rejects malformed state instead of persisting an unusable save", () => {
   const storage = new MemoryStorage();
   assert.throws(() => saveStoredState(storage, "player", { coins: "NaN" }), /invalid TYCOON EMPIRE save/i);
   assert.equal(storage.getItem("player"), null);
+});
+
+
+test("reset writes a fresh primary snapshot and removes the old recovery copy", () => {
+  const storage = new MemoryStorage();
+  saveStoredState(storage, "player", state(100));
+  saveStoredState(storage, "player", state(250, 1));
+
+  assert.equal(resetStoredState(storage, "player", state(0)), true);
+  assert.equal(loadStoredState(storage, "player").state.coins, 0);
+  assert.equal(storage.getItem("player::previous"), null);
+});
+
+test("reset does not overwrite the old save when the primary write fails", () => {
+  const storage = new MemoryStorage();
+  saveStoredState(storage, "player", state(250, 1));
+  storage.failPrimaryWrites = true;
+
+  assert.throws(() => resetStoredState(storage, "player", state(0)), /quota exceeded/);
+  assert.equal(loadStoredState(storage, "player").state.coins, 250);
+});
+
+test("reset reports leftover recovery copy without losing the fresh primary", () => {
+  const storage = new MemoryStorage();
+  saveStoredState(storage, "player", state(250, 1));
+  storage.failBackupRemovals = true;
+
+  assert.equal(resetStoredState(storage, "player", state(0)), false);
+  assert.equal(loadStoredState(storage, "player").state.coins, 0);
 });
