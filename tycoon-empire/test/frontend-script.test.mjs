@@ -533,3 +533,15 @@ test("0.9.10 daily reward uses a true responsive two-column layout", () => {
   assert.match(html, /@media\(max-width:390px\)[\s\S]*?#tasksScreen \.daily-card\{grid-template-columns:minmax\(0,1fr\) 104px/);
   assert.match(html, /<strong>0\.9\.10<\/strong>/);
 });
+
+
+test("0.9.10 loads every typography family used by the Empire Arcade design system", () => {
+  assert.match(html, /family=IBM\+Plex\+Mono:wght@400;500;600;700/);
+  assert.match(html, /family=Manrope:wght@400;500;600;700;800/);
+  assert.match(html, /family=Outfit:wght@400;500;600;700;800/);
+  for (const unloaded of ["DM Sans", "IBM Plex Sans", "Playfair Display"]) {
+    assert.equal(html.includes(unloaded), false, "unloaded font family remains referenced: " + unloaded);
+  }
+  assert.match(html, /body\{font-family:"Outfit","Manrope",sans-serif/);
+  assert.match(html, /<strong>0\.9\.10<\/strong>/);
+});
