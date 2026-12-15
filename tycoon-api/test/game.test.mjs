@@ -367,3 +367,23 @@ test("future last-tap timestamp is preserved and cannot be bypassed by clock rol
     error => error instanceof GameError && error.code === "TAP_TOO_FAST"
   );
 });
+
+
+test("fractional or unsafe saved timestamps fall back safely instead of zeroing timers", () => {
+  const now = at("2026-12-14");
+  const clean = sanitizeGameState({
+    ...createInitialState(now),
+    lastAt: now + 0.5,
+    lastTapAt: now + 0.5
+  }, now);
+  assert.equal(clean.lastAt, now);
+  assert.equal(clean.lastTapAt, 0);
+
+  const unsafe = sanitizeGameState({
+    ...createInitialState(now),
+    lastAt: Number.MAX_SAFE_INTEGER + 1,
+    lastTapAt: Number.MAX_SAFE_INTEGER + 1
+  }, now);
+  assert.equal(unsafe.lastAt, now);
+  assert.equal(unsafe.lastTapAt, 0);
+});

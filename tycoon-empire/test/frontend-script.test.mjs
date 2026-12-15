@@ -13,7 +13,7 @@ test("the complete inline frontend module parses as JavaScript", () => {
 });
 
 test("frontend daily state uses shared UTC rules and counts offline income", () => {
-  assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.5/);
+  assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.6/);
   assert.match(match[1], /passive-accrual\.mjs\?v=0\.4\.8/);
   assert.match(match[1], /tap-rules\.mjs\?v=0\.4\.9/);
   assert.match(match[1], /business-synergies\.mjs\?v=0\.4\.9/);
@@ -82,7 +82,7 @@ test("resource market UI uses shared quotes and validated trade actions",()=>{
 
 test("offline income is strictly capped at five hours and logistics only improves supply capacity", () => {
   assert.ok(source.includes("function offlineCapHours(){return OFFLINE_CAP_HOURS;}"));
-  assert.match(match[1], /offline-rules\.mjs\?v=0\.7\.5/);
+  assert.match(match[1], /offline-rules\.mjs\?v=0\.7\.6/);
   assert.ok(source.includes('effect:"+1 поставка на поставщика за уровень"'));
   assert.doesNotMatch(source, /офлайн-дохода за уровень/);
   assert.ok(html.includes("Оффлайн-накопление: <strong>до 5 часов</strong>"));
@@ -107,7 +107,7 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /TP/);
   assert.match(rating, /не активны/);
   assert.match(rating, /не подменяются локальными или вымышленными данными/);
-  assert.match(html, /<strong>0\.7\.5<\/strong>/);
+  assert.match(html, /<strong>0\.7\.6<\/strong>/);
 });
 
 
@@ -127,13 +127,13 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.match(source,/button\.dataset\.action=available\?"buy":"tap"/);
   assert.match(source,/if\(action==="buy"\)buy\(id\)/);
   assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
-  assert.match(match[1],/achievements\.mjs\?v=0\.7\.5/);
-  assert.match(html,/<strong>0\.7\.5<\/strong>/);
+  assert.match(match[1],/achievements\.mjs\?v=0\.7\.6/);
+  assert.match(html,/<strong>0\.7\.6<\/strong>/);
 });
 
 
 test("save failures are visible and imports only replace progress after a successful write", () => {
-  assert.match(match[1], /save-storage\.mjs\?v=0\.7\.5/);
+  assert.match(match[1], /save-storage\.mjs\?v=0\.7\.6/);
   assert.match(html, /id="saveStatus"/);
   assert.match(html, /Сохранено локально/);
   assert.match(source, /function setSaveStatus\(saved\)/);
@@ -149,7 +149,7 @@ test("save failures are visible and imports only replace progress after a succes
 
 
 test("frontend preserves future save timestamps across clock rollback", () => {
-  assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.5/);
+  assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.6/);
   assert.match(source, /sanitizeSavedTimestamp\(raw\.lastAt,now\)/);
   assert.match(source, /sanitizeSavedTimestamp\(raw\.lastTapAt,0\)/);
   assert.equal((source.match(/state\.lastAt=Math\.max\(state\.lastAt,now\)/g) || []).length, 2);

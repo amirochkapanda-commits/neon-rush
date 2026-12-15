@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.7.5**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.7.6**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -15,7 +15,7 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
 - Daily reward streak: rewards rise from 75 to 200 in-game coins. The browser and API use the same UTC day boundary and streak calculation.
 - Only offline income earned since the current UTC midnight counts toward today’s earned-coins quest, while the full eligible offline amount is still credited to the balance.
 - Five daily quests and eleven claimable achievements with one-time coin rewards, including first milestones and a seven-day daily reward streak. Client and server share the level curve and achievement criteria.
-- Local browser save with state validation, safe numeric bounds and legacy-save migration. Saved clock watermarks never move backwards when the device or server clock is adjusted, preventing duplicate passive-income accrual.
+- Local browser save with state validation, safe numeric bounds and legacy-save migration. Saved clock watermarks never move backwards when the device or server clock is adjusted, preventing duplicate passive-income accrual. Timestamp values must be safe integer milliseconds; malformed fractional and unsafe values are rejected.
 - Automatic two-slot save rotation: keeps the current and previous valid progress snapshots, restores the previous copy if the current record is corrupted, and clears both copies on an explicit reset.
 - Manual save export to a JSON backup and validated restore from a TYCOON EMPIRE backup file. Restore is transactional: the active session changes only after the new snapshot is written successfully.
 - Visible local-save status; storage write failures are surfaced instead of being silently ignored. Reset writes a fresh primary snapshot before clearing the previous recovery copy.

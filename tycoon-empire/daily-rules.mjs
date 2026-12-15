@@ -42,7 +42,11 @@ export function getTodayElapsedMs(timestamp, elapsedMs) {
  * twice when the clock catches up.
  */
 export function sanitizeSavedTimestamp(value, fallback = 0) {
+  const fallbackValue = Number(fallback);
+  const safeFallback = Number.isSafeInteger(fallbackValue) && fallbackValue >= 0
+    ? fallbackValue
+    : 0;
   const timestamp = Number(value);
-  if (!Number.isFinite(timestamp) || timestamp <= 0) return fallback;
-  return Math.min(Number.MAX_SAFE_INTEGER, Math.floor(timestamp));
+  if (!Number.isSafeInteger(timestamp) || timestamp <= 0) return safeFallback;
+  return timestamp;
 }
