@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Keep rapid game taps from triggering mobile double-tap zoom; pinch zoom remains available. -->
-  <meta name="theme-color" content="#090e18">
+  <meta name="theme-color" content="#111811">
   <meta name="description" content="TYCOON EMPIRE — построй собственную бизнес-империю.">
   <title>TYCOON EMPIRE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -456,12 +456,77 @@
       .business,.nav-btn,.claim-btn{transition:none!important}
     }
 
+  
+    /* 0.8.2 — Founder's Ledger identity lock: one palette, one type system, no legacy neon residue. */
+    :root{
+      --bg:#111811;--panel:#1a241b;--panel2:#263326;
+      --line:rgba(210,180,119,.18);--text:#f1ead8;--muted:#aeb19b;
+      --gold:#e4c58a;--green:#b7cd98;
+    }
+    body{font-family:"IBM Plex Sans",sans-serif;background:#111811}
+    .brand-mark{
+      position:relative;display:grid;place-items:center;
+      border:1px solid #ead4a5;border-radius:7px;
+      background:#d2b477;color:#29281e;
+      font:700 22px "Playfair Display",serif;
+      box-shadow:none;
+    }
+    .brand-mark:after{
+      content:"";position:absolute;inset:4px;
+      border:1px solid rgba(48,43,29,.34);border-radius:3px;
+      pointer-events:none;
+    }
+    .brand-name{font:700 14px "IBM Plex Sans",sans-serif;letter-spacing:1.75px}
+    .brand-sub{font:500 8px "IBM Plex Mono",monospace;letter-spacing:1.25px}
+    .profile-chip{border-left-color:rgba(210,180,119,.28)}
+    .hero .eyebrow{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:8px;width:100%;font-size:8px;letter-spacing:1.35px;
+    }
+    .hero .eyebrow:after{
+      content:"FOLIO 001";flex:0 0 auto;
+      color:rgba(225,201,151,.62);font:500 8px "IBM Plex Mono",monospace;
+      letter-spacing:.8px;
+    }
+    .balance{font-variant-numeric:tabular-nums lining-nums}
+    .stat-icon{
+      color:#d2b477;font:600 10px "IBM Plex Mono",monospace;
+      letter-spacing:.2px;filter:none;
+    }
+    .tap-button{
+      border-radius:9px;background:#d2b477;color:#28271d;
+      border:1px solid #ebd5a5;box-shadow:0 5px 0 #8e7040;
+    }
+    .tap-button:before{display:none}
+    .tap-button:active{transform:translateY(3px);box-shadow:0 2px 0 #8e7040}
+    .business:before{border-radius:4px}
+    .daily-big{
+      display:grid;place-items:center;width:30px;height:30px;
+      border:1px solid rgba(210,180,119,.38);border-radius:50%;
+      color:#e4c58a;background:rgba(210,180,119,.07);
+      font:700 18px "Playfair Display",serif;filter:none;
+    }
+    .ranking-empty .big{
+      display:grid;place-items:center;width:38px;height:38px;
+      border:1px solid rgba(210,180,119,.35);border-radius:50%;
+      color:#d2b477;font:700 22px "Playfair Display",serif;filter:none;
+    }
+    .nav{background:rgba(17,24,17,.98)}
+    @media(max-width:340px){
+      .hero .eyebrow{letter-spacing:1px}
+      .hero .eyebrow:after{font-size:7px;letter-spacing:.5px}
+      .brand-name{font-size:13px;letter-spacing:1.35px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .tap-button:active{transform:none}
+    }
+
   </style>
 </head>
 <body>
   <div class="app">
     <header class="top">
-      <div class="brand"><div class="brand-mark">T</div><div><div class="brand-name">TYCOON EMPIRE</div><div class="brand-sub">КАПИТАЛ · ДЕЛО · НАСЛЕДИЕ</div></div></div>
+      <div class="brand"><div class="brand-mark" aria-hidden="true">T</div><div><div class="brand-name">TYCOON EMPIRE</div><div class="brand-sub">КАПИТАЛ · ДЕЛО · НАСЛЕДИЕ</div></div></div>
       <div class="profile-chip"><div class="avatar" id="avatar">T</div><div class="profile-name" id="playerName">Предприниматель</div></div>
     </header>
 
@@ -478,8 +543,8 @@
           <div class="level-progress-track"><div class="level-progress-fill" id="levelProgressBar"></div></div>
         </div>
         <div class="stats home-stats">
-          <div class="stat"><div class="stat-icon">🏢</div><div class="stat-label">Предприятий</div><div class="stat-value" id="businessCount">0</div></div>
-          <div class="stat"><div class="stat-icon">👆</div><div class="stat-label">За нажатие</div><div class="stat-value" id="tapRewardValue">+1 ◈</div></div>
+          <div class="stat"><div class="stat-icon" aria-hidden="true">01</div><div class="stat-label">Предприятий</div><div class="stat-value" id="businessCount">0</div></div>
+          <div class="stat"><div class="stat-icon" aria-hidden="true">＋</div><div class="stat-label">За нажатие</div><div class="stat-value" id="tapRewardValue">+1 ◈</div></div>
         </div>
         <section class="goal-card" aria-label="Рекомендованная цель развития">
           <div class="goal-main">
@@ -503,7 +568,7 @@
 
       <section id="businessScreen" class="tab-screen">
         <h1 class="page-title">Бизнес-портфель</h1><p class="page-sub">Покупай предприятия, увеличивай их эффективность и открывай новые отрасли.</p>
-        <div class="stats"><div class="stat"><div class="stat-icon">🏭</div><div class="stat-label">Всего объектов</div><div class="stat-value" id="businessCount2">0</div></div><div class="stat"><div class="stat-icon">💹</div><div class="stat-label">Доход / сек</div><div class="stat-value" id="income2">0</div></div><div class="stat"><div class="stat-icon">⭐</div><div class="stat-label">Уровень</div><div class="stat-value" id="level2">1</div></div></div>
+        <div class="stats"><div class="stat"><div class="stat-icon" aria-hidden="true">02</div><div class="stat-label">Всего объектов</div><div class="stat-value" id="businessCount2">0</div></div><div class="stat"><div class="stat-icon" aria-hidden="true">◈</div><div class="stat-label">Доход / сек</div><div class="stat-value" id="income2">0</div></div><div class="stat"><div class="stat-icon" aria-hidden="true">LV</div><div class="stat-label">Уровень</div><div class="stat-value" id="level2">1</div></div></div>
         <div class="business-list" id="allBusinesses"></div>
         <div class="section-head"><div class="section-title">Корпоративные исследования</div><div class="section-note">Постоянные бонусы</div></div>
         <p class="page-sub">Инвестируй в развитие компании. Исследования усиливают всю империю и открывают новые стратегии.</p>
@@ -521,7 +586,7 @@
 
       <section id="tasksScreen" class="tab-screen">
         <h1 class="page-title">Задания и награды</h1><p class="page-sub">Небольшие цели помогают развивать империю каждый день.</p>
-        <div class="daily-card"><div><h3>Ежедневный бонус</h3><p id="dailyText">Забирай награду раз в день.</p></div><div style="text-align:right"><div class="streak-pill" id="streakInfo">🔥 Серия: 0 дней</div><div class="daily-big">🎁</div><button id="dailyClaim" class="primary-btn">Забрать +75</button></div></div>
+        <div class="daily-card"><div><h3>Ежедневный бонус</h3><p id="dailyText">Забирай награду раз в день.</p></div><div style="text-align:right"><div class="streak-pill" id="streakInfo">🔥 Серия: 0 дней</div><div class="daily-big" aria-hidden="true">◈</div><button id="dailyClaim" class="primary-btn">Забрать +75</button></div></div>
         <div class="section-head"><div class="section-title">Задания на сегодня</div><div class="section-note" id="questProgress">0 / 5</div></div><div class="quest-list" id="questList"></div>
         <div class="section-head"><div class="section-title">Достижения</div><div class="section-note">Твои рекорды</div></div><div class="panel" id="achievementList"></div>
       </section>
@@ -530,7 +595,7 @@
         <h1 class="page-title">Лидеры империй</h1><p class="page-sub">Недельный и общий рейтинги. TP — отдельный показатель достижений, а не игровая валюта.</p>
         <div class="panel"><div class="section-head"><div class="section-title">Недельный рейтинг</div><span class="badge">UTC · Понедельник</span></div><p class="setting-note">Соревнование внутри лиги аккаунтов: Новички, Развитие и Ветераны. Итоги недели не зависят от размера игрового баланса.</p><div class="setting-row"><span>Награда обычной валютой</span><strong>Не предусмотрена</strong></div></div>
         <div class="panel"><div class="section-head"><div class="section-title">За всё время</div><span class="badge">Общий зачёт</span></div><p class="setting-note">Сумма заработанных TP за все недели. Очки нельзя потратить, передать или обменять на ◈.</p></div>
-        <div class="panel ranking-empty"><div class="big">🏆</div><h3>Глобальные таблицы пока не активны</h3><p>Серверная логика рейтингов подготовлена. Для реального общего списка нужны PostgreSQL, авторизация Telegram и интеграция клиента с API. Пока эти условия не выполнены, результаты не подменяются локальными или вымышленными данными.</p></div>
+        <div class="panel ranking-empty"><div class="big" aria-hidden="true">◈</div><h3>Глобальные таблицы пока не активны</h3><p>Серверная логика рейтингов подготовлена. Для реального общего списка нужны PostgreSQL, авторизация Telegram и интеграция клиента с API. Пока эти условия не выполнены, результаты не подменяются локальными или вымышленными данными.</p></div>
       </section>
 
       <section id="profileScreen" class="tab-screen">
@@ -539,7 +604,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.8.1</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.8.2</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
@@ -619,7 +684,7 @@
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let playerName="Предприниматель", playerInitial="T";
       if(tg){
-        try{tg.ready();tg.expand();if(tg.themeParams && tg.setHeaderColor)tg.setHeaderColor("#090e18");if(tg.setBackgroundColor)tg.setBackgroundColor("#090e18");}catch(e){}
+        try{tg.ready();tg.expand();if(tg.themeParams && tg.setHeaderColor)tg.setHeaderColor("#111811");if(tg.setBackgroundColor)tg.setBackgroundColor("#111811");}catch(e){}
         const u=tg.initDataUnsafe && tg.initDataUnsafe.user;
         if(u){playerName=(u.first_name||"Предприниматель").slice(0,24);playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
       }
