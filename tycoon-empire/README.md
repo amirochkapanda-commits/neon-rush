@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.8**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.9**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -151,3 +151,9 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Adds concise state labels derived from existing game state: locked by level, available to acquire, or already held. This improves scanning without inventing new game data or adding another mechanic.
 - Keeps the home-screen business preview compact and confines the new register treatment to the full Business tab. Existing purchase, upgrade, financial disclosure and event-delegation behavior is preserved.
 - Adds a dedicated responsive `portfolio` cascade layer and regression coverage for the register structure and state labels.
+
+
+## Visual direction — Empire Arcade (0.8.9)
+- Replaces the overly formal Founder's Ledger presentation with a warmer, game-first identity: deep olive-charcoal, vivid lime, restrained tangerine and bold Outfit typography.
+- Rewrites screen labels into short, player-facing Russian. Removes register/department/owner-record language from primary navigation and key screen headings.
+- Gives the capital hero, progression goal, business actions, daily reward and navigation a more tactile, playful silhouette while retaining the existing game mechanics and mobile touch behavior.

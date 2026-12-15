@@ -107,7 +107,7 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /TP/);
   assert.match(rating, /не активны/);
   assert.match(rating, /не подменяются локальными или вымышленными данными/);
-  assert.match(html, /<strong>0\.8\.8<\/strong>/);
+  assert.match(html, /<strong>0\.8\.9<\/strong>/);
 });
 
 
@@ -128,7 +128,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.match(source,/if\(action==="buy"\)buy\(id\)/);
   assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
   assert.match(match[1],/achievements\.mjs\?v=0\.7\.6/);
-  assert.match(html,/<strong>0\.8\.8<\/strong>/);
+  assert.match(html,/<strong>0\.8\.9<\/strong>/);
 });
 
 
@@ -173,7 +173,7 @@ test("0.8.0 Founder's Ledger visual system is consistently applied across the ap
   for (const selector of [".hero", ".business", ".research", ".quest", ".daily-card", ".ranking-empty", ".profile-card", ".nav"]) {
     assert.ok(html.includes(selector), `missing art direction for ${selector}`);
   }
-  assert.match(html, /<strong>0\.8\.8<\/strong>/);
+  assert.match(html, /<strong>0\.8\.9<\/strong>/);
 });
 
 
@@ -183,7 +183,7 @@ test("0.8.1 gives business, research, daily tasks and achievements distinct ledg
   }
   assert.match(html, /DAILY\\A DISPATCH/);
   assert.match(html, /grid-template-columns:minmax\(0,1fr\) 116px/);
-  assert.match(html, /<strong>0\.8\.8<\/strong>/);
+  assert.match(html, /<strong>0\.8\.9<\/strong>/);
 });
 
 
@@ -196,7 +196,7 @@ test("0.8.2 locks the Founder's Ledger brand palette, typography and native shel
   assert.match(html, /tg\.setBackgroundColor\("#111811"\)/);
   assert.match(html, /daily-big" aria-hidden="true">◈/);
   assert.match(html, /ranking-empty \.big/);
-  assert.match(html, /<strong>0\.8\.8<\/strong>/);
+  assert.match(html, /<strong>0\.8\.9<\/strong>/);
 });
 
 
@@ -208,7 +208,7 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
   assert.ok(html.includes("businessEmblem(item.id)"));
   assert.ok(html.includes(".business .biz-icon:after"));
   assert.ok(html.includes(".business .biz-icon svg"));
-  assert.ok(html.includes("<strong>0.8.8</strong>"));
+  assert.ok(html.includes("<strong>0.8.9</strong>"));
 });
 
 
@@ -219,7 +219,7 @@ test("0.8.7 organizes the design system into explicit cascade layers and gives u
   }
   assert.match(html, /\.business \.progress-wrap:after/);
   assert.match(html, /repeating-linear-gradient\([\s\S]*?20% - 1px[\s\S]*?20%/);
-  assert.match(html, /<strong>0\.8\.8<\/strong>/);
+  assert.match(html, /<strong>0\.8\.9<\/strong>/);
 });
 
 
@@ -235,7 +235,7 @@ test("0.8.7 gives the Leaders screen an original Empire Register layout without 
   assert.match(html, /результаты не подменяются локальными или вымышленными данными/);
   assert.match(html, /#ratingScreen \.ranking-sheet/);
   assert.match(html, /#ratingScreen \.ranking-empty/);
-  assert.match(html, /<strong>0\.8\.8<\/strong>/);
+  assert.match(html, /<strong>0\.8\.9<\/strong>/);
 });
 
 
@@ -254,7 +254,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   assert.ok(profile.includes("Серверное сохранение и авторизация Telegram ещё не подключены"));
   assert.ok(html.includes("#profileScreen .dossier-ledger-row"));
   assert.ok(html.includes("#profileScreen .backup-register"));
-  assert.ok(html.includes('<strong>0.8.8</strong>'));
+  assert.ok(html.includes('<strong>0.8.9</strong>'));
 });
 
 
@@ -273,10 +273,10 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(html.includes("tier===item.max?'ЗАВЕРШЕНО':'УРОВЕНЬ '+tier+' / '+item.max"));
   assert.ok(html.includes("#businessScreen .research-register"));
   assert.ok(html.includes("#businessScreen .research-track span.is-filled"));
-  assert.ok(html.includes('<strong>0.8.8</strong>'));
+  assert.ok(html.includes('<strong>0.8.9</strong>'));
 });
 
-test("0.8.8 gives the business portfolio an Empire Holdings register and readable asset states", () => {
+test("0.8.9 gives the business portfolio an Empire Holdings register and readable asset states", () => {
   const start=html.indexOf('<section id="businessScreen"');
   const end=html.indexOf('</section>',start);
   const business=html.slice(start,end);
@@ -289,5 +289,18 @@ test("0.8.8 gives the business portfolio an Empire Holdings register and readabl
   assert.ok(html.includes('class="biz-state"'));
   assert.ok(html.includes('#businessScreen .business-list{counter-reset:portfolio-entry;display:grid;gap:0'));
   assert.ok(html.includes('#businessScreen .portfolio-register-ledger'));
-  assert.ok(html.includes('<strong>0.8.8</strong>'));
+  assert.ok(html.includes('<strong>0.8.9</strong>'));
+});
+
+
+test("0.8.9 replaces bureaucratic ledger styling with a distinctive game-first visual language", () => {
+  assert.match(html, /family=Outfit/);
+  assert.match(html, /--bg:#11130f/);
+  assert.match(html, /--cyan:#c9f36b/);
+  assert.match(html, /EMPIRE ARCADE/);
+  assert.match(html, /ТВОЯ СЛЕДУЮЩАЯ ЦЕЛЬ/);
+  assert.match(html, /Покупай новые дела и улучшай те, что уже приносят доход/);
+  assert.match(html, /#businessScreen/);
+  assert.match(html, /prefers-reduced-motion:reduce/);
+  assert.match(html, /<strong>0\.8\.9<\/strong>/);
 });

@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Keep rapid game taps from triggering mobile double-tap zoom; pinch zoom remains available. -->
-  <meta name="theme-color" content="#111811">
+  <meta name="theme-color" content="#11130f">
   <meta name="description" content="TYCOON EMPIRE — построй собственную бизнес-империю.">
   <title>TYCOON EMPIRE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research;
 
@@ -740,7 +740,7 @@
 
 
     @layer portfolio {
-/* 0.8.8 — Empire Holdings: the business catalogue becomes a unified ownership register. */
+/* 0.8.9 — Empire Holdings: the business catalogue becomes a unified ownership register. */
 #businessScreen .portfolio-register{margin:0 0 17px}
 #businessScreen .portfolio-register-head{padding:2px 2px 0;border-top:1px solid rgba(210,180,119,.42)}
 #businessScreen .portfolio-register-kicker{display:flex;justify-content:space-between;gap:8px;padding-top:10px;color:#d2b477;font:600 8px "IBM Plex Mono",monospace;letter-spacing:1px}
@@ -831,22 +831,181 @@
 @media(prefers-reduced-motion:reduce){#businessScreen .research .research-btn{transition:none}}
     }
 
+  
+/* 0.8.9 — EMPIRE ARCADE: replace the ledger mood with a living game world. */
+:root{
+  color-scheme:dark;
+  --bg:#11130f;--panel:#1b2018;--panel2:#252c20;--line:rgba(222,239,197,.13);
+  --text:#f5f4e9;--muted:#a2aa94;--cyan:#c9f36b;--cyan2:#a9d943;
+  --gold:#ff9b61;--green:#c9f36b;--danger:#ff7777;--r:22px;
+  --surface-shadow:0 16px 38px rgba(0,0,0,.26);
+}
+html{background:var(--bg)}
+body{
+  font-family:"Outfit","Manrope",sans-serif;
+  background:
+    radial-gradient(ellipse at 92% 8%,rgba(201,243,107,.10),transparent 31%),
+    radial-gradient(ellipse at 0% 54%,rgba(255,155,97,.055),transparent 34%),
+    #11130f;
+  letter-spacing:.005em;
+}
+.app{max-width:520px;padding-left:17px;padding-right:17px}
+.top{padding:17px 1px 18px}
+.brand{gap:11px}
+.brand-mark{
+  width:42px;height:42px;border-radius:15px 15px 15px 5px;
+  background:var(--cyan);color:#182012;box-shadow:0 5px 0 #829f42;
+  font:900 25px "Outfit",sans-serif;transform:rotate(-3deg)
+}
+.brand-name{font:800 15px "Outfit",sans-serif;letter-spacing:1.15px}
+.brand-sub{font:700 8px "Outfit",sans-serif;letter-spacing:1.45px;color:#b9c3a9}
+.profile-chip{background:#20261b;border:1px solid #394332;border-radius:15px;padding:5px 10px 5px 5px}
+.avatar{border-radius:11px;background:var(--gold);color:#28170d}
+.hero{
+  min-height:224px;padding:24px 21px 20px;border:1px solid #53633c;
+  border-radius:27px 27px 27px 8px;
+  background:
+    radial-gradient(circle at 88% 18%,rgba(201,243,107,.19) 0 2px,transparent 3px),
+    radial-gradient(circle at 88% 18%,transparent 0 52px,rgba(201,243,107,.10) 53px 54px,transparent 55px),
+    linear-gradient(132deg,#293622 0%,#20291b 58%,#171e15 100%);
+  box-shadow:0 16px 36px rgba(0,0,0,.24);isolation:isolate
+}
+.hero:after{
+  width:155px;height:155px;right:-49px;top:-43px;border:1px solid #c9f36b45;
+  box-shadow:0 0 0 13px #c9f36b0d,0 0 0 28px #c9f36b08,0 0 0 45px #c9f36b05
+}
+.eyebrow,.goal-eyebrow{font:800 9px "Outfit",sans-serif;letter-spacing:1.55px;color:var(--cyan)}
+.balance-label{font-size:12px;color:#d0d7c3;margin-top:22px}
+.balance{font:800 clamp(38px,10vw,49px) "Outfit",sans-serif;letter-spacing:-1.9px;line-height:1.08;margin:5px 0}
+.coin{color:var(--cyan);font-size:.72em}
+.income-line{font-size:12px;color:#c2cbb7}
+.income-line b{color:var(--cyan);font:700 13px "Outfit",sans-serif}
+.offline-note{font-size:10px;color:#aab69b}
+.offline-note strong{color:#f2f4e7}
+.level-pill{border:0;border-radius:10px 10px 10px 3px;background:var(--cyan);color:#1b2412;padding:8px 11px;font:800 10px "Outfit",sans-serif}
+.level-progress{margin:15px 3px 0}
+.level-progress-caption{font-size:10px;color:#aab39e}
+.level-progress-caption strong{color:#e5e9d8}
+.level-progress-track,.goal-progress-track,.progress-wrap{height:6px;border-radius:20px;background:#30382a}
+.level-progress-fill,.goal-progress-fill,.progress{background:var(--cyan)}
+.home-stats{gap:10px;margin:15px 0 16px}
+.stat{background:#1b2018;border:1px solid #333d2b;border-radius:16px;padding:12px 14px}
+.stat-icon{color:var(--gold);font:800 12px "Outfit",sans-serif}
+.stat-label{font-size:10px;color:#aab39e}
+.stat-value{font:800 18px "Outfit",sans-serif;color:#f5f4e9}
+.goal-card{
+  position:relative;overflow:hidden;padding:15px 15px 15px 17px;
+  border:1px solid #485b32;border-radius:18px 18px 18px 5px;
+  background:linear-gradient(110deg,#242f1d,#1b2318);box-shadow:none
+}
+.goal-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cyan)}
+.goal-eyebrow{font-size:8px}
+.goal-title{font:750 16px "Outfit",sans-serif;letter-spacing:-.25px;margin-top:5px}
+.goal-copy{font-size:11px;color:#b4bea7}
+.goal-action,.buy-btn,.primary-btn,.research-btn,.doctrine-btn{
+  border:0;border-radius:11px 11px 11px 4px;background:var(--cyan);color:#1a2311;
+  font:800 11px "Outfit",sans-serif;box-shadow:0 3px 0 #829f42;transition:transform .14s,filter .14s
+}
+.goal-action:active,.buy-btn:active,.primary-btn:active,.research-btn:active,.doctrine-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #829f42}
+.buy-btn:disabled,.primary-btn:disabled,.research-btn:disabled,.doctrine-btn:disabled{background:#333b2d;color:#858f79;box-shadow:none}
+.section-head{margin:24px 2px 12px}
+.section-title{font:750 17px "Outfit",sans-serif;letter-spacing:-.2px}
+.section-note{font-size:10px;color:#a7b099}
+.panel{background:#1b2018;border:1px solid #333d2b;border-radius:18px;box-shadow:none}
+.business-list{gap:9px}
+.business{
+  background:#1b2018;border:1px solid #333d2b;border-radius:17px 17px 17px 5px;
+  box-shadow:0 6px 16px rgba(0,0,0,.13);padding:12px
+}
+.biz-icon{background:#303a25;border:1px solid #53633c;border-radius:14px 14px 14px 5px}
+.biz-name{font:750 14px "Outfit",sans-serif}
+.biz-meta{font-size:10px;color:#aab39e}
+.biz-income{background:#2d3822;color:var(--cyan);font:700 10px "Outfit",sans-serif}
+.biz-owned{background:#c9f36b;color:#1b2412}
+.biz-actions .buy-btn{min-width:92px}
+.upgrade-btn{background:#33271e;border:1px solid #69472e;color:#ffad7b;border-radius:10px 10px 10px 4px;font:700 10px "Outfit",sans-serif}
+.upgrade-btn:disabled{background:#292e24;border-color:#3a4432;color:#7e8974}
+.biz-insights{border-color:#38412f}
+.biz-insights summary{color:#b4bea7;font-size:10px}
+.biz-insight-grid>div{background:#252c20;border-radius:9px}
+.tap-panel{background:#20291b;border:1px solid #475735;border-radius:20px 20px 20px 6px}
+.tap-copy h3{font:750 16px "Outfit",sans-serif}
+.tap-copy p{font-size:11px;color:#b4bea7}
+.tap-button{
+  width:88px;height:88px;border-radius:25px 25px 25px 7px;
+  background:var(--cyan);color:#192310;box-shadow:0 5px 0 #829f42,0 12px 25px #0004;
+  font-size:30px
+}
+.tap-button:before{border-color:#c9f36b50}
+.daily-card{
+  background:linear-gradient(120deg,#303c23,#20291b);border:1px solid #4b5e34;
+  border-radius:20px 20px 20px 6px;padding:17px
+}
+.daily-card h3{font:750 16px "Outfit",sans-serif}
+.daily-card p{font-size:11px;color:#c0c9b3}
+.daily-big{color:var(--cyan)}
+.streak-pill{background:#3a2a1e;border:1px solid #765039;color:#ffad7b}
+.quest{background:#1b2018;border:1px solid #333d2b;border-radius:15px 15px 15px 5px;padding:13px}
+.quest-icon{background:#303a25;border-radius:12px 12px 12px 4px;color:var(--cyan)}
+.quest-title,.ach-title{font:700 13px "Outfit",sans-serif}
+.quest-progress,.ach-desc{color:#aab39e}
+.reward{color:#ffad7b}
+.claim-btn{border-radius:10px 10px 10px 4px;background:#30382a;color:#aab39e;font:700 10px "Outfit",sans-serif}
+.claim-btn.ready{background:var(--cyan);color:#1b2412}
+.claim-btn.done{background:#303d24;color:var(--cyan)}
+.achievement{border-color:#333d2b}
+.ach-status{color:var(--cyan)}
+.research,.doctrine-card,.synergy-card{background:#1b2018;border-color:#333d2b;border-radius:15px 15px 15px 5px}
+.research-name,.doctrine-name,.synergy-name{font:700 13px "Outfit",sans-serif}
+.research-desc,.doctrine-desc,.synergy-desc{color:#aab39e}
+.research-effect,.doctrine-effect,.synergy-bonus{color:var(--cyan)}
+.nav{
+  background:rgba(20,24,17,.97);border-top:1px solid #3a4432;backdrop-filter:blur(12px);
+  padding-top:8px
+}
+.nav-btn{color:#89947c;font:650 10px "Outfit",sans-serif;border-radius:12px}
+.nav-btn.active{background:#303c23;color:var(--cyan)}
+.nav-btn .nav-icon{font-size:18px}
+.page-title{font:800 27px "Outfit",sans-serif;letter-spacing:-.7px;margin:8px 0 5px}
+.page-sub{font-size:12px;color:#adb6a1;line-height:1.5;margin-bottom:19px}
+.notice{background:#20271b;border:1px solid #3b4730;color:#b1bca4;border-radius:14px}
+.notice strong{color:#e9efd9}
+.ranking-empty h3{font:750 17px "Outfit",sans-serif}
+.profile-avatar{background:var(--gold);color:#2c1b10;border-radius:16px 16px 16px 5px}
+.toast{background:var(--cyan);color:#1b2412;border-radius:12px 12px 12px 4px;font-family:"Outfit",sans-serif}
+.footer-note{color:#7f8a72}
+.advanced-group{background:#191f17;border-color:#333d2b;border-radius:16px}
+.advanced-group>summary{font:700 12px "Outfit",sans-serif}
+.advanced-group>summary:after{color:var(--cyan)}
+@media(max-width:380px){
+ .app{padding-left:13px;padding-right:13px}
+ .hero{padding:21px 17px}
+ .balance{font-size:37px}
+ .tap-button{width:78px;height:78px}
+ .business{grid-template-columns:42px minmax(0,1fr) 84px;gap:8px;padding:10px}
+ .biz-icon{width:42px;height:42px}
+ .biz-actions,.biz-actions .buy-btn{min-width:84px}
+}
+@media(prefers-reduced-motion:reduce){
+ .goal-action,.buy-btn,.primary-btn,.research-btn,.doctrine-btn,.tap-button{transition:none}
+}
+
   </style>
 </head>
 <body>
   <div class="app">
     <header class="top">
-      <div class="brand"><div class="brand-mark" aria-hidden="true">T</div><div><div class="brand-name">TYCOON EMPIRE</div><div class="brand-sub">КАПИТАЛ · ДЕЛО · НАСЛЕДИЕ</div></div></div>
+      <div class="brand"><div class="brand-mark" aria-hidden="true">T</div><div><div class="brand-name">TYCOON EMPIRE</div><div class="brand-sub">СТРОЙ · ЗАРАБАТЫВАЙ · РАСШИРЯЙСЯ</div></div></div>
       <div class="profile-chip"><div class="avatar" id="avatar">T</div><div class="profile-name" id="playerName">Предприниматель</div></div>
     </header>
 
     <main>
       <section id="homeScreen" class="tab-screen active">
         <div class="hero">
-          <div class="eyebrow">◈ ТВОЯ БИЗНЕС-ИМПЕРИЯ</div>
-          <div class="balance-label">Доступный капитал</div>
+          <div class="eyebrow">ТВОЯ ИМПЕРИЯ</div>
+          <div class="balance-label">На счету</div>
           <div class="balance"><span class="coin">◈</span><span id="balance">0</span></div>
-          <div class="hero-foot"><div><div class="income-line">Пассивный доход <b id="income">+0 / сек</b></div><div class="offline-note">Оффлайн-накопление: <strong>до 5 часов</strong></div></div><div class="level-pill" id="level">УРОВЕНЬ 1</div></div>
+          <div class="hero-foot"><div><div class="income-line">Доход в секунду <b id="income">+0 / сек</b></div><div class="offline-note">Пока тебя нет — до <strong>до 5 часов</strong></div></div><div class="level-pill" id="level">УРОВЕНЬ 1</div></div>
         </div>
         <div class="level-progress">
           <div class="level-progress-caption"><span id="levelProgressLabel">До следующего уровня</span><strong id="levelProgressText">0 / 0 ◈</strong></div>
@@ -858,7 +1017,7 @@
         </div>
         <section class="goal-card" aria-label="Рекомендованная цель развития">
           <div class="goal-main">
-            <div class="goal-eyebrow">СЛЕДУЮЩИЙ ШАГ</div>
+            <div class="goal-eyebrow">ТВОЯ СЛЕДУЮЩАЯ ЦЕЛЬ</div>
             <div class="goal-title" id="goalTitle">Открой первое предприятие</div>
             <div class="goal-copy" id="goalCopy">Накопи капитал, чтобы расширить империю.</div>
             <div class="goal-progress-track"><div class="goal-progress-fill" id="goalProgressBar"></div></div>
@@ -868,10 +1027,10 @@
         </section>
         <div class="section-head"><div class="section-title">Быстрый заработок</div><div class="section-note" id="tapHint">Нажатие: +1 ◈</div></div>
         <div class="panel tap-panel">
-          <div class="tap-copy"><h3>Получай капитал</h3><p>Нажимай, чтобы ускорить развитие. Пассивный доход продолжает работать сам.</p></div>
+          <div class="tap-copy"><h3>Получай капитал</h3><p>Нажимай, чтобы ускорить развитие. Доход в секунду продолжает работать сам.</p></div>
           <button class="tap-button" id="tapButton" aria-label="Заработать монеты">◈</button>
         </div>
-        <div class="section-head"><div class="section-title">Твои предприятия</div><button class="section-note" data-go="business" style="border:0;background:none">Все предприятия →</button></div>
+        <div class="section-head"><div class="section-title">Твой бизнес</div><button class="section-note" data-go="business" style="border:0;background:none">Все дела →</button></div>
         <div class="business-list" id="homeBusinesses"></div>
         <div class="footer-note">Игровая валюта действует только внутри игры и не имеет денежной стоимости.</div>
       </section>
@@ -879,9 +1038,9 @@
       <section id="businessScreen" class="tab-screen">
         <section class="portfolio-register" aria-labelledby="portfolioRegisterTitle">
           <header class="portfolio-register-head">
-            <div class="portfolio-register-kicker"><span>EMPIRE HOLDINGS</span><span>REGISTER · 004</span></div>
+            <div class="portfolio-register-kicker"><span>МОЯ ИМПЕРИЯ</span><span>БИЗНЕС</span></div>
             <div class="portfolio-register-title-row">
-              <div><h1 id="portfolioRegisterTitle">Реестр предприятий</h1><p>Активы империи и их производственная мощность.</p></div>
+              <div><h1 id="portfolioRegisterTitle">Твой бизнес</h1><p>Покупай новые дела и улучшай те, что уже приносят доход.</p></div>
               <div class="portfolio-register-seal" aria-hidden="true"><span>H</span><small>04</small></div>
             </div>
             <div class="portfolio-register-ledger" aria-label="Сводка бизнес-портфеля">
@@ -890,14 +1049,14 @@
               <div><span>УРОВЕНЬ</span><strong id="level2">1</strong></div>
             </div>
           </header>
-          <div class="portfolio-list-caption"><span>КАТАЛОГ АКТИВОВ</span><span>ПОКУПКА / РАЗВИТИЕ</span></div>
+          <div class="portfolio-list-caption"><span>ВСЕ ПРЕДПРИЯТИЯ</span><span>ОТКРЫВАЙ И УЛУЧШАЙ</span></div>
           <div class="business-list" id="allBusinesses"></div>
         </section>
         <section class="research-register" aria-labelledby="researchRegisterTitle">
           <div class="research-register-head">
-            <div class="research-register-kicker"><span>R&D DEPARTMENT</span><span>REGISTER · 003</span></div>
+            <div class="research-register-kicker"><span>АПГРЕЙДЫ</span><span>УЛУЧШЕНИЯ</span></div>
             <div class="research-register-title-row">
-              <div><h2 id="researchRegisterTitle">Лаборатория капитала</h2><p>Технологии, повышающие эффективность всей империи.</p></div>
+              <div><h2 id="researchRegisterTitle">Технологии</h2><p>Прокачивай бизнес и зарабатывай больше.</p></div>
               <div class="research-register-seal" aria-hidden="true"><span>R</span><small>03</small></div>
             </div>
             <div class="research-register-meta"><span>КОРПОРАТИВНЫЕ ИССЛЕДОВАНИЯ</span><span>ПОСТОЯННЫЕ БОНУСЫ</span></div>
@@ -924,9 +1083,9 @@
 
       <section id="ratingScreen" class="tab-screen">
         <h1 class="page-title">Лидеры империй</h1><p class="page-sub">Недельный и общий рейтинги. TP — отдельный показатель достижений, а не игровая валюта.</p>
-        <div class="ranking-register" aria-label="Реестр результатов">
+        <div class="ranking-register" aria-label="Таблица лидеров">
           <div class="register-kicker">TYCOON EMPIRE <span>/ РЕЕСТР РЕЗУЛЬТАТОВ</span></div>
-          <div class="register-main"><div><strong>Сводка достижений</strong><span>НЕДЕЛЬНЫЙ ЦИКЛ · ОБЩАЯ ИСТОРИЯ</span></div><div class="register-seal" aria-hidden="true"><b>TP</b><small>INDEX</small></div></div>
+          <div class="register-main"><div><strong>Лучшие игроки</strong><span>ЭТА НЕДЕЛЯ · ВСЁ ВРЕМЯ</span></div><div class="register-seal" aria-hidden="true"><b>TP</b><small>INDEX</small></div></div>
           <div class="register-rule"></div>
         </div>
         <div class="panel ranking-sheet ranking-weekly">
@@ -950,11 +1109,11 @@
 
       <section id="profileScreen" class="tab-screen">
         <div class="dossier-masthead">
-          <div class="dossier-kicker"><span>TYCOON EMPIRE</span><span>OWNER RECORD · 002</span></div>
+          <div class="dossier-kicker"><span>TYCOON EMPIRE</span><span>ИГРОК</span></div>
           <div class="dossier-title-row">
             <div>
-              <h1 class="dossier-title">Личное дело</h1>
-              <p class="dossier-subtitle">Запись владельца и история капитала</p>
+              <h1 class="dossier-title">Профиль</h1>
+              <p class="dossier-subtitle">Твоя статистика и игровой прогресс</p>
             </div>
             <div class="dossier-seal" aria-hidden="true"><span>TE</span><small>EST.</small></div>
           </div>
@@ -964,14 +1123,14 @@
         <div class="owner-plate">
           <div class="owner-monogram" id="profileAvatar">T</div>
           <div class="owner-identity">
-            <div class="owner-label">ВЛАДЕЛЕЦ ПРЕДПРИЯТИЙ</div>
+            <div class="owner-label">ТВОЙ ПРОФИЛЬ</div>
             <strong id="profileName">Предприниматель</strong>
             <span id="profileLevel">Уровень 1 · Начинающий</span>
           </div>
           <div class="owner-index">№ 001</div>
         </div>
 
-        <div class="dossier-section-head"><span>01 / КАПИТАЛ И ДЕЯТЕЛЬНОСТЬ</span><i>ACCOUNT</i></div>
+        <div class="dossier-section-head"><span>01 / ТВОИ РЕЗУЛЬТАТЫ</span><i>ACCOUNT</i></div>
         <div class="dossier-ledger" aria-label="Статистика профиля">
           <div class="dossier-ledger-row dossier-ledger-feature">
             <span><b>01</b> Общий заработанный капитал</span>
@@ -995,7 +1154,7 @@
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.8.8</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.8.9</strong></div>
         </div>
 
         <div class="backup-register">
