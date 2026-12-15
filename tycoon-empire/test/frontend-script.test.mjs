@@ -498,12 +498,21 @@ test("0.9.9 preserves all research mechanics, IDs and level progression", () => 
 });
 
 
-test("0.9.9 keeps the Empire Arcade foundation inside the ordered design cascade", () => {
-  assert.match(html, /@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
+test("Empire Arcade is the active base layer above legacy styling and below screen-specific design", () => {
+  const declaration = html.match(/@layer ([^;]+);/)?.[1];
+  assert.ok(declaration, "the design cascade must declare its layer order");
+  const order = declaration.split(", ");
+  const legacy = ["foundation", "ledger", "folio", "identity", "sectors", "progression", "ranking", "dossier", "portfolio", "research"];
+  const refinements = ["researchstudio", "gamefeel", "homeworld", "ventures", "holdingart", "venturepolish", "dailyplay", "profileworld", "navigation", "leaderboard"];
+  assert.ok(order.indexOf("arcade") > order.indexOf("research"), "Empire Arcade must override legacy ledger foundations");
+  for (const layer of legacy) assert.ok(order.indexOf(layer) < order.indexOf("arcade"), layer + " must remain below the active game identity");
+  for (const layer of refinements) assert.ok(order.indexOf(layer) > order.indexOf("arcade"), layer + " must remain a deliberate screen/component refinement");
+  assert.ok(order.indexOf("researchstudio") < order.indexOf("gamefeel"));
   const arcadeStart = html.indexOf("@layer arcade {");
   const gamefeelStart = html.indexOf("@layer gamefeel {");
-  assert.ok(arcadeStart > 0 && gamefeelStart > arcadeStart, "arcade base must precede component polish layers");
-  assert.ok(html.slice(arcadeStart, gamefeelStart).includes(":root{"));
+  assert.ok(arcadeStart > 0 && gamefeelStart > arcadeStart, "arcade base styles must precede component polish blocks");
+  assert.ok(html.slice(arcadeStart, gamefeelStart).includes("--bg:#11130f"));
+  assert.ok(html.slice(arcadeStart, gamefeelStart).includes("--cyan:#c9f36b"));
   assert.ok(html.slice(arcadeStart, gamefeelStart).includes(".business{"));
 });
 
