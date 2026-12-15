@@ -243,16 +243,16 @@ test("0.8.6 gives the Profile tab an original Owner's Dossier while preserving e
   const start=html.indexOf('<section id="profileScreen"');
   const end=html.indexOf('</section>',start);
   const profile=html.slice(start,end);
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier;/);
-  assert.match(html, /@layer dossier\\s*\\{/);
+  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier;"));
+  assert.ok(html.includes("@layer dossier {"));
   for (const token of ['class="dossier-masthead"','class="owner-plate"','class="dossier-seal"','class="dossier-ledger"','class="backup-register"','class="reset-register"']) {
     assert.ok(profile.includes(token), `missing dossier structure: ${token}`);
   }
   for (const id of ["profileAvatar","profileName","profileLevel","profileEarned","profileTaps","profileBuys","profileResearch","profileIncome","saveMode","saveStatus","exportSave","importSave","saveImportInput","resetButton"]) {
     assert.ok(profile.includes(`id="${id}"`), `missing preserved profile control: ${id}`);
   }
-  assert.match(profile, /Серверное сохранение и авторизация Telegram ещё не подключены/);
-  assert.match(html, /#profileScreen \.dossier-ledger-row/);
-  assert.match(html, /#profileScreen \.backup-register/);
-  assert.match(html, /<strong>0\\.8\\.6<\\/strong>/);
+  assert.ok(profile.includes("Серверное сохранение и авторизация Telegram ещё не подключены"));
+  assert.ok(html.includes("#profileScreen .dossier-ledger-row"));
+  assert.ok(html.includes("#profileScreen .backup-register"));
+  assert.ok(html.includes('<strong>0.8.6</strong>'));
 });
