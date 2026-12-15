@@ -1617,6 +1617,48 @@ body{
           box-shadow:none;
         }
       }
+
+      /* 0.9.16 — mobile legibility pass: show complete district names and restore readable metadata sizes. */
+      #homeScreen .atlas-lot{min-height:84px}
+      #homeScreen .atlas-lot-name{
+        display:-webkit-box;
+        min-width:0;
+        max-width:100%;
+        min-height:2.3em;
+        overflow:hidden;
+        overflow-wrap:anywhere;
+        text-align:center;
+        text-overflow:clip;
+        white-space:normal;
+        -webkit-box-orient:vertical;
+        -webkit-line-clamp:2;
+        font:600 9px/1.15 "Outfit",sans-serif;
+      }
+      #homeScreen .atlas-lot-index,#homeScreen .atlas-lot-count{font-size:8px;line-height:1.15}
+      #businessScreen .research .research-level{font-size:8.5px;line-height:1.35;letter-spacing:.15px}
+      #businessScreen .research .research-btn .buy-cost{font-size:9px;line-height:1.3}
+      #ratingScreen .ranking-sheet .badge{font-size:8px;line-height:1.35}
+      #profileScreen .owner-index{font-size:8px}
+      #tasksScreen .claim-btn{font-size:9px;line-height:1.25}
+      @media(max-width:390px){
+        #homeScreen .atlas-map{min-height:224px}
+        #homeScreen .atlas-lot{min-height:82px;padding-left:4px;padding-right:4px}
+        #homeScreen .atlas-lot-art{width:31px;height:31px}
+        #homeScreen .atlas-lot-name{font-size:9px}
+        #ratingScreen .ranking-sheet .badge{max-width:50%;font-size:8px}
+      }
+      @media(max-width:360px){
+        .nav-btn{font-size:9px;letter-spacing:0}
+        #ratingScreen .register-kicker,#ratingScreen .register-kicker span{font-size:8px;letter-spacing:.2px}
+        #ratingScreen .ranking-sheet .badge{font-size:8px;padding:5px 6px}
+        #tasksScreen .claim-btn{min-width:60px;padding:7px 6px}
+        #tasksScreen .daily-card .primary-btn{font-size:9px}
+      }
+      @media(max-width:340px){
+        #homeScreen .atlas-lot{min-height:80px}
+        #homeScreen .atlas-lot-art{width:29px;height:29px}
+        #homeScreen .atlas-lot-name{font-size:9px}
+      }
     }
 
 </style>
@@ -1833,7 +1875,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.15</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.16</strong></div>
         </div>
 
         <div class="backup-register">

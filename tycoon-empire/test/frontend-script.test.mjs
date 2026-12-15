@@ -208,7 +208,7 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
   assert.ok(html.includes("businessEmblem(item.id)"));
   assert.ok(html.includes(".business .biz-icon:after"));
   assert.ok(html.includes(".business .biz-icon svg"));
-  assert.ok(html.includes("<strong>0.9.15</strong>"));
+  assert.ok(html.includes("<strong>0.9.16</strong>"));
 });
 
 
@@ -254,7 +254,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   assert.ok(profile.includes("Серверное сохранение и авторизация Telegram ещё не подключены"));
   assert.ok(html.includes("#profileScreen .dossier-ledger-row"));
   assert.ok(html.includes("#profileScreen .backup-register"));
-  assert.ok(html.includes('<strong>0.9.15</strong>'));
+  assert.ok(html.includes('<strong>0.9.16</strong>'));
 });
 
 
@@ -273,7 +273,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(html.includes("const stateLabel=maxed?'Все шаги пройдены'"));
   assert.ok(html.includes("#businessScreen .research-register"));
   assert.ok(html.includes("#businessScreen .research-track span.is-filled"));
-  assert.ok(html.includes('<strong>0.9.15</strong>'));
+  assert.ok(html.includes('<strong>0.9.16</strong>'));
 });
 
 test("0.9.7 gives the business portfolio an Empire Holdings register and readable asset states", () => {
@@ -289,7 +289,7 @@ test("0.9.7 gives the business portfolio an Empire Holdings register and readabl
   assert.ok(html.includes('class="biz-state"'));
   assert.ok(html.includes('#businessScreen .business-list{counter-reset:portfolio-entry;display:grid;gap:0'));
   assert.ok(html.includes('#businessScreen .portfolio-register-ledger'));
-  assert.ok(html.includes('<strong>0.9.15</strong>'));
+  assert.ok(html.includes('<strong>0.9.16</strong>'));
 });
 
 
@@ -383,7 +383,7 @@ test("0.9.7 turns the business catalogue into a city district list with clear af
   assert.ok(html.includes("ТВОЙ ГОРОД"));
   assert.ok(html.includes("Город растёт"));
   assert.ok(html.includes("УЛУЧШЕНИЯ"));
-  assert.ok(html.includes("<strong>0.9.15</strong>"));
+  assert.ok(html.includes("<strong>0.9.16</strong>"));
 });
 
 test("0.9.7 preserves readable mobile controls and reduced-motion behavior in the business list", () => {
@@ -403,7 +403,7 @@ test("0.9.7 gives daily quests visible progress and restores their individual ga
   assert.ok(html.includes("#tasksScreen .quest:before{content:none}"));
   assert.ok(html.includes("Монеты за возвращение"));
   assert.ok(html.includes("Каждый день — шаг вперёд"));
-  assert.ok(html.includes("<strong>0.9.15</strong>"));
+  assert.ok(html.includes("<strong>0.9.16</strong>"));
 });
 
 test("0.9.7 unifies daily goals and leaderboard screens with the City Districts visual language", () => {
@@ -494,7 +494,7 @@ test("0.9.9 preserves all research mechanics, IDs and level progression", () => 
   assert.ok(source.includes('const price=researchCost(item)'));
   assert.ok(source.includes("state.research[id]=tier+1"));
   assert.ok(source.includes('researchBtn.dataset.research'));
-  assert.ok(html.includes('<strong>0.9.15</strong>'));
+  assert.ok(html.includes('<strong>0.9.16</strong>'));
 });
 
 
@@ -531,7 +531,7 @@ test("0.9.10 daily reward uses a true responsive two-column layout", () => {
   assert.match(html, /#tasksScreen \.daily-card>div:last-child\{display:grid;justify-items:end;align-content:center;gap:8px/);
   assert.match(html, /#tasksScreen \.daily-card \.primary-btn\{width:100%;min-width:0;white-space:nowrap\}/);
   assert.match(html, /@media\(max-width:390px\)[\s\S]*?#tasksScreen \.daily-card\{grid-template-columns:minmax\(0,1fr\) 104px/);
-  assert.match(html, /<strong>0\.9\.15<\/strong>/);
+  assert.match(html, /<strong>0\.9\.16<\/strong>/);
 });
 
 
@@ -543,7 +543,7 @@ test("0.9.10 loads every typography family used by the Empire Arcade design syst
     assert.equal(html.includes(unloaded), false, "unloaded font family remains referenced: " + unloaded);
   }
   assert.match(html, /body\{font-family:"Outfit","Manrope",sans-serif/);
-  assert.match(html, /<strong>0\.9\.15<\/strong>/);
+  assert.match(html, /<strong>0\.9\.16<\/strong>/);
 });
 
 test("0.9.10 uses the original skyline emblem as the TYCOON EMPIRE brand signature", () => {
@@ -566,7 +566,7 @@ test("0.9.15 provides consistent accessible touch targets and brand-native keybo
   assert.match(html, /summary\{min-height:44px\}/);
   assert.match(html, /:where\(button,summary,a,input,select,textarea,\[tabindex\]\):focus-visible\{[\s\S]*?outline:2px solid #d7f58d/);
   assert.match(html, /@media\(forced-colors:active\)[\s\S]*?outline:2px solid Highlight/);
-  assert.match(html, /<strong>0\.9\.15<\/strong>/);
+  assert.match(html, /<strong>0\.9\.16<\/strong>/);
 });
 
 
@@ -581,7 +581,7 @@ test("0.9.15 numbers all eight business plots as one coherent city district regi
   for (const id of ["kiosk","market","workshop","restaurant","factory","tech","tower","space"]) {
     assert.ok(script.includes(id + ":"), "missing district artwork: " + id);
   }
-  assert.ok(html.includes("<strong>0.9.15</strong>"));
+  assert.ok(html.includes("<strong>0.9.16</strong>"));
 });
 
 test("0.9.15 carries the same numbered district identity from the home preview into the full business register", () => {
@@ -591,7 +591,7 @@ test("0.9.15 carries the same numbered district identity from the home preview i
   assert.match(html, /#homeScreen #homeBusinesses \.business\.biz-kiosk\{--biz-accent:#e3bd78\}/);
   assert.match(html, /#homeScreen #homeBusinesses \.business\.biz-space\{--biz-accent:#b9a8df\}/);
   assert.match(html, /renderBusiness\("homeBusinesses",3\)/);
-  assert.ok(html.includes("<strong>0.9.15</strong>"));
+  assert.ok(html.includes("<strong>0.9.16</strong>"));
 });
 
 
@@ -605,7 +605,18 @@ test("0.9.15 renders a connected city parcel plan with truthful ownership densit
   assert.match(source, /countLabel=qty\?"×"\+fmt\(qty\)/);
   assert.match(source, /откроется на "\+item\.unlock\+" уровне/);
   assert.match(source, /renderDistrictAtlas\(\);renderBusiness\("homeBusinesses",3\)/);
-  assert.ok(html.includes("<strong>0.9.15</strong>"));
+  assert.ok(html.includes("<strong>0.9.16</strong>"));
   assert.match(html, /@media\(max-width:390px\)/);
   assert.match(html, /@media\(max-width:340px\)/);
+});
+
+
+test("0.9.16 keeps district names readable and raises compact UI text above micro-label sizes", () => {
+  assert.match(html, /#homeScreen \.atlas-lot-name\{[\s\S]*?white-space:normal[\s\S]*?-webkit-line-clamp:2/);
+  assert.match(html, /#homeScreen \.atlas-lot-index,#homeScreen \.atlas-lot-count\{font-size:8px/);
+  assert.match(html, /#businessScreen \.research \.research-level\{font-size:8\.5px/);
+  assert.match(html, /#businessScreen \.research \.research-btn \.buy-cost\{font-size:9px/);
+  assert.match(html, /#ratingScreen \.ranking-sheet \.badge\{font-size:8px/);
+  assert.match(html, /#tasksScreen \.claim-btn\{font-size:9px/);
+  assert.ok(html.includes("<strong>0.9.16</strong>"));
 });
