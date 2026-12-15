@@ -326,7 +326,7 @@ test("0.9.7 gives the Home screen a bespoke city centerpiece and clearer game-fi
   assert.ok(home.includes('id="goalTitle"'));
   assert.ok(home.includes('id="goalStatus"'));
   assert.ok(home.includes('id="tapButton"'));
-  assert.ok(home.includes('src="./assets/empire-beaver.webp"'));
+  assert.ok(home.includes('src="./assets/empire-founder.webp"'));
   assert.match(html, /@layer homeworld\s*\{/);
   assert.match(html, /#homeScreen \.home-stats \.stat\+\.stat/);
   assert.match(html, /#homeScreen \.tap-button:active/);
@@ -535,7 +535,7 @@ test("0.9.10 daily reward uses a true responsive two-column layout", () => {
   assert.match(html, /#tasksScreen \.daily-card>div:last-child\{display:grid;justify-items:end;align-content:center;gap:8px/);
   assert.match(html, /#tasksScreen \.daily-card \.primary-btn\{width:100%;min-width:0;white-space:nowrap\}/);
   assert.match(html, /@media\(max-width:390px\)[\s\S]*?#tasksScreen \.daily-card\{grid-template-columns:minmax\(0,1fr\) 104px/);
-  assert.match(html, /<strong>0\.9\.19<\/strong>/);
+  assert.match(html, /<strong>0\.9\.20<\/strong>/);
 });
 
 
@@ -547,7 +547,7 @@ test("0.9.10 loads every typography family used by the Empire Arcade design syst
     assert.equal(html.includes(unloaded), false, "unloaded font family remains referenced: " + unloaded);
   }
   assert.match(html, /body\{font-family:"Outfit","Manrope",sans-serif/);
-  assert.match(html, /<strong>0\.9\.19<\/strong>/);
+  assert.match(html, /<strong>0\.9\.20<\/strong>/);
 });
 
 test("0.9.10 uses the original skyline emblem as the TYCOON EMPIRE brand signature", () => {
@@ -570,7 +570,7 @@ test("0.9.15 provides consistent accessible touch targets and brand-native keybo
   assert.match(html, /summary\{min-height:44px\}/);
   assert.match(html, /:where\(button,summary,a,input,select,textarea,\[tabindex\]\):focus-visible\{[\s\S]*?outline:2px solid #d7f58d/);
   assert.match(html, /@media\(forced-colors:active\)[\s\S]*?outline:2px solid Highlight/);
-  assert.match(html, /<strong>0\.9\.19<\/strong>/);
+  assert.match(html, /<strong>0\.9\.20<\/strong>/);
 });
 
 
@@ -630,7 +630,7 @@ test("0.9.18 establishes a large original capital clicker and distinct screen pa
   assert.match(html, /@layer foundation,[\s\S]*?accessibility, empireart;/);
   assert.match(html, /<button class="tap-button mascot-button" id="tapButton"/);
   assert.match(html, /src="\.\/assets\/empire-founder\.webp"/);
-  assert.match(html, /#homeScreen \.tap-button\.mascot-button\{[\s\S]*?width:min\(220px,70vw\);height:236px/);
+  assert.match(html, /#homeScreen \.tap-button\.mascot-button\{[\s\S]*?width:min\(260px,78vw\);height:300px/);
   assert.match(html, /#businessScreen\{--screen-accent:#d99a68/);
   assert.match(html, /#tasksScreen\{--screen-accent:#83b9aa/);
   assert.match(html, /#ratingScreen\{--screen-accent:#91a9d0/);
