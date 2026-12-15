@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, research;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -669,7 +669,7 @@
     }
 
     @layer dossier {
-/* 0.8.6 — Owner's Dossier: the profile becomes a personal capital record, not a settings dashboard. */
+/* 0.8.7 — Owner's Dossier: the profile becomes a personal capital record, not a settings dashboard. */
 #profileScreen .dossier-masthead{padding:2px 2px 16px;border-bottom:1px solid rgba(210,180,119,.3)}
 #profileScreen .dossier-kicker{display:flex;justify-content:space-between;gap:8px;color:#c5a66d;font:500 8px "IBM Plex Mono",monospace;letter-spacing:1px}
 #profileScreen .dossier-kicker span:last-child{color:#8f967d;text-align:right}
@@ -738,6 +738,44 @@
 @media(prefers-reduced-motion:reduce){#profileScreen .reset-record-btn{transition:none}}
     }
 
+
+    @layer research {
+/* 0.8.7 — Research Register: technology progress is shown as a compact three-step instrument. */
+#businessScreen .research-register{margin:23px 0 0;padding-top:16px;border-top:1px solid rgba(210,180,119,.28)}
+#businessScreen .research-register-head{padding:0 2px 12px}
+#businessScreen .research-register-kicker{display:flex;justify-content:space-between;gap:8px;color:#c5a66d;font:500 7px "IBM Plex Mono",monospace;letter-spacing:1px}
+#businessScreen .research-register-kicker span:last-child{color:#8f967d}
+#businessScreen .research-register-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 13px}
+#businessScreen .research-register-title-row h2{margin:0;color:#f0ead8;font:600 21px "Playfair Display",serif;letter-spacing:-.2px}
+#businessScreen .research-register-title-row p{margin:5px 0 0;color:#aeb19b;font-size:9px;line-height:1.5}
+#businessScreen .research-register-seal{width:39px;height:39px;flex:0 0 39px;display:grid;align-content:center;justify-items:center;border:1px solid rgba(210,180,119,.48);color:#e2c58a;background:#202b21}
+#businessScreen .research-register-seal span{font:700 17px "Playfair Display",serif}
+#businessScreen .research-register-seal small{font:500 6px "IBM Plex Mono",monospace;letter-spacing:1px}
+#businessScreen .research-register-meta{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid rgba(210,180,119,.22);border-bottom:1px solid rgba(210,180,119,.22);color:#b89a65;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.55px}
+#businessScreen .research-list{counter-reset:research-entry;gap:0;border-bottom:1px solid rgba(210,180,119,.2)}
+#businessScreen .research{counter-increment:research-entry;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:center;position:relative;padding:14px 3px 14px 38px;border:0;border-top:1px solid rgba(210,180,119,.16);border-radius:0;background:transparent}
+#businessScreen .research:before{content:"R." counter(research-entry,decimal-leading-zero);position:absolute;left:1px;top:17px;color:#9c8456;font:500 8px "IBM Plex Mono",monospace;letter-spacing:.2px}
+#businessScreen .research .research-name{color:#eee8d7;font:600 12px "IBM Plex Sans",sans-serif}
+#businessScreen .research .research-desc{margin-top:5px;color:#aeb19b;font-size:9px;line-height:1.5}
+#businessScreen .research .research-effect{margin-top:5px;color:#c6a96f;font:500 8px "IBM Plex Mono",monospace;line-height:1.5}
+#businessScreen .research-track{display:flex;gap:4px;margin-top:9px;max-width:112px}
+#businessScreen .research-track span{height:3px;flex:1;background:rgba(210,180,119,.16)}
+#businessScreen .research-track span.is-filled{background:#d2b477;box-shadow:0 0 0 1px rgba(210,180,119,.08)}
+#businessScreen .research-action{gap:6px;min-width:0}
+#businessScreen .research .research-btn{width:100%;min-height:42px;padding:8px 5px;border:1px solid rgba(210,180,119,.48);border-radius:2px;background:#d1b276;color:#2b281c;font-size:9px;font-weight:700;letter-spacing:.15px}
+#businessScreen .research .research-btn:disabled{border-color:rgba(210,180,119,.14);background:#283329;color:#858d78}
+#businessScreen .research .research-btn .buy-cost{margin-top:4px;font:500 8px "IBM Plex Mono",monospace}
+#businessScreen .research .research-level{color:#9e987f;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.35px}
+#businessScreen .research-register + .advanced-group{margin-top:19px}
+@media(max-width:360px){
+  #businessScreen .research-register-title-row h2{font-size:19px}
+  #businessScreen .research{grid-template-columns:minmax(0,1fr) 78px;gap:8px;padding-left:34px;padding-right:1px}
+  #businessScreen .research .research-btn{font-size:8px}
+  #businessScreen .research-register-meta{font-size:6px;letter-spacing:.25px}
+}
+@media(prefers-reduced-motion:reduce){#businessScreen .research .research-btn{transition:none}}
+    }
+
   </style>
 </head>
 <body>
@@ -787,9 +825,17 @@
         <h1 class="page-title">Бизнес-портфель</h1><p class="page-sub">Покупай предприятия, увеличивай их эффективность и открывай новые отрасли.</p>
         <div class="stats"><div class="stat"><div class="stat-icon" aria-hidden="true">02</div><div class="stat-label">Всего объектов</div><div class="stat-value" id="businessCount2">0</div></div><div class="stat"><div class="stat-icon" aria-hidden="true">◈</div><div class="stat-label">Доход / сек</div><div class="stat-value" id="income2">0</div></div><div class="stat"><div class="stat-icon" aria-hidden="true">LV</div><div class="stat-label">Уровень</div><div class="stat-value" id="level2">1</div></div></div>
         <div class="business-list" id="allBusinesses"></div>
-        <div class="section-head"><div class="section-title">Корпоративные исследования</div><div class="section-note">Постоянные бонусы</div></div>
-        <p class="page-sub">Инвестируй в развитие компании. Исследования усиливают всю империю и открывают новые стратегии.</p>
-        <div class="research-list" id="researchList"></div>
+        <section class="research-register" aria-labelledby="researchRegisterTitle">
+          <div class="research-register-head">
+            <div class="research-register-kicker"><span>R&D DEPARTMENT</span><span>REGISTER · 003</span></div>
+            <div class="research-register-title-row">
+              <div><h2 id="researchRegisterTitle">Лаборатория капитала</h2><p>Технологии, повышающие эффективность всей империи.</p></div>
+              <div class="research-register-seal" aria-hidden="true"><span>R</span><small>03</small></div>
+            </div>
+            <div class="research-register-meta"><span>КОРПОРАТИВНЫЕ ИССЛЕДОВАНИЯ</span><span>ПОСТОЯННЫЕ БОНУСЫ</span></div>
+          </div>
+          <div class="research-list" id="researchList"></div>
+        </section>
         <details class="advanced-group"><summary><span>Складские запасы</span><small>Управление ресурсами</small></summary><div class="advanced-content"><div class="section-head"><div class="section-title">Складские запасы</div><div class="section-note" id="warehouseCapacity">0 / 500 ед.</div></div><div class="synergy-list" id="resourceList" aria-live="polite"></div>
         <div class="section-head"><div class="section-title">Рынок ресурсов</div><div class="section-note">Цены обновляются ежедневно</div></div><div class="synergy-list" id="resourceMarketList" aria-live="polite"></div>
         <div class="section-head"><div class="section-title">Производственные цепочки</div><div class="section-note" id="productionTotal">0 / 4 активно</div></div>
@@ -881,7 +927,7 @@
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.8.6</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.8.7</strong></div>
         </div>
 
         <div class="backup-register">
@@ -1219,7 +1265,7 @@
         const node=$("researchList");if(!node)return;
         node.innerHTML=researchCatalog.map(item=>{
           const tier=researchLevel(item.id),locked=level()<item.unlock,price=researchCost(item),maxed=tier>=item.max;
-          return '<article class="research"><div class="research-icon">'+item.icon+'</div><div><div class="research-name">'+item.name+' · '+tier+'/'+item.max+'</div><div class="research-desc">'+item.desc+'</div><div class="research-effect">'+item.effect+'</div></div><div class="research-action"><button class="research-btn" data-research="'+item.id+'" '+((locked||maxed||state.coins<price)?'disabled':'')+'>'+(maxed?'Завершено':locked?'Ур. '+item.unlock:'Изучить')+'<span class="buy-cost">'+(maxed?'MAX':fmt(price)+' ◈')+'</span></button><div class="research-level">'+(tier===item.max?'100%':'Уровень '+tier)+'</div></div></article>';
+          return '<article class="research"><div><div class="research-name">'+item.name+' · '+tier+'/'+item.max+'</div><div class="research-desc">'+item.desc+'</div><div class="research-effect">'+item.effect+'</div><div class="research-track" role="img" aria-label="Прогресс: '+tier+' из '+item.max+' уровней">'+Array.from({length:item.max},(_,i)=>'<span class="'+(i<tier?'is-filled':'')+'"></span>').join('')+'</div></div><div class="research-action"><button class="research-btn" data-research="'+item.id+'" '+((locked||maxed||state.coins<price)?'disabled':'')+'>'+(maxed?'Завершено':locked?'Ур. '+item.unlock:'Изучить')+'<span class="buy-cost">'+(maxed?'MAX':fmt(price)+' ◈')+'</span></button><div class="research-level">'+(tier===item.max?'ЗАВЕРШЕНО':'УРОВЕНЬ '+tier+' / '+item.max)+'</div></div></article>';
         }).join("");
       }
       function renderQuests(){

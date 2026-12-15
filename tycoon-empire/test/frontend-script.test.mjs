@@ -208,11 +208,11 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
   assert.ok(html.includes("businessEmblem(item.id)"));
   assert.ok(html.includes(".business .biz-icon:after"));
   assert.ok(html.includes(".business .biz-icon svg"));
-  assert.ok(html.includes("<strong>0.8.6</strong>"));
+  assert.ok(html.includes("<strong>0.8.7</strong>"));
 });
 
 
-test("0.8.6 organizes the design system into explicit cascade layers and gives upgrades five visual steps", () => {
+test("0.8.7 organizes the design system into explicit cascade layers and gives upgrades five visual steps", () => {
   assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier;/);
   for (const layer of ["foundation", "ledger", "folio", "identity", "sectors", "progression", "ranking"]) {
     assert.match(html, new RegExp("@layer " + layer + "\\s*\\{"));
@@ -223,7 +223,7 @@ test("0.8.6 organizes the design system into explicit cascade layers and gives u
 });
 
 
-test("0.8.6 gives the Leaders screen an original Empire Register layout without fabricating leaderboard data", () => {
+test("0.8.7 gives the Leaders screen an original Empire Register layout without fabricating leaderboard data", () => {
   assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier;/);
   assert.match(html, /class="ranking-register"/);
   assert.match(html, /class="register-seal"/);
@@ -239,7 +239,7 @@ test("0.8.6 gives the Leaders screen an original Empire Register layout without 
 });
 
 
-test("0.8.6 gives the Profile tab an original Owner's Dossier while preserving every existing save control", () => {
+test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving every existing save control", () => {
   const start=html.indexOf('<section id="profileScreen"');
   const end=html.indexOf('</section>',start);
   const profile=html.slice(start,end);
@@ -254,5 +254,24 @@ test("0.8.6 gives the Profile tab an original Owner's Dossier while preserving e
   assert.ok(profile.includes("Серверное сохранение и авторизация Telegram ещё не подключены"));
   assert.ok(html.includes("#profileScreen .dossier-ledger-row"));
   assert.ok(html.includes("#profileScreen .backup-register"));
-  assert.ok(html.includes('<strong>0.8.6</strong>'));
+  assert.ok(html.includes('<strong>0.8.7</strong>'));
+});
+
+
+test("0.8.7 gives corporate research a distinct register and visible three-tier progress without changing research actions", () => {
+  const sectionStart=html.indexOf('<section class="research-register"');
+  const sectionEnd=html.indexOf('</section>',sectionStart);
+  const section=html.slice(sectionStart,sectionEnd);
+  assert.ok(section.includes('id="researchRegisterTitle"'));
+  assert.ok(section.includes('id="researchList"'));
+  assert.ok(section.includes("R&D DEPARTMENT"));
+  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, research;"));
+  assert.ok(html.includes("@layer research {"));
+  assert.ok(html.includes('class="research-track"'));
+  assert.ok(html.includes('role="img" aria-label="Прогресс: '));
+  assert.ok(html.includes('data-research="'+item.id+'"'));
+  assert.ok(html.includes("tier===item.max?'ЗАВЕРШЕНО':'УРОВЕНЬ '+tier+' / '+item.max"));
+  assert.ok(html.includes("#businessScreen .research-register"));
+  assert.ok(html.includes("#businessScreen .research-track span.is-filled"));
+  assert.ok(html.includes('<strong>0.8.7</strong>'));
 });

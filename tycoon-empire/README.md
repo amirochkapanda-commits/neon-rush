@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.6**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.7**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -136,3 +136,10 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Separates local archive status, manual backup controls and the destructive reset action into distinct, clearly labeled zones. Existing save, export, import and reset behavior is preserved.
 - Keeps the profile honest about device-local storage; it does not imply a verified Telegram account, cloud save or cross-device synchronization.
 - Adds a dedicated responsive `dossier` cascade layer scoped to the Profile tab.
+
+
+## Visual refinement — Research Register (0.8.7)
+- Gives corporate research a dedicated R&D register masthead and a restrained research seal, separating long-term technology investment from the business acquisition list without creating another navigation tab.
+- Keeps the existing R.01/R.02 folio numbering and replaces the generic card appearance with quiet ruled ledger entries.
+- Adds a three-step tier instrument to each research entry, driven by its existing research level and maximum; this makes progress legible before and after purchase without changing costs, unlocks, effects, or purchase behavior.
+- Preserves the existing research IDs, buttons, event delegation, and advanced resource disclosures. Adds a dedicated responsive `research` CSS layer scoped to the Business screen.
