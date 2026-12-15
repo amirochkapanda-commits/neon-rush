@@ -218,6 +218,6 @@ test("0.8.4 organizes the design system into explicit cascade layers and gives u
     assert.match(html, new RegExp("@layer " + layer + "\\s*\\{"));
   }
   assert.match(html, /\.business \.progress-wrap:after/);
-  assert.match(html, /repeating-linear-gradient\\([\\s\\S]*?20% - 1px[\\s\\S]*?20%/);
+  assert.match(html, /repeating-linear-gradient\([\s\S]*?20% - 1px[\s\S]*?20%/);
   assert.match(html, /<strong>0\\.8\\.4<\\/strong>/);
 });
