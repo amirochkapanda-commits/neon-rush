@@ -208,13 +208,13 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
   assert.ok(html.includes("businessEmblem(item.id)"));
   assert.ok(html.includes(".business .biz-icon:after"));
   assert.ok(html.includes(".business .biz-icon svg"));
-  assert.ok(html.includes("<strong>0.8.4</strong>"));
+  assert.ok(html.includes("<strong>0.8.5</strong>"));
 });
 
 
-test("0.8.4 organizes the design system into explicit cascade layers and gives upgrades five visual steps", () => {
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression;/);
-  for (const layer of ["foundation", "ledger", "folio", "identity", "sectors", "progression"]) {
+test("0.8.5 organizes the design system into explicit cascade layers and gives upgrades five visual steps", () => {
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking;/);
+  for (const layer of ["foundation", "ledger", "folio", "identity", "sectors", "progression", "ranking"]) {
     assert.match(html, new RegExp("@layer " + layer + "\\s*\\{"));
   }
   assert.match(html, /\.business \.progress-wrap:after/);
