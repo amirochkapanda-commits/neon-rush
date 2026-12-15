@@ -213,7 +213,7 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
 
 
 test("0.8.7 organizes the design system into explicit cascade layers and gives upgrades five visual steps", () => {
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld;/);
   for (const layer of ["foundation", "ledger", "folio", "identity", "sectors", "progression", "ranking"]) {
     assert.match(html, new RegExp("@layer " + layer + "\\s*\\{"));
   }
@@ -224,7 +224,7 @@ test("0.8.7 organizes the design system into explicit cascade layers and gives u
 
 
 test("0.8.7 gives the Leaders screen an original Empire Register layout without fabricating leaderboard data", () => {
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld;/);
   assert.match(html, /class="ranking-register"/);
   assert.match(html, /class="register-seal"/);
   assert.match(html, /class="panel ranking-sheet ranking-weekly"/);
@@ -243,7 +243,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   const start=html.indexOf('<section id="profileScreen"');
   const end=html.indexOf('</section>',start);
   const profile=html.slice(start,end);
-  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research;"));
+  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld;"));
   assert.ok(html.includes("@layer dossier {"));
   for (const token of ['class="dossier-masthead"','class="owner-plate"','class="dossier-seal"','class="dossier-ledger"','class="backup-register"','class="reset-register"']) {
     assert.ok(profile.includes(token), `missing dossier structure: ${token}`);
@@ -265,7 +265,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(section.includes('id="researchRegisterTitle"'));
   assert.ok(section.includes('id="researchList"'));
   assert.ok(section.includes("УЛУЧШЕНИЯ"));
-  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research;"));
+  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld;"));
   assert.ok(html.includes("@layer research {"));
   assert.ok(html.includes('class="research-track"'));
   assert.ok(html.includes('role="img" aria-label="Прогресс: '));
@@ -280,7 +280,7 @@ test("0.9.1 gives the business portfolio an Empire Holdings register and readabl
   const start=html.indexOf('<section id="businessScreen"');
   const end=html.indexOf('</section>',start);
   const business=html.slice(start,end);
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld;/);
   for (const token of ['class="portfolio-register"','МОИ ПРЕДПРИЯТИЯ','БИЗНЕС','id="portfolioRegisterTitle"','class="portfolio-register-seal"','class="portfolio-register-ledger"','id="businessCount2"','id="income2"','id="level2"','id="allBusinesses"']) {
     assert.ok(business.includes(token), `missing portfolio register element: ${token}`);
   }
