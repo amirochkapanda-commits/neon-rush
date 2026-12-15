@@ -572,7 +572,7 @@ test("0.9.12 provides consistent accessible touch targets and brand-native keybo
 
 test("0.9.12 numbers all eight business plots as one coherent city district register", () => {
   assert.ok(html.includes("@layer districtindex {"));
-  assert.match(html, /@layer districtindex, accessibility;/);
+  assert.match(html, /leaderboard, districtindex, accessibility;/);
   assert.match(html, /#businessScreen \.business-list\{counter-reset:empire-district\}/);
   assert.match(html, /#businessScreen \.business\{counter-increment:empire-district\}/);
   assert.match(html, /content:counter\(empire-district,decimal-leading-zero\)/);
