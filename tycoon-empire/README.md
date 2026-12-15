@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.17**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.18**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -231,9 +231,17 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Adds frontend regression coverage for the readability rules. No gameplay or economy values changed.
 
 
-## 0.9.17 — Capital Clicker & Distinct Screen Art Direction
+## 0.9.18 — Capital Clicker & Distinct Screen Art Direction
 - Replaces the small secondary tap control with a large, original headquarters/capital emblem as the primary game action. The existing tap handler, reward calculation, cooldown, save flow and progression remain unchanged.
 - Rebuilds the interface palette around warm mineral charcoal, parchment ivory and aged copper; assigns separate, purposeful accents to business management, research, daily play, rankings and profile.
 - Refines shared surfaces, typography and the mobile clicker composition while preserving reduced-motion support and keyboard focus.
 - Adds frontend regression coverage for the clicker identity, size, screen-specific palette and reduced-motion behavior.
 - No gameplay balance, economy, save schema, business prices, rewards or offline-income rules changed.
+
+
+## 0.9.18 — Clicker-First Home & Single Tap Entry Point
+- Moves the headquarters capital clicker to the first position inside the Home screen, immediately below the app header and before the balance, city map and progress panels.
+- Removes the interactive button from the “Следующий шаг” recommendation. The card now reports the next business/upgrade goal and its progress without triggering any action.
+- Removes the recommendation-card click handler, including its former alternate tap-to-earn path. Manual tap rewards are now triggered only by the main headquarters clicker.
+- Keeps business navigation, purchase and upgrade interactions in their existing tabs; reward calculation, cooldown, local saves, passive income and offline rules are unchanged.
+- Adds frontend regression coverage for clicker-first ordering and the absence of an alternative tap entry point.

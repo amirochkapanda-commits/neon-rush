@@ -1663,7 +1663,7 @@ body{
 
 
     @layer empireart {
-      /* 0.9.17 — TYCOON EMPIRE art direction: crafted city-builder, distinct screen disciplines. */
+      /* 0.9.18 — TYCOON EMPIRE art direction: crafted city-builder, distinct screen disciplines. */
       :root{
         --bg:#171914;--panel:#22251e;--panel2:#2c3027;--line:rgba(232,222,197,.14);
         --text:#f2ecdc;--muted:#b0aa98;--cyan:#c5d89a;--cyan2:#9dbd70;
@@ -1786,6 +1786,14 @@ body{
       }
     }
 
+    @layer empireart {
+      /* 0.9.18 — clicker-first home hierarchy and non-interactive goal guidance. */
+      #homeScreen>.tap-panel{margin:0 0 20px}
+      #homeScreen .tap-kicker{margin-bottom:5px;color:#d9b27f;font:800 8px/1.2 "IBM Plex Mono",monospace;letter-spacing:1.55px}
+      #homeScreen .goal-card{align-items:center;gap:12px}
+      #homeScreen .goal-status{flex:0 0 auto;max-width:112px;padding:7px 0 7px 10px;border-left:1px solid #6b7058;color:#d5dda9;font:800 8px/1.45 "IBM Plex Mono",monospace;letter-spacing:.55px;text-align:center;pointer-events:none;user-select:none}
+      @media(max-width:380px){#homeScreen>.tap-panel{margin-bottom:17px}#homeScreen .goal-card{gap:8px;align-items:flex-start}#homeScreen .goal-status{max-width:88px;padding-left:7px;font-size:7px;letter-spacing:.2px}}
+    }
 </style>
 </head>
 <body>
@@ -1797,6 +1805,15 @@ body{
 
     <main>
       <section id="homeScreen" class="tab-screen active">
+        <section class="panel tap-panel" aria-label="Главный кликер">
+          <div class="tap-copy">
+            <div class="tap-kicker">ГЛАВНОЕ ДЕЙСТВИЕ</div>
+            <h3>Штаб империи</h3>
+            <p>Нажми на штаб, чтобы получить капитал. Предприятия продолжают приносить доход автоматически.</p>
+          </div>
+          <button class="tap-button" id="tapButton" aria-label="Заработать монеты нажатием: открыть штаб империи"><svg viewBox="0 0 72 72" aria-hidden="true" focusable="false"><path d="M12 59h48M18 59V33l18-11 18 11v26M27 59V42h18v17M29 34h.1M43 34h.1M36 8v9M31 13h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 33h24M36 42v17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="36" cy="8" r="3" fill="currentColor"/></svg><span class="tap-button-label">СОЗДАТЬ</span></button>
+          <div class="tap-hint" id="tapHint">За нажатие: +1 ◈</div>
+        </section>
         <div class="hero">
           <div class="hero-art" aria-hidden="true">
             <svg viewBox="0 0 420 230" role="presentation" focusable="false">
@@ -1849,7 +1866,7 @@ body{
             <div class="goal-progress-track"><div class="goal-progress-fill" id="goalProgressBar"></div></div>
             <div class="goal-progress-text" id="goalProgressText">0 / 25 ◈</div>
           </div>
-          <button class="goal-action" id="goalAction" type="button" data-action="business">К бизнесу</button>
+          <div class="goal-status" id="goalStatus">КОПИ КАПИТАЛ</div>
         </section>
         <section class="district-atlas" aria-labelledby="districtAtlasTitle">
           <div class="atlas-heading">
@@ -1864,11 +1881,6 @@ body{
           </div>
           <div class="atlas-legend"><span><i class="atlas-dot built"></i>Застроен</span><span><i class="atlas-dot open"></i>Доступен</span><span><i class="atlas-dot locked"></i>Закрыт</span></div>
         </section>
-        <div class="section-head"><div class="section-title">Заработать ещё</div><div class="section-note" id="tapHint">Нажатие: +1 ◈</div></div>
-        <div class="panel tap-panel">
-          <div class="tap-copy"><h3>Ускорь рост</h3><p>Каждое нажатие приносит монеты. А твои предприятия зарабатывают даже без тебя.</p></div>
-          <button class="tap-button" id="tapButton" aria-label="Заработать монеты нажатием: открыть штаб империи"><svg viewBox="0 0 72 72" aria-hidden="true" focusable="false"><path d="M12 59h48M18 59V33l18-11 18 11v26M27 59V42h18v17M29 34h.1M43 34h.1M36 8v9M31 13h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 33h24M36 42v17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="36" cy="8" r="3" fill="currentColor"/></svg><span class="tap-button-label">СОЗДАТЬ</span></button>
-        </div>
         <div class="section-head"><div class="section-title">Мои предприятия</div><button class="section-note" data-go="business" style="border:0;background:none">Все →</button></div>
         <div class="business-list" id="homeBusinesses"></div>
         <div class="footer-note">Игровая валюта действует только внутри игры и не имеет денежной стоимости.</div>
@@ -2000,7 +2012,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.17</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.18</strong></div>
         </div>
 
         <div class="backup-register">
@@ -2390,38 +2402,33 @@ body{
         $("achievementList").innerHTML=achievements().map(a=>'<div class="achievement"><div class="ach-icon">'+a.icon+'</div><div><div class="ach-title">'+a.title+'</div><div class="ach-desc">'+a.description+'</div><div class="ach-desc">Прогресс: '+fmt(a.progress)+' / '+fmt(a.target)+(a.unit?' '+a.unit:'')+'</div><div class="reward">Награда: +'+fmt(a.reward)+' ◈</div></div>'+(a.claimed?'<div class="ach-status">ПОЛУЧЕНО</div>':a.unlocked?'<button class="claim-btn ready" data-achievement="'+a.id+'">Забрать</button>':'<div class="ach-status">В ПУТИ</div>')+'</div>').join("");
       }
       function renderGoal(){
-        const title=$("goalTitle"),copy=$("goalCopy"),bar=$("goalProgressBar"),text=$("goalProgressText"),button=$("goalAction");
-        if(!title||!copy||!bar||!text||!button)return;
+        const title=$("goalTitle"),copy=$("goalCopy"),bar=$("goalProgressBar"),text=$("goalProgressText"),status=$("goalStatus");
+        if(!title||!copy||!bar||!text||!status)return;
         const nextBusiness=catalog.find(item=>level()>=item.unlock&&!owned(item.id));
         if(nextBusiness){
           const price=cost(nextBusiness),remaining=Math.max(0,price-state.coins),available=remaining<=0;
           title.textContent="Открой "+nextBusiness.name;
-          copy.textContent=available?"Можно открыть прямо сейчас. Предприятие начнёт приносить доход.":"Осталось "+fmt(remaining)+" ◈. Зарабатывай нажатиями или жди пассивный доход.";
+          copy.textContent=available?"Можно открыть прямо сейчас. Перейди во вкладку «Бизнес», чтобы приобрести предприятие.":"Осталось "+fmt(remaining)+" ◈. Нажимай на штаб или дождись пассивного дохода.";
           text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
           bar.style.width=Math.min(100,state.coins/Math.max(1,price)*100).toFixed(1)+"%";
-          button.dataset.action=available?"buy":"tap";
-          button.dataset.target=available?nextBusiness.id:"";
-          button.textContent=available?"Купить":"Заработать ◈";
+          status.textContent=available?"ГОТОВО К ПОКУПКЕ":"КОПИ КАПИТАЛ";
           return;
         }
         const upgradeBusiness=catalog.find(item=>owned(item.id)>0&&upgradeLevel(item.id)<5);
         if(upgradeBusiness){
           const price=upgradeCost(upgradeBusiness),remaining=Math.max(0,price-state.coins),available=remaining<=0;
           title.textContent="Улучши "+upgradeBusiness.name;
-          copy.textContent=available?"Улучшение даст этому бизнесу +45% дохода.":"Осталось "+fmt(remaining)+" ◈ до улучшения. Можно заработать их нажатием.";
+          copy.textContent=available?"Улучшение даст этому бизнесу +45% дохода. Перейди во вкладку «Бизнес», чтобы улучшить его.":"Осталось "+fmt(remaining)+" ◈ до улучшения. Зарабатывай через штаб или пассивный доход.";
           text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
           bar.style.width=Math.min(100,state.coins/Math.max(1,price)*100).toFixed(1)+"%";
-          button.dataset.action=available?"upgrade":"tap";
-          button.dataset.target=available?upgradeBusiness.id:"";
-          button.textContent=available?"Улучшить":"Заработать ◈";
+          status.textContent=available?"МОЖНО УЛУЧШИТЬ":"КОПИ НА УЛУЧШЕНИЕ";
           return;
         }
         title.textContent="Империя растёт";
         copy.textContent="Все текущие улучшения завершены. Открой бизнес-портфель и продолжай расширение.";
         text.textContent="Портфель открыт";
         bar.style.width="100%";
-        button.dataset.action="business";button.dataset.target="";
-        button.textContent="К бизнесу";
+        status.textContent="СМОТРИ В БИЗНЕСЕ";
       }
       function render(){
         const income=incomePerSecond(),count=countBusinesses(),lvl=level();
@@ -2434,7 +2441,7 @@ body{
         $("levelProgressLabel").textContent="До уровня "+(lvl+1);
         $("levelProgressText").textContent=fmt(progress.current)+" / "+fmt(progress.required)+" ◈";
         $("levelProgressBar").style.width=progress.percent.toFixed(2)+"%";
-        $("tapHint").textContent="Нажатие: +"+fmt(tapReward())+" ◈";
+        $("tapHint").textContent="За нажатие: +"+fmt(tapReward())+" ◈";
         renderGoal();
         $("playerName").textContent=playerName;$("avatar").textContent=playerInitial;
         $("profileName").textContent=playerName;$("profileAvatar").textContent=playerInitial;
@@ -2461,13 +2468,6 @@ body{
       document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>go(btn.dataset.tab)));
       document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>go(btn.dataset.go)));
       $("tapButton").addEventListener("click",tap);
-      $("goalAction").addEventListener("click",()=>{
-        const action=$("goalAction").dataset.action,id=$("goalAction").dataset.target;
-        if(action==="buy")buy(id);
-        else if(action==="upgrade")buyUpgrade(id);
-        else if(action==="tap")tap();
-        else go("business");
-      });
       document.addEventListener("click",e=>{
         const buyBtn=e.target.closest("[data-buy]");if(buyBtn){buy(buyBtn.dataset.buy);return;}
         const upgradeBtn=e.target.closest("[data-upgrade]");if(upgradeBtn){buyUpgrade(upgradeBtn.dataset.upgrade);return;}
