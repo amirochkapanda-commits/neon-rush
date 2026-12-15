@@ -14,7 +14,7 @@ test("the complete inline frontend module parses as JavaScript", () => {
 
 test("frontend daily state uses shared UTC rules and counts offline income", () => {
   assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.6/);
-  assert.match(match[1], /passive-accrual\.mjs\?v=0\.7\.7/);
+  assert.match(match[1], /passive-accrual\.mjs\?v=0\.7\.8/);
   assert.match(match[1], /tap-rules\.mjs\?v=0\.4\.9/);
   assert.match(match[1], /business-synergies\.mjs\?v=0\.4\.9/);
   assert.match(source, /calculateBusinessSynergies\(state\.businesses\)/);
@@ -59,7 +59,7 @@ test("business cards show purchase and upgrade payback estimates", () => {
 
 
 test("resource economy is integrated into saves, accrual, income and business UI", () => {
-  assert.match(match[1], /resource-economy\.mjs\?v=0\.7\.7/);
+  assert.match(match[1], /resource-economy\.mjs\?v=0\.7\.8/);
   assert.match(source, /s\.resources=sanitizeResources\(raw\.resources\)/);
   assert.equal((source.match(/simulateResourceEconomy\(state\.resources,state\.businesses,state\.research,accrual\.elapsedMs\)/g)||[]).length, 2);
   assert.match(source, /function renderResourceInventory\(\)/);
@@ -107,7 +107,7 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /TP/);
   assert.match(rating, /не активны/);
   assert.match(rating, /не подменяются локальными или вымышленными данными/);
-  assert.match(html, /<strong>0\.7\.7<\/strong>/);
+  assert.match(html, /<strong>0\.7\.8<\/strong>/);
 });
 
 
@@ -128,7 +128,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.match(source,/if\(action==="buy"\)buy\(id\)/);
   assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
   assert.match(match[1],/achievements\.mjs\?v=0\.7\.6/);
-  assert.match(html,/<strong>0\.7\.7<\/strong>/);
+  assert.match(html,/<strong>0\.7\.8<\/strong>/);
 });
 
 
