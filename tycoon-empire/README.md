@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.7.8**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.7.9**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -83,7 +83,11 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Added regression coverage for omitted/oversized cap values and resource simulation beyond five hours.
 
 
-## 0.7.8 navigation and screen motion
+## 0.7.9 navigation and screen motion
 - Added a restrained, reduced-motion-aware entrance transition when switching between the five main screens.
 - Preserved each tab's scroll position when navigating away and returning, instead of always resetting the user to the top.
 - Connected each navigation button to its controlled screen with `aria-controls`.
+
+
+### 0.7.9
+- Prevents mobile double-tap zoom during rapid gameplay interactions with `touch-action: manipulation` on the document root; pinch-to-zoom remains available for accessibility.
