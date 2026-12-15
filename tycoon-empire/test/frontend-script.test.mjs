@@ -213,7 +213,7 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
 
 
 test("0.8.7 organizes the design system into explicit cascade layers and gives upgrades five visual steps", () => {
-  assert.match(html, /@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
+  assert.match(html, /@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
   for (const layer of ["foundation", "ledger", "folio", "identity", "sectors", "progression", "ranking"]) {
     assert.match(html, new RegExp("@layer " + layer + "\\s*\\{"));
   }
@@ -224,7 +224,7 @@ test("0.8.7 organizes the design system into explicit cascade layers and gives u
 
 
 test("0.8.7 gives the Leaders screen an original Empire Register layout without fabricating leaderboard data", () => {
-  assert.match(html, /@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
+  assert.match(html, /@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
   assert.match(html, /class="ranking-register"/);
   assert.match(html, /class="register-seal"/);
   assert.match(html, /class="panel ranking-sheet ranking-weekly"/);
@@ -243,7 +243,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   const start=html.indexOf('<section id="profileScreen"');
   const end=html.indexOf('</section>',start);
   const profile=html.slice(start,end);
-  assert.ok(html.includes("@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;"));
+  assert.ok(html.includes("@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;"));
   assert.ok(html.includes("@layer dossier {"));
   for (const token of ['class="dossier-masthead"','class="owner-plate"','class="dossier-seal"','class="dossier-ledger"','class="backup-register"','class="reset-register"']) {
     assert.ok(profile.includes(token), `missing dossier structure: ${token}`);
@@ -265,7 +265,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(section.includes('id="researchRegisterTitle"'));
   assert.ok(section.includes('id="researchList"'));
   assert.ok(section.includes("УЛУЧШЕНИЯ"));
-  assert.ok(html.includes("@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;"));
+  assert.ok(html.includes("@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;"));
   assert.ok(html.includes("@layer research {"));
   assert.ok(html.includes('class="research-track"'));
   assert.ok(html.includes('role="progressbar" aria-label="Уровень '));
@@ -280,7 +280,7 @@ test("0.9.7 gives the business portfolio an Empire Holdings register and readabl
   const start=html.indexOf('<section id="businessScreen"');
   const end=html.indexOf('</section>',start);
   const business=html.slice(start,end);
-  assert.match(html, /@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
+  assert.match(html, /@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
   for (const token of ['class="portfolio-register"','ТВОЙ ГОРОД','БИЗНЕС','id="portfolioRegisterTitle"','class="portfolio-register-seal"','class="portfolio-register-ledger"','id="businessCount2"','id="income2"','id="level2"','id="allBusinesses"']) {
     assert.ok(business.includes(token), `missing portfolio register element: ${token}`);
   }
@@ -499,10 +499,20 @@ test("0.9.9 preserves all research mechanics, IDs and level progression", () => 
 
 
 test("0.9.9 keeps the Empire Arcade foundation inside the ordered design cascade", () => {
-  assert.match(html, /@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
+  assert.match(html, /@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
   const arcadeStart = html.indexOf("@layer arcade {");
   const gamefeelStart = html.indexOf("@layer gamefeel {");
   assert.ok(arcadeStart > 0 && gamefeelStart > arcadeStart, "arcade base must precede component polish layers");
   assert.ok(html.slice(arcadeStart, gamefeelStart).includes(":root{"));
   assert.ok(html.slice(arcadeStart, gamefeelStart).includes(".business{"));
+});
+
+
+test("0.9.9 explicitly orders the research studio layer inside the design cascade", () => {
+  const order = html.match(/@layer ([^;]+);/)?.[1]?.split(/,\\s*/);
+  assert.ok(order, "the design cascade must declare its layer order");
+  assert.ok(order.includes("researchstudio"), "research studio must not become an implicit top-priority layer");
+  assert.ok(order.indexOf("research") < order.indexOf("researchstudio"));
+  assert.ok(order.indexOf("researchstudio") < order.indexOf("gamefeel"));
+  assert.match(html, /@layer researchstudio\\s*\\{/);
 });
