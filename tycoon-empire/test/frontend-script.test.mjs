@@ -102,12 +102,12 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   const start = html.indexOf('<section id="ratingScreen"');
   const end = html.indexOf('</section>', start);
   const rating = html.slice(start, end);
-  assert.match(rating, /Недельный рейтинг/);
+  assert.match(rating, /Игроки этой недели/);
   assert.match(rating, /За всё время/);
   assert.match(rating, /TP/);
   assert.match(rating, /Рейтинг появится позже/);
-  assert.match(rating, /реальные результаты игроков/);
-  assert.match(html, /<strong>0\.9\.4<\/strong>/);
+  assert.match(rating, /реальные игроки/);
+  assert.match(html, /<strong>0\.9\.5<\/strong>/);
 });
 
 
@@ -128,7 +128,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.match(source,/if\(action==="buy"\)buy\(id\)/);
   assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
   assert.match(match[1],/achievements\.mjs\?v=0\.7\.6/);
-  assert.match(html,/<strong>0\.9\.4<\/strong>/);
+  assert.match(html,/<strong>0\.9\.5<\/strong>/);
 });
 
 
@@ -172,7 +172,7 @@ test("0.8.0 visual foundation remains available beneath the current game-first a
   assert.match(html, /\.nav/);
   assert.match(html, /EMPIRE ARCADE/);
   assert.match(html, /ИДЕЯ · ДЕЛО · РОСТ/);
-  assert.match(html, /<strong>0\.9\.4<\/strong>/);
+  assert.match(html, /<strong>0\.9\.5<\/strong>/);
 });
 
 
@@ -182,7 +182,7 @@ test("0.8.1 gives business, research, daily tasks and achievements distinct ledg
   }
   assert.match(html, /DAILY\\A DISPATCH/);
   assert.match(html, /grid-template-columns:minmax\(0,1fr\) 116px/);
-  assert.match(html, /<strong>0\.9\.4<\/strong>/);
+  assert.match(html, /<strong>0\.9\.5<\/strong>/);
 });
 
 
@@ -196,7 +196,7 @@ test("0.9.5 applies the new game palette to the native shell and brand", () => {
   assert.match(html, /tg\.setBackgroundColor\("#11130f"\)/);
   assert.match(html, /daily-big" aria-hidden="true">◈/);
   assert.match(html, /ranking-empty \.big/);
-  assert.match(html, /<strong>0\.9\.4<\/strong>/);
+  assert.match(html, /<strong>0\.9\.5<\/strong>/);
 });
 
 
@@ -213,18 +213,18 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
 
 
 test("0.8.7 organizes the design system into explicit cascade layers and gives upgrades five visual steps", () => {
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay;/);
   for (const layer of ["foundation", "ledger", "folio", "identity", "sectors", "progression", "ranking"]) {
     assert.match(html, new RegExp("@layer " + layer + "\\s*\\{"));
   }
   assert.match(html, /\.business \.progress-wrap:after/);
   assert.match(html, /repeating-linear-gradient\([\s\S]*?20% - 1px[\s\S]*?20%/);
-  assert.match(html, /<strong>0\.9\.4<\/strong>/);
+  assert.match(html, /<strong>0\.9\.5<\/strong>/);
 });
 
 
 test("0.8.7 gives the Leaders screen an original Empire Register layout without fabricating leaderboard data", () => {
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay;/);
   assert.match(html, /class="ranking-register"/);
   assert.match(html, /class="register-seal"/);
   assert.match(html, /class="panel ranking-sheet ranking-weekly"/);
@@ -232,10 +232,10 @@ test("0.8.7 gives the Leaders screen an original Empire Register layout without 
   assert.match(html, /class="ranking-index"/);
   assert.match(html, /class="empty-kicker"/);
   assert.match(html, /Рейтинг появится позже/);
-  assert.match(html, /здесь будут реальные результаты игроков/);
+  assert.match(html, /здесь появятся реальные игроки/);
   assert.match(html, /#ratingScreen \.ranking-sheet/);
   assert.match(html, /#ratingScreen \.ranking-empty/);
-  assert.match(html, /<strong>0\.9\.4<\/strong>/);
+  assert.match(html, /<strong>0\.9\.5<\/strong>/);
 });
 
 
@@ -243,7 +243,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   const start=html.indexOf('<section id="profileScreen"');
   const end=html.indexOf('</section>',start);
   const profile=html.slice(start,end);
-  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish;"));
+  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay;"));
   assert.ok(html.includes("@layer dossier {"));
   for (const token of ['class="dossier-masthead"','class="owner-plate"','class="dossier-seal"','class="dossier-ledger"','class="backup-register"','class="reset-register"']) {
     assert.ok(profile.includes(token), `missing dossier structure: ${token}`);
@@ -265,7 +265,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(section.includes('id="researchRegisterTitle"'));
   assert.ok(section.includes('id="researchList"'));
   assert.ok(section.includes("УЛУЧШЕНИЯ"));
-  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish;"));
+  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay;"));
   assert.ok(html.includes("@layer research {"));
   assert.ok(html.includes('class="research-track"'));
   assert.ok(html.includes('role="img" aria-label="Прогресс: '));
@@ -280,7 +280,7 @@ test("0.9.5 gives the business portfolio an Empire Holdings register and readabl
   const start=html.indexOf('<section id="businessScreen"');
   const end=html.indexOf('</section>',start);
   const business=html.slice(start,end);
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay;/);
   for (const token of ['class="portfolio-register"','ТВОЙ ГОРОД','БИЗНЕС','id="portfolioRegisterTitle"','class="portfolio-register-seal"','class="portfolio-register-ledger"','id="businessCount2"','id="income2"','id="level2"','id="allBusinesses"']) {
     assert.ok(business.includes(token), `missing portfolio register element: ${token}`);
   }
@@ -302,7 +302,7 @@ test("0.9.5 replaces bureaucratic ledger styling with a distinctive game-first v
   assert.match(html, /Открывай новые места. Каждое приносит монеты/);
   assert.match(html, /#businessScreen/);
   assert.match(html, /prefers-reduced-motion:reduce/);
-  assert.match(html, /<strong>0\.9\.4<\/strong>/);
+  assert.match(html, /<strong>0\.9\.5<\/strong>/);
 });
 
 
@@ -351,7 +351,7 @@ test("0.9.5 gives all eight businesses bespoke sector artwork and preserves thei
   assert.match(html, /#businessScreen \.business\.biz-space/);
   assert.match(html, /@media\(max-width:340px\)/);
   assert.match(html, /prefers-reduced-motion:reduce\)\{#businessScreen \.business/);
-  assert.match(html, /<strong>0\.9\.4<\/strong>/);
+  assert.match(html, /<strong>0\.9\.5<\/strong>/);
 });
 
 
@@ -369,7 +369,7 @@ test("0.9.5 upgrades the eight business illustrations into distinct miniature pl
   assert.match(html,/Откроется с ур\. /);
   assert.match(html,/Работает/);
   assert.match(html,/Можно открыть/);
-  assert.match(html,/<strong>0\.9\.4<\/strong>/);
+  assert.match(html,/<strong>0\.9\.5<\/strong>/);
 });
 
 
