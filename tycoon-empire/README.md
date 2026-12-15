@@ -182,3 +182,11 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Tightens business status language to short, readable states: locked, available and operating. The acquisition action is shorter for businesses the player already owns.
 - Keeps every existing purchase and upgrade data attribute, unlock/affordability rule, income display, upgrade tier and payback disclosure intact.
 - No economy, balance, unlock, progression or five-hour offline cap values changed.
+
+
+## Visual refinement — City Districts (0.9.4)
+- Reworks the business catalogue from repeated rounded cards into a continuous district list. Each business illustration reads as a small place along one shared city street, separated by quiet rules rather than interchangeable containers.
+- Gives the portfolio header a warmer city-building identity and a simpler progress strip. Replaces formal portfolio language with direct player-facing copy: “Город растёт”, “Куда вложить монеты?” and “Можно открыть”.
+- Makes acquisition states explicit: locked businesses show the level needed, affordable businesses invite the player to open them, and unaffordable businesses clearly say “Копить” instead of presenting a disabled “Открыть” action.
+- Reframes business upgrade progress in plain language and makes the income/payback disclosure easier to understand. Keeps all purchase/upgrade data attributes, calculations, progression rules and the five-hour offline cap unchanged.
+- Refines narrow-phone proportions and retains visible focus states and reduced-motion behavior.

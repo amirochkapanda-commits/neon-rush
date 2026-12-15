@@ -50,7 +50,7 @@ test("business cards show purchase and upgrade payback estimates", () => {
   assert.match(source, /const chainData=calculateProductionChains\(businesses,state\.research\)/);
   assert.match(source, /coverage\[network\.id\]\?\?0/);
   assert.match(source, /calculateInvestmentPayback\(cost\(item\),before,totalIncomeFor\(nextBusinesses\)\)/);
-  assert.ok(source.includes('<details class="biz-insights"><summary>Окупаемость</summary>'));
+  assert.ok(source.includes('<details class="biz-insights"><summary>Доход и окупаемость</summary>'));
   assert.ok(source.includes("Покупка"));
   assert.ok(source.includes("Улучшение"));
   assert.match(match[1], /investment-analysis\.mjs\?v=0\.5\.4/);
@@ -186,7 +186,7 @@ test("0.8.1 gives business, research, daily tasks and achievements distinct ledg
 });
 
 
-test("0.9.3 applies the new game palette to the native shell and brand", () => {
+test("0.9.4 applies the new game palette to the native shell and brand", () => {
   assert.match(html, /name="theme-color" content="#11130f"/);
   assert.match(html, /--bg:#11130f/);
   assert.match(html, /--cyan:#c9f36b/);
@@ -208,12 +208,12 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
   assert.ok(html.includes("businessEmblem(item.id)"));
   assert.ok(html.includes(".business .biz-icon:after"));
   assert.ok(html.includes(".business .biz-icon svg"));
-  assert.ok(html.includes("<strong>0.9.3</strong>"));
+  assert.ok(html.includes("<strong>0.9.4</strong>"));
 });
 
 
 test("0.8.7 organizes the design system into explicit cascade layers and gives upgrades five visual steps", () => {
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish;/);
   for (const layer of ["foundation", "ledger", "folio", "identity", "sectors", "progression", "ranking"]) {
     assert.match(html, new RegExp("@layer " + layer + "\\s*\\{"));
   }
@@ -224,7 +224,7 @@ test("0.8.7 organizes the design system into explicit cascade layers and gives u
 
 
 test("0.8.7 gives the Leaders screen an original Empire Register layout without fabricating leaderboard data", () => {
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish;/);
   assert.match(html, /class="ranking-register"/);
   assert.match(html, /class="register-seal"/);
   assert.match(html, /class="panel ranking-sheet ranking-weekly"/);
@@ -243,7 +243,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   const start=html.indexOf('<section id="profileScreen"');
   const end=html.indexOf('</section>',start);
   const profile=html.slice(start,end);
-  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures;"));
+  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish;"));
   assert.ok(html.includes("@layer dossier {"));
   for (const token of ['class="dossier-masthead"','class="owner-plate"','class="dossier-seal"','class="dossier-ledger"','class="backup-register"','class="reset-register"']) {
     assert.ok(profile.includes(token), `missing dossier structure: ${token}`);
@@ -254,7 +254,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   assert.ok(profile.includes("Серверное сохранение и авторизация Telegram ещё не подключены"));
   assert.ok(html.includes("#profileScreen .dossier-ledger-row"));
   assert.ok(html.includes("#profileScreen .backup-register"));
-  assert.ok(html.includes('<strong>0.9.3</strong>'));
+  assert.ok(html.includes('<strong>0.9.4</strong>'));
 });
 
 
@@ -265,7 +265,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(section.includes('id="researchRegisterTitle"'));
   assert.ok(section.includes('id="researchList"'));
   assert.ok(section.includes("ТЕХНОЛОГИИ"));
-  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures;"));
+  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish;"));
   assert.ok(html.includes("@layer research {"));
   assert.ok(html.includes('class="research-track"'));
   assert.ok(html.includes('role="img" aria-label="Прогресс: '));
@@ -273,15 +273,15 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(html.includes("tier===item.max?'ЗАВЕРШЕНО':'УРОВЕНЬ '+tier+' / '+item.max"));
   assert.ok(html.includes("#businessScreen .research-register"));
   assert.ok(html.includes("#businessScreen .research-track span.is-filled"));
-  assert.ok(html.includes('<strong>0.9.3</strong>'));
+  assert.ok(html.includes('<strong>0.9.4</strong>'));
 });
 
-test("0.9.3 gives the business portfolio an Empire Holdings register and readable asset states", () => {
+test("0.9.4 gives the business portfolio an Empire Holdings register and readable asset states", () => {
   const start=html.indexOf('<section id="businessScreen"');
   const end=html.indexOf('</section>',start);
   const business=html.slice(start,end);
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures;/);
-  for (const token of ['class="portfolio-register"','МОИ ПРЕДПРИЯТИЯ','БИЗНЕС','id="portfolioRegisterTitle"','class="portfolio-register-seal"','class="portfolio-register-ledger"','id="businessCount2"','id="income2"','id="level2"','id="allBusinesses"']) {
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish;/);
+  for (const token of ['class="portfolio-register"','ТВОЙ ГОРОД','БИЗНЕС','id="portfolioRegisterTitle"','class="portfolio-register-seal"','class="portfolio-register-ledger"','id="businessCount2"','id="income2"','id="level2"','id="allBusinesses"']) {
     assert.ok(business.includes(token), `missing portfolio register element: ${token}`);
   }
   assert.ok(html.includes("const holdingStatus=locked?"));
@@ -289,24 +289,24 @@ test("0.9.3 gives the business portfolio an Empire Holdings register and readabl
   assert.ok(html.includes('class="biz-state"'));
   assert.ok(html.includes('#businessScreen .business-list{counter-reset:portfolio-entry;display:grid;gap:0'));
   assert.ok(html.includes('#businessScreen .portfolio-register-ledger'));
-  assert.ok(html.includes('<strong>0.9.3</strong>'));
+  assert.ok(html.includes('<strong>0.9.4</strong>'));
 });
 
 
-test("0.9.3 replaces bureaucratic ledger styling with a distinctive game-first visual language", () => {
+test("0.9.4 replaces bureaucratic ledger styling with a distinctive game-first visual language", () => {
   assert.match(html, /family=Outfit/);
   assert.match(html, /--bg:#11130f/);
   assert.match(html, /--cyan:#c9f36b/);
   assert.match(html, /EMPIRE ARCADE/);
   assert.match(html, /СЛЕДУЮЩИЙ ШАГ/);
-  assert.match(html, /Открывай новые направления и усиливай уже работающие/);
+  assert.match(html, /Открывай новые места. Каждое приносит монеты/);
   assert.match(html, /#businessScreen/);
   assert.match(html, /prefers-reduced-motion:reduce/);
   assert.match(html, /<strong>0\.9\.3<\/strong>/);
 });
 
 
-test("0.9.3 gives the Home screen a bespoke city centerpiece and clearer game-first hierarchy", () => {
+test("0.9.4 gives the Home screen a bespoke city centerpiece and clearer game-first hierarchy", () => {
   const start=html.indexOf('<section id="homeScreen"');
   const end=html.indexOf('<section id="businessScreen"',start);
   const home=html.slice(start,end);
@@ -332,7 +332,7 @@ test("0.9.3 gives the Home screen a bespoke city centerpiece and clearer game-fi
 });
 
 
-test("0.9.3 gives all eight businesses bespoke sector artwork and preserves their live actions", () => {
+test("0.9.4 gives all eight businesses bespoke sector artwork and preserves their live actions", () => {
   const script=source.slice(source.indexOf("function businessEmblem(id)"),source.indexOf("function chooseDoctrine(id)"));
   for (const id of ["kiosk","market","workshop","restaurant","factory","tech","tower","space"]) {
     assert.ok(script.includes(id + ":"));
@@ -345,7 +345,7 @@ test("0.9.3 gives all eight businesses bespoke sector artwork and preserves thei
   assert.match(script, /data-upgrade="\x27\+item\.id\+\x27"/);
   assert.match(script, /const upgradeAction=qty/);
   assert.match(script, /const progress=qty/);
-  assert.ok(script.includes('<details class="biz-insights"><summary>Окупаемость</summary>'));
+  assert.ok(script.includes('<details class="biz-insights"><summary>Доход и окупаемость</summary>'));
   assert.match(html, /@layer ventures\s*\{/);
   assert.match(html, /#businessScreen \.business \.biz-icon svg/);
   assert.match(html, /#businessScreen \.business\.biz-space/);
@@ -355,7 +355,7 @@ test("0.9.3 gives all eight businesses bespoke sector artwork and preserves thei
 });
 
 
-test("0.9.3 upgrades the eight business illustrations into distinct miniature places", () => {
+test("0.9.4 upgrades the eight business illustrations into distinct miniature places", () => {
   const script=source.slice(source.indexOf("function businessEmblem(id)"),source.indexOf("function chooseDoctrine(id)"));
   const expected=["kiosk","market","workshop","restaurant","factory","tech","tower","space"];
   for (const id of expected) {
@@ -367,7 +367,29 @@ test("0.9.3 upgrades the eight business illustrations into distinct miniature pl
   assert.match(html,/@layer holdingart\s*\{/);
   assert.match(html,/#businessScreen \.business \.biz-icon:before/);
   assert.match(html,/Закрыто · ур\. /);
-  assert.match(html,/В работе/);
-  assert.match(html,/Доступно/);
+  assert.match(html,/Работает/);
+  assert.match(html,/Можно открыть/);
   assert.match(html,/<strong>0\.9\.3<\/strong>/);
+});
+
+
+test("0.9.4 turns the business catalogue into a city district list with clear affordability states", () => {
+  assert.ok(html.includes("@layer venturepolish {"));
+  assert.ok(html.includes("#businessScreen .business-list{display:grid;gap:0"));
+  assert.ok(html.includes("border-bottom:1px solid rgba(168,185,154,.13)"));
+  assert.ok(source.includes("const purchaseLabel=locked?'Ур. '+item.unlock:(qty?'Ещё':afford?'Открыть':'Копить');"));
+  assert.ok(source.includes("Откроется с ур. "));
+  assert.ok(source.includes("Доход и окупаемость"));
+  assert.ok(html.includes("ТВОЙ ГОРОД"));
+  assert.ok(html.includes("Город растёт"));
+  assert.ok(html.includes("Улучшения"));
+  assert.ok(html.includes("<strong>0.9.4</strong>"));
+});
+
+test("0.9.4 preserves readable mobile controls and reduced-motion behavior in the business list", () => {
+  assert.ok(html.includes("grid-template-columns:60px minmax(0,1fr) 88px"));
+  assert.ok(html.includes("@media(max-width:390px)"));
+  assert.ok(html.includes("@media(max-width:340px)"));
+  assert.ok(html.includes("min-height:44px"));
+  assert.ok(html.includes("prefers-reduced-motion:reduce"));
 });
