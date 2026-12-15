@@ -11,7 +11,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
+    @layer foundation, ledger, folio, identity, sectors, progression;
+
+    @layer foundation {
+:root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
     *{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth;touch-action:manipulation}body{margin:0;color:var(--text);font-family:"DM Sans",sans-serif;background:radial-gradient(ellipse at 50% -18%,rgba(38,109,142,.23),transparent 42%),var(--bg);min-height:100vh}
     button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.app{width:min(100%,520px);margin:0 auto;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(104px + env(safe-area-inset-bottom))}
     .top{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 20px}.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#68edf0,#2489a8);display:grid;place-items:center;color:#07131b;font-size:21px;font-weight:900;box-shadow:0 6px 24px #31c9d433}.brand-name{font:800 16px Manrope,sans-serif;letter-spacing:1.6px}.brand-sub{font-size:9px;color:var(--muted);letter-spacing:2px;margin-top:1px}.profile-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:100px;padding:6px 11px 6px 6px;background:#111a2a}.avatar{width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffd27c,#e9a94f);color:#32220b;font-weight:800}.profile-name{font-size:12px;font-weight:700;max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -167,8 +170,10 @@
     @media(prefers-reduced-motion:reduce){
       *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
     }
+    }
 
-    /* TYCOON EMPIRE — Founder's Ledger art direction (0.8.0)
+    @layer ledger {
+/* TYCOON EMPIRE — Founder's Ledger art direction (0.8.0)
        A restrained private-capital journal: mineral green, warm ivory, aged brass,
        ruled surfaces and typographic hierarchy instead of generic neon glass cards. */
     :root{
@@ -315,9 +320,10 @@
     @media(prefers-reduced-motion:reduce){
       .tap-button:active,.goal-action:active{transform:none}
     }
+    }
 
-
-    /* 0.8.1 — Ledger folio system: every collection has its own editorial index. */
+    @layer folio {
+/* 0.8.1 — Ledger folio system: every collection has its own editorial index. */
     .business-list{counter-reset:portfolio-entry;gap:9px}
     .business{
       counter-increment:portfolio-entry;position:relative;
@@ -455,9 +461,10 @@
     @media(prefers-reduced-motion:reduce){
       .business,.nav-btn,.claim-btn{transition:none!important}
     }
+    }
 
-  
-    /* 0.8.2 — Founder's Ledger identity lock: one palette, one type system, no legacy neon residue. */
+    @layer identity {
+/* 0.8.2 — Founder's Ledger identity lock: one palette, one type system, no legacy neon residue. */
     :root{
       --bg:#111811;--panel:#1a241b;--panel2:#263326;
       --line:rgba(210,180,119,.18);--text:#f1ead8;--muted:#aeb19b;
@@ -520,9 +527,10 @@
     @media(prefers-reduced-motion:reduce){
       .tap-button:active{transform:none}
     }
+    }
 
-  
-    /* 0.8.3 — sector seals: original line-art emblems for the business portfolio. */
+    @layer sectors {
+/* 0.8.3 — sector seals: original line-art emblems for the business portfolio. */
     .business-list{counter-reset:portfolio-entry}
     .business{grid-template-columns:46px minmax(0,1fr) auto;gap:10px;padding:13px 10px 12px;background:linear-gradient(90deg,rgba(210,180,119,.045),transparent 25%),#192319}
     .business:before,.business:after{content:none}
@@ -539,8 +547,28 @@
     .business .buy-btn:disabled,.business .upgrade-btn:disabled{background:#20291f;color:#777e6b;border-color:#343d30}
     .section-title{font-family:"Playfair Display",serif;font-weight:600;letter-spacing:.1px}
     @media(max-width:360px){.business{grid-template-columns:42px minmax(0,1fr) 82px;gap:8px;padding:11px 8px}.business .biz-icon{width:40px;height:40px}.business .biz-icon svg{width:29px;height:29px}.business .biz-actions,.business .biz-actions .buy-btn{min-width:82px}}
+    }
 
-  </style>
+    @layer progression {
+/* 0.8.4 — explicit cascade layers and a five-step upgrade instrument. */
+.business .progress-wrap{
+  position:relative;
+  overflow:hidden;
+  background:#303b2e;
+}
+.business .progress-wrap:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(20% - 1px),
+    rgba(17,24,17,.78) calc(20% - 1px) 20%
+  );
+}
+    }
+</style>
 </head>
 <body>
   <div class="app">
@@ -623,7 +651,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.8.3</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.8.4</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>

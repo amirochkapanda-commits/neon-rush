@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.3**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.4**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -115,3 +115,9 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Replaces hidden generic business emoji and repeated number-only markers with eight bespoke line-art sector emblems: kiosk, market, workshop, restaurant, factory, technology, real estate and space.
 - Each emblem shares an engraved brass stroke language, with a compact folio index attached to its frame.
 - Business actions use the tactile brass/graphite control treatment; section headings use the editorial serif face.
+
+
+## Visual architecture — Layered Ledger (0.8.4)
+- Organizes the existing visual system into explicit CSS cascade layers: foundation, Founder's Ledger, folio collections, identity lock, sector seals and progression details. This preserves the established appearance while making future changes intentional and reducing accidental style collisions.
+- Business upgrade progress now reads as a five-step instrument: subtle engraved dividers clarify the five upgrade tiers without adding labels, panels or visual clutter.
+- Keeps the established mineral-green / ivory / brass art direction and all existing gameplay behavior.
