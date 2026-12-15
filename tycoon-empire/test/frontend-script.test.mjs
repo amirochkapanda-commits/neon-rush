@@ -509,10 +509,10 @@ test("0.9.9 keeps the Empire Arcade foundation inside the ordered design cascade
 
 
 test("0.9.9 explicitly orders the research studio layer inside the design cascade", () => {
-  const order = html.match(/@layer ([^;]+);/)?.[1]?.split(/,\\s*/);
+  const order = html.match(/@layer ([^;]+);/)?.[1]?.split(", ");
   assert.ok(order, "the design cascade must declare its layer order");
   assert.ok(order.includes("researchstudio"), "research studio must not become an implicit top-priority layer");
   assert.ok(order.indexOf("research") < order.indexOf("researchstudio"));
   assert.ok(order.indexOf("researchstudio") < order.indexOf("gamefeel"));
-  assert.match(html, /@layer researchstudio\\s*\\{/);
+  assert.ok(html.includes("@layer researchstudio {"));
 });
