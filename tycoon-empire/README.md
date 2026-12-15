@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.6**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.7**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -206,3 +206,11 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Replaces the five unrelated navigation glyphs with a consistent custom line-art icon family and a clearer active destination marker.
 - Preserves every profile save/import/reset control, local-storage disclosure, tab target, keyboard focus state and reduced-motion behavior.
 - No gameplay or economy rules changed.
+
+
+## 0.9.7 — Empire Leaders
+- Rebuilds the Leaders tab around two distinct competition formats: the weekly table and the all-time table.
+- Replaces formal register language with a more game-native competition identity, custom trophy artwork and clearer time-period labels.
+- Keeps the unavailable shared leaderboard state explicit; no sample players, fabricated positions or rewards are displayed.
+- Repairs malformed Profile statistics row markup so labels and dynamic values are separate, valid elements.
+- No gameplay, TP scoring, coin economy or offline-income rules changed.

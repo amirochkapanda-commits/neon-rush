@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -1291,7 +1291,7 @@ body{
 
   
     @layer dailyplay {
-      /* 0.9.6 — daily goals become a small playable loop, not a numbered admin checklist. */
+      /* 0.9.7 — daily goals become a small playable loop, not a numbered admin checklist. */
       #tasksScreen>.page-title{font:800 clamp(25px,6.6vw,31px) "Outfit",sans-serif;letter-spacing:-.9px;color:#f4f4e9}
       #tasksScreen>.page-sub{max-width:330px;color:#aebaa5;font:500 11px/1.55 "Outfit",sans-serif}
       #tasksScreen .daily-card{
@@ -1372,7 +1372,7 @@ body{
 
     
     @layer profileworld {
-      /* 0.9.6 — the profile is a player's journey, not an owner's paperwork. */
+      /* 0.9.7 — the profile is a player's journey, not an owner's paperwork. */
       #profileScreen .dossier-masthead{padding:5px 2px 13px;border:0;border-bottom:1px solid rgba(201,243,107,.2)}
       #profileScreen .dossier-kicker{color:#c9f36b;font:700 8px "Outfit",sans-serif;letter-spacing:1.15px}
       #profileScreen .dossier-kicker span:last-child{color:#8e9b7e}
@@ -1434,6 +1434,39 @@ body{
       .nav-btn:focus-visible{outline:2px solid #c9f36b;outline-offset:2px}
       @media(max-width:360px){.nav{padding-left:7px;padding-right:7px}.nav-btn{font-size:8px}.nav-btn .nav-icon,.nav-btn .nav-icon svg{width:20px;height:20px}}
       @media(prefers-reduced-motion:reduce){.nav-btn,.nav-btn:before{transition:none}}
+    }
+
+
+    
+    @layer leaderboard {
+      /* 0.9.7 — a game-native competition board, not a financial report. */
+      #ratingScreen>.page-title{margin-bottom:5px;color:#f4f4e9;font:800 clamp(26px,7vw,33px) "Outfit",sans-serif;letter-spacing:-1px}
+      #ratingScreen>.page-sub{max-width:330px;margin-bottom:16px;color:#aebaa5;font:500 11px/1.55 "Outfit",sans-serif}
+      #ratingScreen .ranking-register{position:relative;margin:0 0 17px;padding:13px 2px 12px;border:0;border-top:1px solid rgba(201,243,107,.27);border-bottom:1px solid rgba(201,243,107,.18);background:transparent}
+      #ratingScreen .register-kicker{display:flex;justify-content:space-between;gap:8px;color:#c9f36b;font:750 8px "Outfit",sans-serif;letter-spacing:1px}
+      #ratingScreen .register-kicker span{color:#93a187;font:650 8px "Outfit",sans-serif;letter-spacing:.55px}
+      #ratingScreen .register-main{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0}
+      #ratingScreen .register-main strong{display:block;color:#f4f4e9;font:800 clamp(21px,5.7vw,26px) "Outfit",sans-serif;letter-spacing:-.8px}
+      #ratingScreen .register-main span{display:block;margin-top:5px;color:#aebaa5;font:650 8px "Outfit",sans-serif;letter-spacing:.7px}
+      #ratingScreen .register-seal{width:53px;height:53px;flex:0 0 53px;display:grid;place-items:center;border:1px solid #536a3b;border-radius:16px 16px 16px 4px;outline:0;background:#263522;color:#c9f36b}
+      #ratingScreen .register-seal svg{width:35px;height:35px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+      #ratingScreen .register-rule{height:2px;background:linear-gradient(90deg,#c9f36b 0 24%,rgba(201,243,107,.12) 24% 100%)}
+      #ratingScreen .ranking-sheet{position:relative;margin:0 0 10px;padding:13px 12px 14px;border:1px solid rgba(168,185,154,.16);border-left:3px solid #667d49;border-radius:14px 14px 14px 4px;background:#182319;box-shadow:none}
+      #ratingScreen .ranking-weekly{border-left-color:#c9f36b;background:#202d1e}
+      #ratingScreen .ranking-index{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:#9eac91;font:700 8px "Outfit",sans-serif;letter-spacing:.85px}
+      #ratingScreen .ranking-index b{display:grid;width:22px;height:22px;place-items:center;border:1px solid rgba(201,243,107,.25);border-radius:7px 7px 7px 2px;background:#2c3b25;color:#d7f58d;font:800 9px "Outfit",sans-serif}
+      #ratingScreen .ranking-sheet .section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 7px}
+      #ratingScreen .ranking-sheet .section-title{color:#f0f3e7;font:750 16px "Outfit",sans-serif;letter-spacing:-.3px}
+      #ratingScreen .ranking-sheet .badge{max-width:48%;padding:5px 7px;border:1px solid rgba(168,185,154,.17);border-radius:8px 8px 8px 3px;background:#263522;color:#c3d2b1;font:650 7px/1.3 "Outfit",sans-serif;text-align:center;white-space:normal}
+      #ratingScreen .ranking-sheet .setting-note{margin:0;color:#aebaa5;font:500 10px/1.55 "Outfit",sans-serif}
+      #ratingScreen .ranking-empty{margin-top:16px;padding:18px 15px 17px;border:1px dashed rgba(201,243,107,.25);border-left:3px solid #c9f36b;border-radius:14px 14px 14px 4px;background:#172218;text-align:left}
+      #ratingScreen .empty-kicker{color:#c9f36b;font:750 8px "Outfit",sans-serif;letter-spacing:.9px}
+      #ratingScreen .ranking-empty .big{display:grid;width:43px;height:43px;margin:13px 0 10px;place-items:center;border:1px solid rgba(201,243,107,.2);border-radius:13px 13px 13px 4px;background:#263522;color:#d7f58d}
+      #ratingScreen .ranking-empty .big svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+      #ratingScreen .ranking-empty h3{margin:0 0 7px;color:#f4f4e9;font:750 16px "Outfit",sans-serif;letter-spacing:-.25px}
+      #ratingScreen .ranking-empty p{max-width:340px;margin:0;color:#aebaa5;font:500 10px/1.6 "Outfit",sans-serif}
+      @media(max-width:360px){#ratingScreen .register-kicker,#ratingScreen .register-kicker span{font-size:7px;letter-spacing:.4px}#ratingScreen .ranking-sheet{padding:12px 9px}#ratingScreen .ranking-sheet .badge{font-size:6px}}
+      @media(prefers-reduced-motion:reduce){#ratingScreen .ranking-sheet,#ratingScreen .ranking-empty{transition:none}}
     }
 
   </style>
@@ -1558,28 +1591,35 @@ body{
       </section>
 
       <section id="ratingScreen" class="tab-screen">
-        <h1 class="page-title">Лучшие игроки</h1><p class="page-sub">Соревнуйся с игроками каждую неделю и за всё время. TP — очки рейтинга, не игровая валюта.</p>
+        <h1 class="page-title">Лидеры империи</h1>
+        <p class="page-sub">Два зачёта. Один путь к вершине. TP — очки рейтинга, а не игровые монеты.</p>
         <div class="ranking-register" aria-label="Таблица лидеров">
-          <div class="register-kicker">TYCOON EMPIRE <span>/ ЛИДЕРЫ</span></div>
-          <div class="register-main"><div><strong>Кто впереди?</strong><span>ДВЕ ТАБЛИЦЫ · ОДНА ИГРА</span></div><div class="register-seal" aria-hidden="true"><b>TP</b><small>INDEX</small></div></div>
+          <div class="register-kicker">ГОРОД РАСТЁТ <span>ТАБЛИЦА ЛИДЕРОВ</span></div>
+          <div class="register-main">
+            <div><strong>Твоё место впереди</strong><span>НЕДЕЛЯ И ВСЯ ИСТОРИЯ</span></div>
+            <div class="register-seal" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M15 8h18v8a9 9 0 0 1-18 0V8Zm9 17v8m-8 7h16m-8-7c-6 0-10-3-10-9H8c0 6 3 10 8 11m16-2c5-1 8-5 8-9h-6c0 6-4 9-10 9Z"/></svg>
+            </div>
+          </div>
           <div class="register-rule"></div>
         </div>
         <div class="panel ranking-sheet ranking-weekly">
-          <div class="ranking-index"><b>01</b><span>ЭТА НЕДЕЛЯ</span></div>
-          <div class="section-head"><div class="section-title">Игроки этой недели</div><span class="badge">UTC · Понедельник</span></div>
-          <p class="setting-note">Сравнивай результат с игроками своего этапа. Баланс монет не даёт преимущества в таблице.</p>
-          <div class="setting-row"><span>Игровые монеты за место</span><strong>Не выдаются</strong></div>
+          <div class="ranking-index"><b>01</b><span>НЕДЕЛЬНЫЙ ЗАЧЁТ</span></div>
+          <div class="section-head"><div class="section-title">Эта неделя</div><span class="badge">Сброс в понедельник · UTC</span></div>
+          <p class="setting-note">Результаты за текущую неделю. Баланс игровых монет не влияет на место.</p>
         </div>
         <div class="panel ranking-sheet ranking-alltime">
-          <div class="ranking-index"><b>02</b><span>ЗА ВСЁ ВРЕМЯ</span></div>
-          <div class="section-head"><div class="section-title">За всё время</div><span class="badge">Общий зачёт</span></div>
-          <p class="setting-note">Сумма заработанных TP за все недели. Очки нельзя потратить, передать или обменять на ◈.</p>
+          <div class="ranking-index"><b>02</b><span>ОБЩИЙ ЗАЧЁТ</span></div>
+          <div class="section-head"><div class="section-title">За всё время</div><span class="badge">Весь путь</span></div>
+          <p class="setting-note">Сумма заработанных TP за всё время. Очки нельзя потратить, передать или обменять на ◈.</p>
         </div>
         <div class="panel ranking-empty">
-          <div class="empty-kicker">СКОРО</div>
-          <div class="big" aria-hidden="true">◈</div>
-          <h3>Рейтинг появится позже</h3>
-          <p>Здесь появятся реальные игроки, когда будет подключено общее сохранение и подтверждённый вход. Сейчас таблица ещё не активна.</p>
+          <div class="empty-kicker">ТАБЛИЦЫ ПОКА ЗАКРЫТЫ</div>
+          <div class="big" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M15 7h18v8a9 9 0 0 1-18 0V7Zm9 17v8m-8 8h16m-8-8c-6 0-10-3-10-9H8c0 6 3 10 8 11m16-2c5-1 8-5 8-9h-6c0 6-4 9-10 9Z"/></svg>
+          </div>
+          <h3>Здесь появятся игроки</h3>
+          <p>Общий рейтинг откроется после подключения общего сохранения и подтверждённого входа. Сейчас реальные места ещё не рассчитываются.</p>
         </div>
       </section>
 
@@ -1612,10 +1652,10 @@ body{
             <span>Всего заработано</span>
             <strong id="profileEarned">0 ◈</strong>
           </div>
-          <div class="dossier-ledger-row"><span>Нажатий<strong id="profileTaps">0</strong></div>
-          <div class="dossier-ledger-row"><span>Открыто предприятий<strong id="profileBuys">0</strong></div>
-          <div class="dossier-ledger-row"><span>Улучшения<strong id="profileResearch">0 / 9</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Доход сейчас<strong id="profileIncome">0 / сек</strong></div>
+          <div class="dossier-ledger-row"><span>Нажатий</span><strong id="profileTaps">0</strong></div>
+          <div class="dossier-ledger-row"><span>Открыто предприятий</span><strong id="profileBuys">0</strong></div>
+          <div class="dossier-ledger-row"><span>Улучшения</span><strong id="profileResearch">0 / 9</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Доход сейчас</span><strong id="profileIncome">0 / сек</strong></div>
         </div>
 
         <div class="dossier-section-head"><span>СОХРАНЕНИЕ ИГРЫ</span></div>
@@ -1630,7 +1670,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.6</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.7</strong></div>
         </div>
 
         <div class="backup-register">
