@@ -106,7 +106,7 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /За всё время/);
   assert.match(rating, /TP/);
   assert.match(rating, /Рейтинг появится позже/);
-  assert.match(rating, /не подменяются локальными или вымышленными данными/);
+  assert.match(rating, /реальные результаты игроков/);
   assert.match(html, /<strong>0\.9\.0<\/strong>/);
 });
 
@@ -232,7 +232,7 @@ test("0.8.7 gives the Leaders screen an original Empire Register layout without 
   assert.match(html, /class="ranking-index"/);
   assert.match(html, /class="empty-kicker"/);
   assert.match(html, /Рейтинг появится позже/);
-  assert.match(html, /результаты не подменяются локальными или вымышленными данными/);
+  assert.match(html, /результаты реальные результаты игроков/);
   assert.match(html, /#ratingScreen \.ranking-sheet/);
   assert.match(html, /#ratingScreen \.ranking-empty/);
   assert.match(html, /<strong>0\.9\.0<\/strong>/);
@@ -264,7 +264,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   const section=html.slice(sectionStart,sectionEnd);
   assert.ok(section.includes('id="researchRegisterTitle"'));
   assert.ok(section.includes('id="researchList"'));
-  assert.ok(section.includes("АПГРЕЙДЫ"));
+  assert.ok(section.includes("УЛУЧШЕНИЯ"));
   assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research;"));
   assert.ok(html.includes("@layer research {"));
   assert.ok(html.includes('class="research-track"'));
@@ -281,7 +281,7 @@ test("0.9.0 gives the business portfolio an Empire Holdings register and readabl
   const end=html.indexOf('</section>',start);
   const business=html.slice(start,end);
   assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research;/);
-  for (const token of ['class="portfolio-register"','МОЯ ИМПЕРИЯ','БИЗНЕС','id="portfolioRegisterTitle"','class="portfolio-register-seal"','class="portfolio-register-ledger"','id="businessCount2"','id="income2"','id="level2"','id="allBusinesses"']) {
+  for (const token of ['class="portfolio-register"','МОИ ПРЕДПРИЯТИЯ','БИЗНЕС','id="portfolioRegisterTitle"','class="portfolio-register-seal"','class="portfolio-register-ledger"','id="businessCount2"','id="income2"','id="level2"','id="allBusinesses"']) {
     assert.ok(business.includes(token), `missing portfolio register element: ${token}`);
   }
   assert.ok(html.includes('const holdingStatus=locked?\'ЗАКРЫТО · УР. \'+item.unlock:(qty?\'В ПОРТФЕЛЕ\':\'ДОСТУПНО\')'));
