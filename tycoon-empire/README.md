@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.7**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.8**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -143,3 +143,11 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Keeps the existing R.01/R.02 folio numbering and replaces the generic card appearance with quiet ruled ledger entries.
 - Adds a three-step tier instrument to each research entry, driven by its existing research level and maximum; this makes progress legible before and after purchase without changing costs, unlocks, effects, or purchase behavior.
 - Preserves the existing research IDs, buttons, event delegation, and advanced resource disclosures. Adds a dedicated responsive `research` CSS layer scoped to the Business screen.
+
+
+## Visual refinement — Empire Holdings (0.8.8)
+- Replaces the generic Business-tab heading and three rounded metric cards with a bespoke Empire Holdings register: editorial masthead, numbered seal and a compact ruled summary strip.
+- Reframes the business catalogue as one continuous asset register rather than a stack of interchangeable cards. Sector emblems, acquisition controls, upgrade controls and the five-step instrument remain intact.
+- Adds concise state labels derived from existing game state: locked by level, available to acquire, or already held. This improves scanning without inventing new game data or adding another mechanic.
+- Keeps the home-screen business preview compact and confines the new register treatment to the full Business tab. Existing purchase, upgrade, financial disclosure and event-delegation behavior is preserved.
+- Adds a dedicated responsive `portfolio` cascade layer and regression coverage for the register structure and state labels.

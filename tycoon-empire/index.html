@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, research;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -739,6 +739,61 @@
     }
 
 
+    @layer portfolio {
+/* 0.8.8 — Empire Holdings: the business catalogue becomes a unified ownership register. */
+#businessScreen .portfolio-register{margin:0 0 17px}
+#businessScreen .portfolio-register-head{padding:2px 2px 0;border-top:1px solid rgba(210,180,119,.42)}
+#businessScreen .portfolio-register-kicker{display:flex;justify-content:space-between;gap:8px;padding-top:10px;color:#d2b477;font:600 8px "IBM Plex Mono",monospace;letter-spacing:1px}
+#businessScreen .portfolio-register-kicker span:last-child{color:#969b83;text-align:right}
+#businessScreen .portfolio-register-title-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 15px}
+#businessScreen .portfolio-register-title-row h1{margin:0;color:#f1ead8;font:600 25px "Playfair Display",serif;letter-spacing:-.25px}
+#businessScreen .portfolio-register-title-row p{margin:5px 0 0;color:#aeb19b;font-size:9px;line-height:1.5}
+#businessScreen .portfolio-register-seal{width:44px;height:44px;flex:0 0 44px;display:grid;align-content:center;justify-items:center;border:1px solid rgba(210,180,119,.52);outline:1px solid rgba(210,180,119,.16);outline-offset:3px;background:#202b21;color:#e3c88f}
+#businessScreen .portfolio-register-seal span{font:700 19px "Playfair Display",serif}
+#businessScreen .portfolio-register-seal small{margin-top:1px;color:#b9a16f;font:500 6px "IBM Plex Mono",monospace;letter-spacing:1px}
+#businessScreen .portfolio-register-ledger{display:grid;grid-template-columns:1fr 1.25fr .7fr;border-top:1px solid rgba(210,180,119,.24);border-bottom:1px solid rgba(210,180,119,.24)}
+#businessScreen .portfolio-register-ledger>div{display:grid;gap:5px;min-width:0;padding:10px 8px 11px 0}
+#businessScreen .portfolio-register-ledger>div+div{padding-left:10px;border-left:1px solid rgba(210,180,119,.15)}
+#businessScreen .portfolio-register-ledger span{color:#9e987f;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.55px}
+#businessScreen .portfolio-register-ledger strong{overflow:hidden;color:#eee8d7;font:600 14px "IBM Plex Mono",monospace;text-overflow:ellipsis;white-space:nowrap}
+#businessScreen .portfolio-list-caption{display:flex;justify-content:space-between;gap:8px;margin:17px 2px 0;padding-bottom:7px;border-bottom:1px solid rgba(210,180,119,.3);color:#bda16e;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.65px}
+#businessScreen .business-list{counter-reset:portfolio-entry;display:grid;gap:0;border-bottom:1px solid rgba(210,180,119,.2)}
+#businessScreen .business{grid-template-columns:42px minmax(0,1fr) 88px;gap:10px;align-items:start;padding:15px 2px 14px;border:0;border-top:1px solid rgba(210,180,119,.17);border-radius:0;background:linear-gradient(90deg,rgba(210,180,119,.035),transparent 45%);box-shadow:none}
+#businessScreen .business .biz-icon{width:38px;height:38px;margin-top:3px;border-radius:4px}
+#businessScreen .business .biz-icon svg{width:29px;height:29px}
+#businessScreen .business .biz-record{min-width:0}
+#businessScreen .business .biz-record-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 5px}
+#businessScreen .business .biz-state{overflow:hidden;color:#9e987f;font:500 6px "IBM Plex Mono",monospace;letter-spacing:.55px;text-overflow:ellipsis;white-space:nowrap}
+#businessScreen .business .biz-owned{padding:0;border:0;border-radius:0;background:none;color:#c5a66d;font:500 7px "IBM Plex Mono",monospace;white-space:nowrap}
+#businessScreen .business .biz-name{color:#f0ead8;font:600 13px "IBM Plex Sans",sans-serif}
+#businessScreen .business .biz-meta{margin-top:4px;color:#aeb19b;font-size:9px;line-height:1.45}
+#businessScreen .business .biz-income{margin-top:6px;padding:0;background:none;color:#c6d3a7;font:500 8px "IBM Plex Mono",monospace}
+#businessScreen .business .biz-insights{margin-top:7px;padding-top:6px;border-top:1px solid rgba(210,180,119,.12)}
+#businessScreen .business .biz-insights summary{color:#9e987f;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.25px}
+#businessScreen .business .biz-insights summary:after{color:#c6a96f}
+#businessScreen .business .biz-insight-grid>div{border:1px solid rgba(210,180,119,.1);border-radius:2px;background:rgba(210,180,119,.035)}
+#businessScreen .business .biz-insight-grid b{color:#eee8d7;font-family:"IBM Plex Mono",monospace}
+#businessScreen .business .progress-wrap{height:3px;margin-top:9px;border-radius:0;background:#303b2e}
+#businessScreen .business .biz-actions{min-width:0;gap:6px;padding-top:1px}
+#businessScreen .business .biz-actions .buy-btn{min-width:0;min-height:39px;padding:7px 4px;border-radius:3px;font-size:9px}
+#businessScreen .business .buy-cost{font:500 7px "IBM Plex Mono",monospace}
+#businessScreen .business .upgrade-btn{min-height:35px;padding:6px 3px;border-radius:3px;font-size:8px}
+#businessScreen .business .upgrade-note{color:#96927c;font:500 6px "IBM Plex Mono",monospace;line-height:1.45}
+#businessScreen .business.locked .biz-state{color:#8e927e}
+#businessScreen .business.locked .biz-record{opacity:.72}
+@media(max-width:380px){
+  #businessScreen .portfolio-register-title-row h1{font-size:22px}
+  #businessScreen .portfolio-register-ledger>div{padding-right:5px}
+  #businessScreen .portfolio-register-ledger>div+div{padding-left:7px}
+  #businessScreen .portfolio-register-ledger strong{font-size:12px}
+  #businessScreen .business{grid-template-columns:36px minmax(0,1fr) 78px;gap:7px;padding:13px 1px}
+  #businessScreen .business .biz-icon{width:34px;height:34px}
+  #businessScreen .business .biz-icon svg{width:26px;height:26px}
+  #businessScreen .business .biz-actions .buy-btn{min-height:37px;font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){#businessScreen .business{transition:none}}
+    }
+
     @layer research {
 /* 0.8.7 — Research Register: technology progress is shown as a compact three-step instrument. */
 #businessScreen .research-register{margin:23px 0 0;padding-top:16px;border-top:1px solid rgba(210,180,119,.28)}
@@ -822,9 +877,22 @@
       </section>
 
       <section id="businessScreen" class="tab-screen">
-        <h1 class="page-title">Бизнес-портфель</h1><p class="page-sub">Покупай предприятия, увеличивай их эффективность и открывай новые отрасли.</p>
-        <div class="stats"><div class="stat"><div class="stat-icon" aria-hidden="true">02</div><div class="stat-label">Всего объектов</div><div class="stat-value" id="businessCount2">0</div></div><div class="stat"><div class="stat-icon" aria-hidden="true">◈</div><div class="stat-label">Доход / сек</div><div class="stat-value" id="income2">0</div></div><div class="stat"><div class="stat-icon" aria-hidden="true">LV</div><div class="stat-label">Уровень</div><div class="stat-value" id="level2">1</div></div></div>
-        <div class="business-list" id="allBusinesses"></div>
+        <section class="portfolio-register" aria-labelledby="portfolioRegisterTitle">
+          <header class="portfolio-register-head">
+            <div class="portfolio-register-kicker"><span>EMPIRE HOLDINGS</span><span>REGISTER · 004</span></div>
+            <div class="portfolio-register-title-row">
+              <div><h1 id="portfolioRegisterTitle">Реестр предприятий</h1><p>Активы империи и их производственная мощность.</p></div>
+              <div class="portfolio-register-seal" aria-hidden="true"><span>H</span><small>04</small></div>
+            </div>
+            <div class="portfolio-register-ledger" aria-label="Сводка бизнес-портфеля">
+              <div><span>ОБЪЕКТЫ</span><strong id="businessCount2">0</strong></div>
+              <div><span>ДОХОД / СЕК</span><strong id="income2">0</strong></div>
+              <div><span>УРОВЕНЬ</span><strong id="level2">1</strong></div>
+            </div>
+          </header>
+          <div class="portfolio-list-caption"><span>КАТАЛОГ АКТИВОВ</span><span>ПОКУПКА / РАЗВИТИЕ</span></div>
+          <div class="business-list" id="allBusinesses"></div>
+        </section>
         <section class="research-register" aria-labelledby="researchRegisterTitle">
           <div class="research-register-head">
             <div class="research-register-kicker"><span>R&D DEPARTMENT</span><span>REGISTER · 003</span></div>
@@ -927,7 +995,7 @@
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.8.7</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.8.8</strong></div>
         </div>
 
         <div class="backup-register">
@@ -1188,7 +1256,8 @@
           const qty=owned(item.id),locked=level()<item.unlock,price=cost(item),afford=state.coins>=price,tier=upgradeLevel(item.id),uPrice=upgradeCost(item),rate=effectiveRate(item);
           const upgradeLabel=tier>=5?"MAX":(!qty?"Сначала покупка":"Улучшить");
           const insight=investmentInsights(item);
-          return '<article class="business '+(locked?'locked':'')+'"><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div><div class="biz-heading"><div class="biz-name">'+item.name+'</div><span class="biz-owned">'+qty+' шт.</span></div><div class="biz-meta">'+item.desc+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ / сек за объект</div><details class="biz-insights"><summary>Финансовая оценка</summary><div class="biz-insight-grid"><div>Покупка<b>'+insight.purchase+'</b></div><div>Улучшение<b>'+insight.upgrade+'</b></div></div></details><div class="progress-wrap" aria-label="Уровень улучшения"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+(locked?'🔒 Ур. '+item.unlock:'Купить')+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button><button class="upgrade-btn" data-upgrade="'+item.id+'" '+((!qty||tier>=5||state.coins<uPrice)?'disabled':'')+'>'+upgradeLabel+'<span class="buy-cost">'+(tier>=5?'Максимум':fmt(uPrice)+' ◈')+'</span></button><div class="upgrade-note">Улучшение '+tier+'/5 · +'+(tier*45)+'% дохода</div></div></article>';
+          const holdingStatus=locked?'ЗАКРЫТО · УР. '+item.unlock:(qty?'В ПОРТФЕЛЕ':'ДОСТУПНО');
+          return '<article class="business '+(locked?'locked':'')+'"><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div class="biz-record"><div class="biz-record-top"><span class="biz-state">'+holdingStatus+'</span><span class="biz-owned">'+qty+' шт.</span></div><div class="biz-heading"><div class="biz-name">'+item.name+'</div></div><div class="biz-meta">'+item.desc+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ / сек за объект</div><details class="biz-insights"><summary>Финансовая оценка</summary><div class="biz-insight-grid"><div>Покупка<b>'+insight.purchase+'</b></div><div>Улучшение<b>'+insight.upgrade+'</b></div></div></details><div class="progress-wrap" aria-label="Уровень улучшения"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+(locked?'🔒 Ур. '+item.unlock:'Купить')+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button><button class="upgrade-btn" data-upgrade="'+item.id+'" '+((!qty||tier>=5||state.coins<uPrice)?'disabled':'')+'>'+upgradeLabel+'<span class="buy-cost">'+(tier>=5?'Максимум':fmt(uPrice)+' ◈')+'</span></button><div class="upgrade-note">Улучшение '+tier+'/5 · +'+(tier*45)+'% дохода</div></div></article>';
         }).join("");
       }
       function chooseDoctrine(id){
