@@ -67,7 +67,7 @@ Copy .env.example and set:
 - TELEGRAM_BOT_TOKEN: token created by the project owner in BotFather. Keep it secret.
 - DATABASE_URL: connection string for a persistent PostgreSQL database.
 - PG_SSL=true only when required by the database provider and its TLS certificate setup.
-- ALLOWED_ORIGINS: exact frontend origins, comma-separated.
+- ALLOWED_ORIGINS: exact frontend origins, comma-separated. The production default contains only the deployed game origin; add `http://localhost:5173` explicitly only in a local development environment.
 
 Never commit real secrets to GitHub. Do not use a temporary/expiring database for real player progress.
 

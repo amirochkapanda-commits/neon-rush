@@ -1,5 +1,6 @@
 import http from "node:http";
 import { configureHttpServer } from "./http-server-config.mjs";
+import { parseAllowedOrigins, isOriginAllowed } from "./origin-policy.mjs";
 import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import { createDatabasePoolConfig } from "./database-pool-config.mjs";
@@ -15,10 +16,7 @@ import { parseExpectedRevision, RevisionHeaderError, assertExpectedRevision, inc
 const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 const DATABASE_URL = process.env.DATABASE_URL || "";
-const ALLOWED_ORIGINS = new Set(
-  (process.env.ALLOWED_ORIGINS || "https://tycoon-empire-p0us.onrender.com,http://localhost:5173")
-    .split(",").map(value => value.trim()).filter(Boolean)
-);
+const ALLOWED_ORIGINS = parseAllowedOrigins(process.env.ALLOWED_ORIGINS);
 
 const pool = DATABASE_URL ? new Pool(createDatabasePoolConfig({
   connectionString: DATABASE_URL,
@@ -73,7 +71,7 @@ function json(res, status, payload) {
 
 function applyCors(req, res) {
   const origin = req.headers.origin;
-  if (origin && !ALLOWED_ORIGINS.has(origin)) return false;
+  if (!isOriginAllowed(origin, ALLOWED_ORIGINS)) return false;
   if (origin) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
