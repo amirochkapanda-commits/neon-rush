@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -568,7 +568,106 @@
   );
 }
     }
-</style>
+
+
+    @layer ranking {
+/* 0.8.5 — Empire Register: a distinct editorial system for competitive records. */
+#ratingScreen .ranking-register{
+  margin:2px 0 17px;
+  padding:11px 2px 13px;
+  border-top:1px solid rgba(210,180,119,.42);
+  border-bottom:1px solid rgba(210,180,119,.22);
+}
+#ratingScreen .register-kicker{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  color:#d2b477;
+  font:600 8px "IBM Plex Mono",monospace;
+  letter-spacing:1px;
+}
+#ratingScreen .register-kicker span{color:#969b83;text-align:right}
+#ratingScreen .register-main{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:13px 0 12px;
+}
+#ratingScreen .register-main strong{
+  display:block;
+  color:#f1ead8;
+  font:600 21px "Playfair Display",serif;
+  letter-spacing:-.25px;
+}
+#ratingScreen .register-main span{
+  display:block;
+  margin-top:4px;
+  color:#aeb19b;
+  font:500 8px "IBM Plex Mono",monospace;
+  letter-spacing:.45px;
+}
+#ratingScreen .register-seal{
+  width:47px;height:47px;flex:0 0 47px;
+  display:grid;place-content:center;text-align:center;
+  border:1px solid rgba(210,180,119,.55);
+  outline:1px solid rgba(210,180,119,.18);outline-offset:3px;
+  background:#202b21;color:#e3c88f;
+}
+#ratingScreen .register-seal b{font:700 17px "Playfair Display",serif;line-height:1}
+#ratingScreen .register-seal small{margin-top:3px;font:500 6px "IBM Plex Mono",monospace;letter-spacing:1px}
+#ratingScreen .register-rule{
+  height:3px;
+  background:linear-gradient(90deg,#d2b477 0 18%,rgba(210,180,119,.22) 18% 100%);
+}
+#ratingScreen .ranking-sheet{
+  position:relative;
+  margin:0 0 9px;
+  padding:13px 3px 14px;
+  border:0;
+  border-top:1px solid rgba(210,180,119,.25);
+  border-bottom:1px solid rgba(210,180,119,.18);
+  border-radius:0;
+  background:linear-gradient(90deg,rgba(210,180,119,.045),transparent 42%);
+  box-shadow:none;
+}
+#ratingScreen .ranking-index{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:7px;
+  color:#bda16e;
+  font:500 8px "IBM Plex Mono",monospace;
+  letter-spacing:1px;
+}
+#ratingScreen .ranking-index b{font-size:11px;color:#e1c995}
+#ratingScreen .ranking-sheet .section-head{margin:0 0 8px}
+#ratingScreen .ranking-sheet .section-title{font-size:16px}
+#ratingScreen .ranking-sheet .setting-note{margin:0 0 10px;line-height:1.6}
+#ratingScreen .ranking-sheet .setting-row{padding:9px 0 2px}
+#ratingScreen .ranking-sheet .badge{border-radius:3px}
+#ratingScreen .ranking-empty{
+  margin-top:18px;
+  padding:17px 15px 16px;
+  border:1px dashed rgba(210,180,119,.35);
+  border-left:2px solid #c2a16a;
+  border-radius:5px;
+  background:rgba(26,36,27,.76);
+}
+#ratingScreen .empty-kicker{
+  color:#c2a16a;
+  font:500 7px "IBM Plex Mono",monospace;
+  letter-spacing:.65px;
+  line-height:1.5;
+}
+#ratingScreen .ranking-empty .big{margin:15px 0 5px;font-size:26px}
+#ratingScreen .ranking-empty h3{margin:0 0 7px;font:600 16px "Playfair Display",serif}
+#ratingScreen .ranking-empty p{margin:0;color:#aeb19b;font-size:10px;line-height:1.6}
+@media(max-width:360px){
+  #ratingScreen .register-kicker{font-size:7px;letter-spacing:.55px}
+  #ratingScreen .register-main strong{font-size:19px}
+  #ratingScreen .ranking-sheet .section-title{font-size:15px}
+}
+    }
+  </style>
 </head>
 <body>
   <div class="app">
@@ -640,9 +739,28 @@
 
       <section id="ratingScreen" class="tab-screen">
         <h1 class="page-title">Лидеры империй</h1><p class="page-sub">Недельный и общий рейтинги. TP — отдельный показатель достижений, а не игровая валюта.</p>
-        <div class="panel"><div class="section-head"><div class="section-title">Недельный рейтинг</div><span class="badge">UTC · Понедельник</span></div><p class="setting-note">Соревнование внутри лиги аккаунтов: Новички, Развитие и Ветераны. Итоги недели не зависят от размера игрового баланса.</p><div class="setting-row"><span>Награда обычной валютой</span><strong>Не предусмотрена</strong></div></div>
-        <div class="panel"><div class="section-head"><div class="section-title">За всё время</div><span class="badge">Общий зачёт</span></div><p class="setting-note">Сумма заработанных TP за все недели. Очки нельзя потратить, передать или обменять на ◈.</p></div>
-        <div class="panel ranking-empty"><div class="big" aria-hidden="true">◈</div><h3>Глобальные таблицы пока не активны</h3><p>Серверная логика рейтингов подготовлена. Для реального общего списка нужны PostgreSQL, авторизация Telegram и интеграция клиента с API. Пока эти условия не выполнены, результаты не подменяются локальными или вымышленными данными.</p></div>
+        <div class="ranking-register" aria-label="Реестр результатов">
+          <div class="register-kicker">TYCOON EMPIRE <span>/ РЕЕСТР РЕЗУЛЬТАТОВ</span></div>
+          <div class="register-main"><div><strong>Сводка достижений</strong><span>НЕДЕЛЬНЫЙ ЦИКЛ · ОБЩАЯ ИСТОРИЯ</span></div><div class="register-seal" aria-hidden="true"><b>TP</b><small>INDEX</small></div></div>
+          <div class="register-rule"></div>
+        </div>
+        <div class="panel ranking-sheet ranking-weekly">
+          <div class="ranking-index"><b>01</b><span>НЕДЕЛЬНЫЙ ЦИКЛ</span></div>
+          <div class="section-head"><div class="section-title">Недельный рейтинг</div><span class="badge">UTC · Понедельник</span></div>
+          <p class="setting-note">Соревнование внутри лиги аккаунтов: Новички, Развитие и Ветераны. Итоги недели не зависят от размера игрового баланса.</p>
+          <div class="setting-row"><span>Награда обычной валютой</span><strong>Не предусмотрена</strong></div>
+        </div>
+        <div class="panel ranking-sheet ranking-alltime">
+          <div class="ranking-index"><b>02</b><span>НАКОПЛЕННЫЙ РЕЗУЛЬТАТ</span></div>
+          <div class="section-head"><div class="section-title">За всё время</div><span class="badge">Общий зачёт</span></div>
+          <p class="setting-note">Сумма заработанных TP за все недели. Очки нельзя потратить, передать или обменять на ◈.</p>
+        </div>
+        <div class="panel ranking-empty">
+          <div class="empty-kicker">СОСТОЯНИЕ СИСТЕМЫ · ОЖИДАНИЕ ПОДКЛЮЧЕНИЯ</div>
+          <div class="big" aria-hidden="true">◈</div>
+          <h3>Глобальные таблицы пока не активны</h3>
+          <p>Серверная логика рейтингов подготовлена. Для реального общего списка нужны PostgreSQL, авторизация Telegram и интеграция клиента с API. Пока эти условия не выполнены, результаты не подменяются локальными или вымышленными данными.</p>
+        </div>
       </section>
 
       <section id="profileScreen" class="tab-screen">
@@ -651,7 +769,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.8.4</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.8.5</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>

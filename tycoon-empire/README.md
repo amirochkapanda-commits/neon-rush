@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.4**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.5**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -121,3 +121,10 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Organizes the existing visual system into explicit CSS cascade layers: foundation, Founder's Ledger, folio collections, identity lock, sector seals and progression details. This preserves the established appearance while making future changes intentional and reducing accidental style collisions.
 - Business upgrade progress now reads as a five-step instrument: subtle engraved dividers clarify the five upgrade tiers without adding labels, panels or visual clutter.
 - Keeps the established mineral-green / ivory / brass art direction and all existing gameplay behavior.
+
+
+## Visual refinement — Empire Register (0.8.5)
+- Gives the Leaders screen its own editorial identity: a restrained register masthead, TP seal, numbered weekly and all-time record sections, and a clearly separated inactive-system notice.
+- Replaces the generic stack of identical information panels with ruled ledger sheets and compact index labels while preserving the existing league rules and TP explanations.
+- Keeps the inactive leaderboard state explicit; no placeholder players, invented ranks or fabricated totals are shown.
+- Adds a dedicated CSS cascade layer scoped to the Leaders screen, preserving the shared Founder's Ledger design language and existing game behavior.

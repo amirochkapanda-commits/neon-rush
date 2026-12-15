@@ -221,3 +221,19 @@ test("0.8.4 organizes the design system into explicit cascade layers and gives u
   assert.match(html, /repeating-linear-gradient\([\s\S]*?20% - 1px[\s\S]*?20%/);
   assert.match(html, /<strong>0\.8\.4<\/strong>/);
 });
+
+
+test("0.8.5 gives the Leaders screen an original Empire Register layout without fabricating leaderboard data", () => {
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking;/);
+  assert.match(html, /class="ranking-register"/);
+  assert.match(html, /class="register-seal"/);
+  assert.match(html, /class="ranking-sheet ranking-weekly"/);
+  assert.match(html, /class="ranking-sheet ranking-alltime"/);
+  assert.match(html, /class="ranking-index"/);
+  assert.match(html, /class="empty-kicker"/);
+  assert.match(html, /Глобальные таблицы пока не активны/);
+  assert.match(html, /результаты не подменяются локальными или вымышленными данными/);
+  assert.match(html, /#ratingScreen \.ranking-sheet/);
+  assert.match(html, /#ratingScreen \.ranking-empty/);
+  assert.match(html, /<strong>0\.8\.5<\/strong>/);
+});
