@@ -330,3 +330,26 @@ test("0.9.1 gives the Home screen a bespoke city centerpiece and clearer game-fi
   assert.ok(home.includes('Пока тебя нет — до <strong>5 часов</strong>'));
   assert.match(html, /Осталось "\+fmt\(remaining\)/);
 });
+
+
+test("0.9.2 gives all eight businesses bespoke sector artwork and preserves their live actions", () => {
+  const script=source.slice(source.indexOf("function businessEmblem(id)"),source.indexOf("function chooseDoctrine(id)"));
+  for (const id of ["kiosk","market","workshop","restaurant","factory","tech","tower","space"]) {
+    assert.ok(script.includes(id + ":"));
+    assert.ok(html.includes(".business.biz-" + id));
+  }
+  assert.match(script, /function businessEmblem\(id\)/);
+  assert.match(script, /viewBox="0 0 64 64"/);
+  assert.match(script, /class="business biz-\x27\+item\.id\+\x27/);
+  assert.match(script, /data-buy="\x27\+item\.id\+\x27"/);
+  assert.match(script, /data-upgrade="\x27\+item\.id\+\x27"/);
+  assert.match(script, /const upgradeAction=qty/);
+  assert.match(script, /const progress=qty/);
+  assert.ok(script.includes('<details class="biz-insights"><summary>Окупаемость</summary>'));
+  assert.match(html, /@layer ventures\s*\{/);
+  assert.match(html, /#businessScreen \.business \.biz-icon svg/);
+  assert.match(html, /#businessScreen \.business\.biz-space/);
+  assert.match(html, /@media\(max-width:340px\)/);
+  assert.match(html, /prefers-reduced-motion:reduce\)\{#businessScreen \.business/);
+  assert.match(html, /<strong>0\.9\.2<\/strong>/);
+});

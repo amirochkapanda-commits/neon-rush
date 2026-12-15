@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -740,7 +740,7 @@
 
 
     @layer portfolio {
-/* 0.9.1 — Empire Holdings: the business catalogue becomes a unified ownership register. */
+/* 0.9.2 — Empire Holdings: the business catalogue becomes a unified ownership register. */
 #businessScreen .portfolio-register{margin:0 0 17px}
 #businessScreen .portfolio-register-head{padding:2px 2px 0;border-top:1px solid rgba(210,180,119,.42)}
 #businessScreen .portfolio-register-kicker{display:flex;justify-content:space-between;gap:8px;padding-top:10px;color:#d2b477;font:600 8px "IBM Plex Mono",monospace;letter-spacing:1px}
@@ -832,7 +832,7 @@
     }
 
   
-/* 0.9.1 — EMPIRE ARCADE: replace the ledger mood with a living game world. */
+/* 0.9.2 — EMPIRE ARCADE: replace the ledger mood with a living game world. */
 :root{
   color-scheme:dark;
   --bg:#11130f;--panel:#1b2018;--panel2:#252c20;--line:rgba(222,239,197,.13);
@@ -993,7 +993,7 @@ body{
   
 
     @layer gamefeel {
-      /* 0.9.1 — less business paperwork, more living mobile tycoon. */
+      /* 0.9.2 — less business paperwork, more living mobile tycoon. */
       body{font-family:"Outfit","Manrope",sans-serif;letter-spacing:-.08px}
       .brand-sub{font:600 8px "Outfit",sans-serif;letter-spacing:1.55px}
       .hero{border-radius:24px 24px 24px 8px;min-height:188px;background:radial-gradient(ellipse at 88% 18%,rgba(201,243,107,.16),transparent 38%),linear-gradient(125deg,#293b20 0%,#1d2b1b 54%,#172019 100%);border:1px solid #536a38;border-left:4px solid #c9f36b;box-shadow:0 16px 34px rgba(0,0,0,.22)}
@@ -1047,7 +1047,7 @@ body{
     }
 
     @layer homeworld {
-      /* 0.9.1 — the home screen becomes a small world, not a balance dashboard. */
+      /* 0.9.2 — the home screen becomes a small world, not a balance dashboard. */
       #homeScreen .hero{position:relative;isolation:isolate;overflow:hidden;min-height:204px;padding:20px 19px 17px;background:#202d1d;border:1px solid #4d6335;border-left:4px solid #c9f36b;border-radius:22px 22px 22px 7px;box-shadow:0 14px 30px rgba(0,0,0,.2)}
       #homeScreen .hero:after{display:none}
       #homeScreen .hero>*:not(.hero-art){position:relative;z-index:1}
@@ -1101,6 +1101,106 @@ body{
         #homeScreen .tap-button{width:64px;height:64px}
       }
       @media(prefers-reduced-motion:reduce){#homeScreen .city-beacon{animation:none;opacity:.75}}
+    }
+
+    @layer ventures {
+      /* 0.9.2 — each holding gets its own illustrated identity and a cleaner action hierarchy. */
+      #businessScreen .business-list{gap:9px;border:0}
+      #businessScreen .business{
+        --biz-accent:#c9f36b;
+        display:grid;grid-template-columns:64px minmax(0,1fr) 94px;gap:11px;align-items:start;
+        position:relative;margin:0;padding:12px;border:1px solid #34432d;border-left:3px solid var(--biz-accent);
+        border-radius:18px 18px 18px 6px;background:#1a251a;box-shadow:0 7px 17px rgba(0,0,0,.12);
+        transition:transform .16s ease,border-color .16s ease,background .16s ease;
+      }
+      #businessScreen .business:before,#businessScreen .business:after{display:none;content:none}
+      #businessScreen .business.biz-kiosk{--biz-accent:#e3bd78}
+      #businessScreen .business.biz-market{--biz-accent:#a8cd87}
+      #businessScreen .business.biz-workshop{--biz-accent:#d3a773}
+      #businessScreen .business.biz-restaurant{--biz-accent:#dda17d}
+      #businessScreen .business.biz-factory{--biz-accent:#a5bd91}
+      #businessScreen .business.biz-tech{--biz-accent:#91c8ba}
+      #businessScreen .business.biz-tower{--biz-accent:#c8c39c}
+      #businessScreen .business.biz-space{--biz-accent:#b9a8df}
+      #businessScreen .business .biz-icon{
+        display:grid;place-items:center;width:62px;height:62px;margin:0;overflow:hidden;
+        border:1px solid color-mix(in srgb,var(--biz-accent) 42%,transparent);
+        border-radius:13px 13px 13px 5px;background:#202d1d;color:var(--biz-accent);
+        box-shadow:inset 0 0 0 3px rgba(255,255,255,.018);
+      }
+      #businessScreen .business .biz-icon:after{display:none;content:none}
+      #businessScreen .business .biz-icon svg{display:block;width:60px;height:60px;overflow:visible}
+      #businessScreen .business .biz-record{min-width:0;padding-top:1px}
+      #businessScreen .business .biz-record-top{justify-content:flex-start;gap:7px;margin:0 0 5px}
+      #businessScreen .business .biz-state{
+        position:relative;display:inline-flex;align-items:center;gap:5px;max-width:calc(100% - 44px);
+        overflow:hidden;padding:3px 6px;border:1px solid color-mix(in srgb,var(--biz-accent) 25%,transparent);
+        border-radius:99px;background:color-mix(in srgb,var(--biz-accent) 8%,transparent);
+        color:var(--biz-accent);font:650 8px "Outfit",sans-serif;letter-spacing:0;text-overflow:ellipsis;
+      }
+      #businessScreen .business .biz-state:before{content:"";width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:var(--biz-accent)}
+      #businessScreen .business .biz-owned{
+        padding:0;border:0;background:transparent;color:#aab69d;font:600 9px "Outfit",sans-serif;white-space:nowrap;
+      }
+      #businessScreen .business .biz-name{color:#f2f4e9;font:750 14px "Outfit",sans-serif;line-height:1.2;letter-spacing:-.25px}
+      #businessScreen .business .biz-meta{margin-top:4px;color:#aebaa5;font:500 10px "Outfit",sans-serif;line-height:1.38}
+      #businessScreen .business .biz-income{
+        display:flex;align-items:baseline;gap:4px;margin-top:7px;padding:0;background:none;color:var(--biz-accent);
+        font:750 11px "Outfit",sans-serif;letter-spacing:-.1px;
+      }
+      #businessScreen .business .biz-income span{color:#8e9b86;font:500 9px "Outfit",sans-serif}
+      #businessScreen .business .biz-upgrade{margin-top:9px;max-width:180px}
+      #businessScreen .business .biz-upgrade-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;color:#909d87;font:600 8px "Outfit",sans-serif}
+      #businessScreen .business .biz-upgrade-meta b{color:#d8e4c9;font-weight:650}
+      #businessScreen .business .progress-wrap{height:5px;margin:0;border-radius:99px;background:#34432e}
+      #businessScreen .business .progress{border-radius:99px;background:var(--biz-accent);box-shadow:none}
+      #businessScreen .business .biz-insights{margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,243,107,.1)}
+      #businessScreen .business .biz-insights summary{color:#92a086;font:600 8px "Outfit",sans-serif;letter-spacing:0}
+      #businessScreen .business .biz-insights summary:after{color:var(--biz-accent)}
+      #businessScreen .business .biz-insight-grid{margin-top:7px}
+      #businessScreen .business .biz-insight-grid>div{border:1px solid rgba(201,243,107,.1);border-radius:7px;background:#202b1e}
+      #businessScreen .business .biz-insight-grid b{color:#eaf1dd;font:650 10px "Outfit",sans-serif}
+      #businessScreen .business .biz-actions{display:flex;min-width:0;gap:7px;padding:0;align-items:stretch}
+      #businessScreen .business .biz-actions .buy-btn{
+        display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;width:100%;min-width:0;min-height:44px;
+        padding:7px 4px;border:1px solid #d5f48b;border-radius:11px 11px 11px 4px;
+        background:#c9f36b;color:#1b2816;box-shadow:0 3px 0 #789a48;
+        font:750 10px "Outfit",sans-serif;line-height:1.1;transition:transform .13s,filter .13s,box-shadow .13s;
+      }
+      #businessScreen .business .biz-actions .buy-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #789a48}
+      #businessScreen .business .biz-actions .buy-btn:disabled{border-color:#3a4934;background:#293427;color:#87937c;box-shadow:none}
+      #businessScreen .business .buy-cost{margin:0;color:inherit;font:650 8px "Outfit",sans-serif;opacity:.8}
+      #businessScreen .business .upgrade-btn{
+        width:100%;min-width:0;min-height:37px;padding:6px 4px;border:1px solid color-mix(in srgb,var(--biz-accent) 40%,transparent);
+        border-radius:9px 9px 9px 4px;background:#273326;color:var(--biz-accent);
+        font:700 9px "Outfit",sans-serif;line-height:1.1;
+      }
+      #businessScreen .business .upgrade-btn:disabled{border-color:#394638;background:#252e25;color:#7e8878}
+      #businessScreen .business .biz-max{display:grid;min-height:36px;place-items:center;padding:5px 3px;border:1px solid #46583a;border-radius:9px 9px 9px 4px;background:#263522;color:#c9f36b;font:700 8px "Outfit",sans-serif;text-align:center}
+      #businessScreen .business.locked{opacity:1;border-color:#343d30;border-left-color:#68705a;background:#192119}
+      #businessScreen .business.locked .biz-icon{filter:grayscale(.45);opacity:.72}
+      #businessScreen .business.locked .biz-record{opacity:.82}
+      #businessScreen .business:focus-within{border-color:color-mix(in srgb,var(--biz-accent) 55%,#34432d)}
+      #businessScreen .business .biz-actions button:focus-visible{outline:2px solid #e8f7c9;outline-offset:3px}
+      @media(hover:hover){
+        #businessScreen .business:not(.locked):hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--biz-accent) 46%,#34432d);background:#1d2a1c}
+      }
+      @media(max-width:390px){
+        #businessScreen .business{grid-template-columns:54px minmax(0,1fr) 82px;gap:8px;padding:10px}
+        #businessScreen .business .biz-icon{width:52px;height:52px;border-radius:11px 11px 11px 4px}
+        #businessScreen .business .biz-icon svg{width:52px;height:52px}
+        #businessScreen .business .biz-name{font-size:13px}
+        #businessScreen .business .biz-meta{font-size:9px}
+        #businessScreen .business .biz-actions .buy-btn{min-height:42px;font-size:9px}
+      }
+      @media(max-width:340px){
+        #businessScreen .business{grid-template-columns:46px minmax(0,1fr) 76px;gap:7px;padding:9px}
+        #businessScreen .business .biz-icon{width:45px;height:45px}
+        #businessScreen .business .biz-icon svg{width:45px;height:45px}
+        #businessScreen .business .biz-income{font-size:10px}
+        #businessScreen .business .biz-actions .buy-btn{font-size:8px}
+      }
+      @media(prefers-reduced-motion:reduce){#businessScreen .business,#businessScreen .business .buy-btn{transition:none}}
     }
   </style>
 </head>
@@ -1191,12 +1291,12 @@ body{
               <div><span>УРОВЕНЬ</span><strong id="level2">1</strong></div>
             </div>
           </header>
-          <div class="portfolio-list-caption"><span>ВЫБИРАЙ, ЧТО ОТКРЫТЬ</span><span>РАСШИРЯЙСВОЙ БИЗНЕС</span></div>
+          <div class="portfolio-list-caption"><span>ВЫБИРАЙ, ЧТО ОТКРЫТЬ</span><span>РАСТИ ШАГ ЗА ШАГОМ</span></div>
           <div class="business-list" id="allBusinesses"></div>
         </section>
         <section class="research-register" aria-labelledby="researchRegisterTitle">
           <div class="research-register-head">
-            <div class="research-register-kicker"><span>УЛУЧШЕНИЯ</span><span>УЛУЧШЕНИЯ</span></div>
+            <div class="research-register-kicker"><span>ТЕХНОЛОГИИ</span><span>РОСТ ДОХОДА</span></div>
             <div class="research-register-title-row">
               <div><h2 id="researchRegisterTitle">Технологии</h2><p>Развивай навыки — и каждое предприятие будет приносить больше.</p></div>
               <div class="research-register-seal" aria-hidden="true"><span>R</span><small>03</small></div>
@@ -1296,7 +1396,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.1</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.2</strong></div>
         </div>
 
         <div class="backup-register">
@@ -1539,26 +1639,34 @@ body{
 
       function businessEmblem(id){
         const drawings={
-          kiosk:'<path d="M8 18h32l-3-9H11z"/><path d="M10 18v19h28V18M16 37V25h9v12M29 25h5v6h-5z"/><path d="M8 18c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0"/>',
-          market:'<path d="M9 19h30l-3-10H12zM11 19v20h26V19M17 39V27h9v12M30 27h4v5h-4z"/><path d="M9 19c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0"/>',
-          workshop:'<path d="M25 7l4 4 6-1 2 6 5 3-2 6 2 6-5 3-2 6-6-1-4 4-4-4-6 1-2-6-5-3 2-6-2-6 5-3 2-6 6 1z"/><circle cx="25" cy="25" r="7"/><path d="M25 18v14M18 25h14"/>',
-          restaurant:'<path d="M10 11v16M15 11v16M20 11v16M10 20h10M15 27v12M32 11c-5 7-5 14 0 17v12M32 11v28M32 11h6v17"/>',
-          factory:'<path d="M7 39V22l12 7V20l12 9V16h8v23z"/><path d="M32 16V7h5v9M14 34h5M24 34h5M34 34h2"/>',
-          tech:'<rect x="12" y="12" width="26" height="26" rx="3"/><rect x="19" y="19" width="12" height="12" rx="1"/><path d="M18 6v6M25 6v6M32 6v6M18 38v6M25 38v6M32 38v6M6 18h6M6 25h6M6 32h6M38 18h6M38 25h6M38 32h6"/>',
-          tower:'<path d="M11 41V18h28v23M8 18h34L25 7z"/><path d="M17 24h5v5h-5zM29 24h5v5h-5zM17 33h5v5h-5zM29 33h5v5h-5zM23 41V32h4v9"/>',
-          space:'<path d="M13 34c-2-9 5-20 19-25 1 14-5 25-19 25z"/><path d="M13 34l-5 7 11-2M13 34l-7-5 2 11M22 18l7 7"/><circle cx="27" cy="19" r="3"/><path d="M31 9l5-3M35 14l6-1"/>'
+          kiosk:'<path d="M10 26h44v26H10z" fill="#607b45"/><path d="M8 25h48l-5-13H13z" fill="#d5aa67"/><path d="M8 25c0 5 8 5 8 0 0 5 8 5 8 0 0 5 8 5 8 0 0 5 8 5 8 0 0 5 8 5 8 0" fill="#e7c889"/><path d="M16 33h14v19H16z" fill="#263820"/><path d="M36 34h12v10H36z" fill="#263820"/><path d="M39 18h5v-6h-5z" fill="#fff0cf"/><path d="M42 11c-2-3 2-4 0-7M46 11c-2-3 2-4 0-7" fill="none"/>',
+          market:'<path d="M8 25h48v28H8z" fill="#607b45"/><path d="M7 25h50l-5-13H12z" fill="#a8c987"/><path d="M8 25h49" stroke="#edf0d8" stroke-width="2"/><path d="M14 31h15v14H14zM35 31h15v8H35zM35 43h15v10H35z" fill="#263820"/><path d="M18 35h7M18 39h7M39 35h7M39 47h7" stroke="#d8efad" stroke-width="1.5"/><path d="M12 53h42" stroke="#d8efad" stroke-width="2"/>',
+          workshop:'<path d="M9 31 22 21l8 7 11-11 13 9v27H9z" fill="#8b6a43"/><path d="M9 31 22 21l8 7 11-11 13 9" fill="none" stroke="#e1b273" stroke-width="3"/><path d="M16 36h12v17H16zM35 35h12v9H35z" fill="#263820"/><circle cx="40" cy="24" r="7" fill="#d6a56c"/><circle cx="40" cy="24" r="2.5" fill="#263820"/><path d="M11 53h43" stroke="#eacb9a" stroke-width="2"/>',
+          restaurant:'<path d="M11 24h42v29H11z" fill="#79563f"/><path d="M8 24h48l-4-12H12z" fill="#e0a17b"/><path d="M8 24c0 4 8 4 8 0 0 4 8 4 8 0 0 4 8 4 8 0 0 4 8 4 8 0 0 4 8 4 8 0" fill="#f3d0a6"/><path d="M17 33h10v20H17zM34 33h12v9H34z" fill="#263820"/><path d="M36 36h8M36 39h8" stroke="#e6c6a1" stroke-width="1.4"/><path d="M14 53h36" stroke="#f1c59e" stroke-width="2"/>',
+          factory:'<path d="M7 53V30l13 8V26l13 9V20l12 8v-8h8v33z" fill="#758b70"/><path d="M43 20V8h7v20" fill="#9bb38c"/><path d="M13 44h7v6h-7zM27 44h7v6h-7zM41 39h7v6h-7z" fill="#25351f"/><path d="M9 53h47" stroke="#d0e0b8" stroke-width="2"/><path d="M46 7c-5-5 5-6 2-10" fill="none"/>',
+          tech:'<rect x="10" y="12" width="44" height="34" rx="5" fill="#5b827e"/><rect x="15" y="17" width="34" height="24" rx="2" fill="#1d302d"/><path d="M5 49h54l-5 5H10z" fill="#9bc9ba"/><path d="M23 25h17M23 31h10M23 36h14" stroke="#c9f36b" stroke-width="2" stroke-linecap="round"/><circle cx="43" cy="31" r="2" fill="#e2c28b"/><path d="M32 46v3" stroke="#d7f0dd" stroke-width="2"/>',
+          tower:'<path d="M12 53V25h12V14h17v11h11v28z" fill="#a4ac8d"/><path d="M24 14h17v39H24z" fill="#7f8e71"/><path d="M29 20h5v6h-5zM36 20h3v6h-3zM29 31h5v6h-5zM36 31h3v6h-3zM29 42h5v6h-5zM36 42h3v6h-3z" fill="#263820"/><path d="M7 53h50" stroke="#d9dbb8" stroke-width="2"/><path d="M31 14V8h4v6" stroke="#d9dbb8" stroke-width="2"/>',
+          space:'<path d="M9 49c5-13 13-27 30-38 3 19-4 34-19 42z" fill="#8c7fb2"/><path d="M19 48 10 57l3-14M19 48l-1 12 10-10" fill="#d2c2ec"/><path d="M27 30c6-7 11-11 18-14" stroke="#e0d1ff" stroke-width="2" fill="none"/><circle cx="34" cy="29" r="4" fill="#c9f36b"/><path d="M45 8l2-4M53 18h5M9 16h5" stroke="#e0d1ff" stroke-width="1.8" stroke-linecap="round"/><path d="M36 45c5 0 10 2 15 6" stroke="#c9f36b" stroke-width="1.5" fill="none"/>'
         };
-        return '<svg viewBox="0 0 50 50" role="presentation" focusable="false" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+(drawings[id]||drawings.kiosk)+'</g></svg>';
+        return '<svg class="business-art" viewBox="0 0 64 64" role="presentation" focusable="false" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="13" fill="#202d1d"/><path d="M5 52c11-4 18 2 28-1s18-4 26 0v8H5z" fill="#172319"/><g stroke="#d9edbd" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">'+(drawings[id]||drawings.kiosk)+'</g></svg>';
       }
       function renderBusiness(containerId,limit){
         const node=$(containerId);if(!node)return;
         const arr=catalog.slice(0,limit||catalog.length);
         node.innerHTML=arr.map(item=>{
           const qty=owned(item.id),locked=level()<item.unlock,price=cost(item),afford=state.coins>=price,tier=upgradeLevel(item.id),uPrice=upgradeCost(item),rate=effectiveRate(item);
-          const upgradeLabel=tier>=5?"MAX":(!qty?"Сначала покупка":"Улучшить");
           const insight=investmentInsights(item);
-          const holdingStatus=locked?'Откроется на ур. '+item.unlock:(qty?'Куплено':'ДОСТУПНО');
-          return '<article class="business '+(locked?'locked':'')+'"><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div class="biz-record"><div class="biz-record-top"><span class="biz-state">'+holdingStatus+'</span><span class="biz-owned">'+qty+' шт.</span></div><div class="biz-heading"><div class="biz-name">'+item.name+'</div></div><div class="biz-meta">'+item.desc+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ / сек за объект</div><details class="biz-insights"><summary>Окупаемость</summary><div class="biz-insight-grid"><div>Покупка<b>'+insight.purchase+'</b></div><div>Улучшение<b>'+insight.upgrade+'</b></div></div></details><div class="progress-wrap" aria-label="Уровень улучшения"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+(locked?'🔒 Ур. '+item.unlock:'Купить')+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button><button class="upgrade-btn" data-upgrade="'+item.id+'" '+((!qty||tier>=5||state.coins<uPrice)?'disabled':'')+'>'+upgradeLabel+'<span class="buy-cost">'+(tier>=5?'Максимум':fmt(uPrice)+' ◈')+'</span></button><div class="upgrade-note">Улучшение '+tier+'/5 · +'+(tier*45)+'% дохода</div></div></article>';
+          const holdingStatus=locked?'Откроется на '+item.unlock+' уровне':(qty?'Работает':'Можно открыть');
+          const purchaseLabel=locked?'Ур. '+item.unlock:(qty?'Ещё объект':'Открыть');
+          const upgradeAction=qty
+            ? tier>=5
+              ? '<div class="biz-max">МАКС. УРОВЕНЬ</div>'
+              : '<button class="upgrade-btn" data-upgrade="'+item.id+'" '+(state.coins<uPrice?'disabled':'')+'>Усилить<span class="buy-cost">'+fmt(uPrice)+' ◈</span></button>'
+            : '';
+          const progress=qty
+            ? '<div class="biz-upgrade"><div class="biz-upgrade-meta"><span>УСИЛЕНИЕ</span><b>'+tier+' / 5</b></div><div class="progress-wrap" aria-label="Уровень улучшения '+tier+' из 5"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div>'
+            : '';
+          return '<article class="business biz-'+item.id+' '+(locked?'locked ':'')+(qty?'owned':'available')+'"><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div class="biz-record"><div class="biz-record-top"><span class="biz-state">'+holdingStatus+'</span><span class="biz-owned">'+qty+' шт.</span></div><div class="biz-heading"><div class="biz-name">'+item.name+'</div></div><div class="biz-meta">'+item.desc+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ <span>/ сек · за объект</span></div>'+progress+'<details class="biz-insights"><summary>Окупаемость</summary><div class="biz-insight-grid"><div>Покупка<b>'+insight.purchase+'</b></div><div>Улучшение<b>'+insight.upgrade+'</b></div></div></details></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+purchaseLabel+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button>'+upgradeAction+'</div></article>';
         }).join("");
       }
       function chooseDoctrine(id){

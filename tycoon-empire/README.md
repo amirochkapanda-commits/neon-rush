@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.1**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.2**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -165,3 +165,12 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Replaces two repeated metric cards with a compact split strip, giving the main screen a calmer rhythm and more room for the next action.
 - Recasts the tap control as a minted geometric token with tactile feedback, while preserving the existing tap action and accessibility label.
 - Tightens dynamic next-step copy so it explains what to do in plain language. No economy values, progression rules, purchase behavior, or five-hour offline cap changed.
+
+
+## Visual refinement — Living Holdings (0.9.2)
+- Rebuilds the eight business entries as distinct illustrated holdings, replacing the repeated small line-icon treatment with original sector vignettes for the coffee kiosk, market, workshop, restaurant, factory, technology company, business center and space corporation.
+- Gives each sector a restrained accent drawn from the shared olive/lime world palette. The card frame, status, income and action hierarchy remain consistent, while the illustrated subject carries the identity.
+- Simplifies acquisition actions: unowned businesses show one primary opening action; owned businesses show another acquisition plus an upgrade action; fully upgraded businesses show a compact max-level state. This removes inactive upgrade buttons from unowned entries without changing the existing action handlers.
+- Makes the five-level upgrade track visible only when the player owns that business, reducing noise in the early game.
+- Keeps affordability, unlock level, purchase cost, upgrade cost, ownership count and payback disclosure bound to the existing game state. No balance, cost, income, progression or offline-earnings rules changed.
+- Refines small-screen card columns and visible focus states. Home preview continues to use the same render path and retains its compact layout.
