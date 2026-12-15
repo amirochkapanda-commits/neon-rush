@@ -211,10 +211,11 @@ async function route(req, res) {
   }
 
   if (req.method === "GET" && url.pathname === "/api/v1/leaderboard") {
-    const identity = authenticatedUser(req);
-    await enforceRateLimit(identity.id, "leaderboard", 60, 60_000);
+    // Reject malformed query strings before authentication and database-backed rate limiting.
     const period = parseLeaderboardPeriod(url.searchParams);
     if (!period) throw new GameError("INVALID_LEADERBOARD_PERIOD", "Параметр period должен быть weekly или all-time.");
+    const identity = authenticatedUser(req);
+    await enforceRateLimit(identity.id, "leaderboard", 60, 60_000);
     const result = await getLeaderboard(pool, { playerId: identity.id, period, timestamp: Date.now() });
     return json(res, 200, result);
   }
