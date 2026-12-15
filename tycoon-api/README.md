@@ -99,6 +99,7 @@ npm test covers:
 - Telegram initData signature, expiry, duplicate fields and tampering.
 - Idempotency key validation, stable action fingerprints and rejection of malformed keys;
 - revision header parsing, monotonic player revisions, stale-write rejection and retry ordering;
+- leaderboard query validation: default weekly period, supported values, and rejection of duplicate or unknown period parameters as client errors;
 - Strict JSON request parsing: content type, declared and streamed body size, UTF-8 validity, empty bodies and malformed JSON.
 - HTTP connection hardening: 10-second header timeout, 20-second full-request timeout, 5-second keep-alive timeout, 100 requests per socket and a 100-header cap.
 - Regression checks for fresh database setup and safe upgrade of existing receipt tables.

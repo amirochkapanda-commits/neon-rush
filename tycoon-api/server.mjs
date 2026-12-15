@@ -8,6 +8,7 @@ import { createInitialState, accrueOffline, applyGameAction, validateGameAction,
 import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
 import { consumeDatabaseRateLimit } from "./database-rate-limit.mjs";
 import { getLeaderboard, recordLeaderboardAction } from "./leaderboard.mjs";
+import { parseLeaderboardPeriod } from "./leaderboard-period.mjs";
 import { requireIdempotencyKey, IdempotencyKeyError, hashActionPayload } from "./idempotency.mjs";
 import { createDatabaseReadiness } from "./database-ready.mjs";
 import { readJsonRequest, RequestBodyError } from "./request-body.mjs";
@@ -212,7 +213,8 @@ async function route(req, res) {
   if (req.method === "GET" && url.pathname === "/api/v1/leaderboard") {
     const identity = authenticatedUser(req);
     await enforceRateLimit(identity.id, "leaderboard", 60, 60_000);
-    const period = url.searchParams.get("period") || "weekly";
+    const period = parseLeaderboardPeriod(url.searchParams);
+    if (!period) throw new GameError("INVALID_LEADERBOARD_PERIOD", "Параметр period должен быть weekly или all-time.");
     const result = await getLeaderboard(pool, { playerId: identity.id, period, timestamp: Date.now() });
     return json(res, 200, result);
   }
