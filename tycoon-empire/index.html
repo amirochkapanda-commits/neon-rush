@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -740,7 +740,7 @@
 
 
     @layer portfolio {
-/* 0.9.0 — Empire Holdings: the business catalogue becomes a unified ownership register. */
+/* 0.9.1 — Empire Holdings: the business catalogue becomes a unified ownership register. */
 #businessScreen .portfolio-register{margin:0 0 17px}
 #businessScreen .portfolio-register-head{padding:2px 2px 0;border-top:1px solid rgba(210,180,119,.42)}
 #businessScreen .portfolio-register-kicker{display:flex;justify-content:space-between;gap:8px;padding-top:10px;color:#d2b477;font:600 8px "IBM Plex Mono",monospace;letter-spacing:1px}
@@ -832,7 +832,7 @@
     }
 
   
-/* 0.9.0 — EMPIRE ARCADE: replace the ledger mood with a living game world. */
+/* 0.9.1 — EMPIRE ARCADE: replace the ledger mood with a living game world. */
 :root{
   color-scheme:dark;
   --bg:#11130f;--panel:#1b2018;--panel2:#252c20;--line:rgba(222,239,197,.13);
@@ -993,7 +993,7 @@ body{
   
 
     @layer gamefeel {
-      /* 0.9.0 — less business paperwork, more living mobile tycoon. */
+      /* 0.9.1 — less business paperwork, more living mobile tycoon. */
       body{font-family:"Outfit","Manrope",sans-serif;letter-spacing:-.08px}
       .brand-sub{font:600 8px "Outfit",sans-serif;letter-spacing:1.55px}
       .hero{border-radius:24px 24px 24px 8px;min-height:188px;background:radial-gradient(ellipse at 88% 18%,rgba(201,243,107,.16),transparent 38%),linear-gradient(125deg,#293b20 0%,#1d2b1b 54%,#172019 100%);border:1px solid #536a38;border-left:4px solid #c9f36b;box-shadow:0 16px 34px rgba(0,0,0,.22)}
@@ -1045,6 +1045,63 @@ body{
       .notice{font:500 11px "Outfit",sans-serif;line-height:1.55}
       @media(max-width:380px){.portfolio-register-title-row h1,.research-register-title-row h2,.dossier-title{font-size:24px}.section-title{font-size:17px}.biz-name{font-size:13px}}
     }
+
+    @layer homeworld {
+      /* 0.9.1 — the home screen becomes a small world, not a balance dashboard. */
+      #homeScreen .hero{position:relative;isolation:isolate;overflow:hidden;min-height:204px;padding:20px 19px 17px;background:#202d1d;border:1px solid #4d6335;border-left:4px solid #c9f36b;border-radius:22px 22px 22px 7px;box-shadow:0 14px 30px rgba(0,0,0,.2)}
+      #homeScreen .hero:after{display:none}
+      #homeScreen .hero>*:not(.hero-art){position:relative;z-index:1}
+      #homeScreen .hero-art{position:absolute;z-index:0;right:-8px;bottom:-8px;width:73%;height:160px;opacity:.9;pointer-events:none}
+      #homeScreen .hero-art svg{display:block;width:100%;height:100%;overflow:visible}
+      #homeScreen .city-beacon{transform-origin:295px 19px;animation:city-signal 2.8s ease-in-out infinite}
+      @keyframes city-signal{0%,100%{opacity:.42;transform:scale(.82)}50%{opacity:1;transform:scale(1.35)}}
+      #homeScreen .eyebrow{font-size:9px;letter-spacing:1.75px;color:#d4fa83}
+      #homeScreen .balance-label{margin-top:19px;font-size:12px;color:#d0d8c2}
+      #homeScreen .balance{max-width:76%;font-size:clamp(34px,8.7vw,45px);letter-spacing:-1.9px;text-shadow:0 2px 13px rgba(12,18,10,.4)}
+      #homeScreen .hero-foot{position:relative;z-index:1;margin-top:20px;padding-top:12px;border-top:1px solid rgba(215,237,182,.18);align-items:flex-start}
+      #homeScreen .income-line{color:#c6d1b9;font-size:10px}
+      #homeScreen .income-line b{color:#d4fa83;font-size:12px}
+      #homeScreen .offline-note{margin-top:4px;color:#aab69d;font-size:9px}
+      #homeScreen .level-pill{background:#344729;border:1px solid #607b3f;color:#e0f7b7;border-radius:999px;font:700 9px "Outfit",sans-serif}
+      #homeScreen .home-stats{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:13px 0 15px;padding:0 6px;border-top:1px solid #3b4930;border-bottom:1px solid #3b4930;background:transparent}
+      #homeScreen .home-stats .stat{min-width:0;padding:12px 8px 13px 3px;border:0;border-radius:0;background:transparent;box-shadow:none}
+      #homeScreen .home-stats .stat+.stat{padding-left:17px;border-left:1px solid #3b4930}
+      #homeScreen .home-stats .stat-icon{display:none}
+      #homeScreen .home-stats .stat-label{margin:0 0 5px;color:#aab69d;font-size:10px}
+      #homeScreen .home-stats .stat-value{font:750 21px "Outfit",sans-serif;letter-spacing:-.4px;color:#f1f3e8}
+      #homeScreen .level-progress{margin:14px 4px 0}
+      #homeScreen .level-progress-track{height:5px;background:#35432b;border-radius:99px}
+      #homeScreen .level-progress-fill{border-radius:99px;background:#c9f36b;box-shadow:none}
+      #homeScreen .goal-card{margin-top:0;border:1px solid #4a5b35;border-radius:18px 18px 18px 6px;background:#1d291b;box-shadow:0 9px 22px rgba(0,0,0,.12)}
+      #homeScreen .goal-card:before{top:14px;bottom:14px;width:3px;border-radius:0 4px 4px 0;background:#c9f36b}
+      #homeScreen .goal-eyebrow{color:#c9f36b;font-size:8px;letter-spacing:1.25px}
+      #homeScreen .goal-title{font:750 16px "Outfit",sans-serif;letter-spacing:-.3px}
+      #homeScreen .goal-copy{font:500 11px "Outfit",sans-serif;line-height:1.45;color:#b6c1a9}
+      #homeScreen .goal-progress-track{height:5px;background:#35432b;border-radius:99px}
+      #homeScreen .goal-progress-fill{background:#c9f36b;border-radius:99px}
+      #homeScreen .goal-progress-text{font-size:9px;color:#aeb99f}
+      #homeScreen .tap-panel{position:relative;overflow:hidden;grid-template-columns:minmax(0,1fr) 78px;padding:15px 17px 15px 19px;border:1px solid #455735;border-radius:19px 19px 19px 6px;background:#1b261a;box-shadow:0 8px 18px rgba(0,0,0,.11)}
+      #homeScreen .tap-panel:before{content:"";position:absolute;top:14px;bottom:14px;left:0;width:3px;background:#c9f36b}
+      #homeScreen .tap-copy h3{font-size:16px}
+      #homeScreen .tap-copy p{max-width:245px;color:#b4c0a9;font-size:11px}
+      #homeScreen .tap-button{position:relative;width:72px;height:72px;border:4px solid #506b35;border-radius:50%;background:#c9f36b;color:#1b2715;box-shadow:0 4px 0 #728f44,0 8px 18px rgba(0,0,0,.22);font-size:0;display:grid;place-items:center;transition:transform .12s,box-shadow .12s,filter .12s}
+      #homeScreen .tap-button:before{display:block;inset:4px;border:1px solid rgba(27,39,21,.28);border-radius:50%;animation:none;z-index:0}
+      #homeScreen .tap-button svg{position:relative;z-index:1;width:32px;height:32px;overflow:visible}
+      #homeScreen .tap-button:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 #728f44,0 3px 9px rgba(0,0,0,.2)}
+      #homeScreen .section-head{margin-top:23px}
+      #homeScreen .section-title{font-size:17px}
+      @media(max-width:380px){
+        #homeScreen .hero{min-height:198px;padding:18px 15px 15px}
+        #homeScreen .hero-art{width:76%;height:145px;right:-10px;bottom:-7px;opacity:.78}
+        #homeScreen .balance{max-width:80%;font-size:clamp(31px,8.5vw,37px)}
+        #homeScreen .hero-foot{gap:7px}
+        #homeScreen .income-line{font-size:9px}
+        #homeScreen .home-stats .stat-value{font-size:19px}
+        #homeScreen .tap-panel{grid-template-columns:minmax(0,1fr) 68px;padding:13px 13px 13px 16px;gap:10px}
+        #homeScreen .tap-button{width:64px;height:64px}
+      }
+      @media(prefers-reduced-motion:reduce){#homeScreen .city-beacon{animation:none;opacity:.75}}
+    }
   </style>
 </head>
 <body>
@@ -1057,7 +1114,37 @@ body{
     <main>
       <section id="homeScreen" class="tab-screen active">
         <div class="hero">
-          <div class="eyebrow">ТВОЙ БИЗНЕС</div>
+          <div class="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 420 230" role="presentation" focusable="false">
+              <circle cx="337" cy="61" r="44" fill="#c9f36b" opacity=".075"/>
+              <circle cx="337" cy="61" r="28" fill="none" stroke="#d7f58d" stroke-width="1" opacity=".16"/>
+              <path d="M112 218C166 195 198 201 239 211s89 7 181-17v36H112Z" fill="#273a21"/>
+              <path d="M141 219v-71l31-19 31 19v71Z" fill="#384b2b"/>
+              <path d="M151 219v-62l21-13 21 13v62Z" fill="#415832"/>
+              <path d="M209 219V104l28-18 28 18v115Z" fill="#304728"/>
+              <path d="M219 219V115l18-12 18 12v104Z" fill="#425b31"/>
+              <path d="M265 219V68l31-19 31 19v151Z" fill="#314728"/>
+              <path d="M275 219V79l21-13 21 13v140Z" fill="#496236"/>
+              <path d="M291 49V31h10V17h9v32" fill="#496236"/>
+              <path d="M326 219V103l25-16 25 16v116Z" fill="#283d25"/>
+              <path d="M336 219V113l15-10 15 10v106Z" fill="#40562e"/>
+              <path d="M375 219v-75l22-14 22 14v75Z" fill="#34482a"/>
+              <path d="M382 219v-65l15-10 15 10v65Z" fill="#4a6135"/>
+              <path d="M238 86V54h5V43h7v43" fill="#526a38"/>
+              <path d="M241 43h8" stroke="#c9f36b" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+              <g fill="#c9f36b" opacity=".72">
+                <path d="M157 164h5v7h-5zM171 164h5v7h-5zM185 164h5v7h-5zM157 181h5v7h-5zM171 181h5v7h-5zM185 181h5v7h-5z"/>
+                <path d="M222 128h5v8h-5zM238 128h5v8h-5zM222 147h5v8h-5zM238 147h5v8h-5zM222 166h5v8h-5zM238 166h5v8h-5z"/>
+                <path d="M281 96h5v8h-5zM297 96h5v8h-5zM313 96h5v8h-5zM281 116h5v8h-5zM297 116h5v8h-5zM313 116h5v8h-5zM281 136h5v8h-5zM297 136h5v8h-5zM313 136h5v8h-5zM281 156h5v8h-5zM297 156h5v8h-5zM313 156h5v8h-5z"/>
+                <path d="M342 129h5v8h-5zM358 129h5v8h-5zM342 148h5v8h-5zM358 148h5v8h-5zM342 167h5v8h-5zM358 167h5v8h-5z"/>
+                <path d="M386 165h5v7h-5zM401 165h5v7h-5zM386 183h5v7h-5zM401 183h5v7h-5z"/>
+              </g>
+              <path d="M135 218h287" stroke="#8da75a" stroke-width="1.2" opacity=".7"/>
+              <path d="M120 226c68-10 114-8 163 0 54 9 91 5 137-3" stroke="#c9f36b" stroke-width="1" opacity=".22" fill="none"/>
+              <circle class="city-beacon" cx="295" cy="19" r="3" fill="#c9f36b"/>
+            </svg>
+          </div>
+          <div class="eyebrow">МОЯ ИМПЕРИЯ</div>
           <div class="balance-label">Твой капитал</div>
           <div class="balance"><span class="coin">◈</span><span id="balance">0</span></div>
           <div class="hero-foot"><div><div class="income-line">Доход в секунду <b id="income">+0 / сек</b></div><div class="offline-note">Пока тебя нет — до <strong>5 часов</strong></div></div><div class="level-pill" id="level">УРОВЕНЬ 1</div></div>
@@ -1083,7 +1170,7 @@ body{
         <div class="section-head"><div class="section-title">Заработать ещё</div><div class="section-note" id="tapHint">Нажатие: +1 ◈</div></div>
         <div class="panel tap-panel">
           <div class="tap-copy"><h3>Ускорь рост</h3><p>Каждое нажатие приносит монеты. А твои предприятия зарабатывают даже без тебя.</p></div>
-          <button class="tap-button" id="tapButton" aria-label="Заработать монеты">◈</button>
+          <button class="tap-button" id="tapButton" aria-label="Заработать монеты"><svg viewBox="0 0 50 50" aria-hidden="true" focusable="false"><path d="M25 4 43 15 39 35 25 46 11 35 7 15Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="m7 15 18 4 18-4M25 19v27M11 35l14-16 14 16M17 11l8 8 8-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
         <div class="section-head"><div class="section-title">Мои предприятия</div><button class="section-note" data-go="business" style="border:0;background:none">Все →</button></div>
         <div class="business-list" id="homeBusinesses"></div>
@@ -1209,7 +1296,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.0</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.1</strong></div>
         </div>
 
         <div class="backup-register">
@@ -1571,7 +1658,7 @@ body{
         if(nextBusiness){
           const price=cost(nextBusiness),remaining=Math.max(0,price-state.coins),available=remaining<=0;
           title.textContent="Открой "+nextBusiness.name;
-          copy.textContent=available?"Новое направление уже доступно. Покупка добавит источник пассивного дохода.":"Ещё "+fmt(remaining)+" ◈ до покупки. Нажми, чтобы ускорить накопление.";
+          copy.textContent=available?"Можно открыть прямо сейчас. Предприятие начнёт приносить доход.":"Осталось "+fmt(remaining)+" ◈. Зарабатывай нажатиями или жди пассивный доход.";
           text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
           bar.style.width=Math.min(100,state.coins/Math.max(1,price)*100).toFixed(1)+"%";
           button.dataset.action=available?"buy":"tap";
@@ -1583,7 +1670,7 @@ body{
         if(upgradeBusiness){
           const price=upgradeCost(upgradeBusiness),remaining=Math.max(0,price-state.coins),available=remaining<=0;
           title.textContent="Улучши "+upgradeBusiness.name;
-          copy.textContent=available?"Улучшение повысит доход этого предприятия на 45%.":"Ещё "+fmt(remaining)+" ◈ до улучшения. Нажми, чтобы ускорить накопление.";
+          copy.textContent=available?"Улучшение даст этому бизнесу +45% дохода.":"Осталось "+fmt(remaining)+" ◈ до улучшения. Можно заработать их нажатием.";
           text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
           bar.style.width=Math.min(100,state.coins/Math.max(1,price)*100).toFixed(1)+"%";
           button.dataset.action=available?"upgrade":"tap";

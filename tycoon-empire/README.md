@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.9**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.1**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -157,3 +157,11 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Replaces the overly formal Founder's Ledger presentation with a warmer, game-first identity: deep olive-charcoal, vivid lime, restrained tangerine and bold Outfit typography.
 - Rewrites screen labels into short, player-facing Russian. Removes register/department/owner-record language from primary navigation and key screen headings.
 - Gives the capital hero, progression goal, business actions, daily reward and navigation a more tactile, playful silhouette while retaining the existing game mechanics and mobile touch behavior.
+
+
+## Visual refinement — Empire World (0.9.1)
+- Rebuilds the Home screen capital hero around an original inline vector skyline, giving the game a recognizable world-building motif instead of a generic abstract glow.
+- Rebalances the hero so capital, passive income and level stay readable while the city illustration occupies the visual background. A restrained beacon animation signals a living world and respects reduced-motion settings.
+- Replaces two repeated metric cards with a compact split strip, giving the main screen a calmer rhythm and more room for the next action.
+- Recasts the tap control as a minted geometric token with tactile feedback, while preserving the existing tap action and accessibility label.
+- Tightens dynamic next-step copy so it explains what to do in plain language. No economy values, progression rules, purchase behavior, or five-hour offline cap changed.
