@@ -1528,11 +1528,11 @@ body{
 
   
     @layer districtindex {
-      /* 0.9.12 — numbered city plots turn the business register into a readable district sequence. */
-      #businessScreen .business-list{counter-reset:empire-district}
-      #businessScreen .business{counter-increment:empire-district}
-      #businessScreen .business .biz-icon{position:relative;isolation:isolate}
-      #businessScreen .business .biz-icon:after{
+      /* 0.9.13 — the home preview and full register share one district numbering language. */
+      #businessScreen .business-list,#homeScreen #homeBusinesses{counter-reset:empire-district}
+      #businessScreen .business,#homeScreen #homeBusinesses .business{counter-increment:empire-district}
+      #businessScreen .business .biz-icon,#homeScreen #homeBusinesses .biz-icon{position:relative;isolation:isolate}
+      #businessScreen .business .biz-icon:after,#homeScreen #homeBusinesses .biz-icon:after{
         content:counter(empire-district,decimal-leading-zero);
         position:absolute;z-index:3;right:3px;bottom:3px;
         display:grid;place-items:center;min-width:19px;height:14px;padding:0 3px;
@@ -1541,8 +1541,18 @@ body{
         color:var(--biz-accent);font:700 7px/1 "IBM Plex Mono",monospace;
         letter-spacing:-.25px;pointer-events:none;
       }
+      #homeScreen #homeBusinesses .business{--biz-accent:#c9f36b;border-left:2px solid var(--biz-accent)}
+      #homeScreen #homeBusinesses .business.biz-kiosk{--biz-accent:#e3bd78}
+      #homeScreen #homeBusinesses .business.biz-market{--biz-accent:#a8cd87}
+      #homeScreen #homeBusinesses .business.biz-workshop{--biz-accent:#d3a773}
+      #homeScreen #homeBusinesses .business.biz-restaurant{--biz-accent:#dda17d}
+      #homeScreen #homeBusinesses .business.biz-factory{--biz-accent:#a5bd91}
+      #homeScreen #homeBusinesses .business.biz-tech{--biz-accent:#91c8ba}
+      #homeScreen #homeBusinesses .business.biz-tower{--biz-accent:#c8c39c}
+      #homeScreen #homeBusinesses .business.biz-space{--biz-accent:#b9a8df}
+      #homeScreen #homeBusinesses .biz-icon{border-color:color-mix(in srgb,var(--biz-accent) 38%,#394731)}
       @media(max-width:390px){
-        #businessScreen .business .biz-icon:after{right:2px;bottom:2px;min-width:18px;height:13px;font-size:6.5px}
+        #businessScreen .business .biz-icon:after,#homeScreen #homeBusinesses .biz-icon:after{right:2px;bottom:2px;min-width:18px;height:13px;font-size:6.5px}
       }
     }
 
@@ -1764,7 +1774,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.12</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.13</strong></div>
         </div>
 
         <div class="backup-register">
