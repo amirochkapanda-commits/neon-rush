@@ -196,8 +196,8 @@ test("0.9.7 applies the new game palette to the native shell and brand", () => {
   assert.match(html, /--cyan:#c9f36b/);
   assert.match(html, /\.brand-mark:after/);
   assert.match(html, /content:"FOLIO 001"/);
-  assert.match(html, /tg\.setHeaderColor\("#11130f"\)/);
-  assert.match(html, /tg\.setBackgroundColor\("#11130f"\)/);
+  assert.match(html, /tg\.setHeaderColor\("#171914"\)/);
+  assert.match(html, /tg\.setBackgroundColor\("#171914"\)/);
   assert.match(html, /daily-big" aria-hidden="true">◈/);
   assert.match(html, /ranking-empty \.big/);
   assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18)<\/strong>/);
@@ -535,7 +535,7 @@ test("0.9.10 daily reward uses a true responsive two-column layout", () => {
   assert.match(html, /#tasksScreen \.daily-card>div:last-child\{display:grid;justify-items:end;align-content:center;gap:8px/);
   assert.match(html, /#tasksScreen \.daily-card \.primary-btn\{width:100%;min-width:0;white-space:nowrap\}/);
   assert.match(html, /@media\(max-width:390px\)[\s\S]*?#tasksScreen \.daily-card\{grid-template-columns:minmax\(0,1fr\) 104px/);
-  assert.match(html, /<strong>0\.9\.16<\/strong>/);
+  assert.match(html, /<strong>0\.9\.18<\/strong>/);
 });
 
 
@@ -547,7 +547,7 @@ test("0.9.10 loads every typography family used by the Empire Arcade design syst
     assert.equal(html.includes(unloaded), false, "unloaded font family remains referenced: " + unloaded);
   }
   assert.match(html, /body\{font-family:"Outfit","Manrope",sans-serif/);
-  assert.match(html, /<strong>0\.9\.16<\/strong>/);
+  assert.match(html, /<strong>0\.9\.18<\/strong>/);
 });
 
 test("0.9.10 uses the original skyline emblem as the TYCOON EMPIRE brand signature", () => {
@@ -570,7 +570,7 @@ test("0.9.15 provides consistent accessible touch targets and brand-native keybo
   assert.match(html, /summary\{min-height:44px\}/);
   assert.match(html, /:where\(button,summary,a,input,select,textarea,\[tabindex\]\):focus-visible\{[\s\S]*?outline:2px solid #d7f58d/);
   assert.match(html, /@media\(forced-colors:active\)[\s\S]*?outline:2px solid Highlight/);
-  assert.match(html, /<strong>0\.9\.16<\/strong>/);
+  assert.match(html, /<strong>0\.9\.18<\/strong>/);
 });
 
 
