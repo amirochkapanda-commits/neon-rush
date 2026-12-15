@@ -140,5 +140,7 @@ test("save failures are visible and imports only replace progress after a succes
   const persistAt = source.indexOf("saveStoredState(localStorage,storageKey,restored)");
   const applyAt = source.indexOf("state=restored;setSaveStatus(true)", persistAt);
   assert.ok(persistAt >= 0 && applyAt > persistAt, "restored state must be persisted before replacing the active state");
-  assert.match(source, /resetStoredState\(localStorage,storageKey,state\)/);
+  const resetPersistAt = source.indexOf("resetStoredState(localStorage,storageKey,fresh)");
+  const resetApplyAt = source.indexOf("state=fresh;", resetPersistAt);
+  assert.ok(resetPersistAt >= 0 && resetApplyAt > resetPersistAt, "reset state must only become active after the fresh snapshot is written");
 });

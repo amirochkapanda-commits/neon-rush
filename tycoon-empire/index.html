@@ -554,7 +554,7 @@
         reader.readAsText(file);
       });
       $("resetButton").addEventListener("click",()=>{
-        if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){try{state=initial();const backupCleared=resetStoredState(localStorage,storageKey,state);setSaveStatus(true);saveFailureAnnounced=false;render();showToast(backupCleared?"Прогресс сброшен":"Прогресс сброшен, но старая копия не удалена");}catch(e){setSaveStatus(false);showToast("Не удалось сбросить прогресс — данные не изменены");}}
+        if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){try{const fresh=initial();const backupCleared=resetStoredState(localStorage,storageKey,fresh);state=fresh;setSaveStatus(true);saveFailureAnnounced=false;render();showToast(backupCleared?"Прогресс сброшен":"Прогресс сброшен, но старая копия не удалена");}catch(e){setSaveStatus(false);showToast("Не удалось сбросить прогресс — данные не изменены");}}
       });
       load();render();
       // Keep economy accrual at 1 Hz, but avoid rebuilding every business,
