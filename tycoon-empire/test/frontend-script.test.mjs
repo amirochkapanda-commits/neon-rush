@@ -107,7 +107,7 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /TP/);
   assert.match(rating, /Здесь появятся игроки/);
   assert.match(rating, /реальные места ещё не рассчитываются/);
-  assert.match(html, /<strong>0\.9\.9<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10)<\/strong>/);
 });
 
 
@@ -128,7 +128,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.match(source,/if\(action==="buy"\)buy\(id\)/);
   assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
   assert.match(match[1],/achievements\.mjs\?v=0\.7\.6/);
-  assert.match(html,/<strong>0\.9\.9<\/strong>/);
+  assert.match(html,/<strong>0\.9\.(?:9|10)<\/strong>/);
 });
 
 
@@ -172,7 +172,7 @@ test("0.8.0 visual foundation remains available beneath the current game-first a
   assert.match(html, /\.nav/);
   assert.match(html, /EMPIRE ARCADE/);
   assert.match(html, /ИДЕЯ · ДЕЛО · РОСТ/);
-  assert.match(html, /<strong>0\.9\.9<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10)<\/strong>/);
 });
 
 
@@ -182,7 +182,7 @@ test("0.8.1 gives business, research, daily tasks and achievements distinct ledg
   }
   assert.match(html, /DAILY\\A DISPATCH/);
   assert.match(html, /grid-template-columns:minmax\(0,1fr\) 116px/);
-  assert.match(html, /<strong>0\.9\.9<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10)<\/strong>/);
 });
 
 
@@ -196,7 +196,7 @@ test("0.9.7 applies the new game palette to the native shell and brand", () => {
   assert.match(html, /tg\.setBackgroundColor\("#11130f"\)/);
   assert.match(html, /daily-big" aria-hidden="true">◈/);
   assert.match(html, /ranking-empty \.big/);
-  assert.match(html, /<strong>0\.9\.9<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10)<\/strong>/);
 });
 
 
@@ -219,7 +219,7 @@ test("0.8.7 organizes the design system into explicit cascade layers and gives u
   }
   assert.match(html, /\.business \.progress-wrap:after/);
   assert.match(html, /repeating-linear-gradient\([\s\S]*?20% - 1px[\s\S]*?20%/);
-  assert.match(html, /<strong>0\.9\.9<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10)<\/strong>/);
 });
 
 
@@ -235,7 +235,7 @@ test("0.8.7 gives the Leaders screen an original Empire Register layout without 
   assert.match(html, /Общий рейтинг откроется/);
   assert.match(html, /#ratingScreen \.ranking-sheet/);
   assert.match(html, /#ratingScreen \.ranking-empty/);
-  assert.match(html, /<strong>0\.9\.9<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10)<\/strong>/);
 });
 
 
@@ -302,7 +302,7 @@ test("0.9.7 replaces bureaucratic ledger styling with a distinctive game-first v
   assert.match(html, /Открывай новые места. Каждое приносит монеты/);
   assert.match(html, /#businessScreen/);
   assert.match(html, /prefers-reduced-motion:reduce/);
-  assert.match(html, /<strong>0\.9\.9<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10)<\/strong>/);
 });
 
 
@@ -351,7 +351,7 @@ test("0.9.7 gives all eight businesses bespoke sector artwork and preserves thei
   assert.match(html, /#businessScreen \.business\.biz-space/);
   assert.match(html, /@media\(max-width:340px\)/);
   assert.match(html, /prefers-reduced-motion:reduce\)\{#businessScreen \.business/);
-  assert.match(html, /<strong>0\.9\.9<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10)<\/strong>/);
 });
 
 
@@ -369,7 +369,7 @@ test("0.9.7 upgrades the eight business illustrations into distinct miniature pl
   assert.match(html,/Откроется с ур\. /);
   assert.match(html,/Работает/);
   assert.match(html,/Можно открыть/);
-  assert.match(html,/<strong>0\.9\.9<\/strong>/);
+  assert.match(html,/<strong>0\.9\.(?:9|10)<\/strong>/);
 });
 
 
@@ -515,4 +515,12 @@ test("0.9.9 explicitly orders the research studio layer inside the design cascad
   assert.ok(order.indexOf("research") < order.indexOf("researchstudio"));
   assert.ok(order.indexOf("researchstudio") < order.indexOf("gamefeel"));
   assert.ok(html.includes("@layer researchstudio {"));
+});
+
+test("0.9.10 daily reward uses a true responsive two-column layout", () => {
+  assert.match(html, /#tasksScreen \.daily-card\{display:grid;grid-template-columns:minmax\(0,1fr\) 116px/);
+  assert.match(html, /#tasksScreen \.daily-card>div:last-child\{display:grid;justify-items:end;align-content:center;gap:8px/);
+  assert.match(html, /#tasksScreen \.daily-card \.primary-btn\{width:100%;min-width:0;white-space:nowrap\}/);
+  assert.match(html, /@media\(max-width:390px\)[\s\S]*?#tasksScreen \.daily-card\{grid-template-columns:minmax\(0,1fr\) 104px/);
+  assert.match(html, /<strong>0\.9\.10<\/strong>/);
 });
