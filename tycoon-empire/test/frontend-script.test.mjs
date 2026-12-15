@@ -264,7 +264,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   const section=html.slice(sectionStart,sectionEnd);
   assert.ok(section.includes('id="researchRegisterTitle"'));
   assert.ok(section.includes('id="researchList"'));
-  assert.ok(section.includes("УЛУЧШЕНИЯ"));
+  assert.ok(section.includes("ТЕХНОЛОГИИ"));
   assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures;"));
   assert.ok(html.includes("@layer research {"));
   assert.ok(html.includes('class="research-track"'));
