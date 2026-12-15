@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.7.1**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.7.2**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -9,8 +9,8 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
 - Corporate research tree:
   - Automation: +10% passive income per research level.
   - Marketing: +2 coins per tap per research level.
-  - Logistics: +1 supplier capacity per research level. Offline income is hard-capped at 5 hours for every player.
-- Offline earnings with a strict 5-hour maximum cap. The cap cannot be increased by research.
+  - Logistics: +1 supplier capacity per research level. Offline income is hard-capped at 5 hours for every player; the limit is shared by browser and API.
+- Offline earnings with a strict 5-hour maximum cap, enforced by the same shared constant in browser and API. Research cannot increase the cap.
 - Daily reward streak: rewards rise from 75 to 200 in-game coins. The browser and API use the same UTC day boundary and streak calculation.
 - Only offline income earned since the current UTC midnight counts toward today’s earned-coins quest, while the full eligible offline amount is still credited to the balance.
 - Three daily quests and eleven claimable achievements with one-time coin rewards, including first milestones and a seven-day daily reward streak. Client and server share the level curve and achievement criteria.

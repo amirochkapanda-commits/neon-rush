@@ -66,6 +66,7 @@ jobs:
           node --check tycoon-empire/investment-analysis.mjs
           node --check tycoon-empire/resource-economy.mjs
           node --check tycoon-empire/resource-market.mjs
+          node --check tycoon-empire/offline-rules.mjs
           node --check tycoon-empire/test/resource-market.test.mjs
           node --check tycoon-empire/test/investment-analysis.test.mjs
           node --check tycoon-empire/test/production-chains.test.mjs

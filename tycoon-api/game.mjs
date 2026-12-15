@@ -6,6 +6,7 @@ import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultipli
 import { calculateProductionChains } from "../tycoon-empire/production-chains.mjs";
 import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "../tycoon-empire/resource-economy.mjs";
 import { calculateResourceTrade } from "../tycoon-empire/resource-market.mjs";
+import { OFFLINE_CAP_HOURS } from "../tycoon-empire/offline-rules.mjs";
 
 export const BUSINESS_CATALOG = Object.freeze([
   { id: "kiosk", name: "Кофейный киоск", base: 25, rate: 0.35, unlock: 1 },
@@ -179,8 +180,8 @@ export function businessUpgradeCost(state, item) {
 export function researchCost(state, item) {
   return Math.ceil(item.base * Math.pow(2.4, researchLevel(state, item.id)));
 }
-export function offlineCapHours(state) {
-  return Math.min(14, 8 + researchLevel(state, "logistics") * 2);
+export function offlineCapHours() {
+  return OFFLINE_CAP_HOURS;
 }
 export function tapReward(state) {
   return 1 + Math.max(0, levelForState(state) - 1) + researchLevel(state, "marketing") * 2;

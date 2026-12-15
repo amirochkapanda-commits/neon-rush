@@ -76,13 +76,17 @@ test("automation research boosts passive income by ten percent", () => {
   assert.ok(Math.abs(after / before - 1.1) < 1e-10);
 });
 
-test("logistics research extends offline income cap to fourteen hours", () => {
+test("offline income is capped at five hours regardless of logistics research", () => {
   const now = at("2026-12-14");
-  const state = {
-    ...createInitialState(now), coins: 10000, lifetime: 30000,
-    businesses: { kiosk: 1 }, research: { logistics: 3 }
-  };
-  assert.equal(offlineCapHours(state), 14);
+  for (const logistics of [0, 1, 2, 3]) {
+    const state = {
+      ...createInitialState(now), coins: 10000, lifetime: 30000,
+      businesses: { kiosk: 1 }, research: { logistics }
+    };
+    assert.equal(offlineCapHours(state), 5);
+    const accrued = accrueOffline({ ...state, lastAt: now }, now + 8 * 60 * 60 * 1000);
+    assert.equal(accrued.elapsedMs, 5 * 60 * 60 * 1000);
+  }
 });
 
 test("daily reward streak increases after a consecutive UTC day", () => {
@@ -203,9 +207,9 @@ test("offline income crossing UTC midnight counts only today's portion toward da
   state.businesses.kiosk = 1;
   state.lastAt = previousDay;
   const accrued = accrueOffline(state, afterMidnight);
-  assert.equal(accrued.elapsedMs, 6 * 60 * 60 * 1000);
+  assert.equal(accrued.elapsedMs, 5 * 60 * 60 * 1000);
   assert.equal(accrued.todayElapsedMs, 2 * 60 * 60 * 1000);
-  assert.ok(Math.abs(accrued.earned - 0.35 * 6 * 60 * 60) < 1e-8);
+  assert.ok(Math.abs(accrued.earned - 0.35 * 5 * 60 * 60) < 1e-8);
   assert.ok(Math.abs(accrued.state.daily.earned - 0.35 * 2 * 60 * 60) < 1e-8);
 });
 

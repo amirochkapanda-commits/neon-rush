@@ -48,7 +48,9 @@ test("business cards show purchase and upgrade payback estimates", () => {
   assert.match(source, /const chainData=calculateProductionChains\(businesses,state\.research\)/);
   assert.match(source, /coverage\[network\.id\]\?\?0/);
   assert.match(source, /calculateInvestmentPayback\(cost\(item\),before,totalIncomeFor\(nextBusinesses\)\)/);
-  assert.match(source, /Окупаемость · покупка:/);
+  assert.ok(source.includes('<details class="biz-insights"><summary>Финансовая оценка</summary>'));
+  assert.ok(source.includes("Покупка"));
+  assert.ok(source.includes("Улучшение"));
   assert.match(match[1], /investment-analysis\.mjs\?v=0\.5\.4/);
   assert.match(html, /0\.5\.4/);
 });
@@ -77,7 +79,8 @@ test("resource market UI uses shared quotes and validated trade actions",()=>{
 });
 
 test("offline income is strictly capped at five hours and logistics only improves supply capacity", () => {
-  assert.ok(source.includes("function offlineCapHours(){return 5;}"));
+  assert.ok(source.includes("function offlineCapHours(){return OFFLINE_CAP_HOURS;}"));
+  assert.match(match[1], /offline-rules\.mjs\?v=0\.7\.2/);
   assert.ok(source.includes('effect:"+1 поставка на поставщика за уровень"'));
   assert.doesNotMatch(source, /офлайн-дохода за уровень/);
   assert.ok(html.includes("Оффлайн-накопление: <strong>до 5 часов</strong>"));
@@ -102,5 +105,5 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /TP/);
   assert.match(rating, /не активны/);
   assert.match(rating, /не подменяются локальными или вымышленными данными/);
-  assert.match(html, /<strong>0\.7\.1<\/strong>/);
+  assert.match(html, /<strong>0\.7\.2<\/strong>/);
 });
