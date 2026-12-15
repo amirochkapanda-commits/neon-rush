@@ -413,7 +413,7 @@ test("0.9.7 unifies daily goals and leaderboard screens with the City Districts 
   assert.ok(html.includes("#ratingScreen .ranking-empty{border:1px dashed"));
   assert.ok(html.includes("Результаты за текущую неделю."));
   assert.ok(html.includes("Общий рейтинг пока не подключён")==false);
-  assert.ok(html.includes("Сейчас таблица ещё не активна."));
+  assert.ok(html.includes("Сейчас реальные места ещё не рассчитываются."));
   assert.ok(html.includes("prefers-reduced-motion:reduce){#tasksScreen .quest-meter span{transition:none}}"));
 });
 
@@ -453,7 +453,7 @@ test("0.9.7 rebuilds the Leaders tab as two clear competition formats without fa
   assert.ok(html.includes('#ratingScreen .ranking-weekly{border-left-color:#c9f36b'));
   assert.ok(html.includes('#ratingScreen .ranking-empty .big svg'));
   assert.equal((rating.match(/ranking-sheet/g)||[]).length,2);
-  assert.equal((rating.match(/class="ranking-empty"/g)||[]).length,1);
+  assert.equal((rating.match(/ranking-empty/g)||[]).length,1);
 });
 
 test("0.9.7 repairs Profile statistics row semantics and preserves all dynamic value targets", () => {
