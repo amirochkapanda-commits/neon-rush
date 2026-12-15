@@ -1367,7 +1367,11 @@ body{
         #tasksScreen .claim-btn{min-width:59px;padding:6px 5px;font-size:8px}
       }
       @media(prefers-reduced-motion:reduce){#tasksScreen .quest-meter span{transition:none}}
-    }
+      /* The daily dispatch uses a real two-column layout; the previous flex base ignored grid sizing. */
+      #tasksScreen .daily-card{display:grid;grid-template-columns:minmax(0,1fr) 116px;align-items:center;min-width:0}
+      #tasksScreen .daily-card>div:first-child{min-width:0}
+      #tasksScreen .daily-card>div:last-child{display:grid;justify-items:end;align-content:center;gap:8px;min-width:0}
+      #tasksScreen .daily-card .primary-btn{width:100%;min-width:0;white-space:nowrap}
 
 
     
@@ -1721,7 +1725,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.9</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.10</strong></div>
         </div>
 
         <div class="backup-register">
