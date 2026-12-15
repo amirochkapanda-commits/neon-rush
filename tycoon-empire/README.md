@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.7.9**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.0**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -20,6 +20,12 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
 - Manual save export to a JSON backup and validated restore from a TYCOON EMPIRE backup file. Restore is transactional: the active session changes only after the new snapshot is written successfully.
 - Visible local-save status; storage write failures are surfaced instead of being silently ignored. Reset writes a fresh primary snapshot before clearing the previous recovery copy.
 - Telegram WebApp SDK bootstrap for preview/demo mode.
+
+## Visual direction — Founder's Ledger (0.8.0)
+- Original art direction inspired by a private-capital ledger: mineral green surfaces, warm ivory typography, aged-brass accents, ruled dividers and restrained geometric detailing.
+- IBM Plex Sans / Mono and Playfair Display establish distinct functional and editorial type roles.
+- The home capital panel, action controls, business portfolio, task lists, leaderboard, profile and bottom navigation share the same visual language.
+- Avoids generic neon-glass gradients and excessive card shadows while preserving the existing compact mobile-first information hierarchy.
 
 ## UX direction
 - The home screen prioritizes balance, passive income and one clear tap action.

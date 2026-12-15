@@ -167,12 +167,162 @@
     @media(prefers-reduced-motion:reduce){
       *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
     }
+
+    /* TYCOON EMPIRE — Founder's Ledger art direction (0.8.0)
+       A restrained private-capital journal: mineral green, warm ivory, aged brass,
+       ruled surfaces and typographic hierarchy instead of generic neon glass cards. */
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap');
+    :root{
+      color-scheme:dark;
+      --bg:#111811;--panel:#1a241b;--panel2:#243126;--line:rgba(222,211,178,.16);
+      --text:#eee9d9;--muted:#a9aa91;--cyan:#d7b574;--cyan2:#b48b4e;
+      --gold:#e4c58a;--green:#a9c28e;--danger:#dc8d7e;--r:13px;
+      --surface-shadow:0 10px 24px rgba(0,0,0,.18);
+    }
+    html{background:var(--bg)}
+    body{
+      color:var(--text);
+      font-family:"IBM Plex Sans",sans-serif;
+      background-color:var(--bg);
+      background-image:linear-gradient(rgba(220,210,177,.025) 1px,transparent 1px);
+      background-size:100% 34px;
+      -webkit-font-smoothing:antialiased;
+    }
+    .app{max-width:540px}
+    .top{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+    .brand{gap:12px}
+    .brand-mark{
+      position:relative;width:42px;height:42px;border-radius:9px;
+      background:#263426;border:1px solid #b99a62;color:#e6cf9c;
+      box-shadow:inset 0 0 0 3px rgba(230,207,156,.07);
+      font:700 22px "Playfair Display",serif;
+    }
+    .brand-mark:after{content:"";position:absolute;inset:5px;border:1px solid rgba(230,207,156,.25);border-radius:5px}
+    .brand-name{font:700 14px "IBM Plex Sans",sans-serif;letter-spacing:2px;color:#f1ead7}
+    .brand-sub{font:500 8px "IBM Plex Mono",monospace;letter-spacing:1.15px;color:#c5a96f}
+    .profile-chip{background:transparent;border:0;border-left:1px solid var(--line);border-radius:0;padding:4px 0 4px 12px}
+    .avatar,.profile-avatar{background:#d1b276;color:#2b281c;box-shadow:none}
+    .hero{
+      border:1px solid rgba(211,181,116,.42);border-left:3px solid #c5a264;
+      border-radius:5px 15px 15px 5px;padding:22px 20px 19px;
+      background-color:#202e22;
+      background-image:linear-gradient(90deg,rgba(218,194,145,.055) 1px,transparent 1px),linear-gradient(rgba(218,194,145,.045) 1px,transparent 1px);
+      background-size:28px 28px;
+      box-shadow:0 15px 32px rgba(0,0,0,.22);
+    }
+    .hero:after{width:160px;height:160px;right:-60px;top:-75px;border-radius:0;border:1px solid rgba(218,194,145,.18);box-shadow:0 0 0 13px rgba(218,194,145,.035),0 0 0 28px rgba(218,194,145,.025);transform:rotate(45deg)}
+    .eyebrow,.goal-eyebrow{font:600 9px "IBM Plex Mono",monospace;letter-spacing:1.55px;color:#e0bf7d}
+    .balance-label{font:500 11px "IBM Plex Mono",monospace;color:#c4c0a9}
+    .balance{font:700 clamp(35px,9vw,45px) "Playfair Display",serif;letter-spacing:-1px;color:#f4ecd8}
+    .coin{color:#e2c17e}
+    .hero-foot{border-top:1px solid rgba(225,207,164,.18);padding-top:13px;margin-top:16px}
+    .income-line{font:500 10px "IBM Plex Mono",monospace;color:#c7c7ae}
+    .income-line b{color:#b6cb96;font:600 11px "IBM Plex Mono",monospace}
+    .level-pill{background:rgba(214,184,125,.11);border:1px solid rgba(214,184,125,.35);border-radius:4px;color:#e2c17e;font:600 9px "IBM Plex Mono",monospace;letter-spacing:.7px}
+    .offline-note{font-size:9px;color:#b8b8a1}
+    .offline-note strong{color:#e2c17e}
+    .level-progress-caption,.goal-progress-text{font:500 9px "IBM Plex Mono",monospace;color:var(--muted)}
+    .level-progress-track,.goal-progress-track,.progress-wrap{height:4px;border-radius:0;background:#303b2e}
+    .level-progress-fill,.goal-progress-fill,.progress{background:#d1ad6d;box-shadow:none;border-radius:0}
+    .stats{gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(24,34,25,.72)}
+    .stat{padding:12px 10px;border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+    .stat:last-child{border-right:0}
+    .stat-icon{font-size:13px;filter:grayscale(.45)}
+    .stat-label{font:500 9px "IBM Plex Mono",monospace;color:#aaa990}
+    .stat-value{font:600 14px "IBM Plex Mono",monospace;color:#eee8d7}
+    .section-head{margin-top:25px;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+    .section-title{font:700 13px "IBM Plex Sans",sans-serif;letter-spacing:.15px}
+    .section-note{font:500 9px "IBM Plex Mono",monospace;color:#b8a477}
+    .panel,.business,.research,.doctrine-card,.synergy-card,.quest{
+      background:#1a241b;border:1px solid var(--line);border-radius:11px;box-shadow:none;
+    }
+    .panel{padding:15px}
+    .goal-card,.daily-card{
+      border:1px solid rgba(211,181,116,.28);border-radius:11px;
+      background:#202d21;box-shadow:none;
+    }
+    .goal-card{position:relative}
+    .goal-card:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;background:#c4a365}
+    .goal-title{font:700 14px "IBM Plex Sans",sans-serif;color:#f0ead8}
+    .goal-copy,.page-sub{color:#b2b39e}
+    .goal-progress-track{background:#394335}
+    .goal-action,.primary-btn,.buy-btn,.research-btn,.doctrine-btn,.claim-btn.ready{
+      background:#d2b477;color:#29281e;border:1px solid #e4c995;
+      border-radius:7px;box-shadow:none;font-weight:700;
+    }
+    .goal-action:active,.primary-btn:active,.buy-btn:active,.research-btn:active,.doctrine-btn:active{filter:brightness(.92);transform:translateY(1px)}
+    .tap-panel{border:1px solid rgba(211,181,116,.24);border-radius:11px;background:#1a241b}
+    .tap-button{
+      border-radius:12px;background:#d2b477;color:#28271d;
+      border:1px solid #ebd5a5;box-shadow:0 5px 0 #8e7040;
+    }
+    .tap-button:before{display:none}
+    .tap-button:active{transform:translateY(3px);box-shadow:0 2px 0 #8e7040}
+    .business{border-radius:9px;padding:12px 11px;background:#192319;transition:border-color .16s,background .16s}
+    .biz-icon,.research-icon,.doctrine-icon,.synergy-icon,.quest-icon{
+      border-radius:8px;background:#293629;border:1px solid rgba(214,190,143,.15);box-shadow:none;
+    }
+    .biz-name,.research-name,.doctrine-name,.synergy-name,.quest-title{font-weight:700;color:#eee9d9}
+    .biz-meta,.research-desc,.doctrine-desc,.synergy-desc,.quest-progress{color:#aeb19b}
+    .biz-income{border-radius:4px;background:rgba(157,188,128,.11);color:#b9d09b}
+    .biz-owned{border-radius:3px;background:rgba(210,180,119,.12);color:#e0c48c}
+    .buy-btn{min-width:84px}
+    .upgrade-btn{background:rgba(210,180,119,.09);border:1px solid rgba(210,180,119,.35);border-radius:6px;color:#e0c48c}
+    .upgrade-btn:disabled,.buy-btn:disabled,.primary-btn:disabled,.research-btn:disabled,.doctrine-btn:disabled{background:#303a2e;color:#858d78;border-color:#48513f}
+    .biz-insights{border-top-color:var(--line)}
+    .biz-insight-grid>div{background:#222d23;border-radius:5px}
+    .daily-card{background:#202d21}
+    .daily-card h3{font:700 13px "IBM Plex Sans",sans-serif}
+    .daily-card p{color:#b5b69f}
+    .streak-pill{background:rgba(210,180,119,.1);border:1px solid rgba(210,180,119,.24);border-radius:4px;color:#e1c48b}
+    .quest,.research,.doctrine-card,.synergy-card{padding:11px;border-radius:8px}
+    .achievement{border-bottom:1px solid var(--line)}
+    .ach-status,.doctrine-effect,.synergy-bonus{color:#b7cd98}
+    .advanced-group{border:1px solid var(--line);border-radius:9px;background:#172118}
+    .advanced-group>summary{font:600 11px "IBM Plex Sans",sans-serif}
+    .advanced-group>summary:after,.biz-insights summary:after{color:#d2b477}
+    .page-title{font:700 26px "Playfair Display",serif;letter-spacing:-.3px;color:#f1ead8}
+    .page-sub{font-size:11px;line-height:1.65}
+    .notice{background:#202b21;border:1px solid var(--line);border-left:2px solid #c2a16a;border-radius:6px;color:#c0c1ad}
+    .notice strong{color:#e3c88f}
+    .ranking-empty{border-style:dashed;background:rgba(26,36,27,.72)}
+    .ranking-empty .big{filter:grayscale(.55)}
+    .profile-card{border-left:2px solid #c2a16a}
+    .profile-data strong{font:700 15px "IBM Plex Sans",sans-serif}
+    .profile-data span,.setting-row{color:#b5b6a0}
+    .setting-row{border-bottom-color:var(--line)}
+    .setting-row strong{color:#eee9d9;font-family:"IBM Plex Mono",monospace;font-size:10px}
+    .backup-title{font-weight:700}
+    .backup-desc{color:#b0b29c}
+    .secondary-btn{background:#263326;border:1px solid rgba(210,180,119,.4);border-radius:7px;color:#e3c88f}
+    .nav{
+      background:rgba(17,24,17,.97);border-top:1px solid rgba(214,190,143,.22);
+      box-shadow:0 -8px 22px rgba(0,0,0,.22);backdrop-filter:blur(12px);
+    }
+    .nav-btn{border-radius:5px;color:#929783;font:500 9px "IBM Plex Sans",sans-serif;letter-spacing:.1px}
+    .nav-btn .nav-icon{font-size:17px}
+    .nav-btn.active{background:transparent;color:#e0bf7d}
+    .nav-btn.active:before{top:-8px;width:26px;height:2px;background:#d2b477;box-shadow:none}
+    .toast{background:#e5d4ad;color:#29281e;border:1px solid #c4a56e;border-radius:6px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+    button:focus-visible,[tabindex]:focus-visible{outline:2px solid #e1c17f;outline-offset:3px;box-shadow:0 0 0 3px rgba(225,193,127,.18)}
+    .footer-note{color:#888d78}
+    @media(max-width:380px){
+      .hero{padding:19px 15px 17px}
+      .balance{font-size:clamp(32px,9vw,39px)}
+      .goal-card{gap:9px}
+      .goal-action{min-width:82px;max-width:92px}
+      .section-head{margin-top:22px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .tap-button:active,.goal-action:active{transform:none}
+    }
+
   </style>
 </head>
 <body>
   <div class="app">
     <header class="top">
-      <div class="brand"><div class="brand-mark">T</div><div><div class="brand-name">TYCOON EMPIRE</div><div class="brand-sub">BUILD YOUR LEGACY</div></div></div>
+      <div class="brand"><div class="brand-mark">T</div><div><div class="brand-name">TYCOON EMPIRE</div><div class="brand-sub">КАПИТАЛ · ДЕЛО · НАСЛЕДИЕ</div></div></div>
       <div class="profile-chip"><div class="avatar" id="avatar">T</div><div class="profile-name" id="playerName">Предприниматель</div></div>
     </header>
 
@@ -250,7 +400,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.7.9</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.8.0</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>

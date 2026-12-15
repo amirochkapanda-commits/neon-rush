@@ -107,7 +107,7 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /TP/);
   assert.match(rating, /не активны/);
   assert.match(rating, /не подменяются локальными или вымышленными данными/);
-  assert.match(html, /<strong>0\.7\.8<\/strong>/);
+  assert.match(html, /<strong>0\.8\.0<\/strong>/);
 });
 
 
@@ -128,7 +128,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.match(source,/if\(action==="buy"\)buy\(id\)/);
   assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
   assert.match(match[1],/achievements\.mjs\?v=0\.7\.6/);
-  assert.match(html,/<strong>0\.7\.8<\/strong>/);
+  assert.match(html,/<strong>0\.8\.0<\/strong>/);
 });
 
 
@@ -160,4 +160,18 @@ test("mobile game taps do not trigger double-tap zoom while pinch zoom remains a
   assert.match(html, /name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/);
   assert.match(html, /html\{[^}]*touch-action:manipulation/);
   assert.doesNotMatch(html, /maximum-scale\s*=\s*1|user-scalable\s*=\s*no/);
+});
+
+
+test("0.8.0 Founder's Ledger visual system is consistently applied across the app", () => {
+  assert.match(html, /Founder's Ledger art direction/);
+  assert.match(html, /--bg:#111811/);
+  assert.match(html, /--gold:#e4c58a/);
+  assert.match(html, /IBM Plex Mono/);
+  assert.match(html, /Playfair Display/);
+  assert.match(html, /КАПИТАЛ · ДЕЛО · НАСЛЕДИЕ/);
+  for (const selector of [".hero", ".business", ".research", ".quest", ".daily-card", ".ranking-empty", ".profile-card", ".nav"]) {
+    assert.ok(html.includes(selector), `missing art direction for ${selector}`);
+  }
+  assert.match(html, /<strong>0\.8\.0<\/strong>/);
 });
