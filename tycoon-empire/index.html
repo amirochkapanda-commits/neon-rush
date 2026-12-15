@@ -1240,7 +1240,7 @@ body{
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let playerName="Предприниматель", playerInitial="T";
       if(tg){
-        try{tg.ready();tg.expand();if(tg.themeParams && tg.setHeaderColor)tg.setHeaderColor("#111811");if(tg.setBackgroundColor)tg.setBackgroundColor("#111811");}catch(e){}
+        try{tg.ready();tg.expand();if(tg.themeParams && tg.setHeaderColor)tg.setHeaderColor("#11130f");if(tg.setBackgroundColor)tg.setBackgroundColor("#11130f");}catch(e){}
         const u=tg.initDataUnsafe && tg.initDataUnsafe.user;
         if(u){playerName=(u.first_name||"Предприниматель").slice(0,24);playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
       }

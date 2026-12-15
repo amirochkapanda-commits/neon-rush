@@ -163,16 +163,15 @@ test("mobile game taps do not trigger double-tap zoom while pinch zoom remains a
 });
 
 
-test("0.8.0 Founder's Ledger visual system is consistently applied across the app", () => {
+test("0.8.0 visual foundation remains available beneath the current game-first art direction", () => {
   assert.match(html, /Founder's Ledger art direction/);
-  assert.match(html, /--bg:#111811/);
-  assert.match(html, /--gold:#e4c58a/);
-  assert.match(html, /IBM Plex Mono/);
-  assert.match(html, /Playfair Display/);
-  assert.match(html, /КАПИТАЛ · ДЕЛО · НАСЛЕДИЕ/);
-  for (const selector of [".hero", ".business", ".research", ".quest", ".daily-card", ".ranking-empty", ".profile-card", ".nav"]) {
-    assert.ok(html.includes(selector), `missing art direction for ${selector}`);
-  }
+  assert.match(html, /\.hero/);
+  assert.match(html, /\.business/);
+  assert.match(html, /\.research/);
+  assert.match(html, /\.quest/);
+  assert.match(html, /\.nav/);
+  assert.match(html, /Empire Arcade/);
+  assert.match(html, /СТРОЙ · ЗАРАБАТЫВАЙ · РАСШИРЯЙСЯ/);
   assert.match(html, /<strong>0\.8\.9<\/strong>/);
 });
 
@@ -187,13 +186,14 @@ test("0.8.1 gives business, research, daily tasks and achievements distinct ledg
 });
 
 
-test("0.8.2 locks the Founder's Ledger brand palette, typography and native shell colors", () => {
-  assert.match(html, /name="theme-color" content="#111811"/);
-  assert.match(html, /body\{font-family:"IBM Plex Sans",sans-serif;background:#111811\}/);
+test("0.8.9 applies the new game palette to the native shell and brand", () => {
+  assert.match(html, /name="theme-color" content="#11130f"/);
+  assert.match(html, /--bg:#11130f/);
+  assert.match(html, /--cyan:#c9f36b/);
   assert.match(html, /\.brand-mark:after/);
   assert.match(html, /content:"FOLIO 001"/);
-  assert.match(html, /tg\.setHeaderColor\("#111811"\)/);
-  assert.match(html, /tg\.setBackgroundColor\("#111811"\)/);
+  assert.match(html, /tg\.setHeaderColor\("#11130f"\)/);
+  assert.match(html, /tg\.setBackgroundColor\("#11130f"\)/);
   assert.match(html, /daily-big" aria-hidden="true">◈/);
   assert.match(html, /ranking-empty \.big/);
   assert.match(html, /<strong>0\.8\.9<\/strong>/);
@@ -264,7 +264,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   const section=html.slice(sectionStart,sectionEnd);
   assert.ok(section.includes('id="researchRegisterTitle"'));
   assert.ok(section.includes('id="researchList"'));
-  assert.ok(section.includes("R&D DEPARTMENT"));
+  assert.ok(section.includes("АПГРЕЙДЫ"));
   assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research;"));
   assert.ok(html.includes("@layer research {"));
   assert.ok(html.includes('class="research-track"'));
@@ -281,7 +281,7 @@ test("0.8.9 gives the business portfolio an Empire Holdings register and readabl
   const end=html.indexOf('</section>',start);
   const business=html.slice(start,end);
   assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research;/);
-  for (const token of ['class="portfolio-register"','EMPIRE HOLDINGS','REGISTER · 004','id="portfolioRegisterTitle"','class="portfolio-register-seal"','class="portfolio-register-ledger"','id="businessCount2"','id="income2"','id="level2"','id="allBusinesses"']) {
+  for (const token of ['class="portfolio-register"','МОЯ ИМПЕРИЯ','БИЗНЕС','id="portfolioRegisterTitle"','class="portfolio-register-seal"','class="portfolio-register-ledger"','id="businessCount2"','id="income2"','id="level2"','id="allBusinesses"']) {
     assert.ok(business.includes(token), `missing portfolio register element: ${token}`);
   }
   assert.ok(html.includes('const holdingStatus=locked?\'ЗАКРЫТО · УР. \'+item.unlock:(qty?\'В ПОРТФЕЛЕ\':\'ДОСТУПНО\')'));
