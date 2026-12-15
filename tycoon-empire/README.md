@@ -19,7 +19,12 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
 - Manual save export to a JSON backup and validated restore from a TYCOON EMPIRE backup file.
 - Telegram WebApp SDK bootstrap for preview/demo mode.
 
-## UX direction\n- The home screen prioritizes balance, passive income and one clear tap action.\n- Advanced resource, market, production-chain and doctrine panels are grouped into a collapsed-by-default section to avoid overwhelming new players.\n\n## Known limitations — not ready for public competitive launch
+## UX direction
+- The home screen prioritizes balance, passive income and one clear tap action.
+- Advanced resource, market, production-chain and doctrine panels are grouped into a collapsed-by-default section to avoid overwhelming new players.
+- Business payback estimates are available inside each compact business card instead of taking up permanent space.
+
+## Known limitations — not ready for public competitive launch
 - Progress is stored only in this browser. It is not a secure multi-device account system.
 - Save backup transfer is manual; it does not sync devices automatically.
 - Telegram user data is read from the WebApp client but is **not server-verified**.
