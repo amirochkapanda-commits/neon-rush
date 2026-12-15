@@ -213,7 +213,7 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
 
 
 test("0.8.7 organizes the design system into explicit cascade layers and gives upgrades five visual steps", () => {
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, accessibility;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, accessibility;/);
   for (const layer of ["foundation", "ledger", "folio", "identity", "sectors", "progression", "ranking"]) {
     assert.match(html, new RegExp("@layer " + layer + "\\s*\\{"));
   }
@@ -224,7 +224,7 @@ test("0.8.7 organizes the design system into explicit cascade layers and gives u
 
 
 test("0.8.7 gives the Leaders screen an original Empire Register layout without fabricating leaderboard data", () => {
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, accessibility;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, accessibility;/);
   assert.match(html, /class="ranking-register"/);
   assert.match(html, /class="register-seal"/);
   assert.match(html, /class="panel ranking-sheet ranking-weekly"/);
@@ -243,7 +243,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   const start=html.indexOf('<section id="profileScreen"');
   const end=html.indexOf('</section>',start);
   const profile=html.slice(start,end);
-  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, accessibility;"));
+  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, accessibility;"));
   assert.ok(html.includes("@layer dossier {"));
   for (const token of ['class="dossier-masthead"','class="owner-plate"','class="dossier-seal"','class="dossier-ledger"','class="backup-register"','class="reset-register"']) {
     assert.ok(profile.includes(token), `missing dossier structure: ${token}`);
@@ -265,7 +265,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(section.includes('id="researchRegisterTitle"'));
   assert.ok(section.includes('id="researchList"'));
   assert.ok(section.includes("УЛУЧШЕНИЯ"));
-  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, accessibility;"));
+  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, accessibility;"));
   assert.ok(html.includes("@layer research {"));
   assert.ok(html.includes('class="research-track"'));
   assert.ok(html.includes('role="progressbar" aria-label="Уровень '));
@@ -280,7 +280,7 @@ test("0.9.7 gives the business portfolio an Empire Holdings register and readabl
   const start=html.indexOf('<section id="businessScreen"');
   const end=html.indexOf('</section>',start);
   const business=html.slice(start,end);
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, accessibility;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, accessibility;/);
   for (const token of ['class="portfolio-register"','ТВОЙ ГОРОД','БИЗНЕС','id="portfolioRegisterTitle"','class="portfolio-register-seal"','class="portfolio-register-ledger"','id="businessCount2"','id="income2"','id="level2"','id="allBusinesses"']) {
     assert.ok(business.includes(token), `missing portfolio register element: ${token}`);
   }
@@ -531,7 +531,7 @@ test("0.9.10 daily reward uses a true responsive two-column layout", () => {
   assert.match(html, /#tasksScreen \.daily-card>div:last-child\{display:grid;justify-items:end;align-content:center;gap:8px/);
   assert.match(html, /#tasksScreen \.daily-card \.primary-btn\{width:100%;min-width:0;white-space:nowrap\}/);
   assert.match(html, /@media\(max-width:390px\)[\s\S]*?#tasksScreen \.daily-card\{grid-template-columns:minmax\(0,1fr\) 104px/);
-  assert.match(html, /<strong>0\.9\.11<\/strong>/);
+  assert.match(html, /<strong>0\.9\.13<\/strong>/);
 });
 
 
@@ -543,7 +543,7 @@ test("0.9.10 loads every typography family used by the Empire Arcade design syst
     assert.equal(html.includes(unloaded), false, "unloaded font family remains referenced: " + unloaded);
   }
   assert.match(html, /body\{font-family:"Outfit","Manrope",sans-serif/);
-  assert.match(html, /<strong>0\.9\.11<\/strong>/);
+  assert.match(html, /<strong>0\.9\.13<\/strong>/);
 });
 
 test("0.9.10 uses the original skyline emblem as the TYCOON EMPIRE brand signature", () => {
@@ -566,17 +566,17 @@ test("0.9.13 provides consistent accessible touch targets and brand-native keybo
   assert.match(html, /summary\{min-height:44px\}/);
   assert.match(html, /:where\(button,summary,a,input,select,textarea,\[tabindex\]\):focus-visible\{[\s\S]*?outline:2px solid #d7f58d/);
   assert.match(html, /@media\(forced-colors:active\)[\s\S]*?outline:2px solid Highlight/);
-  assert.match(html, /<strong>0\.9\.11<\/strong>/);
+  assert.match(html, /<strong>0\.9\.13<\/strong>/);
 });
 
 
 test("0.9.13 numbers all eight business plots as one coherent city district register", () => {
   assert.ok(html.includes("@layer districtindex {"));
   assert.match(html, /leaderboard, districtindex, accessibility;/);
-  assert.match(html, /#businessScreen \.business-list\{counter-reset:empire-district\}/);
-  assert.match(html, /#businessScreen \.business\{counter-increment:empire-district\}/);
+  assert.match(html, /#businessScreen \.business-list,#homeScreen #homeBusinesses\{counter-reset:empire-district\}/);
+  assert.match(html, /#businessScreen \.business,#homeScreen #homeBusinesses \.business\{counter-increment:empire-district\}/);
   assert.match(html, /content:counter\(empire-district,decimal-leading-zero\)/);
-  assert.match(html, /#businessScreen \.business \.biz-icon:after\{right:2px;bottom:2px;min-width:18px;height:13px/);
+  assert.match(html, /#businessScreen \.business \.biz-icon:after,#homeScreen #homeBusinesses \.biz-icon:after\{right:2px;bottom:2px;min-width:18px;height:13px/);
   const script=source.slice(source.indexOf("function businessEmblem(id)"),source.indexOf("function chooseDoctrine(id)"));
   for (const id of ["kiosk","market","workshop","restaurant","factory","tech","tower","space"]) {
     assert.ok(script.includes(id + ":"), "missing district artwork: " + id);
