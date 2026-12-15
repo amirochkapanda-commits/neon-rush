@@ -740,7 +740,7 @@
 
 
     @layer portfolio {
-/* 0.8.9 — Empire Holdings: the business catalogue becomes a unified ownership register. */
+/* 0.9.0 — Empire Holdings: the business catalogue becomes a unified ownership register. */
 #businessScreen .portfolio-register{margin:0 0 17px}
 #businessScreen .portfolio-register-head{padding:2px 2px 0;border-top:1px solid rgba(210,180,119,.42)}
 #businessScreen .portfolio-register-kicker{display:flex;justify-content:space-between;gap:8px;padding-top:10px;color:#d2b477;font:600 8px "IBM Plex Mono",monospace;letter-spacing:1px}
@@ -832,7 +832,7 @@
     }
 
   
-/* 0.8.9 — EMPIRE ARCADE: replace the ledger mood with a living game world. */
+/* 0.9.0 — EMPIRE ARCADE: replace the ledger mood with a living game world. */
 :root{
   color-scheme:dark;
   --bg:#11130f;--panel:#1b2018;--panel2:#252c20;--line:rgba(222,239,197,.13);
@@ -990,20 +990,75 @@ body{
  .goal-action,.buy-btn,.primary-btn,.research-btn,.doctrine-btn,.tap-button{transition:none}
 }
 
+  
+
+    @layer gamefeel {
+      /* 0.9.0 — less business paperwork, more living mobile tycoon. */
+      body{font-family:"Outfit","Manrope",sans-serif;letter-spacing:-.08px}
+      .brand-sub{font:600 8px "Outfit",sans-serif;letter-spacing:1.55px}
+      .hero{border-radius:24px 24px 24px 8px;min-height:188px;background:radial-gradient(ellipse at 88% 18%,rgba(201,243,107,.16),transparent 38%),linear-gradient(125deg,#293b20 0%,#1d2b1b 54%,#172019 100%);border:1px solid #536a38;border-left:4px solid #c9f36b;box-shadow:0 16px 34px rgba(0,0,0,.22)}
+      .hero:after{width:190px;height:190px;right:-72px;top:-72px;border:1px solid rgba(201,243,107,.23);border-radius:50%;transform:none;box-shadow:0 0 0 18px rgba(201,243,107,.035),0 0 0 42px rgba(201,243,107,.025)}
+      .eyebrow,.goal-eyebrow{font:700 9px "Outfit",sans-serif;letter-spacing:1.5px}
+      .balance-label,.income-line,.level-progress-caption,.goal-progress-text{font-family:"Outfit",sans-serif;letter-spacing:0}
+      .balance{font:800 clamp(36px,9vw,47px) "Outfit",sans-serif;letter-spacing:-2px}
+      .level-pill{font:700 10px "Outfit",sans-serif;letter-spacing:.25px;border-radius:999px}
+      .section-head{border:0;padding:0 2px;margin:25px 2px 11px}
+      .section-title{font:750 18px "Outfit",sans-serif;letter-spacing:-.45px}
+      .section-note{font:600 10px "Outfit",sans-serif;letter-spacing:0}
+      .page-title{font:800 29px "Outfit",sans-serif;letter-spacing:-1px}
+      .page-sub{font:500 12px "Outfit",sans-serif;line-height:1.55;color:#b7c1ad}
+      .portfolio-register-head,.research-register-head,.dossier-masthead,.ranking-register{font-family:"Outfit",sans-serif}
+      .portfolio-register-kicker,.portfolio-register-ledger span,.portfolio-list-caption,.research-register-kicker,.research-register-meta,.register-kicker,.ranking-index,.dossier-kicker,.dossier-section-head,.owner-label,.owner-index,.archive-local-tag,.backup-register-head>span,.reset-register>span{font-family:"Outfit",sans-serif;letter-spacing:.45px}
+      .portfolio-register-title-row h1,.research-register-title-row h2,.dossier-title{font:800 27px "Outfit",sans-serif;letter-spacing:-.8px}
+      .portfolio-register-seal,.research-register-seal,.dossier-seal,.register-seal{border-radius:14px 14px 14px 5px;outline:0;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+      .business{border-radius:17px 17px 17px 6px}
+      .biz-state,.biz-owned,.biz-name,.biz-meta,.biz-income,.biz-insights summary,.upgrade-note{font-family:"Outfit",sans-serif;letter-spacing:0}
+      .biz-state{font-size:9px;font-weight:700}
+      .biz-name{font-size:15px;font-weight:750}
+      .biz-meta{font-size:11px;line-height:1.45}
+      .biz-income{font-size:10px}
+      .research .research-name,.quest-title,.ach-title,.setting-row,.backup-title{font-family:"Outfit",sans-serif}
+      .research .research-name{font-size:14px}
+      .research .research-desc,.research .research-effect,.research-level{font-family:"Outfit",sans-serif;font-size:10px;letter-spacing:0}
+      .quest-title,.ach-title{font-size:14px}
+      .quest-progress,.ach-desc{font-size:11px;line-height:1.45}
+      .daily-card{border-radius:20px 20px 20px 6px;background:radial-gradient(ellipse at 100% 0%,rgba(201,243,107,.12),transparent 55%),#202b1b}
+      .daily-card h3{font-size:17px}
+      .daily-card p{font-size:11px;line-height:1.5}
+      .ranking-register,.ranking-sheet,.ranking-empty,.owner-plate,.dossier-ledger,.archive-status,.backup-register{font-family:"Outfit",sans-serif}
+      .ranking-empty{border-style:solid;border-radius:16px;background:#1b2419}
+      .ranking-empty h3{font:750 18px "Outfit",sans-serif}
+      .ranking-empty p,.setting-note{font:500 11px "Outfit",sans-serif;line-height:1.55}
+      .dossier-section-head{font-size:9px}
+      .dossier-ledger-row,.dossier-ledger-row>strong,.archive-status-copy strong,.archive-status-copy span,.backup-desc,.archive-footnote{font-family:"Outfit",sans-serif;letter-spacing:0}
+      .dossier-ledger-row{font-size:11px}
+      .dossier-ledger-row>strong{font-size:12px}
+      .archive-footnote{font-size:10px;line-height:1.55}
+      .nav-btn{font-family:"Outfit",sans-serif;font-size:10px}
+      .nav-btn.active{background:#303e22;color:#d4fa83}
+      .goal-card{border-radius:18px 18px 18px 6px}
+      .tap-panel{border-radius:20px 20px 20px 6px}
+      .tap-copy h3{font:750 17px "Outfit",sans-serif}
+      .tap-copy p{font:500 11px "Outfit",sans-serif;line-height:1.5}
+      .tap-button{border-radius:24px 24px 24px 7px}
+      .advanced-group>summary{font:700 13px "Outfit",sans-serif}
+      .notice{font:500 11px "Outfit",sans-serif;line-height:1.55}
+      @media(max-width:380px){.portfolio-register-title-row h1,.research-register-title-row h2,.dossier-title{font-size:24px}.section-title{font-size:17px}.biz-name{font-size:13px}}
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <header class="top">
-      <div class="brand"><div class="brand-mark" aria-hidden="true">T</div><div><div class="brand-name">TYCOON EMPIRE</div><div class="brand-sub">СТРОЙ · ЗАРАБАТЫВАЙ · РАСШИРЯЙСЯ</div></div></div>
+      <div class="brand"><div class="brand-mark" aria-hidden="true">T</div><div><div class="brand-name">TYCOON EMPIRE</div><div class="brand-sub">ИДЕЯ · ДЕЛО · РОСТ</div></div></div>
       <div class="profile-chip"><div class="avatar" id="avatar">T</div><div class="profile-name" id="playerName">Предприниматель</div></div>
     </header>
 
     <main>
       <section id="homeScreen" class="tab-screen active">
         <div class="hero">
-          <div class="eyebrow">ТВОЯ ИМПЕРИЯ</div>
-          <div class="balance-label">На счету</div>
+          <div class="eyebrow">ТВОЙ БИЗНЕС</div>
+          <div class="balance-label">Твой капитал</div>
           <div class="balance"><span class="coin">◈</span><span id="balance">0</span></div>
           <div class="hero-foot"><div><div class="income-line">Доход в секунду <b id="income">+0 / сек</b></div><div class="offline-note">Пока тебя нет — до <strong>5 часов</strong></div></div><div class="level-pill" id="level">УРОВЕНЬ 1</div></div>
         </div>
@@ -1017,7 +1072,7 @@ body{
         </div>
         <section class="goal-card" aria-label="Рекомендованная цель развития">
           <div class="goal-main">
-            <div class="goal-eyebrow">ТВОЯ СЛЕДУЮЩАЯ ЦЕЛЬ</div>
+            <div class="goal-eyebrow">СЛЕДУЮЩИЙ ШАГ</div>
             <div class="goal-title" id="goalTitle">Открой первое предприятие</div>
             <div class="goal-copy" id="goalCopy">Накопи капитал, чтобы расширить империю.</div>
             <div class="goal-progress-track"><div class="goal-progress-fill" id="goalProgressBar"></div></div>
@@ -1025,12 +1080,12 @@ body{
           </div>
           <button class="goal-action" id="goalAction" type="button" data-action="business">К бизнесу</button>
         </section>
-        <div class="section-head"><div class="section-title">Быстрый заработок</div><div class="section-note" id="tapHint">Нажатие: +1 ◈</div></div>
+        <div class="section-head"><div class="section-title">Заработать ещё</div><div class="section-note" id="tapHint">Нажатие: +1 ◈</div></div>
         <div class="panel tap-panel">
-          <div class="tap-copy"><h3>Получай капитал</h3><p>Нажимай, чтобы ускорить развитие. Доход в секунду продолжает работать сам.</p></div>
+          <div class="tap-copy"><h3>Ускорь рост</h3><p>Каждое нажатие приносит монеты. А твои предприятия зарабатывают даже без тебя.</p></div>
           <button class="tap-button" id="tapButton" aria-label="Заработать монеты">◈</button>
         </div>
-        <div class="section-head"><div class="section-title">Твой бизнес</div><button class="section-note" data-go="business" style="border:0;background:none">Все дела →</button></div>
+        <div class="section-head"><div class="section-title">Мои предприятия</div><button class="section-note" data-go="business" style="border:0;background:none">Все →</button></div>
         <div class="business-list" id="homeBusinesses"></div>
         <div class="footer-note">Игровая валюта действует только внутри игры и не имеет денежной стоимости.</div>
       </section>
@@ -1038,28 +1093,28 @@ body{
       <section id="businessScreen" class="tab-screen">
         <section class="portfolio-register" aria-labelledby="portfolioRegisterTitle">
           <header class="portfolio-register-head">
-            <div class="portfolio-register-kicker"><span>МОЯ ИМПЕРИЯ</span><span>БИЗНЕС</span></div>
+            <div class="portfolio-register-kicker"><span>МОИ ПРЕДПРИЯТИЯ</span><span>БИЗНЕС</span></div>
             <div class="portfolio-register-title-row">
-              <div><h1 id="portfolioRegisterTitle">Твой бизнес</h1><p>Покупай новые дела и улучшай те, что уже приносят доход.</p></div>
+              <div><h1 id="portfolioRegisterTitle">Мои предприятия</h1><p>Открывай новые направления и усиливай уже работающие.</p></div>
               <div class="portfolio-register-seal" aria-hidden="true"><span>H</span><small>04</small></div>
             </div>
             <div class="portfolio-register-ledger" aria-label="Сводка бизнес-портфеля">
-              <div><span>ОБЪЕКТЫ</span><strong id="businessCount2">0</strong></div>
-              <div><span>ДОХОД / СЕК</span><strong id="income2">0</strong></div>
+              <div><span>ПРЕДПРИЯТИЯ</span><strong id="businessCount2">0</strong></div>
+              <div><span>ДОХОД В СЕКУНДУ</span><strong id="income2">0</strong></div>
               <div><span>УРОВЕНЬ</span><strong id="level2">1</strong></div>
             </div>
           </header>
-          <div class="portfolio-list-caption"><span>ВСЕ ПРЕДПРИЯТИЯ</span><span>ОТКРЫВАЙ И УЛУЧШАЙ</span></div>
+          <div class="portfolio-list-caption"><span>ВЫБИРАЙ, ЧТО ОТКРЫТЬ</span><span>РАСШИРЯЙСВОЙ БИЗНЕС</span></div>
           <div class="business-list" id="allBusinesses"></div>
         </section>
         <section class="research-register" aria-labelledby="researchRegisterTitle">
           <div class="research-register-head">
-            <div class="research-register-kicker"><span>АПГРЕЙДЫ</span><span>УЛУЧШЕНИЯ</span></div>
+            <div class="research-register-kicker"><span>УЛУЧШЕНИЯ</span><span>УЛУЧШЕНИЯ</span></div>
             <div class="research-register-title-row">
-              <div><h2 id="researchRegisterTitle">Технологии</h2><p>Прокачивай бизнес и зарабатывай больше.</p></div>
+              <div><h2 id="researchRegisterTitle">Технологии</h2><p>Развивай навыки — и каждое предприятие будет приносить больше.</p></div>
               <div class="research-register-seal" aria-hidden="true"><span>R</span><small>03</small></div>
             </div>
-            <div class="research-register-meta"><span>КОРПОРАТИВНЫЕ ИССЛЕДОВАНИЯ</span><span>ПОСТОЯННЫЕ БОНУСЫ</span></div>
+            <div class="research-register-meta"><span>ТЕХНОЛОГИИ И РОСТ</span><span>УСИЛЕНИЯ НАВСЕГДА</span></div>
           </div>
           <div class="research-list" id="researchList"></div>
         </section>
@@ -1075,35 +1130,35 @@ body{
       </section>
 
       <section id="tasksScreen" class="tab-screen">
-        <h1 class="page-title">Задания и награды</h1><p class="page-sub">Небольшие цели помогают развивать империю каждый день.</p>
-        <div class="daily-card"><div><h3>Ежедневный бонус</h3><p id="dailyText">Забирай награду раз в день.</p></div><div style="text-align:right"><div class="streak-pill" id="streakInfo">🔥 Серия: 0 дней</div><div class="daily-big" aria-hidden="true">◈</div><button id="dailyClaim" class="primary-btn">Забрать +75</button></div></div>
-        <div class="section-head"><div class="section-title">Задания на сегодня</div><div class="section-note" id="questProgress">0 / 5</div></div><div class="quest-list" id="questList"></div>
+        <h1 class="page-title">Цели и награды</h1><p class="page-sub">Выполняй простые цели и забирай дополнительные монеты.</p>
+        <div class="daily-card"><div><h3>Бонус дня</h3><p id="dailyText">Новая награда каждый день.</p></div><div style="text-align:right"><div class="streak-pill" id="streakInfo">🔥 Серия: 0 дней</div><div class="daily-big" aria-hidden="true">◈</div><button id="dailyClaim" class="primary-btn">Забрать +75</button></div></div>
+        <div class="section-head"><div class="section-title">На сегодня</div><div class="section-note" id="questProgress">0 / 5</div></div><div class="quest-list" id="questList"></div>
         <div class="section-head"><div class="section-title">Достижения</div><div class="section-note">Твои рекорды</div></div><div class="panel" id="achievementList"></div>
       </section>
 
       <section id="ratingScreen" class="tab-screen">
-        <h1 class="page-title">Лидеры империй</h1><p class="page-sub">Недельный и общий рейтинги. TP — отдельный показатель достижений, а не игровая валюта.</p>
+        <h1 class="page-title">Лучшие игроки</h1><p class="page-sub">Соревнуйся с игроками каждую неделю и за всё время. TP — очки рейтинга, не игровая валюта.</p>
         <div class="ranking-register" aria-label="Таблица лидеров">
-          <div class="register-kicker">TYCOON EMPIRE <span>/ РЕЕСТР РЕЗУЛЬТАТОВ</span></div>
+          <div class="register-kicker">TYCOON EMPIRE <span>/ РЕЙТИНГ</span></div>
           <div class="register-main"><div><strong>Лучшие игроки</strong><span>ЭТА НЕДЕЛЯ · ВСЁ ВРЕМЯ</span></div><div class="register-seal" aria-hidden="true"><b>TP</b><small>INDEX</small></div></div>
           <div class="register-rule"></div>
         </div>
         <div class="panel ranking-sheet ranking-weekly">
-          <div class="ranking-index"><b>01</b><span>НЕДЕЛЬНЫЙ ЦИКЛ</span></div>
+          <div class="ranking-index"><b>01</b><span>ЭТА НЕДЕЛЯ</span></div>
           <div class="section-head"><div class="section-title">Недельный рейтинг</div><span class="badge">UTC · Понедельник</span></div>
           <p class="setting-note">Соревнование внутри лиги аккаунтов: Новички, Развитие и Ветераны. Итоги недели не зависят от размера игрового баланса.</p>
           <div class="setting-row"><span>Награда обычной валютой</span><strong>Не предусмотрена</strong></div>
         </div>
         <div class="panel ranking-sheet ranking-alltime">
-          <div class="ranking-index"><b>02</b><span>НАКОПЛЕННЫЙ РЕЗУЛЬТАТ</span></div>
+          <div class="ranking-index"><b>02</b><span>ЗА ВСЁ ВРЕМЯ</span></div>
           <div class="section-head"><div class="section-title">За всё время</div><span class="badge">Общий зачёт</span></div>
           <p class="setting-note">Сумма заработанных TP за все недели. Очки нельзя потратить, передать или обменять на ◈.</p>
         </div>
         <div class="panel ranking-empty">
-          <div class="empty-kicker">СОСТОЯНИЕ СИСТЕМЫ · ОЖИДАНИЕ ПОДКЛЮЧЕНИЯ</div>
+          <div class="empty-kicker">СКОРО</div>
           <div class="big" aria-hidden="true">◈</div>
-          <h3>Глобальные таблицы пока не активны</h3>
-          <p>Серверная логика рейтингов подготовлена. Для реального общего списка нужны PostgreSQL, авторизация Telegram и интеграция клиента с API. Пока эти условия не выполнены, результаты не подменяются локальными или вымышленными данными.</p>
+          <h3>Рейтинг появится позже</h3>
+          <p>Общий рейтинг пока не подключён. Когда появится серверное сохранение и вход через Telegram, здесь будут реальные результаты игроков.</p>
         </div>
       </section>
 
@@ -1113,7 +1168,7 @@ body{
           <div class="dossier-title-row">
             <div>
               <h1 class="dossier-title">Профиль</h1>
-              <p class="dossier-subtitle">Твоя статистика и игровой прогресс</p>
+              <p class="dossier-subtitle">Твои достижения и настройки игры</p>
             </div>
             <div class="dossier-seal" aria-hidden="true"><span>TE</span><small>EST.</small></div>
           </div>
@@ -1123,7 +1178,7 @@ body{
         <div class="owner-plate">
           <div class="owner-monogram" id="profileAvatar">T</div>
           <div class="owner-identity">
-            <div class="owner-label">ТВОЙ ПРОФИЛЬ</div>
+            <div class="owner-label">МОЙ ПРОФИЛЬ</div>
             <strong id="profileName">Предприниматель</strong>
             <span id="profileLevel">Уровень 1 · Начинающий</span>
           </div>
@@ -1142,33 +1197,33 @@ body{
           <div class="dossier-ledger-row dossier-ledger-last"><span><b>05</b> Текущий доход</span><strong id="profileIncome">0 / сек</strong></div>
         </div>
 
-        <div class="dossier-section-head"><span>02 / СОСТОЯНИЕ ЗАПИСИ</span><i>LOCAL ARCHIVE</i></div>
+        <div class="dossier-section-head"><span>02 / СОХРАНЕНИЕ</span><i>LOCAL ARCHIVE</i></div>
         <div class="archive-status">
           <div class="archive-status-mark" aria-hidden="true">✓</div>
           <div class="archive-status-copy">
-            <strong>Архив прогресса</strong>
-            <span>Состояние сохранения на этом устройстве</span>
+            <strong>Сохранение игры</strong>
+            <span>Прогресс хранится на этом устройстве</span>
           </div>
-          <span class="archive-local-tag">ЛОКАЛЬНО</span>
+          <span class="archive-local-tag">НА УСТРОЙСТВЕ</span>
         </div>
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.8.9</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.0</strong></div>
         </div>
 
         <div class="backup-register">
           <div class="backup-register-head">
-            <div class="backup-title">Резервная копия</div>
-            <span>ARCHIVE / 01</span>
+            <div class="backup-title">Копия прогресса</div>
+            <span>КОПИЯ / 01</span>
           </div>
-          <p class="backup-desc">Экспортируй файл, чтобы сохранить прогресс или вручную перенести его на другое устройство. Восстановление заменит текущий прогресс на этом устройстве.</p>
+          <p class="backup-desc">Скачай копию, чтобы перенести прогресс на другое устройство. При восстановлении текущая игра будет заменена.</p>
           <div class="backup-actions"><button class="primary-btn" id="exportSave">↓ Скачать копию</button><button class="secondary-btn" id="importSave">↑ Восстановить</button></div>
           <input id="saveImportInput" type="file" accept=".json,application/json" hidden>
         </div>
 
         <div class="archive-footnote">Данные хранятся в этом браузере в двух локальных слотах. Если последняя запись повредится, предыдущая копия будет восстановлена автоматически. Серверное сохранение и авторизация Telegram ещё не подключены.</div>
-        <div class="reset-register"><span>НЕОБРАТИМОЕ ДЕЙСТВИЕ</span><button class="reset-record-btn" id="resetButton">Сбросить прогресс</button></div>
+        <div class="reset-register"><span>СБРОС ИГРЫ</span><button class="reset-record-btn" id="resetButton">Сбросить прогресс</button></div>
       </section>
     </main>
   </div>
@@ -1284,7 +1339,7 @@ body{
           link.href=url;link.download="tycoon-empire-backup-"+today()+".json";
           document.body.appendChild(link);link.click();link.remove();
           setTimeout(()=>URL.revokeObjectURL(url),1500);
-          showToast(saved?"Резервная копия скачана":"Копия скачана, но автосохранение недоступно");
+          showToast(saved?"Копия прогресса скачана":"Копия скачана, но автосохранение недоступно");
         }catch(e){showToast("Не удалось создать файл резервной копии");}
       }
       function restoreBackupText(rawText){
@@ -1415,8 +1470,8 @@ body{
           const qty=owned(item.id),locked=level()<item.unlock,price=cost(item),afford=state.coins>=price,tier=upgradeLevel(item.id),uPrice=upgradeCost(item),rate=effectiveRate(item);
           const upgradeLabel=tier>=5?"MAX":(!qty?"Сначала покупка":"Улучшить");
           const insight=investmentInsights(item);
-          const holdingStatus=locked?'ЗАКРЫТО · УР. '+item.unlock:(qty?'В ПОРТФЕЛЕ':'ДОСТУПНО');
-          return '<article class="business '+(locked?'locked':'')+'"><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div class="biz-record"><div class="biz-record-top"><span class="biz-state">'+holdingStatus+'</span><span class="biz-owned">'+qty+' шт.</span></div><div class="biz-heading"><div class="biz-name">'+item.name+'</div></div><div class="biz-meta">'+item.desc+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ / сек за объект</div><details class="biz-insights"><summary>Финансовая оценка</summary><div class="biz-insight-grid"><div>Покупка<b>'+insight.purchase+'</b></div><div>Улучшение<b>'+insight.upgrade+'</b></div></div></details><div class="progress-wrap" aria-label="Уровень улучшения"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+(locked?'🔒 Ур. '+item.unlock:'Купить')+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button><button class="upgrade-btn" data-upgrade="'+item.id+'" '+((!qty||tier>=5||state.coins<uPrice)?'disabled':'')+'>'+upgradeLabel+'<span class="buy-cost">'+(tier>=5?'Максимум':fmt(uPrice)+' ◈')+'</span></button><div class="upgrade-note">Улучшение '+tier+'/5 · +'+(tier*45)+'% дохода</div></div></article>';
+          const holdingStatus=locked?'Откроется на ур. '+item.unlock:(qty?'Куплено':'ДОСТУПНО');
+          return '<article class="business '+(locked?'locked':'')+'"><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div class="biz-record"><div class="biz-record-top"><span class="biz-state">'+holdingStatus+'</span><span class="biz-owned">'+qty+' шт.</span></div><div class="biz-heading"><div class="biz-name">'+item.name+'</div></div><div class="biz-meta">'+item.desc+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ / сек за объект</div><details class="biz-insights"><summary>Окупаемость</summary><div class="biz-insight-grid"><div>Покупка<b>'+insight.purchase+'</b></div><div>Улучшение<b>'+insight.upgrade+'</b></div></div></details><div class="progress-wrap" aria-label="Уровень улучшения"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+(locked?'🔒 Ур. '+item.unlock:'Купить')+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button><button class="upgrade-btn" data-upgrade="'+item.id+'" '+((!qty||tier>=5||state.coins<uPrice)?'disabled':'')+'>'+upgradeLabel+'<span class="buy-cost">'+(tier>=5?'Максимум':fmt(uPrice)+' ◈')+'</span></button><div class="upgrade-note">Улучшение '+tier+'/5 · +'+(tier*45)+'% дохода</div></div></article>';
         }).join("");
       }
       function chooseDoctrine(id){
