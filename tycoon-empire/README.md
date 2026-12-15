@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.7.7**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.7.8**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -81,3 +81,9 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Enforced the five-hour offline ceiling inside the shared passive-accrual helper, including its default and explicit cap argument.
 - Enforced the same ceiling inside resource simulation so inventory and production cannot advance beyond the amount of time eligible for offline accrual.
 - Added regression coverage for omitted/oversized cap values and resource simulation beyond five hours.
+
+
+## 0.7.8 navigation and screen motion
+- Added a restrained, reduced-motion-aware entrance transition when switching between the five main screens.
+- Preserved each tab's scroll position when navigating away and returning, instead of always resetting the user to the top.
+- Connected each navigation button to its controlled screen with `aria-controls`.
