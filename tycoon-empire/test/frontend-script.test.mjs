@@ -208,7 +208,7 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
   assert.ok(html.includes("businessEmblem(item.id)"));
   assert.ok(html.includes(".business .biz-icon:after"));
   assert.ok(html.includes(".business .biz-icon svg"));
-  assert.ok(html.includes("<strong>0.9.8</strong>"));
+  assert.ok(html.includes("<strong>0.9.7</strong>"));
 });
 
 
@@ -254,7 +254,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   assert.ok(profile.includes("Серверное сохранение и авторизация Telegram ещё не подключены"));
   assert.ok(html.includes("#profileScreen .dossier-ledger-row"));
   assert.ok(html.includes("#profileScreen .backup-register"));
-  assert.ok(html.includes('<strong>0.9.8</strong>'));
+  assert.ok(html.includes('<strong>0.9.7</strong>'));
 });
 
 
@@ -268,12 +268,12 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;"));
   assert.ok(html.includes("@layer research {"));
   assert.ok(html.includes('class="research-track"'));
-  assert.ok(html.includes('role="img" aria-label="Прогресс: '));
+  assert.ok(html.includes('role="progressbar" aria-label="Уровень '));
   assert.match(html, /data-research="\x27\+item\.id\+\x27"/);
   assert.ok(html.includes("tier===item.max?'ЗАВЕРШЕНО':'УРОВЕНЬ '+tier+' / '+item.max"));
   assert.ok(html.includes("#businessScreen .research-register"));
   assert.ok(html.includes("#businessScreen .research-track span.is-filled"));
-  assert.ok(html.includes('<strong>0.9.8</strong>'));
+  assert.ok(html.includes('<strong>0.9.7</strong>'));
 });
 
 test("0.9.8 gives the business portfolio an Empire Holdings register and readable asset states", () => {
@@ -289,7 +289,7 @@ test("0.9.8 gives the business portfolio an Empire Holdings register and readabl
   assert.ok(html.includes('class="biz-state"'));
   assert.ok(html.includes('#businessScreen .business-list{counter-reset:portfolio-entry;display:grid;gap:0'));
   assert.ok(html.includes('#businessScreen .portfolio-register-ledger'));
-  assert.ok(html.includes('<strong>0.9.8</strong>'));
+  assert.ok(html.includes('<strong>0.9.7</strong>'));
 });
 
 
@@ -383,7 +383,7 @@ test("0.9.8 turns the business catalogue into a city district list with clear af
   assert.ok(html.includes("ТВОЙ ГОРОД"));
   assert.ok(html.includes("Город растёт"));
   assert.ok(html.includes("УЛУЧШЕНИЯ"));
-  assert.ok(html.includes("<strong>0.9.8</strong>"));
+  assert.ok(html.includes("<strong>0.9.7</strong>"));
 });
 
 test("0.9.8 preserves readable mobile controls and reduced-motion behavior in the business list", () => {
@@ -403,7 +403,7 @@ test("0.9.8 gives daily quests visible progress and restores their individual ga
   assert.ok(html.includes("#tasksScreen .quest:before{content:none}"));
   assert.ok(html.includes("Монеты за возвращение"));
   assert.ok(html.includes("Каждый день — шаг вперёд"));
-  assert.ok(html.includes("<strong>0.9.8</strong>"));
+  assert.ok(html.includes("<strong>0.9.7</strong>"));
 });
 
 test("0.9.8 unifies daily goals and leaderboard screens with the City Districts visual language", () => {
@@ -475,7 +475,7 @@ test("0.9.8 gives the three research disciplines distinct visual identities and 
   assert.ok(html.includes("@layer researchstudio {"));
   for (const id of ["automation","marketing","logistics"]) {
     assert.ok(html.includes('research-'+id));
-    assert.ok(html.includes('research-'+id+':border-left-color'));
+    assert.ok(html.includes('research-'+id+'{border-left-color'));
   }
   for (const label of ["МАСТЕРСКАЯ ГОРОДА","Новые возможности","Можно улучшить","Все шаги пройдены","Нужно ещё "]) assert.ok(html.includes(label));
   assert.ok(html.includes('role="progressbar" aria-label="Уровень '+item.name+'"'));
@@ -494,5 +494,5 @@ test("0.9.8 preserves all research mechanics, IDs and level progression", () => 
   assert.ok(source.includes('const price=researchCost(item)'));
   assert.ok(source.includes("state.research[id]=tier+1"));
   assert.ok(source.includes('researchBtn.dataset.research'));
-  assert.ok(html.includes('<strong>0.9.8</strong>'));
+  assert.ok(html.includes('<strong>0.9.7</strong>'));
 });
