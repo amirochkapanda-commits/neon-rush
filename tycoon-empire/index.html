@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, accessibility;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -1556,6 +1556,42 @@ body{
       }
     }
 
+    @layer cityatlas {
+      /* 0.9.14 — a living district plan connects the city's art to actual player progress. */
+      #homeScreen .district-atlas{position:relative;margin:22px 0 4px;padding:0}
+      #homeScreen .atlas-heading{display:flex;align-items:end;justify-content:space-between;margin:0 2px 11px}
+      #homeScreen .atlas-kicker{font:700 8px/1.2 "IBM Plex Mono",monospace;letter-spacing:1.55px;color:#a8bd87}
+      #homeScreen .atlas-heading h2{margin:5px 0 0;font:750 19px/1 "Outfit",sans-serif;letter-spacing:-.45px;color:#f0f2e7}
+      #homeScreen .atlas-count{font:600 11px/1 "IBM Plex Mono",monospace;color:#d5f18e;padding:7px 9px;border:1px solid #536a3a;background:#202d1d;border-radius:4px 11px 4px 11px}
+      #homeScreen .atlas-map{position:relative;overflow:hidden;padding:18px 11px 13px;border:1px solid #46583a;border-radius:17px 17px 17px 5px;background-color:#1a2519;background-image:linear-gradient(90deg,transparent 48.8%,rgba(190,205,151,.08) 49.2%,rgba(190,205,151,.08) 50.8%,transparent 51.2%),linear-gradient(0deg,transparent 48.8%,rgba(190,205,151,.08) 49.2%,rgba(190,205,151,.08) 50.8%,transparent 51.2%),radial-gradient(ellipse at 50% 50%,rgba(201,243,107,.055),transparent 68%)}
+      #homeScreen .atlas-map:before,#homeScreen .atlas-map:after{content:"";position:absolute;pointer-events:none;background:#273625}
+      #homeScreen .atlas-map:before{left:0;right:0;top:50%;height:13px;transform:translateY(-50%);border-top:1px solid #536342;border-bottom:1px solid #536342}
+      #homeScreen .atlas-map:after{top:0;bottom:0;left:50%;width:13px;transform:translateX(-50%);border-left:1px solid #536342;border-right:1px solid #536342}
+      #homeScreen .atlas-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 16px}
+      #homeScreen .atlas-lot{position:relative;min-width:0;min-height:84px;display:grid;justify-items:center;align-content:center;gap:4px;padding:7px 3px 6px;border:1px solid #526044;border-radius:5px 11px 5px 11px;background:linear-gradient(145deg,#293725,#202c1e);box-shadow:0 3px 0 #111a13,0 6px 12px #080d0866}
+      #homeScreen .atlas-lot:before{content:"";position:absolute;inset:4px;border:1px dashed rgba(190,205,151,.13);border-radius:3px 8px 3px 8px;pointer-events:none}
+      #homeScreen .atlas-lot-art{position:relative;z-index:1;width:38px;height:38px;display:grid;place-items:center;color:var(--lot-accent);filter:saturate(.8)}
+      #homeScreen .atlas-lot-art svg{display:block;width:100%;height:100%}
+      #homeScreen .atlas-lot-name{position:relative;z-index:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 8px/1.15 "Outfit",sans-serif;color:#c5cfb8}
+      #homeScreen .atlas-lot-index{position:absolute;z-index:2;top:4px;left:6px;font:600 7px/1 "IBM Plex Mono",monospace;color:#93a27e}
+      #homeScreen .atlas-lot-state{position:absolute;z-index:2;right:6px;top:6px;width:5px;height:5px;border-radius:50%;background:#68765b}
+      #homeScreen .atlas-lot.is-built{border-color:color-mix(in srgb,var(--lot-accent) 48%,#526044);background:linear-gradient(145deg,#33442d,#263522)}
+      #homeScreen .atlas-lot.is-built .atlas-lot-state{background:#c9f36b;box-shadow:0 0 0 2px #c9f36b20}
+      #homeScreen .atlas-lot.is-open{border-style:dashed;background:#202b1e}
+      #homeScreen .atlas-lot.is-locked{opacity:.52;background:#1a241a}
+      #homeScreen .atlas-legend{display:flex;align-items:center;gap:15px;margin:10px 3px 0;color:#9eac91;font-size:9px}
+      #homeScreen .atlas-legend span{display:flex;align-items:center;gap:5px}
+      #homeScreen .atlas-dot{width:6px;height:6px;border-radius:50%;background:#68765b}
+      #homeScreen .atlas-dot.built{background:#c9f36b}
+      #homeScreen .atlas-dot.open{background:#d3ad78}
+      #homeScreen .atlas-road-label{position:absolute;z-index:2;pointer-events:none;font:500 6px/1 "IBM Plex Mono",monospace;letter-spacing:1px;color:#80916d;opacity:.72}
+      #homeScreen .atlas-road-west{left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
+      #homeScreen .atlas-road-east{right:7px;bottom:5px}
+      @media(max-width:390px){#homeScreen .atlas-map{padding:16px 8px 11px}#homeScreen .atlas-grid{gap:20px 11px}#homeScreen .atlas-lot{min-height:78px}#homeScreen .atlas-lot-art{width:34px;height:34px}#homeScreen .atlas-lot-name{font-size:7.5px}}
+      @media(max-width:340px){#homeScreen .atlas-grid{gap:18px 7px}#homeScreen .atlas-lot{min-height:72px}#homeScreen .atlas-lot-art{width:30px;height:30px}#homeScreen .atlas-legend{gap:9px;font-size:8px}}
+      @media(prefers-reduced-motion:reduce){#homeScreen .atlas-lot{transition:none}}
+    }
+
     @layer accessibility {
       /* 0.9.11 — one brand-native interaction standard across every screen. */
       button:not(.tap-button):not(.nav-btn){min-height:44px}
@@ -1637,6 +1673,18 @@ body{
             <div class="goal-progress-text" id="goalProgressText">0 / 25 ◈</div>
           </div>
           <button class="goal-action" id="goalAction" type="button" data-action="business">К бизнесу</button>
+        </section>
+        <section class="district-atlas" aria-labelledby="districtAtlasTitle">
+          <div class="atlas-heading">
+            <div><div class="atlas-kicker">ПЛАН ЗАСТРОЙКИ</div><h2 id="districtAtlasTitle">Город империи</h2></div>
+            <div class="atlas-count" id="atlasCount">0 / 8</div>
+          </div>
+          <div class="atlas-map" aria-label="Схема восьми районов империи">
+            <div class="atlas-grid" id="districtAtlas"></div>
+            <div class="atlas-road-label atlas-road-west">СЕВЕРНЫЙ КВАРТАЛ</div>
+            <div class="atlas-road-label atlas-road-east">ДЕЛОВАЯ ОСЬ</div>
+          </div>
+          <div class="atlas-legend"><span><i class="atlas-dot built"></i>Застроен</span><span><i class="atlas-dot open"></i>Доступен</span><span><i class="atlas-dot locked"></i>Закрыт</span></div>
         </section>
         <div class="section-head"><div class="section-title">Заработать ещё</div><div class="section-note" id="tapHint">Нажатие: +1 ◈</div></div>
         <div class="panel tap-panel">
@@ -1774,7 +1822,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.13</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.14</strong></div>
         </div>
 
         <div class="backup-register">
@@ -2048,6 +2096,18 @@ body{
           return '<article class="business biz-'+item.id+' '+(locked?'locked ':'')+(qty?'owned':'available')+'"><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div class="biz-record"><div class="biz-record-top"><span class="biz-state">'+holdingStatus+'</span><span class="biz-owned">'+qty+' шт.</span></div><div class="biz-heading"><div class="biz-name">'+item.name+'</div></div><div class="biz-meta">'+item.desc+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ <span>в секунду · за бизнес</span></div>'+progress+'<details class="biz-insights"><summary>Доход и окупаемость</summary><div class="biz-insight-grid"><div>Покупка<b>'+insight.purchase+'</b></div><div>Улучшение<b>'+insight.upgrade+'</b></div></div></details></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+purchaseLabel+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button>'+upgradeAction+'</div></article>';
         }).join("");
       }
+      function renderDistrictAtlas(){
+        const node=$("districtAtlas"),countNode=$("atlasCount");
+        if(!node||!countNode)return;
+        const built=catalog.filter(item=>owned(item.id)>0).length;
+        countNode.textContent=built+" / "+catalog.length;
+        node.innerHTML=catalog.map((item,index)=>{
+          const qty=owned(item.id),locked=level()<item.unlock;
+          const status=qty?"is-built":locked?"is-locked":"is-open";
+          const accent=["#e3bd78","#a8cd87","#d3a773","#dda17d","#a5bd91","#91c8ba","#c8c39c","#b9a8df"][index];
+          return '<div class="atlas-lot '+status+'" style="--lot-accent:'+accent+'" aria-label="Район '+String(index+1).padStart(2,"0")+", "+item.name+": "+(qty?"застроен, "+qty+" шт.":locked?"закрыт":"доступен")+'"><span class="atlas-lot-index">'+String(index+1).padStart(2,"0")+'</span><span class="atlas-lot-state" aria-hidden="true"></span><span class="atlas-lot-art" aria-hidden="true">'+businessEmblem(item.id)+'</span><span class="atlas-lot-name">'+item.name+'</span></div>';
+        }).join("");
+      }
       function chooseDoctrine(id){
         if(state.doctrine){showToast("Стратегия уже выбрана и не меняется");return;}
         const item=BUSINESS_DOCTRINES.find(x=>x.id===id);
@@ -2198,7 +2258,7 @@ body{
         $("profileLevel").textContent="Уровень "+lvl+" · "+(lvl<3?"Начинающий":lvl<7?"Предприниматель":lvl<12?"Магнат":"Легенда");
         $("profileEarned").textContent=fmt(state.lifetime)+" ◈";$("profileTaps").textContent=fmt(state.taps);$("profileBuys").textContent=fmt(state.buys);$("profileResearch").textContent=researchCatalog.reduce((sum,x)=>sum+researchLevel(x.id),0)+" / 9";$("profileIncome").textContent=fmtRate(income)+" / сек";
         $("saveMode").textContent=tg?"Telegram · локально на устройстве":"Браузер · локально на устройстве";
-        renderBusiness("homeBusinesses",3);renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderResourceMarket();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
+        renderDistrictAtlas();renderBusiness("homeBusinesses",3);renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderResourceMarket();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
       }
       const tabScrollPositions={home:0,business:0,tasks:0,rating:0,profile:0};
       function go(tab){
