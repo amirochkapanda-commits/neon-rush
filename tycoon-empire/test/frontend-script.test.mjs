@@ -628,8 +628,8 @@ test("0.9.18 keeps district names readable and raises compact UI text above micr
 
 test("0.9.18 establishes a large original capital clicker and distinct screen palettes", () => {
   assert.match(html, /@layer foundation,[\s\S]*?accessibility, empireart;/);
-  assert.match(html, /id="tapButton" aria-label="Заработать монеты нажатием: открыть штаб империи"/);
-  assert.match(html, /src="./assets/empire-beaver.webp"/);
+  assert.match(html, /<button class="tap-button mascot-button" id="tapButton"/);
+  assert.match(html, /src="\.\/assets\/empire-beaver\.webp"/);
   assert.match(html, /#homeScreen \.tap-button\.mascot-button\{[\s\S]*?width:min\(220px,70vw\);height:236px/);
   assert.match(html, /#businessScreen\{--screen-accent:#d99a68/);
   assert.match(html, /#tasksScreen\{--screen-accent:#83b9aa/);
