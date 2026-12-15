@@ -269,7 +269,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(html.includes("@layer research {"));
   assert.ok(html.includes('class="research-track"'));
   assert.ok(html.includes('role="img" aria-label="Прогресс: '));
-  assert.ok(html.includes('data-research="'+item.id+'"'));
+  assert.match(html, /data-research="\x27\+item\.id\+\x27"/);
   assert.ok(html.includes("tier===item.max?'ЗАВЕРШЕНО':'УРОВЕНЬ '+tier+' / '+item.max"));
   assert.ok(html.includes("#businessScreen .research-register"));
   assert.ok(html.includes("#businessScreen .research-track span.is-filled"));
