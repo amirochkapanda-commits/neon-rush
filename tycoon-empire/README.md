@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.3**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.6**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -198,3 +198,11 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Gives the daily reward its own compact green reward tile, with a clear streak indicator and distinct ready/claimed button states.
 - Aligns the leaderboard's typography, seals, empty state and explanatory copy with the City Districts visual language. Keeps the weekly and all-time ranking scopes distinct and clearly states that real results are not connected yet.
 - Preserves reward values, streak rules, quest targets, TP rules, and all existing claim handlers. Adds narrow-screen and reduced-motion styling.
+
+
+## 0.9.6 — Player Path & Navigation
+- Reframes the Profile tab around the player's journey and progress instead of serial numbers, account terminology and administrative labels.
+- Reworks the identity plate, result rows, save information, backup transfer and reset area into the same warm city-game visual language used by the business and daily-play screens.
+- Replaces the five unrelated navigation glyphs with a consistent custom line-art icon family and a clearer active destination marker.
+- Preserves every profile save/import/reset control, local-storage disclosure, tab target, keyboard focus state and reduced-motion behavior.
+- No gameplay or economy rules changed.

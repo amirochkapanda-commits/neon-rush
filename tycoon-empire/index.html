@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -1291,7 +1291,7 @@ body{
 
   
     @layer dailyplay {
-      /* 0.9.5 — daily goals become a small playable loop, not a numbered admin checklist. */
+      /* 0.9.6 — daily goals become a small playable loop, not a numbered admin checklist. */
       #tasksScreen>.page-title{font:800 clamp(25px,6.6vw,31px) "Outfit",sans-serif;letter-spacing:-.9px;color:#f4f4e9}
       #tasksScreen>.page-sub{max-width:330px;color:#aebaa5;font:500 11px/1.55 "Outfit",sans-serif}
       #tasksScreen .daily-card{
@@ -1367,6 +1367,73 @@ body{
         #tasksScreen .claim-btn{min-width:59px;padding:6px 5px;font-size:8px}
       }
       @media(prefers-reduced-motion:reduce){#tasksScreen .quest-meter span{transition:none}}
+    }
+
+
+    
+    @layer profileworld {
+      /* 0.9.6 — the profile is a player's journey, not an owner's paperwork. */
+      #profileScreen .dossier-masthead{padding:5px 2px 13px;border:0;border-bottom:1px solid rgba(201,243,107,.2)}
+      #profileScreen .dossier-kicker{color:#c9f36b;font:700 8px "Outfit",sans-serif;letter-spacing:1.15px}
+      #profileScreen .dossier-kicker span:last-child{color:#8e9b7e}
+      #profileScreen .dossier-title-row{padding:14px 0 10px}
+      #profileScreen .dossier-title{color:#f4f4e9;font:800 clamp(28px,7vw,34px) "Outfit",sans-serif;letter-spacing:-1.1px}
+      #profileScreen .dossier-subtitle{margin-top:5px;color:#aebaa5;font:500 11px/1.5 "Outfit",sans-serif}
+      #profileScreen .dossier-seal{width:50px;height:50px;flex-basis:50px;border:1px solid #536a3b;outline:0;border-radius:16px 16px 16px 5px;background:#263522;color:#d7f58d;transform:rotate(3deg)}
+      #profileScreen .dossier-seal span{font:800 19px "Outfit",sans-serif;letter-spacing:-.7px}
+      #profileScreen .dossier-seal small{color:#aebd9c;font:650 7px "Outfit",sans-serif;letter-spacing:1px}
+      #profileScreen .dossier-rule{display:none}
+      #profileScreen .owner-plate{gap:12px;margin:15px 0 20px;padding:14px 12px;border:1px solid rgba(201,243,107,.2);border-left:3px solid #c9f36b;border-radius:15px 15px 15px 4px;background:linear-gradient(105deg,#202d1e,#172318 72%,#151d16);box-shadow:inset 0 0 0 3px rgba(201,243,107,.025)}
+      #profileScreen .owner-monogram{width:48px;height:48px;flex-basis:48px;border:1px solid #718a4b;border-radius:14px 14px 14px 4px;background:#c9f36b;color:#1b2816;font:800 22px "Outfit",sans-serif}
+      #profileScreen .owner-identity{gap:4px}
+      #profileScreen .owner-label{color:#c9f36b;font:700 8px "Outfit",sans-serif;letter-spacing:.8px}
+      #profileScreen .owner-identity strong{color:#f4f4e9;font:750 15px "Outfit",sans-serif}
+      #profileScreen .owner-identity>span{color:#aebaa5;font:500 10px "Outfit",sans-serif}
+      #profileScreen .owner-index{align-self:center;color:#8f9e84;font:650 8px "Outfit",sans-serif;letter-spacing:.6px}
+      #profileScreen .dossier-section-head{margin:22px 1px 8px;padding:0;border:0;color:#c9f36b;font:700 9px "Outfit",sans-serif;letter-spacing:.8px}
+      #profileScreen .dossier-section-head i{display:none}
+      #profileScreen .dossier-ledger{padding:0 12px;border:1px solid rgba(168,185,154,.16);border-radius:14px 14px 14px 4px;background:#172218}
+      #profileScreen .dossier-ledger-row{min-height:42px;padding:10px 0;border-color:rgba(168,185,154,.12);color:#b6c0a9;font:500 10px "Outfit",sans-serif}
+      #profileScreen .dossier-ledger-row>span b{display:none}
+      #profileScreen .dossier-ledger-row>strong{color:#eff3e7;font:700 11px "Outfit",sans-serif}
+      #profileScreen .dossier-ledger-row.dossier-ledger-feature{min-height:55px}
+      #profileScreen .dossier-ledger-feature>span{color:#e4ebd8;font:600 11px "Outfit",sans-serif}
+      #profileScreen .dossier-ledger-feature>strong{color:#d7f58d;font:800 15px "Outfit",sans-serif}
+      #profileScreen .archive-status{padding:12px 2px 9px}
+      #profileScreen .archive-status-mark{border:1px solid rgba(201,243,107,.3);border-radius:9px 9px 9px 3px;background:#263522;color:#c9f36b}
+      #profileScreen .archive-status-copy strong{color:#eff3e7;font:700 11px "Outfit",sans-serif}
+      #profileScreen .archive-status-copy span{color:#aebaa5;font:500 9px/1.45 "Outfit",sans-serif}
+      #profileScreen .archive-local-tag{color:#c9f36b;font:650 7px "Outfit",sans-serif}
+      #profileScreen .archive-ledger{border:0;border-top:1px solid rgba(168,185,154,.13);border-radius:0;background:transparent}
+      #profileScreen .archive-ledger .dossier-ledger-row>span,#profileScreen .archive-ledger .dossier-ledger-row>strong{font:500 9px "Outfit",sans-serif}
+      #profileScreen .backup-register{margin-top:15px;padding:14px 12px;border:1px solid rgba(201,243,107,.19);border-radius:14px 14px 14px 4px;background:#1d2a1c}
+      #profileScreen .backup-register-head>span{color:#aebd9c;font:650 7px "Outfit",sans-serif;letter-spacing:.8px}
+      #profileScreen .backup-title{color:#f0f3e7;font:750 15px "Outfit",sans-serif}
+      #profileScreen .backup-register .backup-desc{color:#aebaa5;font:500 10px/1.55 "Outfit",sans-serif}
+      #profileScreen .backup-actions button{min-height:44px;border-radius:11px 11px 11px 4px;font:750 10px "Outfit",sans-serif}
+      #profileScreen .backup-register .primary-btn{border:1px solid #d5f48b;background:#c9f36b;color:#1b2816;box-shadow:0 3px 0 #789a48}
+      #profileScreen .backup-register .secondary-btn{border:1px solid #526344;background:#293626;color:#d4e0c3}
+      #profileScreen .archive-footnote{padding-left:9px;border-color:#536a3b;color:#9eac91;font:500 9px/1.6 "Outfit",sans-serif}
+      #profileScreen .reset-register{border-color:rgba(220,141,126,.2)}
+      #profileScreen .reset-register>span{color:#a88b7f;font:650 8px "Outfit",sans-serif;letter-spacing:.6px}
+      #profileScreen .reset-record-btn{min-height:42px;border:1px solid rgba(220,141,126,.34);border-radius:10px 10px 10px 4px;color:#d99a8d;font:650 9px "Outfit",sans-serif}
+      @media(max-width:360px){#profileScreen .owner-plate{gap:8px;padding:12px 9px}#profileScreen .owner-index{font-size:7px}#profileScreen .dossier-ledger{padding:0 9px}#profileScreen .backup-actions{grid-template-columns:1fr}}
+      @media(prefers-reduced-motion:reduce){#profileScreen .owner-plate{transition:none}}
+    }
+
+    @layer navigation {
+      /* The five destinations share one custom line-art family and one clear active state. */
+      .nav{gap:3px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #35432d;background:rgba(15,24,16,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+      .nav-btn{position:relative;min-width:0;min-height:52px;padding:7px 2px 5px;border-radius:12px 12px 12px 4px;color:#899680;font:650 9px "Outfit",sans-serif;gap:4px;transition:color .16s,background .16s}
+      .nav-btn:before{content:"";position:absolute;top:0;left:50%;width:18px;height:2px;border-radius:2px;background:transparent;transform:translateX(-50%);transition:width .16s,background .16s}
+      .nav-btn .nav-icon{width:22px;height:22px;display:grid;place-items:center;font-size:0}
+      .nav-btn .nav-icon svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+      .nav-btn.active{background:#263522;color:#d7f58d}
+      .nav-btn.active:before{width:25px;background:#c9f36b}
+      .nav-btn:active{background:#202d1e}
+      .nav-btn:focus-visible{outline:2px solid #c9f36b;outline-offset:2px}
+      @media(max-width:360px){.nav{padding-left:7px;padding-right:7px}.nav-btn{font-size:8px}.nav-btn .nav-icon,.nav-btn .nav-icon svg{width:20px;height:20px}}
+      @media(prefers-reduced-motion:reduce){.nav-btn,.nav-btn:before{transition:none}}
     }
 
   </style>
@@ -1518,13 +1585,13 @@ body{
 
       <section id="profileScreen" class="tab-screen">
         <div class="dossier-masthead">
-          <div class="dossier-kicker"><span>TYCOON EMPIRE</span><span>ИГРОК</span></div>
+          <div class="dossier-kicker"><span>ТВОЯ ИСТОРИЯ</span><span>TYCOON EMPIRE</span></div>
           <div class="dossier-title-row">
             <div>
-              <h1 class="dossier-title">Профиль</h1>
-              <p class="dossier-subtitle">Твои достижения и настройки игры</p>
+              <h1 class="dossier-title">Мой путь</h1>
+              <p class="dossier-subtitle">Как растёт твоя империя</p>
             </div>
-            <div class="dossier-seal" aria-hidden="true"><span>TE</span><small>EST.</small></div>
+            <div class="dossier-seal" aria-hidden="true"><span>TE</span><small>EMPIRE</small></div>
           </div>
           <div class="dossier-rule"><span></span></div>
         </div>
@@ -1532,62 +1599,62 @@ body{
         <div class="owner-plate">
           <div class="owner-monogram" id="profileAvatar">T</div>
           <div class="owner-identity">
-            <div class="owner-label">МОЙ ПРОФИЛЬ</div>
+            <div class="owner-label">ТВОЙ ПУТЬ</div>
             <strong id="profileName">Предприниматель</strong>
             <span id="profileLevel">Уровень 1 · Начинающий</span>
           </div>
-          <div class="owner-index">№ 001</div>
+          <div class="owner-index">В ИГРЕ</div>
         </div>
 
-        <div class="dossier-section-head"><span>01 / ТВОИ РЕЗУЛЬТАТЫ</span><i>ACCOUNT</i></div>
+        <div class="dossier-section-head"><span>ТВОИ РЕЗУЛЬТАТЫ</span></div>
         <div class="dossier-ledger" aria-label="Статистика профиля">
           <div class="dossier-ledger-row dossier-ledger-feature">
-            <span><b>01</b> Общий заработанный капитал</span>
+            <span>Всего заработано</span>
             <strong id="profileEarned">0 ◈</strong>
           </div>
-          <div class="dossier-ledger-row"><span><b>02</b> Всего нажатий</span><strong id="profileTaps">0</strong></div>
-          <div class="dossier-ledger-row"><span><b>03</b> Приобретено предприятий</span><strong id="profileBuys">0</strong></div>
-          <div class="dossier-ledger-row"><span><b>04</b> Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span><b>05</b> Текущий доход</span><strong id="profileIncome">0 / сек</strong></div>
+          <div class="dossier-ledger-row"><span>Нажатий<strong id="profileTaps">0</strong></div>
+          <div class="dossier-ledger-row"><span>Открыто предприятий<strong id="profileBuys">0</strong></div>
+          <div class="dossier-ledger-row"><span>Улучшения<strong id="profileResearch">0 / 9</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Доход сейчас<strong id="profileIncome">0 / сек</strong></div>
         </div>
 
-        <div class="dossier-section-head"><span>02 / СОХРАНЕНИЕ</span><i>LOCAL ARCHIVE</i></div>
+        <div class="dossier-section-head"><span>СОХРАНЕНИЕ ИГРЫ</span></div>
         <div class="archive-status">
           <div class="archive-status-mark" aria-hidden="true">✓</div>
           <div class="archive-status-copy">
-            <strong>Сохранение игры</strong>
-            <span>Прогресс хранится на этом устройстве</span>
+            <strong>Прогресс сохранён</strong>
+            <span>Игра запоминает твои результаты на этом устройстве</span>
           </div>
-          <span class="archive-local-tag">НА УСТРОЙСТВЕ</span>
+          <span class="archive-local-tag">ЛОКАЛЬНО</span>
         </div>
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.5</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.6</strong></div>
         </div>
 
         <div class="backup-register">
           <div class="backup-register-head">
-            <div class="backup-title">Копия прогресса</div>
-            <span>КОПИЯ / 01</span>
+            <div class="backup-title">Перенести игру</div>
+            <span>ТВОЙ ПРОГРЕСС</span>
           </div>
-          <p class="backup-desc">Скачай копию, чтобы перенести прогресс на другое устройство. При восстановлении текущая игра будет заменена.</p>
+          <p class="backup-desc">Сохрани файл, чтобы перенести игру на другое устройство. При восстановлении он заменит текущий прогресс.</p>
           <div class="backup-actions"><button class="primary-btn" id="exportSave">↓ Скачать копию</button><button class="secondary-btn" id="importSave">↑ Восстановить</button></div>
           <input id="saveImportInput" type="file" accept=".json,application/json" hidden>
         </div>
 
         <div class="archive-footnote">Данные хранятся в этом браузере в двух локальных слотах. Если последняя запись повредится, предыдущая копия будет восстановлена автоматически. Серверное сохранение и авторизация Telegram ещё не подключены.</div>
-        <div class="reset-register"><span>СБРОС ИГРЫ</span><button class="reset-record-btn" id="resetButton">Сбросить прогресс</button></div>
+        <div class="reset-register"><span>НАЧАТЬ ЗАНОВО</span><button class="reset-record-btn" id="resetButton">Сбросить прогресс</button></div>
       </section>
     </main>
   </div>
 
   <nav class="nav" aria-label="Главная навигация">
-    <button class="nav-btn active" data-tab="home" aria-controls="homeScreen" aria-current="page"><span class="nav-icon">⌂</span><span>Главная</span></button>
-    <button class="nav-btn" data-tab="business" aria-controls="businessScreen"><span class="nav-icon">▦</span><span>Бизнес</span></button>
-    <button class="nav-btn" data-tab="tasks" aria-controls="tasksScreen"><span class="nav-icon">✦</span><span>Задания</span></button>
-    <button class="nav-btn" data-tab="rating" aria-controls="ratingScreen"><span class="nav-icon">♛</span><span>Рейтинг</span></button>
-    <button class="nav-btn" data-tab="profile" aria-controls="profileScreen"><span class="nav-icon">◉</span><span>Профиль</span></button>
+    <button class="nav-btn active" data-tab="home" aria-controls="homeScreen" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.8l8.5 6.7M6.5 9.5v10h11v-10M10 19.5v-6h4v6"/></svg></span><span>Главная</span></button>
+    <button class="nav-btn" data-tab="business" aria-controls="businessScreen"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V8.5L12 4l8 4.5V20M2.8 20h18.4M8 10v2m4-2v2m4-2v2m-8 3v2m4-2v2m4-2v2"/></svg></span><span>Бизнес</span></button>
+    <button class="nav-btn" data-tab="tasks" aria-controls="tasksScreen"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5v15M5.5 5h12l-2.8 4 2.8 4h-12"/></svg></span><span>Задания</span></button>
+    <button class="nav-btn" data-tab="rating" aria-controls="ratingScreen"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Zm4 8v5m-4 3h8m-4-3c-3.5 0-5.5-1.5-5.5-4H4a4 4 0 0 0 4 4m8 0a4 4 0 0 0 4-4h-2.5c0 2.5-2 4-5.5 4Z"/></svg></span><span>Рейтинг</span></button>
+    <button class="nav-btn" data-tab="profile" aria-controls="profileScreen"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.7-3.4 3-5.2 6.5-5.2s5.8 1.8 6.5 5.2"/></svg></span><span>Профиль</span></button>
   </nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
