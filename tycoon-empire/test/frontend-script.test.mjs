@@ -107,7 +107,7 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /TP/);
   assert.match(rating, /не активны/);
   assert.match(rating, /не подменяются локальными или вымышленными данными/);
-  assert.match(html, /<strong>0\.8\.4<\/strong>/);
+  assert.match(html, /<strong>0\.8\.5<\/strong>/);
 });
 
 
@@ -128,7 +128,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.match(source,/if\(action==="buy"\)buy\(id\)/);
   assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
   assert.match(match[1],/achievements\.mjs\?v=0\.7\.6/);
-  assert.match(html,/<strong>0\.8\.4<\/strong>/);
+  assert.match(html,/<strong>0\.8\.5<\/strong>/);
 });
 
 
@@ -173,7 +173,7 @@ test("0.8.0 Founder's Ledger visual system is consistently applied across the ap
   for (const selector of [".hero", ".business", ".research", ".quest", ".daily-card", ".ranking-empty", ".profile-card", ".nav"]) {
     assert.ok(html.includes(selector), `missing art direction for ${selector}`);
   }
-  assert.match(html, /<strong>0\.8\.4<\/strong>/);
+  assert.match(html, /<strong>0\.8\.5<\/strong>/);
 });
 
 
@@ -183,7 +183,7 @@ test("0.8.1 gives business, research, daily tasks and achievements distinct ledg
   }
   assert.match(html, /DAILY\\A DISPATCH/);
   assert.match(html, /grid-template-columns:minmax\(0,1fr\) 116px/);
-  assert.match(html, /<strong>0\.8\.4<\/strong>/);
+  assert.match(html, /<strong>0\.8\.5<\/strong>/);
 });
 
 
@@ -196,7 +196,7 @@ test("0.8.2 locks the Founder's Ledger brand palette, typography and native shel
   assert.match(html, /tg\.setBackgroundColor\("#111811"\)/);
   assert.match(html, /daily-big" aria-hidden="true">◈/);
   assert.match(html, /ranking-empty \.big/);
-  assert.match(html, /<strong>0\.8\.4<\/strong>/);
+  assert.match(html, /<strong>0\.8\.5<\/strong>/);
 });
 
 
@@ -219,7 +219,7 @@ test("0.8.5 organizes the design system into explicit cascade layers and gives u
   }
   assert.match(html, /\.business \.progress-wrap:after/);
   assert.match(html, /repeating-linear-gradient\([\s\S]*?20% - 1px[\s\S]*?20%/);
-  assert.match(html, /<strong>0\.8\.4<\/strong>/);
+  assert.match(html, /<strong>0\.8\.5<\/strong>/);
 });
 
 
