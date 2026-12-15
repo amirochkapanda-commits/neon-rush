@@ -545,3 +545,12 @@ test("0.9.10 loads every typography family used by the Empire Arcade design syst
   assert.match(html, /body\{font-family:"Outfit","Manrope",sans-serif/);
   assert.match(html, /<strong>0\.9\.10<\/strong>/);
 });
+
+test("0.9.10 uses the original skyline emblem as the TYCOON EMPIRE brand signature", () => {
+  const headerStart = html.indexOf('<header class="top">');
+  const headerEnd = html.indexOf('</header>', headerStart);
+  const header = html.slice(headerStart, headerEnd);
+  assert.match(header, /class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"/);
+  assert.match(header, /<path d="M3\.5 20\.5h17M4\.5 20V12l4-2\.2V20M10 20V7\.5l4-2\.2V20M15\.5 20V3\.5l4 2\.2V20"/);
+  assert.match(html, /\.brand-mark svg\{display:block;width:27px;height:27px;overflow:visible\}/);
+});
