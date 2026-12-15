@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, researchstudio, arcade, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, accessibility;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -1526,7 +1526,25 @@ body{
       @media(prefers-reduced-motion:reduce){#businessScreen .research{transition:none}}
     }
 
-  </style>
+  
+    @layer accessibility {
+      /* 0.9.11 — one brand-native interaction standard across every screen. */
+      button:not(.tap-button):not(.nav-btn){min-height:44px}
+      summary{min-height:44px}
+      :where(button,summary,a,input,select,textarea,[tabindex]):focus-visible{
+        outline:2px solid #d7f58d;
+        outline-offset:3px;
+        box-shadow:0 0 0 4px rgba(201,243,107,.14);
+      }
+      @media(forced-colors:active){
+        :where(button,summary,a,input,select,textarea,[tabindex]):focus-visible{
+          outline:2px solid Highlight;
+          box-shadow:none;
+        }
+      }
+    }
+
+</style>
 </head>
 <body>
   <div class="app">
@@ -1727,7 +1745,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.10</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.11</strong></div>
         </div>
 
         <div class="backup-register">
