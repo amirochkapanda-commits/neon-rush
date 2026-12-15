@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.0**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.1**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -26,6 +26,11 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
 - IBM Plex Sans / Mono and Playfair Display establish distinct functional and editorial type roles.
 - The home capital panel, action controls, business portfolio, task lists, leaderboard, profile and bottom navigation share the same visual language.
 - Avoids generic neon-glass gradients and excessive card shadows while preserving the existing compact mobile-first information hierarchy.
+
+## Visual refinement — Ledger folio system (0.8.1)
+- Portfolio businesses, research, daily quests and achievements receive separate editorial numbering and aligned folio rails instead of repeated generic icon tiles.
+- Daily reward uses a compact dispatch-ticket composition; leaderboard and profile surfaces share the ledger's ruled, restrained visual language.
+- Navigation and task controls retain mobile touch targets and safe-area spacing.
 
 ## UX direction
 - The home screen prioritizes balance, passive income and one clear tap action.

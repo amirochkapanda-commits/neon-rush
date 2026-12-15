@@ -107,7 +107,7 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /TP/);
   assert.match(rating, /не активны/);
   assert.match(rating, /не подменяются локальными или вымышленными данными/);
-  assert.match(html, /<strong>0\.8\.0<\/strong>/);
+  assert.match(html, /<strong>0\.8\.1<\/strong>/);
 });
 
 
@@ -128,7 +128,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.match(source,/if\(action==="buy"\)buy\(id\)/);
   assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
   assert.match(match[1],/achievements\.mjs\?v=0\.7\.6/);
-  assert.match(html,/<strong>0\.8\.0<\/strong>/);
+  assert.match(html,/<strong>0\.8\.1<\/strong>/);
 });
 
 
@@ -173,5 +173,15 @@ test("0.8.0 Founder's Ledger visual system is consistently applied across the ap
   for (const selector of [".hero", ".business", ".research", ".quest", ".daily-card", ".ranking-empty", ".profile-card", ".nav"]) {
     assert.ok(html.includes(selector), `missing art direction for ${selector}`);
   }
-  assert.match(html, /<strong>0\.8\.0<\/strong>/);
+  assert.match(html, /<strong>0\.8\.1<\/strong>/);
+});
+
+
+test("0.8.1 gives business, research, daily tasks and achievements distinct ledger indexing", () => {
+  for (const selector of [".business-list{counter-reset:portfolio-entry", ".business:before", ".research-list{counter-reset:research-entry", ".research:before", ".quest-list{counter-reset:daily-task", ".quest:before", "#achievementList{", ".achievement:before"]) {
+    assert.ok(html.includes(selector), `missing folio index treatment: ${selector}`);
+  }
+  assert.match(html, /DAILY\\A DISPATCH/);
+  assert.match(html, /grid-template-columns:minmax\(0,1fr\) 116px/);
+  assert.match(html, /<strong>0\.8\.1<\/strong>/);
 });

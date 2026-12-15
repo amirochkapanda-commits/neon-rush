@@ -316,6 +316,146 @@
       .tap-button:active,.goal-action:active{transform:none}
     }
 
+
+    /* 0.8.1 — Ledger folio system: every collection has its own editorial index. */
+    .business-list{counter-reset:portfolio-entry;gap:9px}
+    .business{
+      counter-increment:portfolio-entry;position:relative;
+      grid-template-columns:42px minmax(0,1fr) auto;
+      padding:14px 11px 13px 10px;overflow:hidden;
+      background:linear-gradient(90deg,rgba(198,166,105,.055),transparent 30%),#192319;
+    }
+    .business:before{
+      content:counter(portfolio-entry,decimal-leading-zero);
+      align-self:start;display:flex;align-items:center;justify-content:center;
+      width:30px;height:30px;margin-top:1px;
+      border:1px solid rgba(210,180,119,.32);border-radius:50%;
+      color:#d5b77e;font:600 9px "IBM Plex Mono",monospace;
+      background:rgba(210,180,119,.045);
+    }
+    .business:after{
+      content:"";position:absolute;left:25px;top:48px;bottom:12px;
+      width:1px;background:linear-gradient(rgba(210,180,119,.3),transparent);
+      pointer-events:none;
+    }
+    .business .biz-icon{display:none}
+    .business .biz-name{font-size:13px;letter-spacing:.05px}
+    .business .biz-meta{font-size:10px;line-height:1.45}
+    .business .biz-income{display:inline-flex;margin-top:7px;padding:4px 6px;font:500 9px "IBM Plex Mono",monospace}
+    .business .progress-wrap{margin-top:9px}
+    .business .biz-actions{align-self:center}
+    .business.locked{opacity:.68}
+    .business.locked:before{border-style:dashed;color:#929783}
+    .research-list{counter-reset:research-entry;gap:8px}
+    .research{
+      counter-increment:research-entry;position:relative;
+      grid-template-columns:34px minmax(0,1fr) auto;
+      padding:12px 10px;background:#1a241b;
+    }
+    .research:before{
+      content:"R." counter(research-entry,decimal-leading-zero);
+      align-self:start;padding-top:7px;color:#bda16e;
+      font:600 8px "IBM Plex Mono",monospace;letter-spacing:-.4px;
+    }
+    .research .research-icon{display:none}
+    .research .research-name{font-size:12px}
+    .research .research-desc{font-size:10px;line-height:1.45}
+    .research .research-effect{font:500 9px "IBM Plex Mono",monospace;color:#b7cd98}
+    .research .research-btn{min-width:76px;padding:8px 7px;font-size:9px}
+    .quest-list{counter-reset:daily-task;gap:7px}
+    .quest{
+      counter-increment:daily-task;grid-template-columns:27px minmax(0,1fr) auto;
+      position:relative;padding:11px 9px;background:#192319;
+    }
+    .quest:before{
+      content:counter(daily-task,decimal-leading-zero);
+      color:#c6a66c;font:600 9px "IBM Plex Mono",monospace;
+      align-self:start;padding-top:5px;
+    }
+    .quest .quest-icon{display:none}
+    .quest .quest-title{font-size:12px}
+    .quest .quest-progress{font-size:9px;line-height:1.5}
+    .quest .reward{font:500 9px "IBM Plex Mono",monospace;color:#d2b477}
+    .claim-btn{border-radius:5px;font:600 9px "IBM Plex Sans",sans-serif;min-height:34px;padding:7px 8px}
+    .daily-card{
+      position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 116px;
+      gap:12px;padding:17px 14px;
+      background:linear-gradient(135deg,#263527 0%,#1b281d 62%,#202a20 100%);
+      border:1px solid rgba(210,180,119,.38);border-radius:8px;
+    }
+    .daily-card:before{
+      content:"DAILY\A DISPATCH";white-space:pre;position:absolute;right:9px;top:9px;
+      color:rgba(225,201,151,.15);font:700 8px "IBM Plex Mono",monospace;
+      letter-spacing:1.2px;text-align:right;line-height:1.5;
+    }
+    .daily-card:after{
+      content:"";position:absolute;right:89px;top:0;bottom:0;width:1px;
+      background:rgba(210,180,119,.2);
+    }
+    .daily-card h3{font:700 15px "Playfair Display",serif;letter-spacing:.1px}
+    .daily-card p{font-size:10px;line-height:1.6;max-width:230px}
+    .daily-card>div:last-child{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:8px}
+    .daily-big{font-size:21px;line-height:1;filter:grayscale(.45)}
+    .daily-card .primary-btn{min-height:36px;padding:8px 10px;font-size:9px;white-space:nowrap}
+    .daily-card .streak-pill{font:600 8px "IBM Plex Mono",monospace;white-space:nowrap}
+    #achievementList{border:0;background:transparent;padding:0;counter-reset:achievement-entry}
+    .achievement{
+      counter-increment:achievement-entry;position:relative;
+      display:grid;grid-template-columns:32px minmax(0,1fr) auto;
+      align-items:start;gap:8px;padding:13px 0;
+      border-bottom:1px solid var(--line);
+    }
+    .achievement:before{
+      content:counter(achievement-entry,decimal-leading-zero);
+      color:#bda16e;font:600 9px "IBM Plex Mono",monospace;padding-top:4px;
+    }
+    .achievement .ach-icon{display:none}
+    .achievement .ach-title{font:600 12px "IBM Plex Sans",sans-serif}
+    .achievement .ach-desc{font-size:9px;line-height:1.5;color:#aeb19b}
+    .achievement .reward{font:500 9px "IBM Plex Mono",monospace;color:#d2b477}
+    .achievement .ach-status{font:600 8px "IBM Plex Mono",monospace;letter-spacing:.6px}
+    .rating-empty{position:relative}
+    #ratingScreen>.panel:not(.ranking-empty){
+      border-radius:7px;background:linear-gradient(90deg,rgba(210,180,119,.055),transparent 35%),#1a241b;
+    }
+    #ratingScreen>.panel:not(.ranking-empty) .section-head{margin-top:0}
+    #ratingScreen .badge{border-radius:3px;font:600 8px "IBM Plex Mono",monospace;letter-spacing:.4px}
+    .ranking-empty{
+      padding:23px 18px;text-align:left;border:1px dashed rgba(210,180,119,.32);
+      background:repeating-linear-gradient(0deg,rgba(210,180,119,.018) 0,rgba(210,180,119,.018) 1px,transparent 1px,transparent 30px),#192319;
+    }
+    .ranking-empty .big{font-size:22px;margin-bottom:12px}
+    .ranking-empty h3{font:700 16px "Playfair Display",serif}
+    .ranking-empty p{font-size:10px;line-height:1.65;color:#aeb19b}
+    .profile-card{background:linear-gradient(110deg,rgba(210,180,119,.08),transparent 70%),#1a241b}
+    #profileScreen .panel:not(.profile-card):not(.backup-panel){border-radius:7px}
+    #profileScreen .setting-row{min-height:39px}
+    #profileScreen .setting-row span{font-size:10px}
+    #profileScreen .setting-row strong{font-size:10px}
+    .backup-panel{border:1px dashed rgba(210,180,119,.3);background:#192319}
+    .backup-actions{gap:8px}
+    .nav{height:calc(68px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+    .nav-btn{position:relative;gap:4px;min-height:52px}
+    .nav-btn .nav-icon{font:500 18px "IBM Plex Sans",sans-serif}
+    .nav-btn.active .nav-icon{color:#e4c58a}
+    .nav-btn.active:before{top:-3px;height:2px;width:22px}
+    @media(max-width:380px){
+      .business{grid-template-columns:34px minmax(0,1fr) auto;padding-left:7px;padding-right:7px}
+      .business:before{width:26px;height:26px;font-size:8px}
+      .business:after{left:20px;top:43px}
+      .business .biz-actions{max-width:78px}
+      .research{grid-template-columns:29px minmax(0,1fr) auto;padding-left:7px;padding-right:7px}
+      .research .research-btn{min-width:68px}
+      .quest{grid-template-columns:22px minmax(0,1fr) auto;padding-left:7px;padding-right:7px}
+      .claim-btn{max-width:88px}
+      .daily-card{grid-template-columns:minmax(0,1fr) 104px;padding:14px 10px;gap:8px}
+      .daily-card:after{right:80px}
+      .daily-card .primary-btn{font-size:8px;padding:7px 8px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .business,.nav-btn,.claim-btn{transition:none!important}
+    }
+
   </style>
 </head>
 <body>
@@ -399,7 +539,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.8.0</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.8.1</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
