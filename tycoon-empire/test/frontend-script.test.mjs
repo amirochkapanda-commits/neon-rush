@@ -554,3 +554,17 @@ test("0.9.10 uses the original skyline emblem as the TYCOON EMPIRE brand signatu
   assert.match(header, /<path d="M3\.5 20\.5h17M4\.5 20V12l4-2\.2V20M10 20V7\.5l4-2\.2V20M15\.5 20V3\.5l4 2\.2V20"/);
   assert.match(html, /\.brand-mark svg\{display:block;width:27px;height:27px;overflow:visible\}/);
 });
+
+
+test("0.9.11 provides consistent accessible touch targets and brand-native keyboard focus", () => {
+  const order = html.match(/@layer ([^;]+);/)?.[1]?.split(", ");
+  assert.ok(order, "the design cascade must declare its layer order");
+  assert.ok(order.includes("accessibility"));
+  assert.ok(order.indexOf("leaderboard") < order.indexOf("accessibility"));
+  assert.ok(html.includes("@layer accessibility {"));
+  assert.match(html, /button:not\(\.tap-button\):not\(\.nav-btn\)\{min-height:44px\}/);
+  assert.match(html, /summary\{min-height:44px\}/);
+  assert.match(html, /:where\(button,summary,a,input,select,textarea,\[tabindex\]\):focus-visible\{[\s\S]*?outline:2px solid #d7f58d/);
+  assert.match(html, /@media\(forced-colors:active\)[\s\S]*?outline:2px solid Highlight/);
+  assert.match(html, /<strong>0\.9\.11<\/strong>/);
+});
