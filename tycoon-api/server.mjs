@@ -9,10 +9,11 @@ import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
 import { consumeDatabaseRateLimit } from "./database-rate-limit.mjs";
 import { getLeaderboard, recordLeaderboardAction } from "./leaderboard.mjs";
 import { parseLeaderboardPeriod } from "./leaderboard-period.mjs";
-import { requireIdempotencyKey, IdempotencyKeyError, hashActionPayload } from "./idempotency.mjs";
+import { IdempotencyKeyError } from "./idempotency.mjs";
 import { createDatabaseReadiness } from "./database-ready.mjs";
 import { readJsonRequest, RequestBodyError } from "./request-body.mjs";
-import { parseExpectedRevision, RevisionHeaderError, assertExpectedRevision, incrementRevision, RevisionConflictError, RevisionStateError } from "./revision.mjs";
+import { RevisionHeaderError, assertExpectedRevision, incrementRevision, RevisionConflictError, RevisionStateError } from "./revision.mjs";
+import { prepareActionRequest } from "./prepare-action-request.mjs";
 
 const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
@@ -238,16 +239,14 @@ async function route(req, res) {
 
   if (req.method === "POST" && url.pathname === "/api/v1/action") {
     const identity = authenticatedUser(req);
+    const prepared = await prepareActionRequest(req);
     await enforceRateLimit(identity.id, "action", 360, 60_000);
-    const idempotencyKey = requireIdempotencyKey(req.headers["idempotency-key"]);
-    const expectedRevision = parseExpectedRevision(req.headers["x-game-revision"]);
-    const body = validateGameAction(await readJsonRequest(req));
     const output = await withPlayer(
       identity,
-      rawState => applyGameAction(rawState, body, Date.now()),
-      idempotencyKey,
-      hashActionPayload(body),
-      expectedRevision
+      rawState => applyGameAction(rawState, prepared.action, Date.now()),
+      prepared.idempotencyKey,
+      prepared.actionHash,
+      prepared.expectedRevision
     );
     return json(res, 200, {
       state: output.state,
