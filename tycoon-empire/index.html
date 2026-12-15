@@ -1291,7 +1291,7 @@ body{
 
   
     @layer dailyplay {
-      /* 0.9.7 — daily goals become a small playable loop, not a numbered admin checklist. */
+      /* 0.9.8 — daily goals become a small playable loop, not a numbered admin checklist. */
       #tasksScreen>.page-title{font:800 clamp(25px,6.6vw,31px) "Outfit",sans-serif;letter-spacing:-.9px;color:#f4f4e9}
       #tasksScreen>.page-sub{max-width:330px;color:#aebaa5;font:500 11px/1.55 "Outfit",sans-serif}
       #tasksScreen .daily-card{
@@ -1372,7 +1372,7 @@ body{
 
     
     @layer profileworld {
-      /* 0.9.7 — the profile is a player's journey, not an owner's paperwork. */
+      /* 0.9.8 — the profile is a player's journey, not an owner's paperwork. */
       #profileScreen .dossier-masthead{padding:5px 2px 13px;border:0;border-bottom:1px solid rgba(201,243,107,.2)}
       #profileScreen .dossier-kicker{color:#c9f36b;font:700 8px "Outfit",sans-serif;letter-spacing:1.15px}
       #profileScreen .dossier-kicker span:last-child{color:#8e9b7e}
@@ -1439,7 +1439,7 @@ body{
 
     
     @layer leaderboard {
-      /* 0.9.7 — a game-native competition board, not a financial report. */
+      /* 0.9.8 — a game-native competition board, not a financial report. */
       #ratingScreen>.page-title{margin-bottom:5px;color:#f4f4e9;font:800 clamp(26px,7vw,33px) "Outfit",sans-serif;letter-spacing:-1px}
       #ratingScreen>.page-sub{max-width:330px;margin-bottom:16px;color:#aebaa5;font:500 11px/1.55 "Outfit",sans-serif}
       #ratingScreen .ranking-register{position:relative;margin:0 0 17px;padding:13px 2px 12px;border:0;border-top:1px solid rgba(201,243,107,.27);border-bottom:1px solid rgba(201,243,107,.18);background:transparent}
@@ -1467,6 +1467,57 @@ body{
       #ratingScreen .ranking-empty p{max-width:340px;margin:0;color:#aebaa5;font:500 10px/1.6 "Outfit",sans-serif}
       @media(max-width:360px){#ratingScreen .register-kicker,#ratingScreen .register-kicker span{font-size:7px;letter-spacing:.4px}#ratingScreen .ranking-sheet{padding:12px 9px}#ratingScreen .ranking-sheet .badge{font-size:6px}}
       @media(prefers-reduced-motion:reduce){#ratingScreen .ranking-sheet,#ratingScreen .ranking-empty{transition:none}}
+    }
+
+
+    @layer researchstudio {
+      /* 0.9.8 — three distinct research disciplines, drawn as parts of the city. */
+      #businessScreen .research-register{margin-top:27px;padding-top:18px;border-top:1px solid rgba(201,243,107,.22)}
+      #businessScreen .research-register-head{padding-bottom:13px}
+      #businessScreen .research-register-kicker{color:#c9f36b;font:750 8px "Outfit",sans-serif;letter-spacing:.8px}
+      #businessScreen .research-register-kicker span:last-child{color:#9eac91}
+      #businessScreen .research-register-title-row{padding:10px 0 14px}
+      #businessScreen .research-register-title-row h2{color:#f4f4e9;font:800 22px "Outfit",sans-serif;letter-spacing:-.7px}
+      #businessScreen .research-register-title-row p{max-width:275px;color:#aebaa5;font:500 10px/1.5 "Outfit",sans-serif}
+      #businessScreen .research-register-seal{width:48px;height:48px;flex:0 0 48px;place-items:center;border:1px solid #536a3b;border-radius:15px 15px 15px 4px;background:#263522;color:#c9f36b}
+      #businessScreen .research-register-seal svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+      #businessScreen .research-register-meta{padding:8px 0;border-color:rgba(201,243,107,.18);color:#c9f36b;font:700 7px "Outfit",sans-serif;letter-spacing:.7px}
+      #businessScreen .research-list{border:0;gap:9px}
+      #businessScreen .research{
+        grid-template-columns:42px minmax(0,1fr) 84px;gap:10px;align-items:start;
+        min-width:0;padding:13px 10px 12px;border:1px solid rgba(168,185,154,.15);
+        border-left:3px solid #62794a;border-radius:14px 14px 14px 4px;background:#192219;
+        transition:border-color .16s ease,background .16s ease
+      }
+      #businessScreen .research:before{content:none}
+      #businessScreen .research-automation{border-left-color:#c9f36b}
+      #businessScreen .research-marketing{border-left-color:#e4a36f}
+      #businessScreen .research-logistics{border-left-color:#8bb9c0}
+      #businessScreen .research-symbol{display:grid;width:38px;height:38px;place-items:center;border:1px solid rgba(201,243,107,.18);border-radius:12px 12px 12px 4px;background:#263522;color:#d7f58d}
+      #businessScreen .research-marketing .research-symbol{border-color:rgba(228,163,111,.22);background:#35291f;color:#f0b789}
+      #businessScreen .research-logistics .research-symbol{border-color:rgba(139,185,192,.22);background:#202f30;color:#a8d0d1}
+      #businessScreen .research-symbol svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+      #businessScreen .research-copy{min-width:0}
+      #businessScreen .research .research-name{color:#f4f4e9;font:750 13px "Outfit",sans-serif;letter-spacing:-.2px}
+      #businessScreen .research .research-desc{margin-top:4px;color:#aebaa5;font:500 9px/1.5 "Outfit",sans-serif}
+      #businessScreen .research .research-effect{margin-top:6px;color:#d4e4a8;font:650 8px/1.45 "Outfit",sans-serif;letter-spacing:0}
+      #businessScreen .research-track{display:flex;gap:4px;max-width:100%;margin-top:9px}
+      #businessScreen .research-track span{height:4px;flex:1;border-radius:4px;background:#34402f}
+      #businessScreen .research-track span.is-filled{background:#c9f36b;box-shadow:none}
+      #businessScreen .research-marketing .research-track span.is-filled{background:#e4a36f}
+      #businessScreen .research-logistics .research-track span.is-filled{background:#8bb9c0}
+      #businessScreen .research-state{margin-top:6px;color:#9eac91;font:550 8px/1.35 "Outfit",sans-serif}
+      #businessScreen .research-complete .research-state{color:#c9f36b}
+      #businessScreen .research-action{gap:6px;min-width:0;padding-top:1px}
+      #businessScreen .research .research-btn{width:100%;min-height:42px;padding:7px 4px;border:1px solid #c9f36b;border-radius:10px 10px 10px 4px;background:#c9f36b;color:#1b2816;font:750 9px "Outfit",sans-serif;letter-spacing:0}
+      #businessScreen .research .research-btn:disabled{border-color:#43513a;background:#293527;color:#a0ad91}
+      #businessScreen .research .research-btn .buy-cost{margin-top:4px;font:650 8px "Outfit",sans-serif}
+      #businessScreen .research .research-level{color:#9eac91;font:650 7px "Outfit",sans-serif;letter-spacing:.25px}
+      #businessScreen .research.is-locked{opacity:.78}
+      #businessScreen .research.is-complete{background:#1d291b}
+      @media(max-width:390px){#businessScreen .research{grid-template-columns:36px minmax(0,1fr) 78px;gap:8px;padding:12px 8px}#businessScreen .research-symbol{width:34px;height:34px}#businessScreen .research-symbol svg{width:24px;height:24px}}
+      @media(max-width:340px){#businessScreen .research{grid-template-columns:32px minmax(0,1fr) 70px;gap:7px;padding:11px 6px}#businessScreen .research .research-name{font-size:12px}#businessScreen .research .research-btn{font-size:8px}}
+      @media(prefers-reduced-motion:reduce){#businessScreen .research{transition:none}}
     }
 
   </style>
@@ -1563,12 +1614,12 @@ body{
         </section>
         <section class="research-register" aria-labelledby="researchRegisterTitle">
           <div class="research-register-head">
-            <div class="research-register-kicker"><span>УЛУЧШЕНИЯ</span><span>ДЛЯ ВСЕГО ГОРОДА</span></div>
+            <div class="research-register-kicker"><span>МАСТЕРСКАЯ ГОРОДА</span><span>ТРИ УЛУЧШЕНИЯ</span></div>
             <div class="research-register-title-row">
-              <div><h2 id="researchRegisterTitle">Развитие</h2><p>Покупай улучшения, чтобы зарабатывать больше с каждого бизнеса.</p></div>
-              <div class="research-register-seal" aria-hidden="true"><span>R</span><small>03</small></div>
+              <div><h2 id="researchRegisterTitle">Новые возможности</h2><p>Небольшие открытия, которые меняют работу всего города.</p></div>
+              <div class="research-register-seal" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5v38M5 24h38M10.6 10.6l26.8 26.8m0-26.8L10.6 37.4" /></svg></div>
             </div>
-            <div class="research-register-meta"><span>ТРИ НАПРАВЛЕНИЯ</span><span>ЭФФЕКТ НАВСЕГДА</span></div>
+            <div class="research-register-meta"><span>ВЫБЕРИ НАПРАВЛЕНИЕ</span><span>3 ШАГА В КАЖДОМ</span></div>
           </div>
           <div class="research-list" id="researchList"></div>
         </section>
@@ -1670,7 +1721,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.7</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.8</strong></div>
         </div>
 
         <div class="backup-register">
@@ -2016,9 +2067,16 @@ body{
       }
       function renderResearch(){
         const node=$("researchList");if(!node)return;
+        const emblems={
+          automation:'<svg viewBox="0 0 48 48" focusable="false"><path d="M24 5v6m0 26v6M5 24h6m26 0h6M10.6 10.6l4.3 4.3m18.2 18.2 4.3 4.3m0-26.8-4.3 4.3m-18.2 18.2-4.3 4.3"/><circle cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="4"/></svg>',
+          marketing:'<svg viewBox="0 0 48 48" focusable="false"><path d="M7 21h8l19-9v24l-19-9H7z"/><path d="m15 27 4 12h8l-5-9M38 18l4-4m-3 10h5m-6 7 4 4"/></svg>',
+          logistics:'<svg viewBox="0 0 48 48" focusable="false"><path d="M5 14h23v20H5zM28 21h8l7 8v5H28z"/><circle cx="15" cy="35" r="4"/><circle cx="36" cy="35" r="4"/><path d="M10 20h12m-12 6h8"/></svg>'
+        };
         node.innerHTML=researchCatalog.map(item=>{
-          const tier=researchLevel(item.id),locked=level()<item.unlock,price=researchCost(item),maxed=tier>=item.max;
-          return '<article class="research"><div><div class="research-name">'+item.name+' · '+tier+'/'+item.max+'</div><div class="research-desc">'+item.desc+'</div><div class="research-effect">'+item.effect+'</div><div class="research-track" role="img" aria-label="Прогресс: '+tier+' из '+item.max+' уровней">'+Array.from({length:item.max},(_,i)=>'<span class="'+(i<tier?'is-filled':'')+'"></span>').join('')+'</div></div><div class="research-action"><button class="research-btn" data-research="'+item.id+'" '+((locked||maxed||state.coins<price)?'disabled':'')+'>'+(maxed?'Завершено':locked?'Ур. '+item.unlock:'Изучить')+'<span class="buy-cost">'+(maxed?'MAX':fmt(price)+' ◈')+'</span></button><div class="research-level">'+(tier===item.max?'ЗАВЕРШЕНО':'УРОВЕНЬ '+tier+' / '+item.max)+'</div></div></article>';
+          const tier=researchLevel(item.id),locked=level()<item.unlock,price=researchCost(item),maxed=tier>=item.max,afford=state.coins>=price;
+          const stateLabel=maxed?'Все шаги пройдены':locked?'Откроется на уровне '+item.unlock:!afford?'Нужно ещё '+fmt(price-state.coins)+' ◈':'Можно улучшить';
+          const actionLabel=maxed?'Готово':locked?'Закрыто': 'Улучшить';
+          return '<article class="research research-'+item.id+(locked?' is-locked':'')+(maxed?' is-complete':'')+'"><div class="research-symbol" aria-hidden="true">'+(emblems[item.id]||'')+'</div><div class="research-copy"><div class="research-name">'+item.name+'</div><div class="research-desc">'+item.desc+'</div><div class="research-effect">'+item.effect+'</div><div class="research-track" role="progressbar" aria-label="Уровень '+item.name+'" aria-valuemin="0" aria-valuemax="'+item.max+'" aria-valuenow="'+tier+'">'+Array.from({length:item.max},(_,i)=>'<span class="'+(i<tier?'is-filled':'')+'"></span>').join('')+'</div><div class="research-state">'+stateLabel+'</div></div><div class="research-action"><button class="research-btn" data-research="'+item.id+'" '+((locked||maxed||!afford)?'disabled':'')+'>'+actionLabel+'<span class="buy-cost">'+(maxed?'MAX':fmt(price)+' ◈')+'</span></button><div class="research-level">ШАГ '+tier+' ИЗ '+item.max+'</div></div></article>';
         }).join("");
       }
       function renderQuests(){

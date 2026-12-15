@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.7**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.8**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -214,3 +214,11 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Keeps the unavailable shared leaderboard state explicit; no sample players, fabricated positions or rewards are displayed.
 - Repairs malformed Profile statistics row markup so labels and dynamic values are separate, valid elements.
 - No gameplay, TP scoring, coin economy or offline-income rules changed.
+
+
+## 0.9.8 — Research Workshop
+- Reframes the three city-wide upgrades as a compact research workshop with distinct automation, marketing and logistics identities.
+- Adds three original inline SVG emblems, each with a restrained discipline-specific accent.
+- Clarifies current step, next cost, locked level and completed states; progression meters now expose accessible numeric values.
+- Reworks the research header and responsive row proportions for narrow mobile screens.
+- Preserves research IDs, prices, unlock levels, effects, maximum levels, purchase handlers and all game economy rules.
