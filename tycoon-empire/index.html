@@ -40,6 +40,130 @@
     @media(max-width:360px){.goal-card{padding:12px;gap:8px}.goal-action{min-width:84px;max-width:94px;padding:10px 7px}.goal-title{font-size:12px}}
     @media(prefers-reduced-motion:reduce){.level-progress-fill,.goal-progress-fill,.goal-action{transition:none}}
     .market-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.market-actions button{font-size:11px;padding:7px 9px;border-radius:9px}
+
+    /* TYCOON EMPIRE visual system — mobile-first refinement */
+    :root{
+      --bg:#080d17;--panel:#101a2b;--panel2:#17263b;--line:rgba(166,193,226,.13);
+      --text:#f4f7fc;--muted:#91a0b6;--cyan:#6be8ed;--cyan2:#27bdcc;
+      --gold:#ffd17d;--green:#78e3b2;--danger:#ff929b;--r:20px;
+      --surface-shadow:0 12px 30px rgba(0,0,0,.18);
+      --focus:0 0 0 3px rgba(107,232,237,.22);
+    }
+    html{background:var(--bg);overscroll-behavior-y:contain}
+    body{
+      background:
+        radial-gradient(ellipse at 12% 5%,rgba(36,123,151,.14),transparent 34%),
+        radial-gradient(ellipse at 92% 32%,rgba(38,77,125,.12),transparent 38%),
+        linear-gradient(180deg,#0a1220 0%,var(--bg) 42%);
+      -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    }
+    .app{padding-left:clamp(14px,4vw,20px);padding-right:clamp(14px,4vw,20px);max-width:520px}
+    .top{padding:calc(13px + env(safe-area-inset-top)) 2px 17px}
+    .brand{gap:11px}
+    .brand-mark{width:41px;height:41px;border-radius:14px;box-shadow:0 7px 22px rgba(39,189,204,.2),inset 0 1px rgba(255,255,255,.35)}
+    .brand-name{font-size:15px;letter-spacing:1.35px}
+    .brand-sub{font-size:8px;letter-spacing:2.2px}
+    .profile-chip{background:rgba(18,29,46,.86);border-color:rgba(166,193,226,.16);padding:5px 10px 5px 5px}
+    .hero{
+      padding:21px 20px 19px;border-radius:25px;
+      background:linear-gradient(132deg,rgba(20,48,66,.98),rgba(17,31,50,.98) 58%,rgba(25,35,54,.98));
+      border-color:rgba(107,232,237,.22);box-shadow:0 18px 42px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.045);
+    }
+    .hero:after{opacity:.7}
+    .eyebrow{font-size:9px;letter-spacing:2.15px}
+    .balance-label{margin-top:19px;color:#b5c5d6;font-size:11px;letter-spacing:.15px}
+    .balance{font-size:clamp(34px,9vw,44px);letter-spacing:-1.9px;line-height:1.18;font-variant-numeric:tabular-nums}
+    .hero-foot{margin-top:17px}
+    .income-line{font-size:11px;color:#c0ccda}
+    .income-line b{font-size:13px;font-variant-numeric:tabular-nums}
+    .level-pill{padding:7px 10px;font-size:9px;letter-spacing:.55px}
+    .level-progress{margin:15px 3px 0}
+    .level-progress-track,.goal-progress-track,.progress-wrap{height:6px;background:#26364b}
+    .level-progress-fill,.goal-progress-fill{box-shadow:0 0 12px rgba(107,232,237,.22)}
+    .stats{gap:9px;margin:14px 0 17px}
+    .stat{padding:12px 12px 13px;border-radius:16px;background:linear-gradient(145deg,rgba(20,32,51,.96),rgba(15,24,39,.96));box-shadow:inset 0 1px rgba(255,255,255,.025)}
+    .stat-icon{font-size:14px}
+    .stat-label{font-size:9px;letter-spacing:.15px}
+    .stat-value{font-size:14px;font-variant-numeric:tabular-nums}
+    .section-head{margin:23px 2px 11px}
+    .section-title{font-size:14px;letter-spacing:0}
+    .section-note{font-size:10px}
+    .panel{padding:15px;border-radius:19px;background:linear-gradient(145deg,rgba(18,29,47,.98),rgba(14,23,37,.98));box-shadow:var(--surface-shadow);border-color:rgba(166,193,226,.12)}
+    .goal-card{padding:15px;border-radius:19px;margin-bottom:16px;background:linear-gradient(120deg,rgba(20,49,65,.98),rgba(15,26,43,.98));box-shadow:0 10px 26px rgba(0,0,0,.16)}
+    .goal-eyebrow{font-size:8px;letter-spacing:1.9px}
+    .goal-title{font-size:13px;letter-spacing:-.1px}
+    .goal-copy{font-size:10px;color:#adbdcf}
+    .goal-action{min-height:43px;box-shadow:0 6px 17px rgba(39,189,204,.18);transition:transform .16s,filter .16s,box-shadow .16s}
+    .tap-panel{padding:15px 16px}
+    .tap-copy h3{font-size:14px;letter-spacing:-.15px}
+    .tap-copy p{font-size:10px;line-height:1.55;max-width:245px}
+    .tap-button{width:78px;height:78px;border-radius:23px;font-size:27px;box-shadow:0 9px 24px rgba(39,189,204,.25),inset 0 1px rgba(255,255,255,.35)}
+    .tap-button:before{inset:-4px;border-radius:27px}
+    .business-list,.research-list,.quest-list,.doctrine-list,.synergy-list{gap:10px}
+    .business{border-radius:17px;padding:12px;background:linear-gradient(145deg,rgba(20,33,52,.99),rgba(14,23,38,.99));box-shadow:0 8px 20px rgba(0,0,0,.14)}
+    .biz-icon{border-radius:14px;background:linear-gradient(145deg,#1d3048,#17263b)}
+    .biz-name{font-size:12px;letter-spacing:-.1px}
+    .biz-meta{font-size:9px;line-height:1.45}
+    .biz-income{font-size:9px;padding:5px 7px}
+    .buy-btn,.primary-btn,.goal-action,.research-btn,.doctrine-btn,.claim-btn,.upgrade-btn,.secondary-btn{min-height:39px;touch-action:manipulation;transition:transform .14s,filter .14s,background-color .14s}
+    .buy-btn{font-size:9px;border-radius:11px;box-shadow:0 4px 12px rgba(39,189,204,.12)}
+    .upgrade-btn{font-size:9px}
+    .research,.doctrine-card,.synergy-card,.quest{border-radius:16px;background:linear-gradient(145deg,rgba(19,31,49,.98),rgba(14,23,37,.98));border-color:rgba(166,193,226,.11);box-shadow:0 6px 17px rgba(0,0,0,.12)}
+    .research{padding:12px}
+    .research-name,.doctrine-name,.synergy-name,.quest-title{font-size:11px}
+    .research-desc,.doctrine-desc,.synergy-desc{font-size:9px;line-height:1.5}
+    .research-icon,.doctrine-icon,.synergy-icon,.quest-icon{background:linear-gradient(145deg,#20334c,#17263b);border:1px solid rgba(166,193,226,.08)}
+    .daily-card{border-radius:19px;padding:15px;background:linear-gradient(125deg,#203d52,#182b42);box-shadow:var(--surface-shadow)}
+    .daily-card h3{font-size:13px;letter-spacing:-.1px}
+    .daily-card p{font-size:10px;line-height:1.5}
+    .daily-big{font-size:25px;margin:4px 0}
+    .page-title{font-size:23px;letter-spacing:-.7px;margin-top:10px}
+    .page-sub{font-size:10px;line-height:1.6;color:#9aa9bd;margin-bottom:17px}
+    .notice{border-radius:15px;background:rgba(20,31,48,.84);font-size:10px;line-height:1.65}
+    .advanced-group{border-radius:17px;background:rgba(16,26,43,.72)}
+    .advanced-group>summary{min-height:49px}
+    .profile-card{padding:16px}
+    .profile-avatar{box-shadow:0 7px 20px rgba(217,148,57,.16)}
+    .setting-row{font-size:10px;gap:12px;line-height:1.45}
+    .setting-row strong{font-size:10px;text-align:right}
+    .backup-actions button{min-height:43px;border-radius:12px}
+    .nav{
+      padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+      background:rgba(8,14,24,.94);border-top-color:rgba(166,193,226,.16);
+      box-shadow:0 -10px 30px rgba(0,0,0,.18);
+    }
+    .nav-btn{position:relative;min-height:49px;padding:7px 2px 5px;border-radius:13px;font-size:9px;letter-spacing:.05px}
+    .nav-btn .nav-icon{font-size:18px;line-height:1.1}
+    .nav-btn.active{background:linear-gradient(180deg,rgba(107,232,237,.13),rgba(107,232,237,.055));color:var(--cyan)}
+    .nav-btn.active:before{content:"";position:absolute;top:-8px;width:19px;height:2px;border-radius:4px;background:var(--cyan);box-shadow:0 0 10px rgba(107,232,237,.55)}
+    .toast{max-width:calc(100vw - 32px);white-space:normal;text-align:center;line-height:1.4;border-radius:13px}
+    button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;box-shadow:var(--focus)}
+    button:disabled{filter:saturate(.55)}
+    @media(hover:hover){
+      .buy-btn:not(:disabled):hover,.primary-btn:not(:disabled):hover,.goal-action:hover,.research-btn:not(:disabled):hover,.doctrine-btn:not(:disabled):hover{filter:brightness(1.07);transform:translateY(-1px)}
+      .business:hover{border-color:rgba(107,232,237,.23);transform:translateY(-1px)}
+      .nav-btn:hover{color:#d8f8f8}
+    }
+    @media(max-width:380px){
+      .hero{padding:19px 16px 17px}
+      .balance{font-size:clamp(31px,9vw,37px)}
+      .tap-copy p{max-width:205px}
+      .tap-button{width:70px;height:70px;border-radius:21px}
+      .business{grid-template-columns:42px minmax(0,1fr) 84px;gap:8px;padding:10px}
+      .biz-icon{width:42px;height:42px}
+      .biz-actions,.biz-actions .buy-btn{min-width:84px}
+      .goal-card{align-items:flex-start}
+      .goal-action{min-width:82px;max-width:90px;font-size:9px}
+      .nav{gap:2px;padding-left:8px;padding-right:8px}
+      .nav-btn{font-size:8px}
+    }
+    @media(min-width:520px){
+      .app{padding-left:20px;padding-right:20px}
+      .nav{border-left:1px solid var(--line);border-right:1px solid var(--line)}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    }
   </style>
 </head>
 <body>
@@ -137,7 +261,7 @@
   </div>
 
   <nav class="nav" aria-label="Главная навигация">
-    <button class="nav-btn active" data-tab="home"><span class="nav-icon">⌂</span><span>Главная</span></button>
+    <button class="nav-btn active" data-tab="home" aria-current="page"><span class="nav-icon">⌂</span><span>Главная</span></button>
     <button class="nav-btn" data-tab="business"><span class="nav-icon">▦</span><span>Бизнес</span></button>
     <button class="nav-btn" data-tab="tasks"><span class="nav-icon">✦</span><span>Задания</span></button>
     <button class="nav-btn" data-tab="rating"><span class="nav-icon">♛</span><span>Рейтинг</span></button>
