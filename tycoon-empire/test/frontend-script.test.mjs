@@ -208,12 +208,12 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
   assert.ok(html.includes("businessEmblem(item.id)"));
   assert.ok(html.includes(".business .biz-icon:after"));
   assert.ok(html.includes(".business .biz-icon svg"));
-  assert.ok(html.includes("<strong>0.9.9</strong>"));
+  assert.ok(html.includes("<strong>0.9.10</strong>"));
 });
 
 
 test("0.8.7 organizes the design system into explicit cascade layers and gives upgrades five visual steps", () => {
-  assert.match(html, /@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
   for (const layer of ["foundation", "ledger", "folio", "identity", "sectors", "progression", "ranking"]) {
     assert.match(html, new RegExp("@layer " + layer + "\\s*\\{"));
   }
@@ -224,7 +224,7 @@ test("0.8.7 organizes the design system into explicit cascade layers and gives u
 
 
 test("0.8.7 gives the Leaders screen an original Empire Register layout without fabricating leaderboard data", () => {
-  assert.match(html, /@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
   assert.match(html, /class="ranking-register"/);
   assert.match(html, /class="register-seal"/);
   assert.match(html, /class="panel ranking-sheet ranking-weekly"/);
@@ -243,7 +243,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   const start=html.indexOf('<section id="profileScreen"');
   const end=html.indexOf('</section>',start);
   const profile=html.slice(start,end);
-  assert.ok(html.includes("@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;"));
+  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;"));
   assert.ok(html.includes("@layer dossier {"));
   for (const token of ['class="dossier-masthead"','class="owner-plate"','class="dossier-seal"','class="dossier-ledger"','class="backup-register"','class="reset-register"']) {
     assert.ok(profile.includes(token), `missing dossier structure: ${token}`);
@@ -254,7 +254,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   assert.ok(profile.includes("Серверное сохранение и авторизация Telegram ещё не подключены"));
   assert.ok(html.includes("#profileScreen .dossier-ledger-row"));
   assert.ok(html.includes("#profileScreen .backup-register"));
-  assert.ok(html.includes('<strong>0.9.9</strong>'));
+  assert.ok(html.includes('<strong>0.9.10</strong>'));
 });
 
 
@@ -265,7 +265,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(section.includes('id="researchRegisterTitle"'));
   assert.ok(section.includes('id="researchList"'));
   assert.ok(section.includes("УЛУЧШЕНИЯ"));
-  assert.ok(html.includes("@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;"));
+  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;"));
   assert.ok(html.includes("@layer research {"));
   assert.ok(html.includes('class="research-track"'));
   assert.ok(html.includes('role="progressbar" aria-label="Уровень '));
@@ -273,14 +273,14 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(html.includes("const stateLabel=maxed?'Все шаги пройдены'"));
   assert.ok(html.includes("#businessScreen .research-register"));
   assert.ok(html.includes("#businessScreen .research-track span.is-filled"));
-  assert.ok(html.includes('<strong>0.9.9</strong>'));
+  assert.ok(html.includes('<strong>0.9.10</strong>'));
 });
 
 test("0.9.7 gives the business portfolio an Empire Holdings register and readable asset states", () => {
   const start=html.indexOf('<section id="businessScreen"');
   const end=html.indexOf('</section>',start);
   const business=html.slice(start,end);
-  assert.match(html, /@layer foundation, arcade, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;/);
   for (const token of ['class="portfolio-register"','ТВОЙ ГОРОД','БИЗНЕС','id="portfolioRegisterTitle"','class="portfolio-register-seal"','class="portfolio-register-ledger"','id="businessCount2"','id="income2"','id="level2"','id="allBusinesses"']) {
     assert.ok(business.includes(token), `missing portfolio register element: ${token}`);
   }
@@ -289,7 +289,7 @@ test("0.9.7 gives the business portfolio an Empire Holdings register and readabl
   assert.ok(html.includes('class="biz-state"'));
   assert.ok(html.includes('#businessScreen .business-list{counter-reset:portfolio-entry;display:grid;gap:0'));
   assert.ok(html.includes('#businessScreen .portfolio-register-ledger'));
-  assert.ok(html.includes('<strong>0.9.9</strong>'));
+  assert.ok(html.includes('<strong>0.9.10</strong>'));
 });
 
 
@@ -383,7 +383,7 @@ test("0.9.7 turns the business catalogue into a city district list with clear af
   assert.ok(html.includes("ТВОЙ ГОРОД"));
   assert.ok(html.includes("Город растёт"));
   assert.ok(html.includes("УЛУЧШЕНИЯ"));
-  assert.ok(html.includes("<strong>0.9.9</strong>"));
+  assert.ok(html.includes("<strong>0.9.10</strong>"));
 });
 
 test("0.9.7 preserves readable mobile controls and reduced-motion behavior in the business list", () => {
@@ -403,7 +403,7 @@ test("0.9.7 gives daily quests visible progress and restores their individual ga
   assert.ok(html.includes("#tasksScreen .quest:before{content:none}"));
   assert.ok(html.includes("Монеты за возвращение"));
   assert.ok(html.includes("Каждый день — шаг вперёд"));
-  assert.ok(html.includes("<strong>0.9.9</strong>"));
+  assert.ok(html.includes("<strong>0.9.10</strong>"));
 });
 
 test("0.9.7 unifies daily goals and leaderboard screens with the City Districts visual language", () => {
@@ -494,7 +494,7 @@ test("0.9.9 preserves all research mechanics, IDs and level progression", () => 
   assert.ok(source.includes('const price=researchCost(item)'));
   assert.ok(source.includes("state.research[id]=tier+1"));
   assert.ok(source.includes('researchBtn.dataset.research'));
-  assert.ok(html.includes('<strong>0.9.9</strong>'));
+  assert.ok(html.includes('<strong>0.9.10</strong>'));
 });
 
 
