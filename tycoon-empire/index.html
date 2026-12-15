@@ -33,6 +33,12 @@
     .advanced-group{margin-top:14px;border:1px solid var(--line);border-radius:17px;background:rgba(17,26,42,.58);overflow:hidden}.advanced-group>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;cursor:pointer;font-size:12px;font-weight:800}.advanced-group>summary::-webkit-details-marker{display:none}.advanced-group>summary:after{content:"＋";color:var(--cyan);font-size:17px}.advanced-group[open]>summary:after{content:"−"}.advanced-group>summary small{margin-left:auto;color:var(--muted);font-size:10px;font-weight:500}.advanced-content{padding:0 12px 12px}.advanced-content .section-head{margin-top:15px}.offline-note{font-size:10px;color:var(--muted);margin-top:7px}.offline-note strong{color:var(--cyan)}
 
     .business{background:linear-gradient(145deg,rgba(20,33,52,.98),rgba(15,24,39,.98));border:1px solid rgba(160,184,220,.1);box-shadow:0 7px 22px rgba(0,0,0,.12);transition:border-color .18s,transform .18s}.business:active{border-color:rgba(91,227,237,.4)}.biz-icon{border:1px solid rgba(160,184,220,.08);box-shadow:inset 0 1px rgba(255,255,255,.025)}.biz-heading{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0}.biz-name{min-width:0}.biz-owned{flex:0 0 auto;border-radius:20px;padding:3px 7px;background:#5be3ed12;color:var(--cyan);font-size:9px;font-weight:800}.biz-meta{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.biz-income{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 8px;border-radius:8px;background:rgba(115,224,174,.08);font-size:10px}.biz-insights{margin-top:7px;border-top:1px solid var(--line);padding-top:6px}.biz-insights summary{list-style:none;display:flex;align-items:center;gap:5px;color:var(--muted);font-size:9px;cursor:pointer}.biz-insights summary::-webkit-details-marker{display:none}.biz-insights summary:after{content:"＋";color:var(--cyan);font-size:12px}.biz-insights[open] summary:after{content:"−"}.biz-insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.biz-insight-grid>div{padding:7px;border-radius:9px;background:rgba(255,255,255,.035);color:var(--muted);font-size:9px}.biz-insight-grid b{display:block;color:var(--text);font-size:10px;margin-top:3px}.tap-button{position:relative;isolation:isolate}.tap-button:before{content:"";position:absolute;inset:-5px;border:1px solid rgba(91,227,237,.2);border-radius:29px;animation:tapHalo 3.2s ease-in-out infinite;z-index:-1}@keyframes tapHalo{0%,100%{transform:scale(.97);opacity:.28}50%{transform:scale(1.045);opacity:.75}}@media(max-width:360px){.app{padding-left:12px;padding-right:12px}.business{grid-template-columns:40px minmax(0,1fr) 84px;gap:8px;padding:10px}.biz-icon{width:40px;height:40px;font-size:21px}.biz-actions{min-width:84px}.biz-actions .buy-btn{min-width:84px;padding:9px 5px}.upgrade-btn{padding:8px 4px}}@media(prefers-reduced-motion:reduce){.tap-button:before{animation:none;opacity:.25}}
+    .home-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 14px}
+    .level-progress{margin:14px 2px 0}.level-progress-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:10px;margin-bottom:7px}.level-progress-caption strong{color:#c6d9e8;font-size:10px;font-weight:700}.level-progress-track,.goal-progress-track{height:5px;border-radius:20px;overflow:hidden;background:#26364b}.level-progress-fill,.goal-progress-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,var(--cyan2),var(--cyan));transition:width .28s ease}
+    .goal-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;margin:0 0 17px;border-radius:18px;border:1px solid rgba(91,227,237,.18);background:linear-gradient(120deg,rgba(20,43,59,.96),rgba(17,26,42,.96));box-shadow:0 8px 24px rgba(0,0,0,.12)}.goal-main{min-width:0;flex:1}.goal-eyebrow{font-size:9px;letter-spacing:1.6px;color:var(--cyan);font-weight:900}.goal-title{font:800 13px Manrope,sans-serif;margin-top:6px;line-height:1.3}.goal-copy{font-size:10px;line-height:1.45;color:#9eafc4;margin-top:4px}.goal-progress-track{margin-top:9px}.goal-progress-text{font-size:9px;color:var(--muted);margin-top:4px}.goal-action{flex:0 0 auto;min-width:96px;max-width:118px;border:0;border-radius:12px;padding:11px 10px;background:linear-gradient(145deg,#76f3f0,#26bacb);color:#07141c;font-size:10px;font-weight:900;line-height:1.25;box-shadow:0 5px 16px #23b9cb22}.goal-action:active{transform:scale(.97)}.goal-action:focus-visible{outline:2px solid var(--cyan);outline-offset:3}
+    .nav-btn{min-height:48px;touch-action:manipulation;transition:background .16s,color .16s}
+    @media(max-width:360px){.goal-card{padding:12px;gap:8px}.goal-action{min-width:84px;max-width:94px;padding:10px 7px}.goal-title{font-size:12px}}
+    @media(prefers-reduced-motion:reduce){.level-progress-fill,.goal-progress-fill,.goal-action{transition:none}}
     .market-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.market-actions button{font-size:11px;padding:7px 9px;border-radius:9px}
   </style>
 </head>
@@ -51,14 +57,27 @@
           <div class="balance"><span class="coin">◈</span><span id="balance">0</span></div>
           <div class="hero-foot"><div><div class="income-line">Пассивный доход <b id="income">+0 / сек</b></div><div class="offline-note">Оффлайн-накопление: <strong>до 5 часов</strong></div></div><div class="level-pill" id="level">УРОВЕНЬ 1</div></div>
         </div>
-        <div class="stats">
-          <div class="stat"><div class="stat-icon">🏢</div><div class="stat-label">Предприятий</div><div class="stat-value" id="businessCount">0</div></div>
-          <div class="stat"><div class="stat-icon">📈</div><div class="stat-label">Всего заработано</div><div class="stat-value" id="lifetime">0</div></div>
-          <div class="stat"><div class="stat-icon">⚡</div><div class="stat-label">Доход в минуту</div><div class="stat-value" id="incomeMinute">0</div></div>
+        <div class="level-progress">
+          <div class="level-progress-caption"><span id="levelProgressLabel">До следующего уровня</span><strong id="levelProgressText">0 / 0 ◈</strong></div>
+          <div class="level-progress-track"><div class="level-progress-fill" id="levelProgressBar"></div></div>
         </div>
-        <div class="section-head"><div class="section-title">Быстрый заработок</div><div class="section-note">Каждое нажатие приносит капитал</div></div>
+        <div class="stats home-stats">
+          <div class="stat"><div class="stat-icon">🏢</div><div class="stat-label">Предприятий</div><div class="stat-value" id="businessCount">0</div></div>
+          <div class="stat"><div class="stat-icon">👆</div><div class="stat-label">За нажатие</div><div class="stat-value" id="tapRewardValue">+1 ◈</div></div>
+        </div>
+        <section class="goal-card" aria-label="Рекомендованная цель развития">
+          <div class="goal-main">
+            <div class="goal-eyebrow">СЛЕДУЮЩИЙ ШАГ</div>
+            <div class="goal-title" id="goalTitle">Открой первое предприятие</div>
+            <div class="goal-copy" id="goalCopy">Накопи капитал, чтобы расширить империю.</div>
+            <div class="goal-progress-track"><div class="goal-progress-fill" id="goalProgressBar"></div></div>
+            <div class="goal-progress-text" id="goalProgressText">0 / 25 ◈</div>
+          </div>
+          <button class="goal-action" id="goalAction" type="button" data-action="business">К бизнесу</button>
+        </section>
+        <div class="section-head"><div class="section-title">Быстрый заработок</div><div class="section-note" id="tapHint">Нажатие: +1 ◈</div></div>
         <div class="panel tap-panel">
-          <div class="tap-copy"><h3>Запусти экономику</h3><p>Начни с малого. Покупай предприятия, автоматизируй доход и расширяй свою империю.</p><div class="tap-hint" id="tapHint">Нажатие: +1 ◈</div></div>
+          <div class="tap-copy"><h3>Получай капитал</h3><p>Нажимай, чтобы ускорить развитие. Пассивный доход продолжает работать сам.</p></div>
           <button class="tap-button" id="tapButton" aria-label="Заработать монеты">◈</button>
         </div>
         <div class="section-head"><div class="section-title">Твои предприятия</div><button class="section-note" data-go="business" style="border:0;background:none">Все предприятия →</button></div>
@@ -104,7 +123,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.7.2</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Сохранение</span><strong style="color:var(--green)">Автоматически</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.7.3</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
@@ -129,7 +148,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script type="module">
     import { loadStoredState, saveStoredState, clearStoredState } from "./save-storage.mjs?v=0.4.1";
-    import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "./achievements.mjs?v=0.4.4";
+    import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress, getPlayerLevelProgress } from "./achievements.mjs?v=0.7.3";
     import { getDailyReward, getDailyStreak, isUtcDateKey, utcDate } from "./daily-rules.mjs?v=0.4.8";
     import { calculatePassiveAccrual } from "./passive-accrual.mjs?v=0.4.8";
     import { isTapAllowed } from "./tap-rules.mjs?v=0.4.9";
@@ -139,7 +158,7 @@
     import { calculateInvestmentPayback, formatPayback } from "./investment-analysis.mjs?v=0.5.4";
     import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "./resource-economy.mjs?v=0.6.1";
     import { calculateResourceTrade, getResourceMarketQuote } from "./resource-market.mjs?v=0.6.1";
-    import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs?v=0.7.2";
+    import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs?v=0.7.3";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -220,7 +239,7 @@
       function downloadBackup(){
         try{
           save();
-          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.7.2",exportedAt:new Date().toISOString(),state:state};
+          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.7.3",exportedAt:new Date().toISOString(),state:state};
           const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
           const url=URL.createObjectURL(blob);
           const link=document.createElement("a");
@@ -436,14 +455,53 @@
         $("streakInfo").textContent="🔥 Серия: "+(state.daily.claimed?state.streak:Math.max(0,nextDailyStreak()-1))+" дн.";
         $("achievementList").innerHTML=achievements().map(a=>'<div class="achievement"><div class="ach-icon">'+a.icon+'</div><div><div class="ach-title">'+a.title+'</div><div class="ach-desc">'+a.description+'</div><div class="ach-desc">Прогресс: '+fmt(a.progress)+' / '+fmt(a.target)+(a.unit?' '+a.unit:'')+'</div><div class="reward">Награда: +'+fmt(a.reward)+' ◈</div></div>'+(a.claimed?'<div class="ach-status">ПОЛУЧЕНО</div>':a.unlocked?'<button class="claim-btn ready" data-achievement="'+a.id+'">Забрать</button>':'<div class="ach-status">В ПУТИ</div>')+'</div>').join("");
       }
+      function renderGoal(){
+        const title=$("goalTitle"),copy=$("goalCopy"),bar=$("goalProgressBar"),text=$("goalProgressText"),button=$("goalAction");
+        if(!title||!copy||!bar||!text||!button)return;
+        const nextBusiness=catalog.find(item=>level()>=item.unlock&&!owned(item.id));
+        if(nextBusiness){
+          const price=cost(nextBusiness),remaining=Math.max(0,price-state.coins),available=remaining<=0;
+          title.textContent="Открой "+nextBusiness.name;
+          copy.textContent=available?"Новое направление уже доступно. Покупка добавит источник пассивного дохода.":"Ещё "+fmt(remaining)+" ◈ до покупки. Нажми, чтобы ускорить накопление.";
+          text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
+          bar.style.width=Math.min(100,state.coins/Math.max(1,price)*100).toFixed(1)+"%";
+          button.dataset.action=available?"buy":"tap";
+          button.dataset.target=available?nextBusiness.id:"";
+          button.textContent=available?"Купить":"Заработать ◈";
+          return;
+        }
+        const upgradeBusiness=catalog.find(item=>owned(item.id)>0&&upgradeLevel(item.id)<5);
+        if(upgradeBusiness){
+          const price=upgradeCost(upgradeBusiness),remaining=Math.max(0,price-state.coins),available=remaining<=0;
+          title.textContent="Улучши "+upgradeBusiness.name;
+          copy.textContent=available?"Улучшение повысит доход этого предприятия на 45%.":"Ещё "+fmt(remaining)+" ◈ до улучшения. Нажми, чтобы ускорить накопление.";
+          text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
+          bar.style.width=Math.min(100,state.coins/Math.max(1,price)*100).toFixed(1)+"%";
+          button.dataset.action=available?"upgrade":"tap";
+          button.dataset.target=available?upgradeBusiness.id:"";
+          button.textContent=available?"Улучшить":"Заработать ◈";
+          return;
+        }
+        title.textContent="Империя растёт";
+        copy.textContent="Все текущие улучшения завершены. Открой бизнес-портфель и продолжай расширение.";
+        text.textContent="Портфель открыт";
+        bar.style.width="100%";
+        button.dataset.action="business";button.dataset.target="";
+        button.textContent="К бизнесу";
+      }
       function render(){
         const income=incomePerSecond(),count=countBusinesses(),lvl=level();
         ensureDaily();
         $("balance").textContent=fmt(state.coins);$("income").textContent="+"+fmtRate(income)+" / сек";
         $("level").textContent="УРОВЕНЬ "+lvl;$("businessCount").textContent=fmt(count);
-        $("lifetime").textContent=fmt(state.lifetime);$("incomeMinute").textContent=fmt(income*60);
+        $("tapRewardValue").textContent="+"+fmt(tapReward())+" ◈";
         $("businessCount2").textContent=fmt(count);$("income2").textContent=fmt(income);$("level2").textContent=fmt(lvl);
+        const progress=getPlayerLevelProgress(state.lifetime);
+        $("levelProgressLabel").textContent="До уровня "+(lvl+1);
+        $("levelProgressText").textContent=fmt(progress.current)+" / "+fmt(progress.required)+" ◈";
+        $("levelProgressBar").style.width=progress.percent.toFixed(2)+"%";
         $("tapHint").textContent="Нажатие: +"+fmt(tapReward())+" ◈";
+        renderGoal();
         $("playerName").textContent=playerName;$("avatar").textContent=playerInitial;
         $("profileName").textContent=playerName;$("profileAvatar").textContent=playerInitial;
         $("profileLevel").textContent="Уровень "+lvl+" · "+(lvl<3?"Начинающий":lvl<7?"Предприниматель":lvl<12?"Магнат":"Легенда");
@@ -455,12 +513,23 @@
         activeTab=tab;
         document.querySelectorAll(".tab-screen").forEach(el=>el.classList.remove("active"));
         const target=$(tab+"Screen");if(target)target.classList.add("active");
-        document.querySelectorAll(".nav-btn").forEach(el=>el.classList.toggle("active",el.dataset.tab===tab));
+        document.querySelectorAll(".nav-btn").forEach(el=>{
+          const active=el.dataset.tab===tab;
+          el.classList.toggle("active",active);
+          if(active)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");
+        });
         window.scrollTo({top:0,behavior:"smooth"});render();
       }
       document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>go(btn.dataset.tab)));
       document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>go(btn.dataset.go)));
       $("tapButton").addEventListener("click",tap);
+      $("goalAction").addEventListener("click",()=>{
+        const action=$("goalAction").dataset.action,id=$("goalAction").dataset.target;
+        if(action==="buy")buy(id);
+        else if(action==="upgrade")buyUpgrade(id);
+        else if(action==="tap")tap();
+        else go("business");
+      });
       document.addEventListener("click",e=>{
         const buyBtn=e.target.closest("[data-buy]");if(buyBtn){buy(buyBtn.dataset.buy);return;}
         const upgradeBtn=e.target.closest("[data-upgrade]");if(upgradeBtn){buyUpgrade(upgradeBtn.dataset.upgrade);return;}

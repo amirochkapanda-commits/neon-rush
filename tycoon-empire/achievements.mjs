@@ -25,6 +25,25 @@ export function calculatePlayerLevel(lifetime) {
   return 1 + Math.floor(Math.log10(1 + safeValue(lifetime) / 1000) * 2.1);
 }
 
+export function getPlayerLevelProgress(lifetime) {
+  const total = safeValue(lifetime);
+  const level = calculatePlayerLevel(total);
+  const thresholdFor = targetLevel => targetLevel <= 1
+    ? 0
+    : 1000 * (10 ** ((targetLevel - 1) / 2.1) - 1);
+  const currentThreshold = thresholdFor(level);
+  const nextThreshold = thresholdFor(level + 1);
+  const required = Math.max(1, nextThreshold - currentThreshold);
+  const current = Math.min(required, Math.max(0, total - currentThreshold));
+  return {
+    level,
+    current,
+    required,
+    remaining: Math.max(0, nextThreshold - total),
+    percent: Math.min(100, Math.max(0, current / required * 100))
+  };
+}
+
 function readMetric(state, metric) {
   const businesses = state?.businesses && typeof state.businesses === "object" ? state.businesses : {};
   const upgrades = state?.upgrades && typeof state.upgrades === "object" ? state.upgrades : {};

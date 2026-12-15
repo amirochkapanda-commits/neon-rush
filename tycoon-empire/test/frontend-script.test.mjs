@@ -107,3 +107,24 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /не подменяются локальными или вымышленными данными/);
   assert.match(html, /<strong>0\.7\.2<\/strong>/);
 });
+
+
+test("home screen prioritizes capital, passive income, level progress and one recommended next action", () => {
+  const homeStart=html.indexOf('<section id="homeScreen"');
+  const homeEnd=html.indexOf('</section>',homeStart);
+  const home=html.slice(homeStart,homeEnd);
+  assert.match(home,/id="balance"/);
+  assert.match(home,/id="income"/);
+  assert.match(home,/id="levelProgressBar"/);
+  assert.match(home,/id="tapRewardValue"/);
+  assert.match(home,/id="goalTitle"/);
+  assert.match(home,/id="goalAction"/);
+  assert.doesNotMatch(home,/id="lifetime"/);
+  assert.doesNotMatch(home,/id="incomeMinute"/);
+  assert.match(source,/function renderGoal\(\)/);
+  assert.match(source,/button\.dataset\.action=available\?"buy":"tap"/);
+  assert.match(source,/if\(action==="buy"\)buy\(id\)/);
+  assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
+  assert.match(match[1],/achievements\.mjs\?v=0\.7\.3/);
+  assert.match(html,/<strong>0\.7\.3<\/strong>/);
+});

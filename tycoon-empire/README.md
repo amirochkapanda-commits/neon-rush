@@ -1,9 +1,10 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.7.2**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.7.3**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
+- Home screen uses a compact two-metric summary, level progress and one dynamic next-step recommendation; lifetime statistics remain in the profile.
 - Tap-to-earn economy, eight business types, rising purchase prices and passive income.
 - Up to five upgrade tiers per business; each tier adds 45% to that business's income.
 - Corporate research tree:
@@ -23,6 +24,7 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
 - The home screen prioritizes balance, passive income and one clear tap action.
 - Advanced resource, market, production-chain and doctrine panels are grouped into a collapsed-by-default section to avoid overwhelming new players.
 - Business payback estimates are available inside each compact business card instead of taking up permanent space.
+- The home screen's next-step action recommends an affordable business, a business purchase to save toward, or an available upgrade. It reuses existing purchase, upgrade and tap actions.
 
 ## Known limitations — not ready for public competitive launch
 - Progress is stored only in this browser. It is not a secure multi-device account system.
