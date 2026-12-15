@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.16**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.17**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -224,8 +224,16 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Preserves research IDs, prices, unlock levels, effects, maximum levels, purchase handlers and all game economy rules.
 
 
-## 0.9.16 — Mobile Readability Pass
+## 0.9.17 — Mobile Readability Pass
 - Prevents district names in the Home city plan from being cut off to a single line; names now wrap into a controlled two-line label with a consistent readable size.
 - Raises undersized interface metadata in research progress, research costs, leaderboard badges, profile status and compact task controls, especially on narrow phones.
 - Preserves the existing four-column city map, color system, original illustrations, gameplay calculations, save format, action handlers and reduced-motion behavior.
 - Adds frontend regression coverage for the readability rules. No gameplay or economy values changed.
+
+
+## 0.9.17 — Capital Clicker & Distinct Screen Art Direction
+- Replaces the small secondary tap control with a large, original headquarters/capital emblem as the primary game action. The existing tap handler, reward calculation, cooldown, save flow and progression remain unchanged.
+- Rebuilds the interface palette around warm mineral charcoal, parchment ivory and aged copper; assigns separate, purposeful accents to business management, research, daily play, rankings and profile.
+- Refines shared surfaces, typography and the mobile clicker composition while preserving reduced-motion support and keyboard focus.
+- Adds frontend regression coverage for the clicker identity, size, screen-specific palette and reduced-motion behavior.
+- No gameplay balance, economy, save schema, business prices, rewards or offline-income rules changed.
