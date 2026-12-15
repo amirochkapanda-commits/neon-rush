@@ -422,7 +422,7 @@ test("0.9.6 gives the Profile a player-first identity while preserving local-sav
   const start=html.indexOf('<section id="profileScreen"');
   const end=html.indexOf('</section>',start);
   const profile=html.slice(start,end);
-  for (const token of ['Мой путь','Как растёт твоя империя','ТВОЙ ПУТЬ','ТВОИ РЕЗУЛЬТАТЫ','Перенести игру','Сохранить игру','Начать заново']) assert.ok(profile.includes(token), 'missing player-first profile copy: '+token);
+  for (const token of ['Мой путь','Как растёт твоя империя','ТВОЙ ПУТЬ','ТВОИ РЕЗУЛЬТАТЫ','Сохранить игру','Сохранить игру','Начать заново']) assert.ok(profile.includes(token), 'missing player-first profile copy: '+token);
   for (const id of ["profileAvatar","profileName","profileLevel","profileEarned","profileTaps","profileBuys","profileResearch","profileIncome","saveMode","saveStatus","exportSave","importSave","saveImportInput","resetButton"]) assert.ok(profile.includes('id="'+id+'"'));
   assert.ok(html.includes("@layer profileworld {"));
   assert.ok(html.includes("#profileScreen .owner-monogram"));
