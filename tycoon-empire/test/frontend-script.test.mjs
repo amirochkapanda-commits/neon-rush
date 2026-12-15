@@ -107,7 +107,7 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /TP/);
   assert.match(rating, /Здесь появятся игроки/);
   assert.match(rating, /реальные места ещё не рассчитываются/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20)<\/strong>/);
 });
 
 
@@ -212,7 +212,7 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
   assert.ok(html.includes("businessEmblem(item.id)"));
   assert.ok(html.includes(".business .biz-icon:after"));
   assert.ok(html.includes(".business .biz-icon svg"));
-  assert.ok(html.includes("<strong>0.9.19</strong>"));
+  assert.ok(html.includes("<strong>0.9.20</strong>"));
 });
 
 
@@ -653,13 +653,17 @@ test("0.9.18 shows the clicker first and removes every earning action from Next 
   assert.ok(html.includes("<strong>0.9.19</strong>"));
 });
 
-test("0.9.19 uses the original beaver mascot as the main tap target and gives accepted taps visual feedback", () => {
+test("0.9.20 uses the original founder mascot as the main tap target and gives accepted taps visual feedback", () => {
   const start = html.indexOf('<section id="homeScreen"');
   const end = html.indexOf('<section id="businessScreen"', start);
   const home = html.slice(start, end);
   assert.match(home, /<button class="tap-button mascot-button" id="tapButton"/);
   assert.match(home, /src="\.\/assets\/empire-beaver\.webp"/);
   assert.match(home, /class="tap-mascot"[^>]*alt=""/);
+  assert.match(home, /width="140" height="304"/);
+  assert.ok(home.includes("Основатель империи"));
+  assert.ok(!home.includes("empire-beaver.webp"));
+  assert.ok(!home.includes("Бобр-магнат"));
   assert.ok(home.indexOf('class="tap-panel"') < home.indexOf('class="hero"'));
   assert.match(source, /function playTapFeedback\(reward\)/);
   assert.match(source, /save\(\);render\(\);playTapFeedback\(reward\)/);

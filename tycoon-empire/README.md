@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.19**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.20**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -252,3 +252,10 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Adds a short accepted-tap bounce and floating coin reward label. Feedback only fires after the existing tap cooldown accepts the action; tap reward values, cooldown, save behavior and economy remain unchanged.
 - Honors reduced-motion preferences for the mascot and reward animation.
 - Adds frontend regression coverage for mascot asset integration, the single click handler and reduced-motion behavior.
+
+## 0.9.20 — Original Founder Mascot
+- Replaces the beaver clicker with an original chibi-style founder character: oversized expressive head, compact proportions, charcoal tailored suit and restrained gold details.
+- Stores the character as a separate transparent WebP asset and scales the full-body silhouette for narrow mobile screens.
+- Updates the clicker title and accessible label while keeping the main tap button as the only manual reward entry point.
+- Preserves accepted-tap feedback, reduced-motion behavior, reward calculation, cooldown, local saves and economy rules.
+- Adds frontend regression assertions for the new asset, dimensions, identity copy and absence of the retired beaver asset from Home.

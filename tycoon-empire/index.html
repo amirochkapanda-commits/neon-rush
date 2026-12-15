@@ -1793,13 +1793,13 @@ body{
       #homeScreen .goal-card{align-items:center;gap:12px}
       #homeScreen .goal-status{flex:0 0 auto;max-width:112px;padding:7px 0 7px 10px;border-left:1px solid #6b7058;color:#d5dda9;font:800 8px/1.45 "IBM Plex Mono",monospace;letter-spacing:.55px;text-align:center;pointer-events:none;user-select:none}
       @media(max-width:380px){#homeScreen>.tap-panel{margin-bottom:17px}#homeScreen .goal-card{gap:8px;align-items:flex-start}#homeScreen .goal-status{max-width:88px;padding-left:7px;font-size:7px;letter-spacing:.2px}}
-      /* 0.9.19 — the beaver becomes the recognisable, full-body tap target. */
+      /* 0.9.20 — the original founder mascot becomes the full-body tap target. */
       #homeScreen>.tap-panel{min-height:0;padding:16px 14px 15px;gap:6px}
       #homeScreen .tap-copy{width:100%;margin-bottom:0}
       #homeScreen .tap-copy h3{font-size:20px;letter-spacing:-.55px}
       #homeScreen .tap-copy p{max-width:300px}
       #homeScreen .tap-button.mascot-button{
-        width:min(220px,70vw);height:236px;min-height:236px;padding:0;margin:0 auto;
+        width:min(260px,78vw);height:300px;min-height:300px;padding:0;margin:0 auto;
         display:grid;place-items:center;overflow:visible;border:0;border-radius:0;
         background:transparent;box-shadow:none;color:inherit;isolation:isolate;
         transform-origin:50% 88%;transition:transform .12s ease,filter .12s ease;
@@ -1815,8 +1815,8 @@ body{
       #homeScreen .tap-feedback{position:absolute;z-index:5;left:50%;top:12%;pointer-events:none;white-space:nowrap;color:#f1d18f;text-shadow:0 2px 6px rgba(31,22,12,.72);font:800 21px/1 "Manrope",sans-serif;letter-spacing:-.45px;animation:tap-reward-rise .78s cubic-bezier(.16,.72,.24,1) both}
       @keyframes tap-reward-rise{0%{opacity:0;transform:translate(-50%,12px) scale(.82)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(1.08)}}
       #homeScreen .tap-hint{font-weight:700;color:#e0c69b}
-      @media(max-width:390px){#homeScreen .tap-button.mascot-button{width:min(205px,72vw);height:220px;min-height:220px}}
-      @media(max-width:340px){#homeScreen .tap-button.mascot-button{width:184px;height:202px;min-height:202px}#homeScreen .tap-copy p{font-size:10px}}
+      @media(max-width:390px){#homeScreen .tap-button.mascot-button{width:min(236px,76vw);height:260px;min-height:260px}}
+      @media(max-width:340px){#homeScreen .tap-button.mascot-button{width:210px;height:232px;min-height:232px}#homeScreen .tap-copy p{font-size:10px}}
       @media(prefers-reduced-motion:reduce){#homeScreen .tap-button.mascot-button,#homeScreen .tap-mascot{transition:none}#homeScreen .tap-button.mascot-button.is-hit{animation:none}#homeScreen .tap-feedback{animation:none;opacity:1;transform:translateX(-50%)}}
     }
 </style>
@@ -1833,10 +1833,10 @@ body{
         <section class="panel tap-panel" aria-label="Главный кликер">
           <div class="tap-copy">
             <div class="tap-kicker">ТВОЙ ПАРТНЁР ПО БИЗНЕСУ</div>
-            <h3>Бобр-магнат</h3>
+            <h3>Основатель империи</h3>
             <p>Нажимай на золотую монету и пополняй капитал. Твои предприятия работают даже без тебя.</p>
           </div>
-          <button class="tap-button mascot-button" id="tapButton" type="button" aria-label="Нажать на бобра-магната и получить капитал"><img class="tap-mascot" src="./assets/empire-beaver.webp" alt="" width="201" height="236" fetchpriority="high" decoding="async" draggable="false"><span class="tap-button-label">Нажать и получить капитал</span></button>
+          <button class="tap-button mascot-button" id="tapButton" type="button" aria-label="Нажать на основателя империи и получить капитал"><img class="tap-mascot" src="./assets/empire-founder.webp" alt="" width="140" height="304" fetchpriority="high" decoding="async" draggable="false"><span class="tap-button-label">Нажать и получить капитал</span></button>
           <div class="tap-hint" id="tapHint">За нажатие: +1 ◈</div>
         </section>
         <div class="hero">
@@ -2037,7 +2037,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.19</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.20</strong></div>
         </div>
 
         <div class="backup-register">
