@@ -1679,7 +1679,7 @@ body{
             <div><div class="atlas-kicker">ПЛАН ЗАСТРОЙКИ</div><h2 id="districtAtlasTitle">Город империи</h2></div>
             <div class="atlas-count" id="atlasCount">0 / 8</div>
           </div>
-          <div class="atlas-map" aria-label="Схема восьми районов империи">
+          <div class="atlas-map" role="group" aria-label="Схема восьми районов империи">
             <div class="atlas-grid" id="districtAtlas"></div>
             <div class="atlas-road-label atlas-road-west">СЕВЕРНЫЙ КВАРТАЛ</div>
             <div class="atlas-road-label atlas-road-east">ДЕЛОВАЯ ОСЬ</div>
@@ -2105,7 +2105,7 @@ body{
           const qty=owned(item.id),locked=level()<item.unlock;
           const status=qty?"is-built":locked?"is-locked":"is-open";
           const accent=["#e3bd78","#a8cd87","#d3a773","#dda17d","#a5bd91","#91c8ba","#c8c39c","#b9a8df"][index];
-          return '<div class="atlas-lot '+status+'" style="--lot-accent:'+accent+'" aria-label="Район '+String(index+1).padStart(2,"0")+", "+item.name+": "+(qty?"застроен, "+qty+" шт.":locked?"закрыт":"доступен")+'"><span class="atlas-lot-index">'+String(index+1).padStart(2,"0")+'</span><span class="atlas-lot-state" aria-hidden="true"></span><span class="atlas-lot-art" aria-hidden="true">'+businessEmblem(item.id)+'</span><span class="atlas-lot-name">'+item.name+'</span></div>';
+          return '<div role="img" class="atlas-lot '+status+'" style="--lot-accent:'+accent+'" aria-label="Район '+String(index+1).padStart(2,"0")+", "+item.name+": "+(qty?"застроен, "+qty+" шт.":locked?"закрыт":"доступен")+'"><span class="atlas-lot-index">'+String(index+1).padStart(2,"0")+'</span><span class="atlas-lot-state" aria-hidden="true"></span><span class="atlas-lot-art" aria-hidden="true">'+businessEmblem(item.id)+'</span><span class="atlas-lot-name">'+item.name+'</span></div>';
         }).join("");
       }
       function chooseDoctrine(id){
