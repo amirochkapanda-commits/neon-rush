@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -667,6 +667,77 @@
   #ratingScreen .ranking-sheet .section-title{font-size:15px}
 }
     }
+
+    @layer dossier {
+/* 0.8.6 — Owner's Dossier: the profile becomes a personal capital record, not a settings dashboard. */
+#profileScreen .dossier-masthead{padding:2px 2px 16px;border-bottom:1px solid rgba(210,180,119,.3)}
+#profileScreen .dossier-kicker{display:flex;justify-content:space-between;gap:8px;color:#c5a66d;font:500 8px "IBM Plex Mono",monospace;letter-spacing:1px}
+#profileScreen .dossier-kicker span:last-child{color:#8f967d;text-align:right}
+#profileScreen .dossier-title-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0 13px}
+#profileScreen .dossier-title{margin:0;color:#f0ead8;font:600 27px "Playfair Display",serif;letter-spacing:-.3px}
+#profileScreen .dossier-subtitle{margin:4px 0 0;color:#aeb19b;font-size:10px}
+#profileScreen .dossier-seal{width:46px;height:46px;flex:0 0 46px;display:grid;align-content:center;justify-items:center;border:1px solid rgba(210,180,119,.5);outline:1px solid rgba(210,180,119,.16);outline-offset:3px;color:#e3c88f;background:#202b21}
+#profileScreen .dossier-seal span{font:700 16px "Playfair Display",serif;letter-spacing:1px}
+#profileScreen .dossier-seal small{margin-top:2px;color:#b9a16f;font:500 6px "IBM Plex Mono",monospace;letter-spacing:1.2px}
+#profileScreen .dossier-rule{height:2px;background:rgba(210,180,119,.15)}
+#profileScreen .dossier-rule span{display:block;width:24%;height:100%;background:#d2b477}
+#profileScreen .owner-plate{position:relative;display:flex;align-items:center;gap:13px;margin:17px 0 22px;padding:15px 12px;border:1px solid rgba(210,180,119,.24);border-left:2px solid #c5a264;background:linear-gradient(100deg,rgba(210,180,119,.075),rgba(26,36,27,.45) 52%,transparent)}
+#profileScreen .owner-monogram{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border:1px solid #b99a62;background:#d1b276;color:#2b281c;font:700 22px "Playfair Display",serif}
+#profileScreen .owner-identity{min-width:0;display:grid;gap:3px}
+#profileScreen .owner-label{color:#c3a56e;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.8px}
+#profileScreen .owner-identity strong{overflow-wrap:anywhere;color:#f0ead8;font-size:14px;font-weight:600}
+#profileScreen .owner-identity>span{color:#aeb19b;font-size:10px}
+#profileScreen .owner-index{margin-left:auto;align-self:flex-start;color:#8f967d;font:500 7px "IBM Plex Mono",monospace;white-space:nowrap}
+#profileScreen .dossier-section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:23px 1px 9px;padding-bottom:7px;border-bottom:1px solid rgba(210,180,119,.27);color:#d2b477;font:600 8px "IBM Plex Mono",monospace;letter-spacing:.7px}
+#profileScreen .dossier-section-head i{color:#858c75;font-size:7px;font-style:normal;font-weight:400;letter-spacing:.8px}
+#profileScreen .dossier-ledger{padding:0 12px;border-top:1px solid rgba(210,180,119,.19);border-bottom:1px solid rgba(210,180,119,.19);background:rgba(26,36,27,.56)}
+#profileScreen .dossier-ledger-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:43px;padding:9px 0;border-bottom:1px solid rgba(210,180,119,.11);color:#b4b59f;font-size:10px;line-height:1.4}
+#profileScreen .dossier-ledger-row>span{min-width:0}
+#profileScreen .dossier-ledger-row>span b{display:inline-block;width:22px;color:#9e8659;font:500 8px "IBM Plex Mono",monospace}
+#profileScreen .dossier-ledger-row>strong{flex:0 0 auto;max-width:48%;overflow-wrap:anywhere;text-align:right;color:#eee8d7;font:600 11px "IBM Plex Mono",monospace}
+#profileScreen .dossier-ledger-row.dossier-ledger-feature{min-height:54px}
+#profileScreen .dossier-ledger-feature>span{color:#e1d9c2;font-size:10px}
+#profileScreen .dossier-ledger-feature>strong{color:#e2c17e;font-size:13px}
+#profileScreen .dossier-ledger-last{border-bottom:0}
+#profileScreen .archive-status{display:flex;align-items:center;gap:10px;padding:12px 1px 10px}
+#profileScreen .archive-status-mark{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border:1px solid rgba(169,194,142,.36);color:#b6cb96;font:600 13px "IBM Plex Mono",monospace}
+#profileScreen .archive-status-copy{min-width:0;display:grid;gap:3px}
+#profileScreen .archive-status-copy strong{color:#e9e3d1;font-size:11px}
+#profileScreen .archive-status-copy span{color:#9fa38c;font-size:9px;line-height:1.4}
+#profileScreen .archive-local-tag{margin-left:auto;color:#c4a66f;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.7px;white-space:nowrap}
+#profileScreen .archive-ledger{background:rgba(26,36,27,.32)}
+#profileScreen .archive-ledger .dossier-ledger-row{min-height:40px}
+#profileScreen .archive-ledger .dossier-ledger-row>span{font-size:9px}
+#profileScreen .archive-ledger .dossier-ledger-row>strong{font-size:9px}
+#profileScreen .backup-register{margin-top:17px;padding:14px 12px 13px;border:1px solid rgba(210,180,119,.25);background:#202b21}
+#profileScreen .backup-register-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#profileScreen .backup-register-head>span{color:#9b8a64;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.8px}
+#profileScreen .backup-title{color:#eee8d7;font:600 14px "Playfair Display",serif}
+#profileScreen .backup-register .backup-desc{margin:7px 0 13px;color:#aeb19b;font-size:9px;line-height:1.6}
+#profileScreen .backup-actions{gap:7px}
+#profileScreen .backup-actions button{min-height:44px;font-size:9px}
+#profileScreen .backup-register .secondary-btn{border:1px solid rgba(210,180,119,.36);background:#293429;color:#e0c58f}
+#profileScreen .archive-footnote{margin:13px 2px 0;padding-left:9px;border-left:1px solid rgba(210,180,119,.36);color:#929783;font-size:9px;line-height:1.65}
+#profileScreen .reset-register{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:19px 1px 4px;padding-top:11px;border-top:1px solid rgba(220,141,126,.23)}
+#profileScreen .reset-register>span{color:#a27f70;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.6px}
+#profileScreen .reset-record-btn{min-height:40px;padding:9px 12px;border:1px solid rgba(220,141,126,.32);border-radius:3px;background:transparent;color:#d99a8d;font-size:9px;font-weight:600}
+#profileScreen .reset-record-btn:active{background:rgba(220,141,126,.1)}
+#profileScreen .save-status{font-family:"IBM Plex Mono",monospace}
+#profileScreen .save-status.failed{color:#dc8d7e}
+@media(max-width:360px){
+  #profileScreen .dossier-title{font-size:24px}
+  #profileScreen .owner-plate{gap:9px;padding:13px 9px}
+  #profileScreen .owner-index{font-size:6px}
+  #profileScreen .dossier-ledger{padding:0 9px}
+  #profileScreen .dossier-ledger-row{gap:7px;font-size:9px}
+  #profileScreen .dossier-ledger-row>strong{font-size:9px}
+  #profileScreen .dossier-ledger-feature>strong{font-size:11px}
+  #profileScreen .backup-actions{grid-template-columns:1fr}
+  #profileScreen .reset-register{align-items:flex-start;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){#profileScreen .reset-record-btn{transition:none}}
+    }
+
   </style>
 </head>
 <body>
@@ -764,20 +835,67 @@
       </section>
 
       <section id="profileScreen" class="tab-screen">
-        <h1 class="page-title">Профиль</h1><p class="page-sub">Твоя история развития и настройки игры.</p>
-        <div class="panel profile-card"><div class="profile-avatar" id="profileAvatar">T</div><div class="profile-data"><strong id="profileName">Предприниматель</strong><span id="profileLevel">Уровень 1 · Начинающий</span></div></div>
-        <div class="section-head"><div class="section-title">Статистика</div></div>
-        <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
-        <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.8.5</strong></div></div>
-        <div class="panel backup-panel">
-          <div class="backup-title">Резервная копия прогресса</div>
-          <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
+        <div class="dossier-masthead">
+          <div class="dossier-kicker"><span>TYCOON EMPIRE</span><span>OWNER RECORD · 002</span></div>
+          <div class="dossier-title-row">
+            <div>
+              <h1 class="dossier-title">Личное дело</h1>
+              <p class="dossier-subtitle">Запись владельца и история капитала</p>
+            </div>
+            <div class="dossier-seal" aria-hidden="true"><span>TE</span><small>EST.</small></div>
+          </div>
+          <div class="dossier-rule"><span></span></div>
+        </div>
+
+        <div class="owner-plate">
+          <div class="owner-monogram" id="profileAvatar">T</div>
+          <div class="owner-identity">
+            <div class="owner-label">ВЛАДЕЛЕЦ ПРЕДПРИЯТИЙ</div>
+            <strong id="profileName">Предприниматель</strong>
+            <span id="profileLevel">Уровень 1 · Начинающий</span>
+          </div>
+          <div class="owner-index">№ 001</div>
+        </div>
+
+        <div class="dossier-section-head"><span>01 / КАПИТАЛ И ДЕЯТЕЛЬНОСТЬ</span><i>ACCOUNT</i></div>
+        <div class="dossier-ledger" aria-label="Статистика профиля">
+          <div class="dossier-ledger-row dossier-ledger-feature">
+            <span><b>01</b> Общий заработанный капитал</span>
+            <strong id="profileEarned">0 ◈</strong>
+          </div>
+          <div class="dossier-ledger-row"><span><b>02</b> Всего нажатий</span><strong id="profileTaps">0</strong></div>
+          <div class="dossier-ledger-row"><span><b>03</b> Приобретено предприятий</span><strong id="profileBuys">0</strong></div>
+          <div class="dossier-ledger-row"><span><b>04</b> Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span><b>05</b> Текущий доход</span><strong id="profileIncome">0 / сек</strong></div>
+        </div>
+
+        <div class="dossier-section-head"><span>02 / СОСТОЯНИЕ ЗАПИСИ</span><i>LOCAL ARCHIVE</i></div>
+        <div class="archive-status">
+          <div class="archive-status-mark" aria-hidden="true">✓</div>
+          <div class="archive-status-copy">
+            <strong>Архив прогресса</strong>
+            <span>Состояние сохранения на этом устройстве</span>
+          </div>
+          <span class="archive-local-tag">ЛОКАЛЬНО</span>
+        </div>
+        <div class="dossier-ledger archive-ledger">
+          <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
+          <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.8.6</strong></div>
+        </div>
+
+        <div class="backup-register">
+          <div class="backup-register-head">
+            <div class="backup-title">Резервная копия</div>
+            <span>ARCHIVE / 01</span>
+          </div>
+          <p class="backup-desc">Экспортируй файл, чтобы сохранить прогресс или вручную перенести его на другое устройство. Восстановление заменит текущий прогресс на этом устройстве.</p>
           <div class="backup-actions"><button class="primary-btn" id="exportSave">↓ Скачать копию</button><button class="secondary-btn" id="importSave">↑ Восстановить</button></div>
           <input id="saveImportInput" type="file" accept=".json,application/json" hidden>
         </div>
-        <div class="notice">Игра хранит текущую и предыдущую версии прогресса в этом браузере. Если последняя запись повредится, предыдущая копия будет восстановлена автоматически. Для переноса на другое устройство используй файл резервной копии. Серверное сохранение и авторизация Telegram ещё не подключены.</div>
-        <div style="margin-top:14px"><button class="primary-btn" id="resetButton" style="background:#3a2630;color:#ffb5b5">Сбросить прогресс</button></div>
+
+        <div class="archive-footnote">Данные хранятся в этом браузере в двух локальных слотах. Если последняя запись повредится, предыдущая копия будет восстановлена автоматически. Серверное сохранение и авторизация Telegram ещё не подключены.</div>
+        <div class="reset-register"><span>НЕОБРАТИМОЕ ДЕЙСТВИЕ</span><button class="reset-record-btn" id="resetButton">Сбросить прогресс</button></div>
       </section>
     </main>
   </div>

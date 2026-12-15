@@ -107,7 +107,7 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /TP/);
   assert.match(rating, /не активны/);
   assert.match(rating, /не подменяются локальными или вымышленными данными/);
-  assert.match(html, /<strong>0\.8\.5<\/strong>/);
+  assert.match(html, /<strong>0\.8\.6<\/strong>/);
 });
 
 
@@ -128,7 +128,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.match(source,/if\(action==="buy"\)buy\(id\)/);
   assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
   assert.match(match[1],/achievements\.mjs\?v=0\.7\.6/);
-  assert.match(html,/<strong>0\.8\.5<\/strong>/);
+  assert.match(html,/<strong>0\.8\.6<\/strong>/);
 });
 
 
@@ -173,7 +173,7 @@ test("0.8.0 Founder's Ledger visual system is consistently applied across the ap
   for (const selector of [".hero", ".business", ".research", ".quest", ".daily-card", ".ranking-empty", ".profile-card", ".nav"]) {
     assert.ok(html.includes(selector), `missing art direction for ${selector}`);
   }
-  assert.match(html, /<strong>0\.8\.5<\/strong>/);
+  assert.match(html, /<strong>0\.8\.6<\/strong>/);
 });
 
 
@@ -183,7 +183,7 @@ test("0.8.1 gives business, research, daily tasks and achievements distinct ledg
   }
   assert.match(html, /DAILY\\A DISPATCH/);
   assert.match(html, /grid-template-columns:minmax\(0,1fr\) 116px/);
-  assert.match(html, /<strong>0\.8\.5<\/strong>/);
+  assert.match(html, /<strong>0\.8\.6<\/strong>/);
 });
 
 
@@ -196,7 +196,7 @@ test("0.8.2 locks the Founder's Ledger brand palette, typography and native shel
   assert.match(html, /tg\.setBackgroundColor\("#111811"\)/);
   assert.match(html, /daily-big" aria-hidden="true">◈/);
   assert.match(html, /ranking-empty \.big/);
-  assert.match(html, /<strong>0\.8\.5<\/strong>/);
+  assert.match(html, /<strong>0\.8\.6<\/strong>/);
 });
 
 
@@ -208,22 +208,22 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
   assert.ok(html.includes("businessEmblem(item.id)"));
   assert.ok(html.includes(".business .biz-icon:after"));
   assert.ok(html.includes(".business .biz-icon svg"));
-  assert.ok(html.includes("<strong>0.8.5</strong>"));
+  assert.ok(html.includes("<strong>0.8.6</strong>"));
 });
 
 
-test("0.8.5 organizes the design system into explicit cascade layers and gives upgrades five visual steps", () => {
+test("0.8.6 organizes the design system into explicit cascade layers and gives upgrades five visual steps", () => {
   assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking;/);
   for (const layer of ["foundation", "ledger", "folio", "identity", "sectors", "progression", "ranking"]) {
     assert.match(html, new RegExp("@layer " + layer + "\\s*\\{"));
   }
   assert.match(html, /\.business \.progress-wrap:after/);
   assert.match(html, /repeating-linear-gradient\([\s\S]*?20% - 1px[\s\S]*?20%/);
-  assert.match(html, /<strong>0\.8\.5<\/strong>/);
+  assert.match(html, /<strong>0\.8\.6<\/strong>/);
 });
 
 
-test("0.8.5 gives the Leaders screen an original Empire Register layout without fabricating leaderboard data", () => {
+test("0.8.6 gives the Leaders screen an original Empire Register layout without fabricating leaderboard data", () => {
   assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking;/);
   assert.match(html, /class="ranking-register"/);
   assert.match(html, /class="register-seal"/);
@@ -235,5 +235,24 @@ test("0.8.5 gives the Leaders screen an original Empire Register layout without 
   assert.match(html, /результаты не подменяются локальными или вымышленными данными/);
   assert.match(html, /#ratingScreen \.ranking-sheet/);
   assert.match(html, /#ratingScreen \.ranking-empty/);
-  assert.match(html, /<strong>0\.8\.5<\/strong>/);
+  assert.match(html, /<strong>0\.8\.6<\/strong>/);
+});
+
+
+test("0.8.6 gives the Profile tab an original Owner's Dossier while preserving every existing save control", () => {
+  const start=html.indexOf('<section id="profileScreen"');
+  const end=html.indexOf('</section>',start);
+  const profile=html.slice(start,end);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier;/);
+  assert.match(html, /@layer dossier\\s*\\{/);
+  for (const token of ['class="dossier-masthead"','class="owner-plate"','class="dossier-seal"','class="dossier-ledger"','class="backup-register"','class="reset-register"']) {
+    assert.ok(profile.includes(token), `missing dossier structure: ${token}`);
+  }
+  for (const id of ["profileAvatar","profileName","profileLevel","profileEarned","profileTaps","profileBuys","profileResearch","profileIncome","saveMode","saveStatus","exportSave","importSave","saveImportInput","resetButton"]) {
+    assert.ok(profile.includes(`id="${id}"`), `missing preserved profile control: ${id}`);
+  }
+  assert.match(profile, /Серверное сохранение и авторизация Telegram ещё не подключены/);
+  assert.match(html, /#profileScreen \.dossier-ledger-row/);
+  assert.match(html, /#profileScreen \.backup-register/);
+  assert.match(html, /<strong>0\\.8\\.6<\\/strong>/);
 });

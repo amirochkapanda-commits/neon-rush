@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.5**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.6**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -128,3 +128,11 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Replaces the generic stack of identical information panels with ruled ledger sheets and compact index labels while preserving the existing league rules and TP explanations.
 - Keeps the inactive leaderboard state explicit; no placeholder players, invented ranks or fabricated totals are shown.
 - Adds a dedicated CSS cascade layer scoped to the Leaders screen, preserving the shared Founder's Ledger design language and existing game behavior.
+
+
+## Visual refinement — Owner's Dossier (0.8.6)
+- Recasts the Profile tab as a personal ownership record with a folio masthead, restrained owner seal and an identity plate, distinct from the Empire Register used for competitive records.
+- Turns lifetime earnings, taps, business acquisitions, research levels and current income into a numbered ledger with clear typographic priority instead of a generic settings-card stack.
+- Separates local archive status, manual backup controls and the destructive reset action into distinct, clearly labeled zones. Existing save, export, import and reset behavior is preserved.
+- Keeps the profile honest about device-local storage; it does not imply a verified Telegram account, cloud save or cross-device synchronization.
+- Adds a dedicated responsive `dossier` cascade layer scoped to the Profile tab.
