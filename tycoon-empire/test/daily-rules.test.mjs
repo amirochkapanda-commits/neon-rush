@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, utcDate } from "../daily-rules.mjs";
+import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, sanitizeSavedTimestamp, utcDate } from "../daily-rules.mjs";
 
 test("UTC date keys change exactly at UTC midnight, independent of local timezone", () => {
   assert.equal(utcDate(Date.parse("2026-12-14T23:59:59.999Z")), "2026-12-14");
@@ -68,4 +68,17 @@ test("passive accrual respects the offline cap and ignores invalid or reversed t
   assert.equal(capped.earned, 28800);
   assert.equal(calculatePassiveAccrual(1, now, now + 1000).earned, 0);
   assert.equal(calculatePassiveAccrual(1, Number.NaN, now).earned, 0);
+});
+
+
+test("saved timestamps survive clock rollback instead of being clamped to now", () => {
+  const now = Date.parse("2026-12-15T10:00:00.000Z");
+  const savedFuture = now + 60 * 60 * 1000;
+  assert.equal(sanitizeSavedTimestamp(savedFuture, now), savedFuture);
+  assert.equal(sanitizeSavedTimestamp(String(savedFuture), now), savedFuture);
+  assert.equal(sanitizeSavedTimestamp(0, now), now);
+  assert.equal(sanitizeSavedTimestamp(-1, now), now);
+  assert.equal(sanitizeSavedTimestamp(Number.NaN, now), now);
+  assert.equal(sanitizeSavedTimestamp(Number.MAX_SAFE_INTEGER + 1, now), Number.MAX_SAFE_INTEGER);
+  assert.equal(sanitizeSavedTimestamp(Number.MAX_SAFE_INTEGER, now), Number.MAX_SAFE_INTEGER);
 });

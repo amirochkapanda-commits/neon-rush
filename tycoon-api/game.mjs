@@ -1,5 +1,5 @@
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../tycoon-empire/achievements.mjs";
-import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, utcDate } from "../tycoon-empire/daily-rules.mjs";
+import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, sanitizeSavedTimestamp, utcDate } from "../tycoon-empire/daily-rules.mjs";
 import { isTapAllowed } from "../tycoon-empire/tap-rules.mjs";
 import { calculateBusinessSynergies } from "../tycoon-empire/business-synergies.mjs";
 import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultiplier } from "../tycoon-empire/business-doctrines.mjs";
@@ -113,10 +113,8 @@ export function sanitizeGameState(raw, timestamp = Date.now()) {
     }
   };
 
-  const lastAt = safeNumber(raw.lastAt);
-  state.lastAt = lastAt > 0 ? Math.min(lastAt, timestamp) : timestamp;
-  const lastTapAt = safeNumber(raw.lastTapAt);
-  state.lastTapAt = lastTapAt > 0 ? Math.min(lastTapAt, timestamp) : 0;
+  state.lastAt = sanitizeSavedTimestamp(raw.lastAt, timestamp);
+  state.lastTapAt = sanitizeSavedTimestamp(raw.lastTapAt, 0);
   return state;
 }
 
@@ -229,7 +227,7 @@ export function accrueOffline(rawState, timestamp = Date.now()) {
   const earned = addMoney(state, rate * elapsed / 1000, false);
   const todayElapsed = getTodayElapsedMs(timestamp, elapsed);
   state.daily.earned = Math.min(MAX_SAFE, state.daily.earned + Math.min(earned, rate * todayElapsed / 1000));
-  state.lastAt = timestamp;
+  state.lastAt = Math.max(state.lastAt, timestamp);
   return { state, earned, elapsedMs: elapsed, todayElapsedMs: todayElapsed };
 }
 

@@ -330,3 +330,40 @@ test("resource market rejects oversized, invalid and unaffordable trades",()=>{
   assert.throws(()=>applyGameAction(state,{type:"trade_resource",id:"food",side:"buy",quantity:10001},now+1000),e=>e.code==="INVALID_TRADE_QUANTITY");
   assert.throws(()=>applyGameAction(state,{type:"trade_resource",id:"food",side:"gift",quantity:1},now+1000),e=>e.code==="INVALID_TRADE_SIDE");
 });
+
+
+test("clock rollback does not move the saved accrual watermark backwards or duplicate income", () => {
+  const savedAt = at("2026-12-14") + 60 * 60 * 1000;
+  const rolledBackNow = savedAt - 30 * 60 * 1000;
+  const state = {
+    ...createInitialState(savedAt),
+    coins: 100,
+    lifetime: 100,
+    businesses: { kiosk: 1 },
+    lastAt: savedAt
+  };
+
+  const rollback = accrueOffline(state, rolledBackNow);
+  assert.equal(rollback.elapsedMs, 0);
+  assert.equal(rollback.earned, 0);
+  assert.equal(rollback.state.lastAt, savedAt);
+
+  const afterClockCatchesUp = accrueOffline(rollback.state, savedAt + 60 * 60 * 1000);
+  assert.equal(afterClockCatchesUp.elapsedMs, 60 * 60 * 1000);
+  assert.ok(Math.abs(afterClockCatchesUp.earned - 0.35 * 60 * 60) < 1e-8);
+});
+
+test("future last-tap timestamp is preserved and cannot be bypassed by clock rollback", () => {
+  const savedTapAt = at("2026-12-14") + 60 * 60 * 1000;
+  const rolledBackNow = savedTapAt - 10_000;
+  const state = {
+    ...createInitialState(rolledBackNow),
+    lastTapAt: savedTapAt
+  };
+  const clean = sanitizeGameState(state, rolledBackNow);
+  assert.equal(clean.lastTapAt, savedTapAt);
+  assert.throws(
+    () => applyGameAction(clean, { type: "tap" }, rolledBackNow),
+    error => error instanceof GameError && error.code === "TAP_TOO_FAST"
+  );
+});

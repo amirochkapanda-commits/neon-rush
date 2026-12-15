@@ -123,7 +123,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.7.4</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.7.5</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
@@ -147,9 +147,9 @@
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script type="module">
-    import { loadStoredState, saveStoredState, resetStoredState } from "./save-storage.mjs?v=0.7.4";
-    import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress, getPlayerLevelProgress } from "./achievements.mjs?v=0.7.4";
-    import { getDailyReward, getDailyStreak, isUtcDateKey, utcDate } from "./daily-rules.mjs?v=0.4.8";
+    import { loadStoredState, saveStoredState, resetStoredState } from "./save-storage.mjs?v=0.7.5";
+    import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress, getPlayerLevelProgress } from "./achievements.mjs?v=0.7.5";
+    import { getDailyReward, getDailyStreak, isUtcDateKey, sanitizeSavedTimestamp, utcDate } from "./daily-rules.mjs?v=0.7.5";
     import { calculatePassiveAccrual } from "./passive-accrual.mjs?v=0.4.8";
     import { isTapAllowed } from "./tap-rules.mjs?v=0.4.9";
     import { BUSINESS_SYNERGIES, calculateBusinessSynergies } from "./business-synergies.mjs?v=0.4.9";
@@ -158,7 +158,7 @@
     import { calculateInvestmentPayback, formatPayback } from "./investment-analysis.mjs?v=0.5.4";
     import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "./resource-economy.mjs?v=0.6.1";
     import { calculateResourceTrade, getResourceMarketQuote } from "./resource-market.mjs?v=0.6.1";
-    import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs?v=0.7.4";
+    import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs?v=0.7.5";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -195,7 +195,7 @@
         const d=raw.daily&&typeof raw.daily==="object"?raw.daily:{};
         s.daily={date:isUtcDateKey(d.date)?d.date:today(),taps:Math.floor(safeNumber(d.taps)),buys:Math.floor(safeNumber(d.buys)),upgrades:Math.floor(safeNumber(d.upgrades)),researches:Math.floor(safeNumber(d.researches)),earned:safeNumber(d.earned),claimed:d.claimed===true,quests:{}};
         for(const id of ["tap10","buy3","upgrade1","research1","earn500"])s.daily.quests[id]=!!(d.quests&&d.quests[id]);
-        const now=Date.now();s.lastAt=Math.min(safeNumber(raw.lastAt)||now,now);s.lastTapAt=Math.min(safeNumber(raw.lastTapAt),now);
+        const now=Date.now();s.lastAt=sanitizeSavedTimestamp(raw.lastAt,now);s.lastTapAt=sanitizeSavedTimestamp(raw.lastTapAt,0);
         return s;
       }
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
@@ -232,7 +232,7 @@
           state.daily.earned=Math.min(Number.MAX_SAFE_INTEGER,state.daily.earned+Math.min(credited,accrual.dailyEarned));
           showToast("Пока тебя не было: +"+fmt(accrual.earned)+" ◈");
         }
-        state.lastAt=now;save();
+        state.lastAt=Math.max(state.lastAt,now);save();
       }
       function setSaveStatus(saved){const node=$("saveStatus");if(!node)return;node.textContent=saved?"Сохранено локально":"Ошибка записи";node.classList.toggle("failed",!saved);node.setAttribute("aria-label",saved?"Прогресс сохранён на этом устройстве":"Не удалось сохранить прогресс на этом устройстве");}
       function save(){try{saveStoredState(localStorage,storageKey,state);setSaveStatus(true);saveFailureAnnounced=false;return true;}catch(e){setSaveStatus(false);if(!saveFailureAnnounced){showToast("Не удалось сохранить прогресс. Скачай копию");saveFailureAnnounced=true;}return false;}}
@@ -240,7 +240,7 @@
       function downloadBackup(){
         try{
           const saved=save();
-          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.7.4",exportedAt:new Date().toISOString(),state:state};
+          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.7.5",exportedAt:new Date().toISOString(),state:state};
           const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
           const url=URL.createObjectURL(blob);
           const link=document.createElement("a");
@@ -573,7 +573,7 @@
           const credited=addMoney(accrual.earned,false);
           state.daily.earned=Math.min(Number.MAX_SAFE_INTEGER,state.daily.earned+Math.min(credited,accrual.dailyEarned));
         }
-        state.lastAt=now;
+        state.lastAt=Math.max(state.lastAt,now);
         if(now-lastFullRenderAt>=5000){lastFullRenderAt=now;render();}
       },1000);
       setInterval(save,5000);
