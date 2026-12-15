@@ -113,7 +113,7 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
 
 test("home screen prioritizes capital, passive income, level progress and one recommended next action", () => {
   const homeStart=html.indexOf('<section id="homeScreen"');
-  const homeEnd=html.indexOf('</section>',homeStart);
+  const homeEnd=html.indexOf('<section id="businessScreen"',homeStart);
   const home=html.slice(homeStart,homeEnd);
   assert.match(home,/id="balance"/);
   assert.match(home,/id="income"/);

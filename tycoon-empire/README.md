@@ -231,7 +231,7 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Adds frontend regression coverage for the readability rules. No gameplay or economy values changed.
 
 
-## 0.9.18 — Capital Clicker & Distinct Screen Art Direction
+## 0.9.17 — Capital Clicker & Distinct Screen Art Direction
 - Replaces the small secondary tap control with a large, original headquarters/capital emblem as the primary game action. The existing tap handler, reward calculation, cooldown, save flow and progression remain unchanged.
 - Rebuilds the interface palette around warm mineral charcoal, parchment ivory and aged copper; assigns separate, purposeful accents to business management, research, daily play, rankings and profile.
 - Refines shared surfaces, typography and the mobile clicker composition while preserving reduced-motion support and keyboard focus.
