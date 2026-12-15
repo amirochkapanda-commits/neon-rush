@@ -4,6 +4,8 @@ export const RESOURCE_NETWORKS = Object.freeze([
   Object.freeze({ id:"data", name:"Вычислительные мощности", icon:"🧠", sourceId:"tech", targetId:"tower", outputPerSupplierHour:20, demandPerTargetHour:10 }),
   Object.freeze({ id:"alloys", name:"Сплавы", icon:"🛰️", sourceId:"factory", targetId:"space", outputPerSupplierHour:12, demandPerTargetHour:6 })
 ]);
+import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs";
+
 const HOUR_MS = 60 * 60 * 1000;
 const STEP_MS = 60 * 1000;
 const MAX_STOCK = 1_000_000;
@@ -42,7 +44,7 @@ export function resourceAdjustedChainMultiplier(chainMultiplier, resourceCoverag
 export function simulateResourceEconomy(resources, businesses, research, elapsedMs) {
   const inventory = sanitizeResources(resources);
   const capacity = warehouseCapacity(businesses, research);
-  const elapsed = Number.isFinite(elapsedMs) ? Math.min(14 * HOUR_MS, Math.max(0, elapsedMs)) : 0;
+  const elapsed = Number.isFinite(elapsedMs) ? Math.min(OFFLINE_CAP_HOURS * HOUR_MS, Math.max(0, elapsedMs)) : 0;
   const weightedCoverage = Object.fromEntries(RESOURCE_NETWORKS.map(item => [item.id, 0]));
   if (elapsed === 0) {
     const coverage = calculateResourceCoverage(inventory, businesses);

@@ -32,3 +32,11 @@ test("inventory cannot exceed warehouse capacity and no-demand resources accumul
   assert.equal(result.resources.food,result.capacity);
   assert.equal(calculateResourceCoverage({food:0},{market:1}).food,1);
 });
+
+
+test("resource simulation enforces the same five-hour maximum as passive income", () => {
+  const elapsed = 8 * 60 * 60 * 1000;
+  const result = simulateResourceEconomy({ food:0 }, { market:1 }, {}, elapsed);
+  assert.equal(result.elapsedMs, 5 * 60 * 60 * 1000);
+  assert.equal(result.resources.food, 150);
+});

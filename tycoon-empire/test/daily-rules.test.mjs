@@ -64,8 +64,11 @@ test("active income counts only the current UTC day's portion toward daily quest
 test("passive accrual respects the offline cap and ignores invalid or reversed time", () => {
   const now = Date.parse("2026-12-15T12:00:00.000Z");
   const capped = calculatePassiveAccrual(1, now, now - 20 * 60 * 60 * 1000, 8);
-  assert.equal(capped.elapsedMs, 8 * 60 * 60 * 1000);
-  assert.equal(capped.earned, 28800);
+  assert.equal(capped.elapsedMs, 5 * 60 * 60 * 1000);
+  assert.equal(capped.earned, 18000);
+  const defaultCap = calculatePassiveAccrual(1, now, now - 12 * 60 * 60 * 1000);
+  assert.equal(defaultCap.elapsedMs, 5 * 60 * 60 * 1000);
+  assert.equal(defaultCap.earned, 18000);
   assert.equal(calculatePassiveAccrual(1, now, now + 1000).earned, 0);
   assert.equal(calculatePassiveAccrual(1, Number.NaN, now).earned, 0);
 });

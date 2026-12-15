@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.7.6**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.7.7**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -11,7 +11,7 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
   - Automation: +10% passive income per research level.
   - Marketing: +2 coins per tap per research level.
   - Logistics: +1 supplier capacity per research level. Offline income is hard-capped at 5 hours for every player; the limit is shared by browser and API.
-- Offline earnings with a strict 5-hour maximum cap, enforced by the same shared constant in browser and API. Research cannot increase the cap.
+- Offline earnings with a strict 5-hour maximum cap. The shared accrual and resource-simulation modules also clamp their own input, so passing a larger duration cannot bypass the limit. Browser and API use the same constant; research cannot increase the cap.
 - Daily reward streak: rewards rise from 75 to 200 in-game coins. The browser and API use the same UTC day boundary and streak calculation.
 - Only offline income earned since the current UTC midnight counts toward today’s earned-coins quest, while the full eligible offline amount is still credited to the balance.
 - Five daily quests and eleven claimable achievements with one-time coin rewards, including first milestones and a seven-day daily reward streak. Client and server share the level curve and achievement criteria.
@@ -75,3 +75,9 @@ Render Static Site:
 - Auto-deploy: enabled on commits to this branch.
 
 This remains a frontend prototype. A successful static-site deployment does not prove that every interaction works on every device, and it does not replace backend or security testing.
+
+
+## 0.7.7 reliability update
+- Enforced the five-hour offline ceiling inside the shared passive-accrual helper, including its default and explicit cap argument.
+- Enforced the same ceiling inside resource simulation so inventory and production cannot advance beyond the amount of time eligible for offline accrual.
+- Added regression coverage for omitted/oversized cap values and resource simulation beyond five hours.
