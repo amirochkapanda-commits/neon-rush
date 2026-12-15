@@ -834,6 +834,8 @@
   
 @layer arcade {
       /* 0.9.3 — EMPIRE ARCADE: replace the ledger mood with a living game world. */
+.brand-mark svg{display:block;width:27px;height:27px;overflow:visible}
+.brand-mark svg path{vector-effect:non-scaling-stroke}
 :root{
   color-scheme:dark;
   --bg:#11130f;--panel:#1b2018;--panel2:#252c20;--line:rgba(222,239,197,.13);
@@ -1529,7 +1531,7 @@ body{
 <body>
   <div class="app">
     <header class="top">
-      <div class="brand"><div class="brand-mark" aria-hidden="true">T</div><div><div class="brand-name">TYCOON EMPIRE</div><div class="brand-sub">ИДЕЯ · ДЕЛО · РОСТ</div></div></div>
+      <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 20.5h17M4.5 20V12l4-2.2V20M10 20V7.5l4-2.2V20M15.5 20V3.5l4 2.2V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 14.5h.1m5.5-4h.1m5.5-4h.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div><div><div class="brand-name">TYCOON EMPIRE</div><div class="brand-sub">ИДЕЯ · ДЕЛО · РОСТ</div></div></div>
       <div class="profile-chip"><div class="avatar" id="avatar">T</div><div class="profile-name" id="playerName">Предприниматель</div></div>
     </header>
 
