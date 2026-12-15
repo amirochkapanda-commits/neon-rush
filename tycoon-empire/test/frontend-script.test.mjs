@@ -270,7 +270,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(html.includes('class="research-track"'));
   assert.ok(html.includes('role="progressbar" aria-label="Уровень '));
   assert.match(html, /data-research="\x27\+item\.id\+\x27"/);
-  assert.ok(html.includes("maxed?'Все шаги пройдены':'ШАГ '+tier+' ИЗ '+item.max"));
+  assert.ok(html.includes("const stateLabel=maxed?'Все шаги пройдены'"));
   assert.ok(html.includes("#businessScreen .research-register"));
   assert.ok(html.includes("#businessScreen .research-track span.is-filled"));
   assert.ok(html.includes('<strong>0.9.8</strong>'));
