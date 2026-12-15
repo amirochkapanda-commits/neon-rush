@@ -232,7 +232,7 @@ test("0.8.7 gives the Leaders screen an original Empire Register layout without 
   assert.match(html, /class="ranking-index"/);
   assert.match(html, /class="empty-kicker"/);
   assert.match(html, /Рейтинг появится позже/);
-  assert.match(html, /результаты реальные результаты игроков/);
+  assert.match(html, /здесь будут реальные результаты игроков/);
   assert.match(html, /#ratingScreen \.ranking-sheet/);
   assert.match(html, /#ratingScreen \.ranking-empty/);
   assert.match(html, /<strong>0\.9\.0<\/strong>/);
