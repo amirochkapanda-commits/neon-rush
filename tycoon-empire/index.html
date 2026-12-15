@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Keep rapid game taps from triggering mobile double-tap zoom; pinch zoom remains available. -->
-  <meta name="theme-color" content="#11130f">
+  <meta name="theme-color" content="#171914">
   <meta name="description" content="TYCOON EMPIRE — построй собственную бизнес-империю.">
   <title>TYCOON EMPIRE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -1661,6 +1661,131 @@ body{
       }
     }
 
+
+    @layer empireart {
+      /* 0.9.17 — TYCOON EMPIRE art direction: crafted city-builder, distinct screen disciplines. */
+      :root{
+        --bg:#171914;--panel:#22251e;--panel2:#2c3027;--line:rgba(232,222,197,.14);
+        --text:#f2ecdc;--muted:#b0aa98;--cyan:#c5d89a;--cyan2:#9dbd70;
+        --gold:#d8a56e;--green:#a9c987;--danger:#dc837b;--r:15px;
+        --surface-shadow:0 10px 24px rgba(0,0,0,.2);
+        --focus:0 0 0 3px rgba(197,216,154,.25);
+      }
+      html{background:var(--bg)}
+      body{
+        color:var(--text);font-family:"Manrope","IBM Plex Mono",sans-serif;letter-spacing:0;
+        background:linear-gradient(180deg,#1d2119 0,#171914 38rem);
+      }
+      .app{max-width:540px}
+      .brand-mark{background:#c5d89a;color:#20251a;box-shadow:0 3px 0 #829963;transform:none;border-radius:11px}
+      .brand-name{font-family:"Manrope",sans-serif;letter-spacing:1.35px}
+      .brand-sub{color:#aaa994}
+      .profile-chip{background:#252920;border-color:#45483a;border-radius:11px}
+      .avatar,.profile-avatar{background:#d8a56e;color:#292016}
+      .hero{
+        background:#293326;border:1px solid #59634b;border-left:4px solid #c5d89a;
+        border-radius:17px 17px 5px 17px;box-shadow:0 9px 22px rgba(0,0,0,.2);
+      }
+      .hero:after{border-color:rgba(197,216,154,.18);box-shadow:0 0 0 15px rgba(197,216,154,.035),0 0 0 31px rgba(197,216,154,.025)}
+      .balance{font-family:"Manrope",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-1.6px}
+      .eyebrow,.goal-eyebrow{color:#d5dda9}
+      .coin{color:#e2b37d}
+      .level-pill{background:#394632;border:1px solid #66734f;color:#e3e8ca}
+      .home-stats .stat-value{font-family:"Manrope",sans-serif;font-variant-numeric:tabular-nums}
+      .panel,.stat,.business,.research,.doctrine-card,.synergy-card,.quest{
+        background:#23271f;border-color:#3e4436;box-shadow:none;
+      }
+      .section-title,.page-title,.goal-title,.tap-copy h3{font-family:"Manrope",sans-serif;letter-spacing:-.35px}
+      .section-head{margin-top:22px}
+      .goal-card{background:#292d22;border:1px solid #596044;border-radius:13px;box-shadow:none}
+      .goal-card:before{background:#c5d89a}
+      .goal-action,.buy-btn,.primary-btn,.research-btn,.doctrine-btn{
+        background:#c5d89a;color:#22271b;box-shadow:0 3px 0 #829963;border-radius:9px;
+      }
+      .upgrade-btn{background:#3a2b22;border-color:#76533a;color:#e0ad7b;border-radius:9px}
+      .nav{background:rgba(25,28,22,.98);border-top-color:#44483a;backdrop-filter:blur(14px)}
+      .nav-btn{border-radius:8px;color:#a49f8e}
+      .nav-btn.active{background:#394632;color:#e0e8c3}
+      .toast{background:#e8dfc9;color:#24271f;border-radius:8px}
+      .notice{background:#292d24;border-color:#454b3b;color:#c5c0ae}
+      .advanced-group{background:#22261e;border-color:#414638}
+      /* Main loop: one large, unmistakable action instead of a secondary icon button. */
+      #homeScreen .tap-panel{
+        min-height:286px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        gap:14px;padding:22px 18px 20px;overflow:hidden;position:relative;
+        background:linear-gradient(180deg,#292e22 0%,#20241c 100%);
+        border:1px solid #65734d;border-radius:16px 16px 5px 16px;
+        box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 24px rgba(0,0,0,.16);
+      }
+      #homeScreen .tap-panel:before{content:"";position:absolute;inset:9px;border:1px solid rgba(216,165,110,.18);border-radius:11px;pointer-events:none}
+      #homeScreen .tap-copy{text-align:center;position:relative;z-index:1}
+      #homeScreen .tap-copy h3{font-size:18px;margin:0 0 5px;color:#f1ead8}
+      #homeScreen .tap-copy p{max-width:270px;margin:0 auto;color:#c1bba8;font-size:11px;line-height:1.5}
+      #homeScreen .tap-button{
+        isolation:isolate;position:relative;flex:0 0 auto;width:156px;height:156px;
+        display:grid;place-items:center;gap:0;padding:0;
+        border:7px solid #6f8051;border-radius:50%;
+        background:radial-gradient(circle at 35% 27%,#f0d7a8 0,#d8a56e 42%,#b77d4e 100%);
+        color:#39291b;box-shadow:0 7px 0 #76543a,0 13px 22px rgba(0,0,0,.32),inset 0 2px 3px rgba(255,255,255,.45);
+        transition:transform .12s ease,box-shadow .12s ease,filter .12s ease;
+      }
+      #homeScreen .tap-button:before{
+        display:block;inset:7px;border:1px solid rgba(65,43,25,.42);border-radius:50%;
+        box-shadow:inset 0 0 0 5px rgba(255,246,218,.12);animation:none;z-index:-1;
+      }
+      #homeScreen .tap-button:after{
+        content:"КАПИТАЛ";position:absolute;bottom:19px;left:0;right:0;
+        font:800 9px/1 "IBM Plex Mono",monospace;letter-spacing:1.7px;color:#4a3421;
+      }
+      #homeScreen .tap-button svg{width:63px;height:63px;overflow:visible;margin-top:-10px;filter:drop-shadow(0 1px rgba(255,255,255,.25))}
+      #homeScreen .tap-button-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+      #homeScreen .tap-button:active{transform:translateY(5px) scale(.975);box-shadow:0 2px 0 #76543a,0 5px 10px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.3);filter:saturate(1.08)}
+      #homeScreen .tap-button:focus-visible{outline:3px solid #f0d7a8;outline-offset:6px}
+      #homeScreen .tap-hint{margin-top:0;text-align:center;color:#c4b99f}
+      /* Each destination has its own meaningful material and accent, not one neon tint. */
+      #businessScreen{--screen-accent:#d99a68;--screen-accent-soft:rgba(217,154,104,.12)}
+      #businessScreen .portfolio-register-seal,#businessScreen .biz-owned{background:#d99a68;color:#2c2018}
+      #businessScreen .business{border-color:#514237}
+      #businessScreen .biz-income,#businessScreen .research-effect,#businessScreen .doctrine-effect{color:#d9ad83}
+      #businessScreen .biz-icon{background:#342c24;border-color:#65503c}
+      #businessScreen .research{border-left:3px solid #a69bc9}
+      #businessScreen .research-icon{background:#302c3b;color:#c5b8e4}
+      #businessScreen .research-effect{color:#b9addb}
+      #tasksScreen{--screen-accent:#83b9aa;--screen-accent-soft:rgba(131,185,170,.12)}
+      #tasksScreen .daily-card{background:#263a35;border-color:#52756b}
+      #tasksScreen .daily-big,#tasksScreen .reward,#tasksScreen .ach-status{color:#9ed1c0}
+      #tasksScreen .quest-icon{background:#314b43;color:#9ed1c0}
+      #tasksScreen .claim-btn.ready{background:#9bc8b8;color:#1c302a}
+      #ratingScreen{--screen-accent:#91a9d0;--screen-accent-soft:rgba(145,169,208,.12)}
+      #ratingScreen .ranking-register-seal,#ratingScreen .ranking-empty .big{color:#a9c0e4}
+      #ratingScreen .ranking-empty{background:#252d39;border-color:#46566e}
+      #ratingScreen .ranking-sheet{border-color:#46566e}
+      #profileScreen{--screen-accent:#c49b78;--screen-accent-soft:rgba(196,155,120,.12)}
+      #profileScreen .dossier-seal,#profileScreen .owner-plate{background:#342d26;border-color:#6a5541}
+      #profileScreen .archive-status{border-color:#665440}
+      #profileScreen .secondary-btn{background:#302b25;border-color:#705b45;color:#e0c3a5}
+      /* Make repeated surfaces quieter and typography more editorial across all destinations. */
+      #businessScreen .business,#tasksScreen .quest,#profileScreen .backup-register,#ratingScreen .ranking-sheet{
+        border-radius:12px;box-shadow:none;
+      }
+      .research-name,.quest-title,.ach-title,.biz-name{font-family:"Manrope",sans-serif}
+      .research-desc,.quest-progress,.biz-meta,.backup-desc,.page-sub{line-height:1.55}
+      @media(max-width:390px){
+        #homeScreen .tap-panel{min-height:264px;padding:19px 14px}
+        #homeScreen .tap-button{width:140px;height:140px}
+        #homeScreen .tap-button svg{width:57px;height:57px}
+      }
+      @media(max-width:340px){
+        #homeScreen .tap-panel{min-height:250px}
+        #homeScreen .tap-button{width:128px;height:128px}
+        #homeScreen .tap-button svg{width:52px;height:52px}
+      }
+      @media(prefers-reduced-motion:reduce){
+        #homeScreen .tap-button{transition:none}
+        #homeScreen .tap-button:active{transform:none}
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -1742,7 +1867,7 @@ body{
         <div class="section-head"><div class="section-title">Заработать ещё</div><div class="section-note" id="tapHint">Нажатие: +1 ◈</div></div>
         <div class="panel tap-panel">
           <div class="tap-copy"><h3>Ускорь рост</h3><p>Каждое нажатие приносит монеты. А твои предприятия зарабатывают даже без тебя.</p></div>
-          <button class="tap-button" id="tapButton" aria-label="Заработать монеты"><svg viewBox="0 0 50 50" aria-hidden="true" focusable="false"><path d="M25 4 43 15 39 35 25 46 11 35 7 15Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="m7 15 18 4 18-4M25 19v27M11 35l14-16 14 16M17 11l8 8 8-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="tap-button" id="tapButton" aria-label="Заработать монеты нажатием: открыть штаб империи"><svg viewBox="0 0 72 72" aria-hidden="true" focusable="false"><path d="M12 59h48M18 59V33l18-11 18 11v26M27 59V42h18v17M29 34h.1M43 34h.1M36 8v9M31 13h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 33h24M36 42v17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="36" cy="8" r="3" fill="currentColor"/></svg><span class="tap-button-label">СОЗДАТЬ</span></button>
         </div>
         <div class="section-head"><div class="section-title">Мои предприятия</div><button class="section-note" data-go="business" style="border:0;background:none">Все →</button></div>
         <div class="business-list" id="homeBusinesses"></div>
@@ -1875,7 +2000,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.16</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.17</strong></div>
         </div>
 
         <div class="backup-register">
@@ -1961,7 +2086,7 @@ body{
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let playerName="Предприниматель", playerInitial="T";
       if(tg){
-        try{tg.ready();tg.expand();if(tg.themeParams && tg.setHeaderColor)tg.setHeaderColor("#11130f");if(tg.setBackgroundColor)tg.setBackgroundColor("#11130f");}catch(e){}
+        try{tg.ready();tg.expand();if(tg.themeParams && tg.setHeaderColor)tg.setHeaderColor("#171914");if(tg.setBackgroundColor)tg.setBackgroundColor("#171914");}catch(e){}
         const u=tg.initDataUnsafe && tg.initDataUnsafe.user;
         if(u){playerName=(u.first_name||"Предприниматель").slice(0,24);playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
       }

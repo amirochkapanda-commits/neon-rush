@@ -224,7 +224,7 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Preserves research IDs, prices, unlock levels, effects, maximum levels, purchase handlers and all game economy rules.
 
 
-## 0.9.17 — Mobile Readability Pass
+## 0.9.16 — Mobile Readability Pass
 - Prevents district names in the Home city plan from being cut off to a single line; names now wrap into a controlled two-line label with a consistent readable size.
 - Raises undersized interface metadata in research progress, research costs, leaderboard badges, profile status and compact task controls, especially on narrow phones.
 - Preserves the existing four-column city map, color system, original illustrations, gameplay calculations, save format, action handlers and reduced-motion behavior.

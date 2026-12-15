@@ -620,3 +620,17 @@ test("0.9.17 keeps district names readable and raises compact UI text above micr
   assert.match(html, /#tasksScreen \.claim-btn\{font-size:9px/);
   assert.ok(html.includes("<strong>0.9.17</strong>"));
 });
+
+
+test("0.9.17 establishes a large original capital clicker and distinct screen palettes", () => {
+  assert.match(html, /@layer foundation,[\s\S]*?accessibility, empireart;/);
+  assert.match(html, /id="tapButton" aria-label="Заработать монеты нажатием: открыть штаб империи"/);
+  assert.match(html, /viewBox="0 0 72 72"/);
+  assert.match(html, /#homeScreen \.tap-button\{[\s\S]*?width:156px;height:156px/);
+  assert.match(html, /#businessScreen\{--screen-accent:#d99a68/);
+  assert.match(html, /#tasksScreen\{--screen-accent:#83b9aa/);
+  assert.match(html, /#ratingScreen\{--screen-accent:#91a9d0/);
+  assert.match(html, /#profileScreen\{--screen-accent:#c49b78/);
+  assert.match(html, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?#homeScreen \.tap-button\{transition:none\}/);
+  assert.ok(html.includes("<strong>0.9.17</strong>"));
+});
