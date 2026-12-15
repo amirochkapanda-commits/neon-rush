@@ -198,3 +198,13 @@ test("0.8.2 locks the Founder's Ledger brand palette, typography and native shel
   assert.match(html, /ranking-empty \.big/);
   assert.match(html, /<strong>0\.8\.2<\/strong>/);
 });
+
+
+test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing", () => {
+  assert.match(html, /function businessEmblem\\(id\\)/);
+  for (const id of ["kiosk","market","workshop","restaurant","factory","tech","tower","space"]) assert.match(html, new RegExp(id + ":"));
+  assert.match(html, /businessEmblem\\(item\\.id\\)/);
+  assert.match(html, /\\.business \\.biz-icon:after/);
+  assert.match(html, /\\.business \\.biz-icon svg/);
+  assert.match(html, /<strong>0\\.8\\.3<\\/strong>/);
+});

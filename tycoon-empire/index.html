@@ -521,6 +521,25 @@
       .tap-button:active{transform:none}
     }
 
+  
+    /* 0.8.3 — sector seals: original line-art emblems for the business portfolio. */
+    .business-list{counter-reset:portfolio-entry}
+    .business{grid-template-columns:46px minmax(0,1fr) auto;gap:10px;padding:13px 10px 12px;background:linear-gradient(90deg,rgba(210,180,119,.045),transparent 25%),#192319}
+    .business:before,.business:after{content:none}
+    .business .biz-icon{counter-increment:portfolio-entry;position:relative;display:grid;width:44px;height:44px;place-items:center;border:1px solid rgba(210,180,119,.28);border-radius:7px;background:linear-gradient(145deg,#263326,#1a241b);color:#d7bd88;box-shadow:inset 0 0 0 3px rgba(210,180,119,.035)}
+    .business .biz-icon:after{content:counter(portfolio-entry,decimal-leading-zero);position:absolute;right:-5px;top:-6px;min-width:15px;height:13px;display:grid;place-items:center;padding:0 2px;border:1px solid #6f6248;border-radius:3px;background:#111811;color:#e1c995;font:500 7px "IBM Plex Mono",monospace;letter-spacing:-.3px}
+    .business .biz-icon svg{display:block;width:32px;height:32px;overflow:visible}
+    .business.locked .biz-icon{color:#8e927e;border-style:dashed}
+    .business .biz-name{font-family:"IBM Plex Sans",sans-serif;font-weight:650}
+    .business .biz-income{color:#c6d3a7;background:rgba(183,205,152,.07)}
+    .business .biz-actions{min-width:88px}
+    .business .biz-actions .buy-btn{min-width:88px}
+    .business .buy-btn{background:#d2b477;color:#29281e;border:1px solid #ead4a5;border-radius:5px;box-shadow:none}
+    .business .upgrade-btn{border-radius:5px;border-color:rgba(210,180,119,.3);background:#263326;color:#e1c995}
+    .business .buy-btn:disabled,.business .upgrade-btn:disabled{background:#20291f;color:#777e6b;border-color:#343d30}
+    .section-title{font-family:"Playfair Display",serif;font-weight:600;letter-spacing:.1px}
+    @media(max-width:360px){.business{grid-template-columns:42px minmax(0,1fr) 82px;gap:8px;padding:11px 8px}.business .biz-icon{width:40px;height:40px}.business .biz-icon svg{width:29px;height:29px}.business .biz-actions,.business .biz-actions .buy-btn{min-width:82px}}
+
   </style>
 </head>
 <body>
@@ -604,7 +623,7 @@
         <div class="section-head"><div class="section-title">Статистика</div></div>
         <div class="panel"><div class="setting-row"><span>Общий капитал заработан</span><strong id="profileEarned">0 ◈</strong></div><div class="setting-row"><span>Всего нажатий</span><strong id="profileTaps">0</strong></div><div class="setting-row"><span>Покупок предприятий</span><strong id="profileBuys">0</strong></div><div class="setting-row"><span>Уровни исследований</span><strong id="profileResearch">0 / 9</strong></div><div class="setting-row"><span>Текущий доход</span><strong id="profileIncome">0 / сек</strong></div></div>
         <div class="section-head"><div class="section-title">Сохранение</div></div>
-        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.8.2</strong></div></div>
+        <div class="panel"><div class="setting-row"><span>Режим</span><strong id="saveMode">Локальная версия</strong></div><div class="setting-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div><div class="setting-row"><span>Версия игры</span><strong>0.8.3</strong></div></div>
         <div class="panel backup-panel">
           <div class="backup-title">Резервная копия прогресса</div>
           <p class="backup-desc">Скачай файл, чтобы сохранить свой прогресс или перенести его на другое устройство. При восстановлении текущий прогресс на этом устройстве будет заменён.</p>
@@ -838,6 +857,20 @@
         ...getAchievementProgress(state,item.id),
         claimed:!!state.achievementClaims[item.id]
       }));}
+
+      function businessEmblem(id){
+        const drawings={
+          kiosk:'<path d="M8 18h32l-3-9H11z"/><path d="M10 18v19h28V18M16 37V25h9v12M29 25h5v6h-5z"/><path d="M8 18c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0"/>',
+          market:'<path d="M9 19h30l-3-10H12zM11 19v20h26V19M17 39V27h9v12M30 27h4v5h-4z"/><path d="M9 19c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0"/>',
+          workshop:'<path d="M25 7l4 4 6-1 2 6 5 3-2 6 2 6-5 3-2 6-6-1-4 4-4-4-6 1-2-6-5-3 2-6-2-6 5-3 2-6 6 1z"/><circle cx="25" cy="25" r="7"/><path d="M25 18v14M18 25h14"/>',
+          restaurant:'<path d="M10 11v16M15 11v16M20 11v16M10 20h10M15 27v12M32 11c-5 7-5 14 0 17v12M32 11v28M32 11h6v17"/>',
+          factory:'<path d="M7 39V22l12 7V20l12 9V16h8v23z"/><path d="M32 16V7h5v9M14 34h5M24 34h5M34 34h2"/>',
+          tech:'<rect x="12" y="12" width="26" height="26" rx="3"/><rect x="19" y="19" width="12" height="12" rx="1"/><path d="M18 6v6M25 6v6M32 6v6M18 38v6M25 38v6M32 38v6M6 18h6M6 25h6M6 32h6M38 18h6M38 25h6M38 32h6"/>',
+          tower:'<path d="M11 41V18h28v23M8 18h34L25 7z"/><path d="M17 24h5v5h-5zM29 24h5v5h-5zM17 33h5v5h-5zM29 33h5v5h-5zM23 41V32h4v9"/>',
+          space:'<path d="M13 34c-2-9 5-20 19-25 1 14-5 25-19 25z"/><path d="M13 34l-5 7 11-2M13 34l-7-5 2 11M22 18l7 7"/><circle cx="27" cy="19" r="3"/><path d="M31 9l5-3M35 14l6-1"/>'
+        };
+        return '<svg viewBox="0 0 50 50" role="presentation" focusable="false" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+(drawings[id]||drawings.kiosk)+'</g></svg>';
+      }
       function renderBusiness(containerId,limit){
         const node=$(containerId);if(!node)return;
         const arr=catalog.slice(0,limit||catalog.length);
@@ -845,7 +878,7 @@
           const qty=owned(item.id),locked=level()<item.unlock,price=cost(item),afford=state.coins>=price,tier=upgradeLevel(item.id),uPrice=upgradeCost(item),rate=effectiveRate(item);
           const upgradeLabel=tier>=5?"MAX":(!qty?"Сначала покупка":"Улучшить");
           const insight=investmentInsights(item);
-          return '<article class="business '+(locked?'locked':'')+'"><div class="biz-icon">'+item.icon+'</div><div><div class="biz-heading"><div class="biz-name">'+item.name+'</div><span class="biz-owned">'+qty+' шт.</span></div><div class="biz-meta">'+item.desc+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ / сек за объект</div><details class="biz-insights"><summary>Финансовая оценка</summary><div class="biz-insight-grid"><div>Покупка<b>'+insight.purchase+'</b></div><div>Улучшение<b>'+insight.upgrade+'</b></div></div></details><div class="progress-wrap" aria-label="Уровень улучшения"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+(locked?'🔒 Ур. '+item.unlock:'Купить')+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button><button class="upgrade-btn" data-upgrade="'+item.id+'" '+((!qty||tier>=5||state.coins<uPrice)?'disabled':'')+'>'+upgradeLabel+'<span class="buy-cost">'+(tier>=5?'Максимум':fmt(uPrice)+' ◈')+'</span></button><div class="upgrade-note">Улучшение '+tier+'/5 · +'+(tier*45)+'% дохода</div></div></article>';
+          return '<article class="business '+(locked?'locked':'')+'"><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div><div class="biz-heading"><div class="biz-name">'+item.name+'</div><span class="biz-owned">'+qty+' шт.</span></div><div class="biz-meta">'+item.desc+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ / сек за объект</div><details class="biz-insights"><summary>Финансовая оценка</summary><div class="biz-insight-grid"><div>Покупка<b>'+insight.purchase+'</b></div><div>Улучшение<b>'+insight.upgrade+'</b></div></div></details><div class="progress-wrap" aria-label="Уровень улучшения"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+(locked?'🔒 Ур. '+item.unlock:'Купить')+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button><button class="upgrade-btn" data-upgrade="'+item.id+'" '+((!qty||tier>=5||state.coins<uPrice)?'disabled':'')+'>'+upgradeLabel+'<span class="buy-cost">'+(tier>=5?'Максимум':fmt(uPrice)+' ◈')+'</span></button><div class="upgrade-note">Улучшение '+tier+'/5 · +'+(tier*45)+'% дохода</div></div></article>';
         }).join("");
       }
       function chooseDoctrine(id){

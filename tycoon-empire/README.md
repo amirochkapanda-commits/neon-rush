@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.2**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.8.3**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -109,3 +109,9 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Reworks the wordmark into a framed typographic monogram and adds a restrained folio identifier to the capital statement.
 - Replaces generic emoji in the primary metric row, daily reward and leaderboard empty state with a compact typographic symbol system.
 - Aligns the browser theme color and Telegram header/background colors with the actual Founder's Ledger surface.
+
+
+## Visual refinement — Sector seals (0.8.3)
+- Replaces hidden generic business emoji and repeated number-only markers with eight bespoke line-art sector emblems: kiosk, market, workshop, restaurant, factory, technology, real estate and space.
+- Each emblem shares an engraved brass stroke language, with a compact folio index attached to its frame.
+- Business actions use the tactile brass/graphite control treatment; section headings use the editorial serif face.
