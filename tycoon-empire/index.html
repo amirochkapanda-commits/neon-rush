@@ -1793,6 +1793,31 @@ body{
       #homeScreen .goal-card{align-items:center;gap:12px}
       #homeScreen .goal-status{flex:0 0 auto;max-width:112px;padding:7px 0 7px 10px;border-left:1px solid #6b7058;color:#d5dda9;font:800 8px/1.45 "IBM Plex Mono",monospace;letter-spacing:.55px;text-align:center;pointer-events:none;user-select:none}
       @media(max-width:380px){#homeScreen>.tap-panel{margin-bottom:17px}#homeScreen .goal-card{gap:8px;align-items:flex-start}#homeScreen .goal-status{max-width:88px;padding-left:7px;font-size:7px;letter-spacing:.2px}}
+      /* 0.9.19 — the beaver becomes the recognisable, full-body tap target. */
+      #homeScreen>.tap-panel{min-height:0;padding:16px 14px 15px;gap:6px}
+      #homeScreen .tap-copy{width:100%;margin-bottom:0}
+      #homeScreen .tap-copy h3{font-size:20px;letter-spacing:-.55px}
+      #homeScreen .tap-copy p{max-width:300px}
+      #homeScreen .tap-button.mascot-button{
+        width:min(220px,70vw);height:236px;min-height:236px;padding:0;margin:0 auto;
+        display:grid;place-items:center;overflow:visible;border:0;border-radius:0;
+        background:transparent;box-shadow:none;color:inherit;isolation:isolate;
+        transform-origin:50% 88%;transition:transform .12s ease,filter .12s ease;
+        -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+      }
+      #homeScreen .tap-button.mascot-button:before,#homeScreen .tap-button.mascot-button:after{display:none;content:none}
+      #homeScreen .tap-mascot{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;user-select:none;-webkit-user-drag:none;pointer-events:none;filter:drop-shadow(0 8px 7px rgba(0,0,0,.24));transition:filter .14s ease}
+      #homeScreen .tap-button.mascot-button:active{transform:translateY(3px) scale(.975);box-shadow:none;filter:none}
+      #homeScreen .tap-button.mascot-button:active .tap-mascot{filter:drop-shadow(0 3px 4px rgba(0,0,0,.18)) saturate(1.05)}
+      #homeScreen .tap-button.mascot-button:focus-visible{outline:3px solid #e8c58b;outline-offset:3px;border-radius:18px}
+      #homeScreen .tap-button.mascot-button.is-hit{animation:mascot-tap-hit .24s cubic-bezier(.2,.8,.25,1)}
+      @keyframes mascot-tap-hit{0%{transform:translateY(0) scale(1)}45%{transform:translateY(5px) scale(.965)}100%{transform:translateY(0) scale(1)}}
+      #homeScreen .tap-feedback{position:absolute;z-index:5;left:50%;top:12%;pointer-events:none;white-space:nowrap;color:#f1d18f;text-shadow:0 2px 6px rgba(31,22,12,.72);font:800 21px/1 "Manrope",sans-serif;letter-spacing:-.45px;animation:tap-reward-rise .78s cubic-bezier(.16,.72,.24,1) both}
+      @keyframes tap-reward-rise{0%{opacity:0;transform:translate(-50%,12px) scale(.82)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-46px) scale(1.08)}}
+      #homeScreen .tap-hint{font-weight:700;color:#e0c69b}
+      @media(max-width:390px){#homeScreen .tap-button.mascot-button{width:min(205px,72vw);height:220px;min-height:220px}}
+      @media(max-width:340px){#homeScreen .tap-button.mascot-button{width:184px;height:202px;min-height:202px}#homeScreen .tap-copy p{font-size:10px}}
+      @media(prefers-reduced-motion:reduce){#homeScreen .tap-button.mascot-button,#homeScreen .tap-mascot{transition:none}#homeScreen .tap-button.mascot-button.is-hit{animation:none}#homeScreen .tap-feedback{animation:none;opacity:1;transform:translateX(-50%)}}
     }
 </style>
 </head>
@@ -1807,11 +1832,11 @@ body{
       <section id="homeScreen" class="tab-screen active">
         <section class="panel tap-panel" aria-label="Главный кликер">
           <div class="tap-copy">
-            <div class="tap-kicker">ГЛАВНОЕ ДЕЙСТВИЕ</div>
-            <h3>Штаб империи</h3>
-            <p>Нажми на штаб, чтобы получить капитал. Предприятия продолжают приносить доход автоматически.</p>
+            <div class="tap-kicker">ТВОЙ ПАРТНЁР ПО БИЗНЕСУ</div>
+            <h3>Бобр-магнат</h3>
+            <p>Нажимай на золотую монету и пополняй капитал. Твои предприятия работают даже без тебя.</p>
           </div>
-          <button class="tap-button" id="tapButton" aria-label="Заработать монеты нажатием: открыть штаб империи"><svg viewBox="0 0 72 72" aria-hidden="true" focusable="false"><path d="M12 59h48M18 59V33l18-11 18 11v26M27 59V42h18v17M29 34h.1M43 34h.1M36 8v9M31 13h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 33h24M36 42v17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="36" cy="8" r="3" fill="currentColor"/></svg><span class="tap-button-label">СОЗДАТЬ</span></button>
+          <button class="tap-button mascot-button" id="tapButton" type="button" aria-label="Нажать на бобра-магната и получить капитал"><img class="tap-mascot" src="./assets/empire-beaver.webp" alt="" width="201" height="236" fetchpriority="high" decoding="async" draggable="false"><span class="tap-button-label">Нажать и получить капитал</span></button>
           <div class="tap-hint" id="tapHint">За нажатие: +1 ◈</div>
         </section>
         <div class="hero">
@@ -2012,7 +2037,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.18</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.19</strong></div>
         </div>
 
         <div class="backup-register">
@@ -2206,7 +2231,8 @@ body{
       function incomePerSecond(coverage=currentResourceCoverage()){return catalog.reduce((sum,item)=>sum+owned(item.id)*effectiveRate(item,coverage),0);}
       function countBusinesses(){return catalog.reduce((sum,item)=>sum+owned(item.id),0);}
       function showToast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1900);}
-      function tap(){const now=Date.now();if(!isTapAllowed(state.lastTapAt,now))return;state.lastTapAt=now;const reward=tapReward();addMoney(reward);state.taps++;state.daily.taps++;save();render();if(state.taps===1)showToast("Первый капитал заработан! +"+reward+" ◈");}
+      function playTapFeedback(reward){const button=$("tapButton");if(!button)return;button.classList.add("is-hit");setTimeout(()=>button.classList.remove("is-hit"),260);const effect=document.createElement("span");effect.className="tap-feedback";effect.setAttribute("aria-hidden","true");effect.textContent="+"+fmt(reward)+" ◈";button.appendChild(effect);setTimeout(()=>effect.remove(),820);}
+      function tap(){const now=Date.now();if(!isTapAllowed(state.lastTapAt,now))return;state.lastTapAt=now;const reward=tapReward();addMoney(reward);state.taps++;state.daily.taps++;save();render();playTapFeedback(reward);if(state.taps===1)showToast("Первый капитал заработан! +"+reward+" ◈");}
       function buy(id){
         const item=catalog.find(x=>x.id===id);if(!item)return;
         if(level()<item.unlock){showToast("Откроется на "+item.unlock+" уровне");return;}
