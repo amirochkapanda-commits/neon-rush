@@ -186,7 +186,7 @@ test("0.8.1 gives business, research, daily tasks and achievements distinct ledg
 });
 
 
-test("0.9.8 applies the new game palette to the native shell and brand", () => {
+test("0.9.7 applies the new game palette to the native shell and brand", () => {
   assert.match(html, /name="theme-color" content="#11130f"/);
   assert.match(html, /--bg:#11130f/);
   assert.match(html, /--cyan:#c9f36b/);
@@ -268,7 +268,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard;"));
   assert.ok(html.includes("@layer research {"));
   assert.ok(html.includes('class="research-track"'));
-  assert.ok(html.includes('role="progressbar" aria-label="Уровень '));
+  assert.ok(html.includes('role="img" aria-label="Прогресс: '));
   assert.match(html, /data-research="\x27\+item\.id\+\x27"/);
   assert.ok(html.includes("tier===item.max?'ЗАВЕРШЕНО':'УРОВЕНЬ '+tier+' / '+item.max"));
   assert.ok(html.includes("#businessScreen .research-register"));
@@ -276,7 +276,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(html.includes('<strong>0.9.7</strong>'));
 });
 
-test("0.9.8 gives the business portfolio an Empire Holdings register and readable asset states", () => {
+test("0.9.7 gives the business portfolio an Empire Holdings register and readable asset states", () => {
   const start=html.indexOf('<section id="businessScreen"');
   const end=html.indexOf('</section>',start);
   const business=html.slice(start,end);
@@ -293,7 +293,7 @@ test("0.9.8 gives the business portfolio an Empire Holdings register and readabl
 });
 
 
-test("0.9.8 replaces bureaucratic ledger styling with a distinctive game-first visual language", () => {
+test("0.9.7 replaces bureaucratic ledger styling with a distinctive game-first visual language", () => {
   assert.match(html, /family=Outfit/);
   assert.match(html, /--bg:#11130f/);
   assert.match(html, /--cyan:#c9f36b/);
@@ -306,7 +306,7 @@ test("0.9.8 replaces bureaucratic ledger styling with a distinctive game-first v
 });
 
 
-test("0.9.8 gives the Home screen a bespoke city centerpiece and clearer game-first hierarchy", () => {
+test("0.9.7 gives the Home screen a bespoke city centerpiece and clearer game-first hierarchy", () => {
   const start=html.indexOf('<section id="homeScreen"');
   const end=html.indexOf('<section id="businessScreen"',start);
   const home=html.slice(start,end);
@@ -332,7 +332,7 @@ test("0.9.8 gives the Home screen a bespoke city centerpiece and clearer game-fi
 });
 
 
-test("0.9.8 gives all eight businesses bespoke sector artwork and preserves their live actions", () => {
+test("0.9.7 gives all eight businesses bespoke sector artwork and preserves their live actions", () => {
   const script=source.slice(source.indexOf("function businessEmblem(id)"),source.indexOf("function chooseDoctrine(id)"));
   for (const id of ["kiosk","market","workshop","restaurant","factory","tech","tower","space"]) {
     assert.ok(script.includes(id + ":"));
@@ -355,7 +355,7 @@ test("0.9.8 gives all eight businesses bespoke sector artwork and preserves thei
 });
 
 
-test("0.9.8 upgrades the eight business illustrations into distinct miniature places", () => {
+test("0.9.7 upgrades the eight business illustrations into distinct miniature places", () => {
   const script=source.slice(source.indexOf("function businessEmblem(id)"),source.indexOf("function chooseDoctrine(id)"));
   const expected=["kiosk","market","workshop","restaurant","factory","tech","tower","space"];
   for (const id of expected) {
@@ -373,7 +373,7 @@ test("0.9.8 upgrades the eight business illustrations into distinct miniature pl
 });
 
 
-test("0.9.8 turns the business catalogue into a city district list with clear affordability states", () => {
+test("0.9.7 turns the business catalogue into a city district list with clear affordability states", () => {
   assert.ok(html.includes("@layer venturepolish {"));
   assert.ok(html.includes("#businessScreen .business-list{display:grid;gap:0"));
   assert.ok(html.includes("border-bottom:1px solid rgba(168,185,154,.13)"));
@@ -386,7 +386,7 @@ test("0.9.8 turns the business catalogue into a city district list with clear af
   assert.ok(html.includes("<strong>0.9.7</strong>"));
 });
 
-test("0.9.8 preserves readable mobile controls and reduced-motion behavior in the business list", () => {
+test("0.9.7 preserves readable mobile controls and reduced-motion behavior in the business list", () => {
   assert.ok(html.includes("grid-template-columns:60px minmax(0,1fr) 88px"));
   assert.ok(html.includes("@media(max-width:390px)"));
   assert.ok(html.includes("@media(max-width:340px)"));
@@ -395,7 +395,7 @@ test("0.9.8 preserves readable mobile controls and reduced-motion behavior in th
 });
 
 
-test("0.9.8 gives daily quests visible progress and restores their individual game icons", () => {
+test("0.9.7 gives daily quests visible progress and restores their individual game icons", () => {
   assert.ok(html.includes("@layer dailyplay {"));
   assert.ok(html.includes("class=\"quest-meter\" role=\"progressbar\""));
   assert.ok(html.includes("Math.min(100,Math.max(0,q.target>0?(q.value/q.target)*100:0))"));
@@ -406,7 +406,7 @@ test("0.9.8 gives daily quests visible progress and restores their individual ga
   assert.ok(html.includes("<strong>0.9.7</strong>"));
 });
 
-test("0.9.8 unifies daily goals and leaderboard screens with the City Districts visual language", () => {
+test("0.9.7 unifies daily goals and leaderboard screens with the City Districts visual language", () => {
   assert.ok(html.includes("#tasksScreen .daily-card{"));
   assert.ok(html.includes("#tasksScreen .claim-btn.ready{"));
   assert.ok(html.includes("#ratingScreen .register-main strong{color:#f4f4e9"));
@@ -418,7 +418,7 @@ test("0.9.8 unifies daily goals and leaderboard screens with the City Districts 
 });
 
 
-test("0.9.8 gives the Profile a player-first identity while preserving local-save honesty and controls", () => {
+test("0.9.7 gives the Profile a player-first identity while preserving local-save honesty and controls", () => {
   const start=html.indexOf('<section id="profileScreen"');
   const end=html.indexOf('</section>',start);
   const profile=html.slice(start,end);
@@ -429,7 +429,7 @@ test("0.9.8 gives the Profile a player-first identity while preserving local-sav
   assert.ok(profile.includes("Серверное сохранение и авторизация Telegram ещё не подключены"));
 });
 
-test("0.9.8 gives all five navigation destinations a consistent accessible line-art icon family", () => {
+test("0.9.7 gives all five navigation destinations a consistent accessible line-art icon family", () => {
   const start=html.indexOf('<nav class="nav"');
   const end=html.indexOf('</nav>',start);
   const nav=html.slice(start,end);
@@ -442,7 +442,7 @@ test("0.9.8 gives all five navigation destinations a consistent accessible line-
 });
 
 
-test("0.9.8 rebuilds the Leaders tab as two clear competition formats without fabricating live rankings", () => {
+test("0.9.7 rebuilds the Leaders tab as two clear competition formats without fabricating live rankings", () => {
   const start=html.indexOf('<section id="ratingScreen"');
   const end=html.indexOf('</section>',start);
   const rating=html.slice(start,end);
@@ -456,7 +456,7 @@ test("0.9.8 rebuilds the Leaders tab as two clear competition formats without fa
   assert.equal((rating.match(/ranking-empty/g)||[]).length,1);
 });
 
-test("0.9.8 repairs Profile statistics row semantics and preserves all dynamic value targets", () => {
+test("0.9.7 repairs Profile statistics row semantics and preserves all dynamic value targets", () => {
   const start=html.indexOf('<section id="profileScreen"');
   const end=html.indexOf('</section>',start);
   const profile=html.slice(start,end);
@@ -474,8 +474,8 @@ test("0.9.8 repairs Profile statistics row semantics and preserves all dynamic v
 test("0.9.8 gives the three research disciplines distinct visual identities and truthful progression states", () => {
   assert.ok(html.includes("@layer researchstudio {"));
   for (const id of ["automation","marketing","logistics"]) {
-    assert.ok(html.includes('research-'+id));
-    assert.ok(html.includes('research-'+id+'{border-left-color'));
+    assert.ok(html.includes("research-"+id));
+    assert.ok(html.includes("research-"+id+"{border-left-color"));
   }
   for (const label of ["МАСТЕРСКАЯ ГОРОДА","Новые возможности","Можно улучшить","Все шаги пройдены","Нужно ещё "]) assert.ok(html.includes(label));
   assert.ok(html.includes('role="progressbar" aria-label="Уровень \' +item.name+\''));
