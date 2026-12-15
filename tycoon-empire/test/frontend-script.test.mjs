@@ -227,8 +227,8 @@ test("0.8.5 gives the Leaders screen an original Empire Register layout without 
   assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking;/);
   assert.match(html, /class="ranking-register"/);
   assert.match(html, /class="register-seal"/);
-  assert.match(html, /class="ranking-sheet ranking-weekly"/);
-  assert.match(html, /class="ranking-sheet ranking-alltime"/);
+  assert.match(html, /class="panel ranking-sheet ranking-weekly"/);
+  assert.match(html, /class="panel ranking-sheet ranking-alltime"/);
   assert.match(html, /class="ranking-index"/);
   assert.match(html, /class="empty-kicker"/);
   assert.match(html, /Глобальные таблицы пока не активны/);
