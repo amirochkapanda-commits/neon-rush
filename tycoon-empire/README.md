@@ -190,3 +190,11 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Makes acquisition states explicit: locked businesses show the level needed, affordable businesses invite the player to open them, and unaffordable businesses clearly say “Копить” instead of presenting a disabled “Открыть” action.
 - Reframes business upgrade progress in plain language and makes the income/payback disclosure easier to understand. Keeps all purchase/upgrade data attributes, calculations, progression rules and the five-hour offline cap unchanged.
 - Refines narrow-phone proportions and retains visible focus states and reduced-motion behavior.
+
+
+## Visual refinement — Daily Play (0.9.5)
+- Reworks the daily goals screen as a clear short play loop: collect the return reward, make progress on today's tasks, then review long-term achievements.
+- Restores each task's own icon and removes artificial numbered rows. Adds a compact, accessible progress bar to every task, with progress calculated from the existing objective values and capped at 100%.
+- Gives the daily reward its own compact green reward tile, with a clear streak indicator and distinct ready/claimed button states.
+- Aligns the leaderboard's typography, seals, empty state and explanatory copy with the City Districts visual language. Keeps the weekly and all-time ranking scopes distinct and clearly states that real results are not connected yet.
+- Preserves reward values, streak rules, quest targets, TP rules, and all existing claim handlers. Adds narrow-screen and reduced-motion styling.

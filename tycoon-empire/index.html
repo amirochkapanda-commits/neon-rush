@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -1289,6 +1289,86 @@ body{
       @media(prefers-reduced-motion:reduce){#businessScreen .business,#businessScreen .business .biz-actions .buy-btn{transition:none}}
     }
 
+  
+    @layer dailyplay {
+      /* 0.9.5 — daily goals become a small playable loop, not a numbered admin checklist. */
+      #tasksScreen>.page-title{font:800 clamp(25px,6.6vw,31px) "Outfit",sans-serif;letter-spacing:-.9px;color:#f4f4e9}
+      #tasksScreen>.page-sub{max-width:330px;color:#aebaa5;font:500 11px/1.55 "Outfit",sans-serif}
+      #tasksScreen .daily-card{
+        grid-template-columns:minmax(0,1fr) 116px;gap:12px;padding:16px 14px;
+        border:1px solid rgba(201,243,107,.26);border-radius:17px 17px 17px 5px;
+        background:#202d1e;box-shadow:inset 0 0 0 3px rgba(201,243,107,.025)
+      }
+      #tasksScreen .daily-card:before{content:none}
+      #tasksScreen .daily-card:after{right:89px;background:rgba(201,243,107,.14)}
+      #tasksScreen .daily-eyebrow{margin-bottom:8px;color:#c9f36b;font:700 8px "Outfit",sans-serif;letter-spacing:.8px}
+      #tasksScreen .daily-card h3{margin:0 0 6px;color:#f3f5e9;font:750 16px "Outfit",sans-serif;letter-spacing:-.3px}
+      #tasksScreen .daily-card p{max-width:230px;color:#aebaa5;font:500 10px/1.55 "Outfit",sans-serif}
+      #tasksScreen .daily-card>div:last-child{gap:8px}
+      #tasksScreen .daily-big{width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(201,243,107,.3);border-radius:12px 12px 12px 4px;background:#2c3b25;color:#d7f58d;font-size:21px;filter:none}
+      #tasksScreen .daily-card .streak-pill{padding:5px 7px;border:1px solid rgba(201,243,107,.16);border-radius:20px;color:#c2d5a9;font:650 8px "Outfit",sans-serif}
+      #tasksScreen .daily-card .primary-btn{min-height:39px;border:1px solid #d5f48b;border-radius:11px 11px 11px 4px;background:#c9f36b;color:#1b2816;box-shadow:0 3px 0 #789a48;font:750 10px "Outfit",sans-serif}
+      #tasksScreen .daily-card .primary-btn:disabled{border-color:#526344;background:#35432d;color:#b5c3a6;box-shadow:none}
+      #tasksScreen .section-head{align-items:baseline;margin:21px 1px 9px}
+      #tasksScreen .section-title{color:#f0f3e7;font:750 15px "Outfit",sans-serif;letter-spacing:-.25px}
+      #tasksScreen .section-note{color:#a7b59b;font:650 9px "Outfit",sans-serif}
+      #tasksScreen .quest-list{counter-reset:none;gap:0;border-top:1px solid #3b4930;border-bottom:1px solid #3b4930}
+      #tasksScreen .quest{
+        counter-increment:none;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;
+        padding:12px 1px;background:transparent;border:0;border-bottom:1px solid rgba(168,185,154,.13);
+        border-radius:0
+      }
+      #tasksScreen .quest:last-child{border-bottom:0}
+      #tasksScreen .quest:before{content:none}
+      #tasksScreen .quest .quest-icon{width:32px;height:32px;display:grid;place-items:center;border:1px solid rgba(201,243,107,.15);border-radius:10px 10px 10px 3px;background:#263522;color:#d7f58d;font-size:15px}
+      #tasksScreen .quest-copy{min-width:0}
+      #tasksScreen .quest .quest-title{color:#eff3e7;font:700 11px/1.35 "Outfit",sans-serif}
+      #tasksScreen .quest .quest-progress{margin-top:4px;color:#9eac91;font:500 9px/1.4 "Outfit",sans-serif}
+      #tasksScreen .quest-meter{height:3px;overflow:hidden;margin-top:7px;border-radius:4px;background:#303d2b}
+      #tasksScreen .quest-meter span{display:block;height:100%;border-radius:4px;background:#c9f36b;transition:width .25s ease}
+      #tasksScreen .quest .reward{margin-top:5px;color:#c9d99d;font:650 9px "Outfit",sans-serif}
+      #tasksScreen .claim-btn{min-width:67px;min-height:38px;padding:7px 8px;border:1px solid #46553b;border-radius:10px 10px 10px 4px;background:#293626;color:#aab99b;font:700 9px "Outfit",sans-serif}
+      #tasksScreen .claim-btn.ready{border-color:#d5f48b;background:#c9f36b;color:#1b2816;box-shadow:0 2px 0 #789a48}
+      #tasksScreen .claim-btn.done{border-color:rgba(201,243,107,.18);background:#263522;color:#c9f36b}
+      #tasksScreen #achievementList{padding:0;border:0;background:transparent}
+      #tasksScreen .achievement{grid-template-columns:32px minmax(0,1fr) auto;gap:9px;padding:13px 0;border-bottom:1px solid rgba(168,185,154,.13)}
+      #tasksScreen .achievement:before{color:#9eac91;font:650 8px "Outfit",sans-serif}
+      #tasksScreen .achievement .ach-icon{display:grid;width:30px;height:30px;place-items:center;border:1px solid rgba(201,243,107,.13);border-radius:10px 10px 10px 3px;background:#263522;font-size:15px}
+      #tasksScreen .achievement .ach-title{color:#eff3e7;font:700 11px "Outfit",sans-serif}
+      #tasksScreen .achievement .ach-desc{color:#9eac91;font:500 9px/1.45 "Outfit",sans-serif}
+      #tasksScreen .achievement .reward{color:#c9d99d;font:650 9px "Outfit",sans-serif}
+      #tasksScreen .achievement .ach-status{color:#c9f36b;font:650 8px "Outfit",sans-serif}
+      #ratingScreen>.page-title{font:800 clamp(25px,6.6vw,31px) "Outfit",sans-serif;letter-spacing:-.9px;color:#f4f4e9}
+      #ratingScreen>.page-sub{color:#aebaa5;font:500 11px/1.55 "Outfit",sans-serif}
+      #ratingScreen .ranking-register{margin:17px 0 14px;padding:12px 2px;border-top:1px solid #3b4930;border-bottom:1px solid #3b4930}
+      #ratingScreen .register-kicker{color:#c9f36b;font:700 8px "Outfit",sans-serif;letter-spacing:1px}
+      #ratingScreen .register-kicker span{color:#9eac91;font:600 8px "Outfit",sans-serif}
+      #ratingScreen .register-main strong{color:#f4f4e9;font:800 23px "Outfit",sans-serif;letter-spacing:-.6px}
+      #ratingScreen .register-main span{color:#aebaa5;font:600 8px "Outfit",sans-serif;letter-spacing:.6px}
+      #ratingScreen .register-seal{width:48px;height:48px;border:1px solid #526344;border-radius:15px 15px 15px 4px;background:#263522;color:#d7f58d}
+      #ratingScreen .ranking-sheet{padding:13px 2px 14px;border-color:rgba(168,185,154,.17);background:transparent}
+      #ratingScreen .ranking-index{color:#aeb99f;font:650 8px "Outfit",sans-serif;letter-spacing:.6px}
+      #ratingScreen .ranking-index b{color:#c9f36b;font:750 11px "Outfit",sans-serif}
+      #ratingScreen .ranking-sheet .section-title{color:#f0f3e7;font:750 15px "Outfit",sans-serif}
+      #ratingScreen .ranking-sheet .setting-note{color:#aebaa5;font:500 10px/1.55 "Outfit",sans-serif}
+      #ratingScreen .ranking-sheet .badge{border:1px solid #46553b;border-radius:20px;background:#263522;color:#c3d2b1;font:650 8px "Outfit",sans-serif}
+      #ratingScreen .ranking-sheet .setting-row{border-color:rgba(168,185,154,.13)}
+      #ratingScreen .ranking-sheet .setting-row span,#ratingScreen .ranking-sheet .setting-row strong{font:600 9px "Outfit",sans-serif}
+      #ratingScreen .ranking-empty{border:1px dashed rgba(201,243,107,.22);border-left:2px solid #c9f36b;border-radius:14px 14px 14px 4px;background:#202d1e}
+      #ratingScreen .empty-kicker{color:#c9f36b;font:700 8px "Outfit",sans-serif;letter-spacing:.8px}
+      #ratingScreen .ranking-empty .big{color:#c9f36b}
+      #ratingScreen .ranking-empty h3{color:#f4f4e9;font:750 16px "Outfit",sans-serif}
+      #ratingScreen .ranking-empty p{color:#aebaa5;font:500 10px/1.55 "Outfit",sans-serif}
+      @media(max-width:390px){
+        #tasksScreen .daily-card{grid-template-columns:minmax(0,1fr) 104px;gap:8px;padding:14px 11px}
+        #tasksScreen .daily-card:after{right:81px}
+        #tasksScreen .quest{grid-template-columns:30px minmax(0,1fr) auto;gap:7px}
+        #tasksScreen .quest .quest-icon{width:29px;height:29px}
+        #tasksScreen .claim-btn{min-width:59px;padding:6px 5px;font-size:8px}
+      }
+      @media(prefers-reduced-motion:reduce){#tasksScreen .quest-meter span{transition:none}}
+    }
+
   </style>
 </head>
 <body>
@@ -1404,24 +1484,24 @@ body{
       </section>
 
       <section id="tasksScreen" class="tab-screen">
-        <h1 class="page-title">Цели и награды</h1><p class="page-sub">Выполняй простые цели и забирай дополнительные монеты.</p>
-        <div class="daily-card"><div><h3>Бонус дня</h3><p id="dailyText">Новая награда каждый день.</p></div><div style="text-align:right"><div class="streak-pill" id="streakInfo">🔥 Серия: 0 дней</div><div class="daily-big" aria-hidden="true">◈</div><button id="dailyClaim" class="primary-btn">Забрать +75</button></div></div>
-        <div class="section-head"><div class="section-title">На сегодня</div><div class="section-note" id="questProgress">0 / 5</div></div><div class="quest-list" id="questList"></div>
-        <div class="section-head"><div class="section-title">Достижения</div><div class="section-note">Твои рекорды</div></div><div class="panel" id="achievementList"></div>
+        <h1 class="page-title">Каждый день — шаг вперёд</h1><p class="page-sub">Забирай награду, выполняй небольшие задания и открывай новые достижения.</p>
+        <div class="daily-card"><div><div class="daily-eyebrow">ЕЖЕДНЕВНАЯ НАГРАДА</div><h3>Монеты за возвращение</h3><p id="dailyText">Новая награда каждый день.</p></div><div style="text-align:right"><div class="streak-pill" id="streakInfo">🔥 Серия: 0 дней</div><div class="daily-big" aria-hidden="true">◈</div><button id="dailyClaim" class="primary-btn">Забрать +75</button></div></div>
+        <div class="section-head"><div class="section-title">Задания на сегодня</div><div class="section-note" id="questProgress">0 / 5</div></div><div class="quest-list" id="questList"></div>
+        <div class="section-head"><div class="section-title">Твои достижения</div><div class="section-note">Долгий путь</div></div><div class="panel" id="achievementList"></div>
       </section>
 
       <section id="ratingScreen" class="tab-screen">
         <h1 class="page-title">Лучшие игроки</h1><p class="page-sub">Соревнуйся с игроками каждую неделю и за всё время. TP — очки рейтинга, не игровая валюта.</p>
         <div class="ranking-register" aria-label="Таблица лидеров">
-          <div class="register-kicker">TYCOON EMPIRE <span>/ РЕЙТИНГ</span></div>
-          <div class="register-main"><div><strong>Лучшие игроки</strong><span>ЭТА НЕДЕЛЯ · ВСЁ ВРЕМЯ</span></div><div class="register-seal" aria-hidden="true"><b>TP</b><small>INDEX</small></div></div>
+          <div class="register-kicker">TYCOON EMPIRE <span>/ ЛИДЕРЫ</span></div>
+          <div class="register-main"><div><strong>Кто впереди?</strong><span>ДВЕ ТАБЛИЦЫ · ОДНА ИГРА</span></div><div class="register-seal" aria-hidden="true"><b>TP</b><small>INDEX</small></div></div>
           <div class="register-rule"></div>
         </div>
         <div class="panel ranking-sheet ranking-weekly">
           <div class="ranking-index"><b>01</b><span>ЭТА НЕДЕЛЯ</span></div>
-          <div class="section-head"><div class="section-title">Недельный рейтинг</div><span class="badge">UTC · Понедельник</span></div>
-          <p class="setting-note">Соревнование внутри лиги аккаунтов: Новички, Развитие и Ветераны. Итоги недели не зависят от размера игрового баланса.</p>
-          <div class="setting-row"><span>Награда обычной валютой</span><strong>Не предусмотрена</strong></div>
+          <div class="section-head"><div class="section-title">Игроки этой недели</div><span class="badge">UTC · Понедельник</span></div>
+          <p class="setting-note">Сравнивай результат с игроками своего этапа. Баланс монет не даёт преимущества в таблице.</p>
+          <div class="setting-row"><span>Игровые монеты за место</span><strong>Не выдаются</strong></div>
         </div>
         <div class="panel ranking-sheet ranking-alltime">
           <div class="ranking-index"><b>02</b><span>ЗА ВСЁ ВРЕМЯ</span></div>
@@ -1432,7 +1512,7 @@ body{
           <div class="empty-kicker">СКОРО</div>
           <div class="big" aria-hidden="true">◈</div>
           <h3>Рейтинг появится позже</h3>
-          <p>Общий рейтинг пока не подключён. Когда появится серверное сохранение и вход через Telegram, здесь будут реальные результаты игроков.</p>
+          <p>Здесь появятся реальные игроки, когда будет подключено общее сохранение и подтверждённый вход. Сейчас таблица ещё не активна.</p>
         </div>
       </section>
 
@@ -1483,7 +1563,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.4</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.5</strong></div>
         </div>
 
         <div class="backup-register">
@@ -1839,7 +1919,8 @@ body{
         $("questProgress").textContent=done+" / "+qs.length;
         $("questList").innerHTML=qs.map(q=>{
           const claimed=!!state.daily.quests[q.id],ready=q.value>=q.target;
-          return '<div class="quest"><div class="quest-icon">'+q.icon+'</div><div><div class="quest-title">'+q.title+'</div><div class="quest-progress">'+q.desc+' · '+fmt(Math.min(q.value,q.target))+' / '+fmt(q.target)+'</div><div class="reward">Награда: +'+q.reward+' ◈</div></div><button class="claim-btn '+(claimed?'done':ready?'ready':'')+'" data-quest="'+q.id+'" '+((claimed||!ready)?'disabled':'')+'>'+(claimed?'Готово':ready?'Забрать':'В процессе')+'</button></div>';
+          const progress=Math.min(100,Math.max(0,q.target>0?(q.value/q.target)*100:0));
+          return '<div class="quest"><div class="quest-icon">'+q.icon+'</div><div class="quest-copy"><div class="quest-title">'+q.title+'</div><div class="quest-progress">'+q.desc+' · '+fmt(Math.min(q.value,q.target))+' / '+fmt(q.target)+'</div><div class="quest-meter" role="progressbar" aria-label="Прогресс задания" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(progress)+'"><span style="width:'+progress+'%"></span></div><div class="reward">Награда: +'+q.reward+' ◈</div></div><button class="claim-btn '+(claimed?'done':ready?'ready':'')+'" data-quest="'+q.id+'" '+((claimed||!ready)?'disabled':'')+'>'+(claimed?'Готово':ready?'Забрать':'В процессе')+'</button></div>';
         }).join("");
         $("dailyClaim").disabled=!!state.daily.claimed;
         $("dailyClaim").textContent=state.daily.claimed?"Получено":"Забрать +"+dailyReward();
