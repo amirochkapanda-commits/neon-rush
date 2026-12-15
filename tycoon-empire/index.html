@@ -1527,6 +1527,25 @@ body{
     }
 
   
+    @layer districtindex {
+      /* 0.9.12 — numbered city plots turn the business register into a readable district sequence. */
+      #businessScreen .business-list{counter-reset:empire-district}
+      #businessScreen .business{counter-increment:empire-district}
+      #businessScreen .business .biz-icon{position:relative;isolation:isolate}
+      #businessScreen .business .biz-icon:after{
+        content:counter(empire-district,decimal-leading-zero);
+        position:absolute;z-index:3;right:3px;bottom:3px;
+        display:grid;place-items:center;min-width:19px;height:14px;padding:0 3px;
+        border:1px solid color-mix(in srgb,var(--biz-accent) 46%,#394731);
+        border-radius:5px 5px 5px 2px;background:#151d14;
+        color:var(--biz-accent);font:700 7px/1 "IBM Plex Mono",monospace;
+        letter-spacing:-.25px;pointer-events:none;
+      }
+      @media(max-width:390px){
+        #businessScreen .business .biz-icon:after{right:2px;bottom:2px;min-width:18px;height:13px;font-size:6.5px}
+      }
+    }
+
     @layer accessibility {
       /* 0.9.11 — one brand-native interaction standard across every screen. */
       button:not(.tap-button):not(.nav-btn){min-height:44px}
@@ -1745,7 +1764,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.11</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.12</strong></div>
         </div>
 
         <div class="backup-register">
