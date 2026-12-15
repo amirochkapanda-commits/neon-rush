@@ -740,7 +740,7 @@
 
 
     @layer portfolio {
-/* 0.9.2 — Empire Holdings: the business catalogue becomes a unified ownership register. */
+/* 0.9.3 — Empire Holdings: the business catalogue becomes a unified ownership register. */
 #businessScreen .portfolio-register{margin:0 0 17px}
 #businessScreen .portfolio-register-head{padding:2px 2px 0;border-top:1px solid rgba(210,180,119,.42)}
 #businessScreen .portfolio-register-kicker{display:flex;justify-content:space-between;gap:8px;padding-top:10px;color:#d2b477;font:600 8px "IBM Plex Mono",monospace;letter-spacing:1px}
@@ -832,7 +832,7 @@
     }
 
   
-/* 0.9.2 — EMPIRE ARCADE: replace the ledger mood with a living game world. */
+/* 0.9.3 — EMPIRE ARCADE: replace the ledger mood with a living game world. */
 :root{
   color-scheme:dark;
   --bg:#11130f;--panel:#1b2018;--panel2:#252c20;--line:rgba(222,239,197,.13);
@@ -993,7 +993,7 @@ body{
   
 
     @layer gamefeel {
-      /* 0.9.2 — less business paperwork, more living mobile tycoon. */
+      /* 0.9.3 — less business paperwork, more living mobile tycoon. */
       body{font-family:"Outfit","Manrope",sans-serif;letter-spacing:-.08px}
       .brand-sub{font:600 8px "Outfit",sans-serif;letter-spacing:1.55px}
       .hero{border-radius:24px 24px 24px 8px;min-height:188px;background:radial-gradient(ellipse at 88% 18%,rgba(201,243,107,.16),transparent 38%),linear-gradient(125deg,#293b20 0%,#1d2b1b 54%,#172019 100%);border:1px solid #536a38;border-left:4px solid #c9f36b;box-shadow:0 16px 34px rgba(0,0,0,.22)}
@@ -1047,7 +1047,7 @@ body{
     }
 
     @layer homeworld {
-      /* 0.9.2 — the home screen becomes a small world, not a balance dashboard. */
+      /* 0.9.3 — the home screen becomes a small world, not a balance dashboard. */
       #homeScreen .hero{position:relative;isolation:isolate;overflow:hidden;min-height:204px;padding:20px 19px 17px;background:#202d1d;border:1px solid #4d6335;border-left:4px solid #c9f36b;border-radius:22px 22px 22px 7px;box-shadow:0 14px 30px rgba(0,0,0,.2)}
       #homeScreen .hero:after{display:none}
       #homeScreen .hero>*:not(.hero-art){position:relative;z-index:1}
@@ -1104,7 +1104,7 @@ body{
     }
 
     @layer ventures {
-      /* 0.9.2 — each holding gets its own illustrated identity and a cleaner action hierarchy. */
+      /* 0.9.3 — each holding gets its own illustrated identity and a cleaner action hierarchy. */
       #businessScreen .business-list{gap:9px;border:0}
       #businessScreen .business{
         --biz-accent:#c9f36b;
@@ -1201,6 +1201,33 @@ body{
         #businessScreen .business .biz-actions .buy-btn{font-size:8px}
       }
       @media(prefers-reduced-motion:reduce){#businessScreen .business,#businessScreen .business .buy-btn{transition:none}}
+    }
+
+    @layer holdingart {
+      /* 0.9.3 — the holdings read as miniature places, not generic icon tiles. */
+      #businessScreen .business .biz-icon{
+        position:relative;border-radius:16px 16px 16px 5px;
+        background:#202d1d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.025),0 4px 10px rgba(0,0,0,.14);
+      }
+      #businessScreen .business .biz-icon:before{
+        content:"";position:absolute;inset:4px;border:1px solid color-mix(in srgb,var(--biz-accent) 15%,transparent);
+        border-radius:11px 11px 11px 3px;pointer-events:none;
+      }
+      #businessScreen .business .biz-icon svg{position:relative;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+      #businessScreen .business .biz-state{
+        padding:3px 7px;text-transform:uppercase;letter-spacing:.45px;font-size:7px;
+      }
+      #businessScreen .business .biz-state:before{width:4px;height:4px;flex-basis:4px}
+      #businessScreen .business .biz-name{font-size:14px;letter-spacing:-.35px}
+      #businessScreen .business .biz-income{margin-top:8px;font-size:12px}
+      #businessScreen .business .biz-income span{font-size:8px}
+      #businessScreen .business .biz-actions .buy-btn{min-height:46px}
+      #businessScreen .business .upgrade-btn{min-height:38px}
+      #businessScreen .business.locked .biz-icon{filter:grayscale(.25);opacity:.65}
+      @media(max-width:390px){
+        #businessScreen .business .biz-icon{border-radius:13px 13px 13px 4px}
+        #businessScreen .business .biz-state{font-size:6.5px;letter-spacing:.25px}
+      }
     }
   </style>
 </head>
@@ -1396,7 +1423,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.2</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.3</strong></div>
         </div>
 
         <div class="backup-register">
@@ -1639,35 +1666,17 @@ body{
 
       function businessEmblem(id){
         const drawings={
-          kiosk:'<path d="M10 26h44v26H10z" fill="#607b45"/><path d="M8 25h48l-5-13H13z" fill="#d5aa67"/><path d="M8 25c0 5 8 5 8 0 0 5 8 5 8 0 0 5 8 5 8 0 0 5 8 5 8 0 0 5 8 5 8 0" fill="#e7c889"/><path d="M16 33h14v19H16z" fill="#263820"/><path d="M36 34h12v10H36z" fill="#263820"/><path d="M39 18h5v-6h-5z" fill="#fff0cf"/><path d="M42 11c-2-3 2-4 0-7M46 11c-2-3 2-4 0-7" fill="none"/>',
-          market:'<path d="M8 25h48v28H8z" fill="#607b45"/><path d="M7 25h50l-5-13H12z" fill="#a8c987"/><path d="M8 25h49" stroke="#edf0d8" stroke-width="2"/><path d="M14 31h15v14H14zM35 31h15v8H35zM35 43h15v10H35z" fill="#263820"/><path d="M18 35h7M18 39h7M39 35h7M39 47h7" stroke="#d8efad" stroke-width="1.5"/><path d="M12 53h42" stroke="#d8efad" stroke-width="2"/>',
-          workshop:'<path d="M9 31 22 21l8 7 11-11 13 9v27H9z" fill="#8b6a43"/><path d="M9 31 22 21l8 7 11-11 13 9" fill="none" stroke="#e1b273" stroke-width="3"/><path d="M16 36h12v17H16zM35 35h12v9H35z" fill="#263820"/><circle cx="40" cy="24" r="7" fill="#d6a56c"/><circle cx="40" cy="24" r="2.5" fill="#263820"/><path d="M11 53h43" stroke="#eacb9a" stroke-width="2"/>',
-          restaurant:'<path d="M11 24h42v29H11z" fill="#79563f"/><path d="M8 24h48l-4-12H12z" fill="#e0a17b"/><path d="M8 24c0 4 8 4 8 0 0 4 8 4 8 0 0 4 8 4 8 0 0 4 8 4 8 0 0 4 8 4 8 0" fill="#f3d0a6"/><path d="M17 33h10v20H17zM34 33h12v9H34z" fill="#263820"/><path d="M36 36h8M36 39h8" stroke="#e6c6a1" stroke-width="1.4"/><path d="M14 53h36" stroke="#f1c59e" stroke-width="2"/>',
-          factory:'<path d="M7 53V30l13 8V26l13 9V20l12 8v-8h8v33z" fill="#758b70"/><path d="M43 20V8h7v20" fill="#9bb38c"/><path d="M13 44h7v6h-7zM27 44h7v6h-7zM41 39h7v6h-7z" fill="#25351f"/><path d="M9 53h47" stroke="#d0e0b8" stroke-width="2"/><path d="M46 7c-5-5 5-6 2-10" fill="none"/>',
-          tech:'<rect x="10" y="12" width="44" height="34" rx="5" fill="#5b827e"/><rect x="15" y="17" width="34" height="24" rx="2" fill="#1d302d"/><path d="M5 49h54l-5 5H10z" fill="#9bc9ba"/><path d="M23 25h17M23 31h10M23 36h14" stroke="#c9f36b" stroke-width="2" stroke-linecap="round"/><circle cx="43" cy="31" r="2" fill="#e2c28b"/><path d="M32 46v3" stroke="#d7f0dd" stroke-width="2"/>',
-          tower:'<path d="M12 53V25h12V14h17v11h11v28z" fill="#a4ac8d"/><path d="M24 14h17v39H24z" fill="#7f8e71"/><path d="M29 20h5v6h-5zM36 20h3v6h-3zM29 31h5v6h-5zM36 31h3v6h-3zM29 42h5v6h-5zM36 42h3v6h-3z" fill="#263820"/><path d="M7 53h50" stroke="#d9dbb8" stroke-width="2"/><path d="M31 14V8h4v6" stroke="#d9dbb8" stroke-width="2"/>',
-          space:'<path d="M9 49c5-13 13-27 30-38 3 19-4 34-19 42z" fill="#8c7fb2"/><path d="M19 48 10 57l3-14M19 48l-1 12 10-10" fill="#d2c2ec"/><path d="M27 30c6-7 11-11 18-14" stroke="#e0d1ff" stroke-width="2" fill="none"/><circle cx="34" cy="29" r="4" fill="#c9f36b"/><path d="M45 8l2-4M53 18h5M9 16h5" stroke="#e0d1ff" stroke-width="1.8" stroke-linecap="round"/><path d="M36 45c5 0 10 2 15 6" stroke="#c9f36b" stroke-width="1.5" fill="none"/>'
+          kiosk:'<path d="M12 27h40v25H12z" fill="#536f3d"/><path d="M9 26 14 12h36l5 14z" fill="#e1bd7b"/><path d="M9 26c0 5 8 5 8 0 0 5 8 5 8 0 0 5 8 5 8 0 0 5 8 5 8 0 0 5 8 5 8 0" fill="#f3dba7"/><path d="M16 33h14v19H16z" fill="#1e3020"/><path d="M35 33h12v10H35z" fill="#263d27"/><path d="M37 36h8M37 39h8" stroke="#e9d7a8" stroke-width="1.3"/><path d="M18 29h27" stroke="#fff0c9" stroke-width="1.2"/><path d="M12 52h40" stroke="#d6e5ad" stroke-width="1.6"/><path d="M21 16h20" stroke="#fff0c9" stroke-width="1.2"/>',
+          market:'<path d="M10 26 32 12l22 14v27H10z" fill="#617e4b"/><path d="M7 27 32 9l25 18" fill="none" stroke="#d8e6b8" stroke-width="2.5"/><path d="M14 30h36v22H14z" fill="#8aa66b"/><path d="M18 34h11v18H18zM34 34h12v8H34z" fill="#243a27"/><path d="M34 45h12v7H34z" fill="#d2a56d"/><path d="M19 36h9M19 40h9M36 36h8" stroke="#d9e8bc" stroke-width="1.2"/><path d="M11 27h42" stroke="#f0d7a4" stroke-width="2"/><circle cx="23" cy="47" r="2" fill="#d7a66e"/><circle cx="27" cy="47" r="2" fill="#d7a66e"/>',
+          workshop:'<path d="M8 28 22 17l10 8 11-11 13 10v29H8z" fill="#8a6544"/><path d="m8 28 14-11 10 8 11-11 13 10" fill="none" stroke="#e2bb83" stroke-width="2.5"/><path d="M14 34h12v19H14zM34 34h15v11H34z" fill="#263b2b"/><path d="M17 37h6M17 41h6M37 37h9" stroke="#c9d6a8" stroke-width="1.3"/><circle cx="43" cy="23" r="7" fill="#d9aa70"/><circle cx="43" cy="23" r="3" fill="#293b29"/><path d="M43 13v3M43 30v3M33 23h3M50 23h3" stroke="#f0d0a1" stroke-width="1.5"/><path d="M10 53h44" stroke="#e8c99a" stroke-width="2"/>',
+          restaurant:'<path d="M11 25h42v28H11z" fill="#805943"/><path d="M8 25h48l-5-13H13z" fill="#d99a72"/><path d="M8 25c0 4 8 4 8 0 0 4 8 4 8 0 0 4 8 4 8 0 0 4 8 4 8 0 0 4 8 4 8 0" fill="#f0c99a"/><path d="M17 34h12v19H17zM35 34h12v10H35z" fill="#283a2b"/><path d="M38 37h6M38 40h6" stroke="#edc99d" stroke-width="1.2"/><path d="M19 17h26" stroke="#fff0d0" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="17" r="3" fill="#c9f36b"/><path d="M14 53h36" stroke="#f1c99b" stroke-width="1.8"/>',
+          factory:'<path d="M7 53V31l12 8V28l12 9V22l12 8v-9h9v32z" fill="#738d6c"/><path d="M41 30V9h8v24" fill="#9db58b"/><path d="M12 44h7v7h-7zM25 44h7v7h-7zM39 42h7v9h-7z" fill="#243829"/><path d="M13 46h5M26 46h5M40 44h5" stroke="#c9f36b" stroke-width="1.3"/><path d="M7 53h48" stroke="#d5e1b8" stroke-width="2"/><path d="M45 8c-5-5 5-6 2-10M53 15c-3-4 3-5 1-8" fill="none" stroke="#b7c5a1" stroke-width="1.5" stroke-linecap="round"/>',
+          tech:'<rect x="10" y="10" width="44" height="34" rx="4" fill="#648d83"/><rect x="14" y="14" width="36" height="26" rx="2" fill="#1c332f"/><path d="M5 48h54l-6 6H11z" fill="#a2cbb8"/><path d="M21 23h19M21 29h12M21 35h15" stroke="#c9f36b" stroke-width="1.8" stroke-linecap="round"/><circle cx="43" cy="29" r="3" fill="#e4c48a"/><path d="M43 18v4M43 36v3M17 18h2M46 35h2" stroke="#d4e8d2" stroke-width="1.4"/><path d="M29 48v-4h7v4" fill="none" stroke="#d8e8d6" stroke-width="1.4"/>',
+          tower:'<path d="M13 53V24h10V13h18v11h10v29z" fill="#8b9b7a"/><path d="M23 13h18v40H23z" fill="#aab696"/><path d="M28 19h5v6h-5zM36 19h3v6h-3zM28 30h5v6h-5zM36 30h3v6h-3zM28 41h5v7h-5zM36 41h3v7h-3z" fill="#283b2c"/><path d="M7 53h50" stroke="#e0e5c7" stroke-width="2"/><path d="M31 13V7h4v6M20 24h4M41 24h5" stroke="#d8e4c0" stroke-width="1.5"/><path d="M46 14v6" stroke="#c9f36b" stroke-width="2"/>',
+          space:'<path d="M10 48c5-13 13-27 31-39 3 19-4 34-20 43z" fill="#9384ba"/><path d="m20 48-10 9 3-15M20 48l-1 12 11-11" fill="#d5c7ed"/><path d="M27 30c6-7 11-12 18-16" stroke="#e8ddff" stroke-width="2" fill="none"/><circle cx="35" cy="29" r="5" fill="#c9f36b"/><circle cx="35" cy="29" r="2" fill="#293a2b"/><path d="M45 8l3-4M53 18h5M9 16h5M51 40l3 2" stroke="#e0d1ff" stroke-width="1.7" stroke-linecap="round"/><path d="M36 45c5 0 10 2 15 6" stroke="#c9f36b" stroke-width="1.5" fill="none"/><circle cx="14" cy="28" r="2" fill="#d8cbf2"/>'
         };
-        return '<svg class="business-art" viewBox="0 0 64 64" role="presentation" focusable="false" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="13" fill="#202d1d"/><path d="M5 52c11-4 18 2 28-1s18-4 26 0v8H5z" fill="#172319"/><g stroke="#d9edbd" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">'+(drawings[id]||drawings.kiosk)+'</g></svg>';
-      }
-      function renderBusiness(containerId,limit){
-        const node=$(containerId);if(!node)return;
-        const arr=catalog.slice(0,limit||catalog.length);
-        node.innerHTML=arr.map(item=>{
-          const qty=owned(item.id),locked=level()<item.unlock,price=cost(item),afford=state.coins>=price,tier=upgradeLevel(item.id),uPrice=upgradeCost(item),rate=effectiveRate(item);
-          const insight=investmentInsights(item);
-          const holdingStatus=locked?'Откроется на '+item.unlock+' уровне':(qty?'Работает':'Можно открыть');
-          const purchaseLabel=locked?'Ур. '+item.unlock:(qty?'Ещё объект':'Открыть');
-          const upgradeAction=qty
-            ? tier>=5
-              ? '<div class="biz-max">МАКС. УРОВЕНЬ</div>'
-              : '<button class="upgrade-btn" data-upgrade="'+item.id+'" '+(state.coins<uPrice?'disabled':'')+'>Усилить<span class="buy-cost">'+fmt(uPrice)+' ◈</span></button>'
-            : '';
-          const progress=qty
-            ? '<div class="biz-upgrade"><div class="biz-upgrade-meta"><span>УСИЛЕНИЕ</span><b>'+tier+' / 5</b></div><div class="progress-wrap" aria-label="Уровень улучшения '+tier+' из 5"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div>'
-            : '';
-          return '<article class="business biz-'+item.id+' '+(locked?'locked ':'')+(qty?'owned':'available')+'"><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div class="biz-record"><div class="biz-record-top"><span class="biz-state">'+holdingStatus+'</span><span class="biz-owned">'+qty+' шт.</span></div><div class="biz-heading"><div class="biz-name">'+item.name+'</div></div><div class="biz-meta">'+item.desc+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ <span>/ сек · за объект</span></div>'+progress+'<details class="biz-insights"><summary>Окупаемость</summary><div class="biz-insight-grid"><div>Покупка<b>'+insight.purchase+'</b></div><div>Улучшение<b>'+insight.upgrade+'</b></div></div></details></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+purchaseLabel+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button>'+upgradeAction+'</div></article>';
-        }).join("");
+        const scene=drawings[id]||drawings.kiosk;
+        return '<svg class="business-art" viewBox="0 0 64 64" role="presentation" focusable="false" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="13" fill="#202d1d"/><circle cx="47" cy="16" r="12" fill="currentColor" opacity=".09"/><path d="M5 51c9-4 17 2 27-1s18-4 27 0v9H5z" fill="#172319"/><path d="M5 53h54" stroke="currentColor" stroke-width=".8" opacity=".32"/><g stroke="#d9edbd" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">'+scene+'</g></svg>';
       }
       function chooseDoctrine(id){
         if(state.doctrine){showToast("Стратегия уже выбрана и не меняется");return;}

@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.2**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.3**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -174,3 +174,11 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Makes the five-level upgrade track visible only when the player owns that business, reducing noise in the early game.
 - Keeps affordability, unlock level, purchase cost, upgrade cost, ownership count and payback disclosure bound to the existing game state. No balance, cost, income, progression or offline-earnings rules changed.
 - Refines small-screen card columns and visible focus states. Home preview continues to use the same render path and retains its compact layout.
+
+
+## Visual refinement — Living Districts (0.9.3)
+- Refines all eight original business illustrations into richer miniature storefronts, workspaces, industrial buildings, towers and a launch vehicle. Each retains its own sector silhouette and palette accent.
+- Adds a restrained inner frame, atmospheric highlight and grounded baseline so the illustrations feel like tiny places in the same game world rather than generic app icons.
+- Tightens business status language to short, readable states: locked, available and operating. The acquisition action is shorter for businesses the player already owns.
+- Keeps every existing purchase and upgrade data attribute, unlock/affordability rule, income display, upgrade tier and payback disclosure intact.
+- No economy, balance, unlock, progression or five-hour offline cap values changed.

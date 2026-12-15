@@ -353,3 +353,21 @@ test("0.9.2 gives all eight businesses bespoke sector artwork and preserves thei
   assert.match(html, /prefers-reduced-motion:reduce\)\{#businessScreen \.business/);
   assert.match(html, /<strong>0\.9\.2<\/strong>/);
 });
+
+
+test("0.9.3 upgrades the eight business illustrations into distinct miniature places", () => {
+  const script=source.slice(source.indexOf("function businessEmblem(id)"),source.indexOf("function chooseDoctrine(id)"));
+  const expected=["kiosk","market","workshop","restaurant","factory","tech","tower","space"];
+  for (const id of expected) {
+    assert.ok(script.includes(id + ":"));
+  }
+  assert.match(script,/const scene=drawings\[id\]||drawings\.kiosk/);
+  assert.match(script,/class="business-art" viewBox="0 0 64 64"/);
+  assert.match(script,/<circle cx="47" cy="16" r="12" fill="currentColor"/);
+  assert.match(html,/@layer holdingart\s*\{/);
+  assert.match(html,/#businessScreen \.business \.biz-icon:before/);
+  assert.match(html,/Закрыто · ур\. /);
+  assert.match(html,/В работе/);
+  assert.match(html,/Доступно/);
+  assert.match(html,/<strong>0\.9\.3<\/strong>/);
+});
