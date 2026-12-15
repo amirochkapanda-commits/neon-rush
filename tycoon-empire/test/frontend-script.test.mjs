@@ -85,7 +85,7 @@ test("offline income is strictly capped at five hours and logistics only improve
   assert.match(match[1], /offline-rules\.mjs\?v=0\.7\.6/);
   assert.ok(source.includes('effect:"+1 поставка на поставщика за уровень"'));
   assert.doesNotMatch(source, /офлайн-дохода за уровень/);
-  assert.ok(html.includes("Оффлайн-накопление: <strong>до 5 часов</strong>"));
+  assert.ok(html.includes("Пока тебя нет — до <strong>5 часов</strong>"));
 });
 
 test("advanced business systems are collapsed by default to keep the main view clear", () => {
@@ -170,7 +170,7 @@ test("0.8.0 visual foundation remains available beneath the current game-first a
   assert.match(html, /\.research/);
   assert.match(html, /\.quest/);
   assert.match(html, /\.nav/);
-  assert.match(html, /Empire Arcade/);
+  assert.match(html, /EMPIRE ARCADE/);
   assert.match(html, /СТРОЙ · ЗАРАБАТЫВАЙ · РАСШИРЯЙСЯ/);
   assert.match(html, /<strong>0\.8\.9<\/strong>/);
 });
