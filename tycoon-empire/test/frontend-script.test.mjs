@@ -478,8 +478,8 @@ test("0.9.8 gives the three research disciplines distinct visual identities and 
     assert.ok(html.includes('research-'+id+'{border-left-color'));
   }
   for (const label of ["МАСТЕРСКАЯ ГОРОДА","Новые возможности","Можно улучшить","Все шаги пройдены","Нужно ещё "]) assert.ok(html.includes(label));
-  assert.ok(html.includes('role="progressbar" aria-label="Уровень '+item.name+'"'));
-  assert.ok(html.includes('aria-valuenow="'+tier+'"'));
+  assert.ok(html.includes('role="progressbar" aria-label="Уровень \' +item.name+\''));
+  assert.ok(html.includes('aria-valuenow="\' +tier+\'"'));
   assert.ok(html.includes("ШАГ '+tier+' ИЗ '+item.max"));
   assert.ok(html.includes("data-research=\"'+item.id+'\""));
   assert.ok(html.includes("@media(max-width:390px)"));
@@ -494,5 +494,5 @@ test("0.9.8 preserves all research mechanics, IDs and level progression", () => 
   assert.ok(source.includes('const price=researchCost(item)'));
   assert.ok(source.includes("state.research[id]=tier+1"));
   assert.ok(source.includes('researchBtn.dataset.research'));
-  assert.ok(html.includes('<strong>0.9.7</strong>'));
+  assert.ok(html.includes('<strong>0.9.8</strong>'));
 });
