@@ -187,7 +187,7 @@ test("0.8.1 gives business, research, daily tasks and achievements distinct ledg
 
 
 test("0.9.7 applies the new game palette to the native shell and brand", () => {
-  assert.match(html, /name="theme-color" content="#11130f"/);
+  assert.match(html, /name="theme-color" content="#171914"/);
   assert.match(html, /--bg:#11130f/);
   assert.match(html, /--cyan:#c9f36b/);
   assert.match(html, /\.brand-mark:after/);
@@ -322,7 +322,7 @@ test("0.9.7 gives the Home screen a bespoke city centerpiece and clearer game-fi
   assert.ok(home.includes('id="goalTitle"'));
   assert.ok(home.includes('id="goalAction"'));
   assert.ok(home.includes('id="tapButton"'));
-  assert.ok(home.includes('<svg viewBox="0 0 50 50"'));
+  assert.ok(home.includes('<svg viewBox="0 0 72 72"'));
   assert.match(html, /@layer homeworld\s*\{/);
   assert.match(html, /#homeScreen \.home-stats \.stat\+\.stat/);
   assert.match(html, /#homeScreen \.tap-button:active/);
