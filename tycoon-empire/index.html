@@ -1819,6 +1819,45 @@ body{
       @media(max-width:340px){#homeScreen .tap-button.mascot-button{width:210px;height:232px;min-height:232px}#homeScreen .tap-copy p{font-size:10px}}
       @media(prefers-reduced-motion:reduce){#homeScreen .tap-button.mascot-button,#homeScreen .tap-mascot{transition:none}#homeScreen .tap-button.mascot-button.is-hit{animation:none}#homeScreen .tap-feedback{animation:none;opacity:1;transform:translateX(-50%)}}
     }
+
+    @layer interactionpolish {
+      /* 0.9.21 — a precise selected-state marker and restrained touch response for the primary navigation. */
+      .nav{
+        border-top-color:rgba(197,216,154,.22);
+        box-shadow:0 -10px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(244,236,220,.035);
+      }
+      .nav-btn{
+        min-height:54px;padding:8px 2px 6px;gap:4px;overflow:visible;
+        border:1px solid transparent;border-radius:10px 10px 5px 10px;
+        font-size:clamp(8px,2.3vw,9px);line-height:1.15;white-space:nowrap;
+        transition:background .16s ease,color .16s ease,border-color .16s ease,transform .12s ease;
+        -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+      }
+      .nav-btn::before{
+        content:"";position:absolute;top:3px;left:50%;width:14px;height:2px;
+        border-radius:2px;background:#d7dfad;opacity:0;
+        transform:translateX(-50%) scaleX(.55);
+        transition:opacity .16s ease,transform .16s ease;
+      }
+      .nav-btn.active{
+        border-color:rgba(197,216,154,.18);
+        background:linear-gradient(180deg,rgba(197,216,154,.13),rgba(197,216,154,.045));
+        color:#f0ecd9;
+        box-shadow:inset 0 1px 0 rgba(245,239,220,.055);
+      }
+      .nav-btn.active::before{opacity:1;transform:translateX(-50%) scaleX(1)}
+      .nav-btn .nav-icon{transition:transform .16s ease,color .16s ease}
+      .nav-btn.active .nav-icon{transform:translateY(-1px);color:#e4c28b}
+      .nav-btn:active{transform:translateY(1px) scale(.97);background:rgba(197,216,154,.11)}
+      @media(hover:hover){
+        .nav-btn:not(.active):hover{background:rgba(197,216,154,.055);color:#d8d4c2}
+      }
+      @media(prefers-reduced-motion:reduce){
+        .nav-btn,.nav-btn::before,.nav-btn .nav-icon{transition:none}
+        .nav-btn:active{transform:none}
+      }
+    }
+
 </style>
 </head>
 <body>
@@ -2037,7 +2076,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.20</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.21</strong></div>
         </div>
 
         <div class="backup-register">
