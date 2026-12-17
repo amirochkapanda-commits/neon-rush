@@ -212,7 +212,7 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
   assert.ok(html.includes("businessEmblem(item.id)"));
   assert.ok(html.includes(".business .biz-icon:after"));
   assert.ok(html.includes(".business .biz-icon svg"));
-  assert.ok(html.includes("<strong>0.9.20</strong>"));
+  assert.ok(html.includes("<strong>0.9.21</strong>"));
 });
 
 
@@ -387,7 +387,7 @@ test("0.9.7 turns the business catalogue into a city district list with clear af
   assert.ok(html.includes("ТВОЙ ГОРОД"));
   assert.ok(html.includes("Город растёт"));
   assert.ok(html.includes("УЛУЧШЕНИЯ"));
-  assert.ok(html.includes("<strong>0.9.20</strong>"));
+  assert.ok(html.includes("<strong>0.9.21</strong>"));
 });
 
 test("0.9.7 preserves readable mobile controls and reduced-motion behavior in the business list", () => {
@@ -407,7 +407,7 @@ test("0.9.7 gives daily quests visible progress and restores their individual ga
   assert.ok(html.includes("#tasksScreen .quest:before{content:none}"));
   assert.ok(html.includes("Монеты за возвращение"));
   assert.ok(html.includes("Каждый день — шаг вперёд"));
-  assert.ok(html.includes("<strong>0.9.20</strong>"));
+  assert.ok(html.includes("<strong>0.9.21</strong>"));
 });
 
 test("0.9.7 unifies daily goals and leaderboard screens with the City Districts visual language", () => {
@@ -585,7 +585,7 @@ test("0.9.15 numbers all eight business plots as one coherent city district regi
   for (const id of ["kiosk","market","workshop","restaurant","factory","tech","tower","space"]) {
     assert.ok(script.includes(id + ":"), "missing district artwork: " + id);
   }
-  assert.ok(html.includes("<strong>0.9.20</strong>"));
+  assert.ok(html.includes("<strong>0.9.21</strong>"));
 });
 
 test("0.9.15 carries the same numbered district identity from the home preview into the full business register", () => {
@@ -595,7 +595,7 @@ test("0.9.15 carries the same numbered district identity from the home preview i
   assert.match(html, /#homeScreen #homeBusinesses \.business\.biz-kiosk\{--biz-accent:#e3bd78\}/);
   assert.match(html, /#homeScreen #homeBusinesses \.business\.biz-space\{--biz-accent:#b9a8df\}/);
   assert.match(html, /renderBusiness\("homeBusinesses",3\)/);
-  assert.ok(html.includes("<strong>0.9.20</strong>"));
+  assert.ok(html.includes("<strong>0.9.21</strong>"));
 });
 
 
@@ -609,7 +609,7 @@ test("0.9.15 renders a connected city parcel plan with truthful ownership densit
   assert.match(source, /countLabel=qty\?"×"\+fmt\(qty\)/);
   assert.match(source, /откроется на "\+item\.unlock\+" уровне/);
   assert.match(source, /renderDistrictAtlas\(\);renderBusiness\("homeBusinesses",3\)/);
-  assert.ok(html.includes("<strong>0.9.20</strong>"));
+  assert.ok(html.includes("<strong>0.9.21</strong>"));
   assert.match(html, /@media\(max-width:390px\)/);
   assert.match(html, /@media\(max-width:340px\)/);
 });
@@ -622,7 +622,7 @@ test("0.9.18 keeps district names readable and raises compact UI text above micr
   assert.match(html, /#businessScreen \.research \.research-btn \.buy-cost\{font-size:9px/);
   assert.match(html, /#ratingScreen \.ranking-sheet \.badge\{font-size:8px/);
   assert.match(html, /#tasksScreen \.claim-btn\{font-size:9px/);
-  assert.ok(html.includes("<strong>0.9.20</strong>"));
+  assert.ok(html.includes("<strong>0.9.21</strong>"));
 });
 
 
@@ -636,7 +636,7 @@ test("0.9.18 establishes a large original capital clicker and distinct screen pa
   assert.match(html, /#ratingScreen\{--screen-accent:#91a9d0/);
   assert.match(html, /#profileScreen\{--screen-accent:#c49b78/);
   assert.match(html, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?#homeScreen \.tap-button\.mascot-button\.is-hit\{animation:none\}/);
-  assert.ok(html.includes("<strong>0.9.20</strong>"));
+  assert.ok(html.includes("<strong>0.9.21</strong>"));
 });
 
 test("0.9.18 shows the clicker first and removes every earning action from Next Step", () => {
@@ -650,7 +650,7 @@ test("0.9.18 shows the clicker first and removes every earning action from Next 
   assert.match(source, /function renderGoal\(\)[\s\S]*?status\.textContent=available\?"ГОТОВО К ПОКУПКЕ":"КОПИ КАПИТАЛ"/);
   assert.doesNotMatch(source, /goalAction/);
   assert.match(source, /\$\("tapButton"\)\.addEventListener\("click",tap\)/);
-  assert.ok(html.includes("<strong>0.9.20</strong>"));
+  assert.ok(html.includes("<strong>0.9.21</strong>"));
 });
 
 test("0.9.20 uses the original founder mascot as the main tap target and gives accepted taps visual feedback", () => {
@@ -669,5 +669,16 @@ test("0.9.20 uses the original founder mascot as the main tap target and gives a
   assert.match(source, /save\(\);render\(\);playTapFeedback\(reward\)/);
   assert.match(source, /\$\("tapButton"\)\.addEventListener\("click",tap\)/);
   assert.match(html, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?#homeScreen \.tap-button\.mascot-button\.is-hit\{animation:none\}/);
-  assert.ok(html.includes("<strong>0.9.20</strong>"));
+  assert.ok(html.includes("<strong>0.9.21</strong>"));
+});
+
+
+test("0.9.21 gives bottom navigation a clear selected marker and restrained touch feedback", () => {
+  assert.ok(html.includes("@layer interactionpolish {"));
+  assert.match(html, /\.nav-btn::before\{[\s\S]*?width:14px;height:2px/);
+  assert.match(html, /\.nav-btn\.active::before\{opacity:1;transform:translateX\(-50%\) scaleX\(1\)\}/);
+  assert.match(html, /\.nav-btn:active\{transform:translateY\(1px\) scale\(\.97\)/);
+  assert.match(html, /@media\(prefers-reduced-motion:reduce\)\{[\s\S]*?\.nav-btn:active\{transform:none\}/);
+  assert.match(html, /font-size:clamp\(8px,2\.3vw,9px\)/);
+  assert.ok(html.includes("<strong>0.9.21</strong>"));
 });
