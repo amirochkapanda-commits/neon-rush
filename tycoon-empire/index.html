@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart, founderportrait0926, empirestudio0927;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart, founderportrait0926, empirestudio0927, imperialatelier0928;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -2913,6 +2913,125 @@ body{
       }
     }
 
+  
+    @layer imperialatelier0928 {
+      /* 0.9.28 — correct the founder portrait's real aspect ratio and give each screen a clear visual role. */
+      :root{
+        --bg:#11170f;--panel:#20291f;--panel2:#2b3628;--line:rgba(222,198,150,.2);
+        --text:#f2ead8;--muted:#b7b29c;--cyan:#d4df9b;--cyan2:#a9bd79;
+        --gold:#dfb779;--green:#b7ce91;
+      }
+      body{
+        background:
+          radial-gradient(ellipse at 50% 2%,rgba(190,171,119,.105),transparent 35%),
+          repeating-linear-gradient(0deg,rgba(218,204,164,.012) 0 1px,transparent 1px 42px),
+          linear-gradient(180deg,#171e15 0%,#10150f 100%);
+      }
+      .app{max-width:560px}
+      .top{border-bottom:1px solid rgba(222,198,150,.15)}
+      .brand-mark{background:#d1b27b;color:#24271d;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+      #homeScreen>.tap-panel{
+        position:relative;isolation:isolate;min-height:0;gap:0;
+        padding:17px 14px 13px;overflow:hidden;text-align:center;
+        border:1px solid rgba(216,190,137,.4);border-left:3px solid #c9e18d;
+        border-radius:4px 22px 4px 22px;
+        background:
+          radial-gradient(ellipse at 50% 76%,rgba(190,205,142,.15),transparent 39%),
+          linear-gradient(155deg,#2b382b 0%,#202a20 58%,#182119 100%);
+        box-shadow:0 18px 34px rgba(0,0,0,.2);
+      }
+      #homeScreen>.tap-panel:before{
+        content:"";position:absolute;inset:8px;z-index:-1;pointer-events:none;
+        border:1px solid rgba(226,180,119,.16);
+        background:repeating-linear-gradient(0deg,transparent 0 33px,rgba(220,204,158,.035) 34px,transparent 35px);
+        opacity:.7;
+      }
+      #homeScreen>.tap-panel:after{
+        content:"";position:absolute;z-index:0;left:12%;right:12%;bottom:11px;height:1px;
+        background:linear-gradient(90deg,transparent,rgba(222,198,150,.36),transparent);
+      }
+      #homeScreen .tap-copy{position:relative;z-index:2;width:100%;margin:0 0 3px;text-align:center}
+      #homeScreen .tap-kicker{color:#d4df9b;font:700 8px "IBM Plex Mono",monospace;letter-spacing:1.65px}
+      #homeScreen .tap-copy h3{margin:6px 0 5px;color:#f5ead5;font:800 clamp(19px,5vw,23px) "Manrope",sans-serif;letter-spacing:-.7px}
+      #homeScreen .tap-copy p{max-width:330px;margin:0 auto;color:#c9c7b2;font:500 10px/1.6 "Manrope",sans-serif}
+      #homeScreen .tap-button.mascot-button{
+        position:relative;z-index:1;display:block;flex:0 0 auto;isolation:isolate;
+        width:clamp(196px,58vw,230px);height:auto;min-height:0;
+        aspect-ratio:832 / 1216;margin:7px auto 0;padding:0;overflow:visible;
+        border:0;border-radius:0;background:transparent;box-shadow:none;
+        touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+        transform-origin:50% 88%;
+      }
+      #homeScreen .tap-button.mascot-button:before{
+        content:"";position:absolute;z-index:0;left:-9%;right:-9%;top:auto;bottom:2%;
+        height:17%;border:0;border-radius:50%;
+        background:radial-gradient(ellipse,rgba(202,184,137,.22) 0%,rgba(202,184,137,.08) 42%,transparent 72%);
+        box-shadow:0 9px 24px rgba(0,0,0,.18);
+        animation:none;
+      }
+      #homeScreen .tap-mascot{
+        position:relative;z-index:1;display:block;width:100%;height:100%;
+        object-fit:contain;object-position:center bottom;image-rendering:auto;
+        filter:drop-shadow(0 13px 12px rgba(0,0,0,.34));
+        transform-origin:50% 88%;will-change:transform;
+      }
+      #homeScreen .tap-button-label{display:none}
+      #homeScreen .tap-button.mascot-button:active{transform:translateY(2px) scale(.985);filter:none}
+      #homeScreen .tap-button.mascot-button.is-hit .tap-mascot{animation:imperial-founder-impact-0928 .34s cubic-bezier(.18,.82,.22,1)}
+      @keyframes imperial-founder-impact-0928{
+        0%{transform:translateY(0) scale(1) rotate(0)}
+        28%{transform:translateY(6px) scale(.965,.985) rotate(-.8deg)}
+        66%{transform:translateY(-3px) scale(1.012) rotate(.45deg)}
+        100%{transform:translateY(0) scale(1) rotate(0)}
+      }
+      #homeScreen .tap-hint{
+        position:relative;z-index:2;margin:0 auto;padding:8px 13px 0;
+        color:#e4c995;font:700 10px "IBM Plex Mono",monospace;letter-spacing:.55px;
+      }
+      #homeScreen .tap-feedback{top:18%;font-size:15px}
+      #homeScreen .hero{border-radius:4px 18px 4px 18px}
+      #homeScreen .goal-card{position:relative;overflow:hidden}
+      #homeScreen .district-atlas{margin-top:22px;background:linear-gradient(145deg,#202e22,#18231b);border-color:rgba(222,198,150,.28)}
+      #homeScreen .atlas-map{min-height:250px;background-color:#17241b;border-color:rgba(222,198,150,.25)}
+      #homeScreen .atlas-lot{background:rgba(30,44,31,.94);border-color:rgba(190,205,151,.42)}
+      #homeScreen .atlas-lot.is-built{background:linear-gradient(145deg,#394a32,#243326);border-color:rgba(211,190,132,.65)}
+      #homeScreen .atlas-lot.is-open{background:rgba(37,49,35,.96)}
+      #homeScreen .atlas-lot.is-locked{background:rgba(22,31,24,.9);filter:saturate(.6)}
+      #businessScreen .portfolio-register-head{background:linear-gradient(135deg,#2c3b2b,#1a271d);border-color:rgba(222,198,150,.3)}
+      #businessScreen .business-list{background:linear-gradient(180deg,rgba(34,45,32,.42),transparent 35%)}
+      #businessScreen .business{transition:background .18s ease,border-color .18s ease}
+      #businessScreen .business.owned .biz-income{color:#c8dba0}
+      #businessScreen .business .buy-btn{min-height:42px}
+      #businessScreen .business .upgrade-btn{min-height:40px}
+      #businessScreen .research-register{border-color:rgba(222,198,150,.25)}
+      #businessScreen .research-register-head{background:linear-gradient(135deg,#293b2c,#1c281f)}
+      #businessScreen .research{border-radius:3px 13px 3px 13px;background:linear-gradient(110deg,#253226,#1b251d)}
+      #tasksScreen .daily-card{border-color:rgba(222,198,150,.32);background:linear-gradient(125deg,#39462f 0%,#293629 52%,#1d291f 100%)}
+      #tasksScreen .quest{border-bottom-color:rgba(222,198,150,.2)}
+      #tasksScreen .claim-btn.ready{background:#d9bd87;color:#28271f}
+      #tasksScreen .achievement{border-bottom-color:rgba(222,198,150,.17)}
+      #ratingScreen .ranking-register{background:linear-gradient(135deg,#30412f,#1b291f);border-color:rgba(222,198,150,.3)}
+      #ratingScreen .ranking-empty{padding-top:30px;padding-bottom:30px}
+      #profileScreen .owner-plate{background:linear-gradient(120deg,#303e2e,#202a20)}
+      #profileScreen .dossier-ledger{background:linear-gradient(180deg,#222b20,#1a231b)}
+      .nav{background:rgba(17,23,15,.96);border-top-color:rgba(222,198,150,.24)}
+      .nav-btn.active{color:#f0dfb8;background:linear-gradient(180deg,rgba(211,188,139,.14),rgba(211,188,139,.045))}
+      .nav-btn.active .nav-icon{color:#e4c28b}
+      @media(max-width:390px){
+        #homeScreen>.tap-panel{padding:14px 12px 11px}
+        #homeScreen .tap-button.mascot-button{width:min(210px,58vw)}
+        #homeScreen .tap-copy p{max-width:300px;font-size:9px}
+        #homeScreen .tap-hint{font-size:9px}
+      }
+      @media(max-width:340px){
+        #homeScreen .tap-button.mascot-button{width:min(190px,58vw)}
+        #homeScreen .tap-copy h3{font-size:17px}
+      }
+      @media(prefers-reduced-motion:reduce){
+        #homeScreen .tap-button.mascot-button.is-hit .tap-mascot{animation:none}
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3134,7 +3253,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.27</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.28</strong></div>
         </div>
 
         <div class="backup-register">
