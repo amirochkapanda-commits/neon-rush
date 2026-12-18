@@ -14,6 +14,7 @@ import { createDatabaseReadiness } from "./database-ready.mjs";
 import { readJsonRequest, RequestBodyError } from "./request-body.mjs";
 import { RevisionHeaderError, assertExpectedRevision, incrementRevision, RevisionConflictError, RevisionStateError } from "./revision.mjs";
 import { prepareActionRequest } from "./prepare-action-request.mjs";
+import { referralProgress } from "./referrals.mjs";
 
 const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
@@ -37,6 +38,15 @@ if (pool) {
     database.markUnavailable();
     console.error("[tycoon-api] database connection lost:", error?.name || "Error");
   });
+}
+
+async function getReferralSummary(playerId) {
+  await requireDatabase();
+  const result = await pool.query(
+    "SELECT COUNT(*)::bigint AS count FROM tycoon_referrals WHERE referrer_user_id = $1",
+    [playerId]
+  );
+  return referralProgress(Number(result.rows[0]?.count || 0));
 }
 
 async function enforceRateLimit(playerId, scope, limit, windowMs) {
@@ -103,11 +113,19 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    await client.query(
+    const createdPlayer = await client.query(
       "INSERT INTO tycoon_players (telegram_user_id, first_name, username, game_state) " +
-      "VALUES ($1, $2, $3, $4::jsonb) ON CONFLICT (telegram_user_id) DO NOTHING",
+      "VALUES ($1, $2, $3, $4::jsonb) ON CONFLICT (telegram_user_id) DO NOTHING RETURNING telegram_user_id",
       [identity.id, identity.firstName, identity.username, JSON.stringify(encodePersistedGameState(createInitialState()))]
     );
+    if (createdPlayer.rowCount === 1 && identity.referrerId && identity.referrerId !== identity.id) {
+      await client.query(
+        "INSERT INTO tycoon_referrals (referrer_user_id, referred_user_id) " +
+        "SELECT $1, $2 WHERE EXISTS (SELECT 1 FROM tycoon_players WHERE telegram_user_id = $1) " +
+        "ON CONFLICT (referred_user_id) DO NOTHING",
+        [identity.referrerId, identity.id]
+      );
+    }
     const selected = await client.query(
       "SELECT game_state, revision, created_at FROM tycoon_players WHERE telegram_user_id = $1 FOR UPDATE",
       [identity.id]
@@ -221,6 +239,12 @@ async function route(req, res) {
     return json(res, 200, result);
   }
 
+  if (req.method === "GET" && url.pathname === "/api/v1/referrals") {
+    const identity = authenticatedUser(req);
+    await enforceRateLimit(identity.id, "referrals", 60, 60_000);
+    return json(res, 200, await getReferralSummary(identity.id));
+  }
+
   if (req.method === "POST" && url.pathname === "/api/v1/session") {
     const identity = authenticatedUser(req);
     await enforceRateLimit(identity.id, "session", 30, 60_000);
@@ -228,8 +252,10 @@ async function route(req, res) {
       const accrued = accrueOffline(rawState, Date.now());
       return { state: accrued.state, result: { offlineEarned: accrued.earned } };
     });
+    const referrals = await getReferralSummary(identity.id);
     return json(res, 200, {
       player: { id: identity.id, firstName: identity.firstName, username: identity.username },
+      referrals,
       state: output.state,
       offlineEarned: output.result.offlineEarned,
       revision: output.revision,
