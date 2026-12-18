@@ -73,3 +73,16 @@ CREATE INDEX IF NOT EXISTS tycoon_weekly_scores_rank_idx
   ON tycoon_weekly_scores (week_start, league, weekly_tp DESC, updated_at ASC);
 CREATE INDEX IF NOT EXISTS tycoon_weekly_scores_player_idx
   ON tycoon_weekly_scores (telegram_user_id, week_start DESC);
+
+
+-- A Telegram account can be attributed to one inviter only, on its first player creation.
+-- Referrals are counted only from signed Telegram start parameters and never from client claims.
+CREATE TABLE IF NOT EXISTS tycoon_referrals (
+  referred_user_id BIGINT PRIMARY KEY REFERENCES tycoon_players(telegram_user_id) ON DELETE CASCADE,
+  referrer_user_id BIGINT NOT NULL REFERENCES tycoon_players(telegram_user_id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CHECK (referred_user_id <> referrer_user_id)
+);
+
+CREATE INDEX IF NOT EXISTS tycoon_referrals_referrer_idx
+  ON tycoon_referrals (referrer_user_id, created_at DESC);
