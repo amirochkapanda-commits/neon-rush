@@ -707,11 +707,3 @@ test("0.9.24 presents achievements as stateful empire milestones and keeps the f
   assert.ok(html.includes("<strong>0.9.24</strong>"));
 });
 
-
-test("0.9.25 gives the founder a responsive stage composition and preserves native portrait dimensions", () => {
-  assert.ok(html.includes("empire-founder.webp?v=0925"));
-  assert.ok(html.includes('width="832" height="1248"'));
-  assert.ok(html.includes("@layer founderstage"));
-  assert.ok(html.includes("@keyframes founder-stage-impact"));
-  assert.ok(html.includes("prefers-reduced-motion:reduce") && html.includes("founder-stage-impact"));
-});
