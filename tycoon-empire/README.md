@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.23**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.24**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -282,3 +282,9 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Gives business purchase and upgrade controls stronger tactile states without changing prices, rewards or progression.
 - Makes daily quests read as a dispatch ledger and preserves the existing lightweight game structure.
 - No new gameplay systems or economy changes.
+
+
+## 0.9.24 — Milestone Art
+- Daily achievements now read as a connected milestone record with distinct locked, ready-to-claim and claimed states.
+- The founder clicker instruction now describes the actual tap target accurately.
+- All achievement claim actions and reward values remain unchanged.
