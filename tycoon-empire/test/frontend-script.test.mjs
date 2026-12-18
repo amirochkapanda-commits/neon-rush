@@ -107,7 +107,7 @@ test("leaderboard copy is confined to the leaders tab and states that live data 
   assert.match(rating, /TP/);
   assert.match(rating, /Здесь появятся игроки/);
   assert.match(rating, /реальные места ещё не рассчитываются/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26)<\/strong>/);
 });
 
 
@@ -132,7 +132,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.match(source,/\$\("tapButton"\)\.addEventListener\("click",tap\)/);
   assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
   assert.match(match[1],/achievements\.mjs\?v=0\.7\.6/);
-  assert.match(html,/<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25)<\/strong>/);
+  assert.match(html,/<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26)<\/strong>/);
 });
 
 
@@ -176,7 +176,7 @@ test("0.8.0 visual foundation remains available beneath the current game-first a
   assert.match(html, /\.nav/);
   assert.match(html, /EMPIRE ARCADE/);
   assert.match(html, /ИДЕЯ · ДЕЛО · РОСТ/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26)<\/strong>/);
 });
 
 
@@ -186,7 +186,7 @@ test("0.8.1 gives business, research, daily tasks and achievements distinct ledg
   }
   assert.match(html, /DAILY\\A DISPATCH/);
   assert.match(html, /grid-template-columns:minmax\(0,1fr\) 116px/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26)<\/strong>/);
 });
 
 
@@ -200,7 +200,7 @@ test("0.9.7 applies the new game palette to the native shell and brand", () => {
   assert.match(html, /tg\.setBackgroundColor\("#171914"\)/);
   assert.match(html, /daily-big" aria-hidden="true">◈/);
   assert.match(html, /ranking-empty \.big/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26)<\/strong>/);
 });
 
 
@@ -217,18 +217,18 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
 
 
 test("0.8.7 organizes the design system into explicit cascade layers and gives upgrades five visual steps", () => {
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart, founderportrait0926;/);
   for (const layer of ["foundation", "ledger", "folio", "identity", "sectors", "progression", "ranking"]) {
     assert.match(html, new RegExp("@layer " + layer + "\\s*\\{"));
   }
   assert.match(html, /\.business \.progress-wrap:after/);
   assert.match(html, /repeating-linear-gradient\([\s\S]*?20% - 1px[\s\S]*?20%/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26)<\/strong>/);
 });
 
 
 test("0.8.7 gives the Leaders screen an original Empire Register layout without fabricating leaderboard data", () => {
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart, founderportrait0926;/);
   assert.match(html, /class="ranking-register"/);
   assert.match(html, /class="register-seal"/);
   assert.match(html, /class="panel ranking-sheet ranking-weekly"/);
@@ -239,7 +239,7 @@ test("0.8.7 gives the Leaders screen an original Empire Register layout without 
   assert.match(html, /Общий рейтинг откроется/);
   assert.match(html, /#ratingScreen \.ranking-sheet/);
   assert.match(html, /#ratingScreen \.ranking-empty/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26)<\/strong>/);
 });
 
 
@@ -247,7 +247,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   const start=html.indexOf('<section id="profileScreen"');
   const end=html.indexOf('</section>',start);
   const profile=html.slice(start,end);
-  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart;"));
+  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart, founderportrait0926;"));
   assert.ok(html.includes("@layer dossier {"));
   for (const token of ['class="dossier-masthead"','class="owner-plate"','class="dossier-seal"','class="dossier-ledger"','class="backup-register"','class="reset-register"']) {
     assert.ok(profile.includes(token), `missing dossier structure: ${token}`);
@@ -269,7 +269,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(section.includes('id="researchRegisterTitle"'));
   assert.ok(section.includes('id="researchList"'));
   assert.ok(section.includes("УЛУЧШЕНИЯ"));
-  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart;"));
+  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart, founderportrait0926;"));
   assert.ok(html.includes("@layer research {"));
   assert.ok(html.includes('class="research-track"'));
   assert.ok(html.includes('role="progressbar" aria-label="Уровень '));
@@ -284,7 +284,7 @@ test("0.9.7 gives the business portfolio an Empire Holdings register and readabl
   const start=html.indexOf('<section id="businessScreen"');
   const end=html.indexOf('</section>',start);
   const business=html.slice(start,end);
-  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart;/);
+  assert.match(html, /@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart, founderportrait0926;/);
   for (const token of ['class="portfolio-register"','ТВОЙ ГОРОД','БИЗНЕС','id="portfolioRegisterTitle"','class="portfolio-register-seal"','class="portfolio-register-ledger"','id="businessCount2"','id="income2"','id="level2"','id="allBusinesses"']) {
     assert.ok(business.includes(token), `missing portfolio register element: ${token}`);
   }
@@ -306,7 +306,7 @@ test("0.9.7 replaces bureaucratic ledger styling with a distinctive game-first v
   assert.match(html, /Открывай новые места. Каждое приносит монеты/);
   assert.match(html, /#businessScreen/);
   assert.match(html, /prefers-reduced-motion:reduce/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26)<\/strong>/);
 });
 
 
@@ -355,7 +355,7 @@ test("0.9.7 gives all eight businesses bespoke sector artwork and preserves thei
   assert.match(html, /#businessScreen \.business\.biz-space/);
   assert.match(html, /@media\(max-width:340px\)/);
   assert.match(html, /prefers-reduced-motion:reduce\)\{#businessScreen \.business/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26)<\/strong>/);
 });
 
 
@@ -373,7 +373,7 @@ test("0.9.7 upgrades the eight business illustrations into distinct miniature pl
   assert.match(html,/Откроется с ур\. /);
   assert.match(html,/Работает/);
   assert.match(html,/Можно открыть/);
-  assert.match(html,/<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25)<\/strong>/);
+  assert.match(html,/<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26)<\/strong>/);
 });
 
 
@@ -576,7 +576,7 @@ test("0.9.15 provides consistent accessible touch targets and brand-native keybo
 
 test("0.9.15 numbers all eight business plots as one coherent city district register", () => {
   assert.ok(html.includes("@layer districtindex {"));
-  assert.match(html, /leaderboard, districtindex, cityatlas, accessibility, empireart;/);
+  assert.match(html, /leaderboard, districtindex, cityatlas, accessibility, empireart, founderportrait0926;/);
   assert.match(html, /#businessScreen \.business-list,#homeScreen #homeBusinesses\{counter-reset:empire-district\}/);
   assert.match(html, /#businessScreen \.business,#homeScreen #homeBusinesses \.business\{counter-increment:empire-district\}/);
   assert.match(html, /content:counter\(empire-district,decimal-leading-zero\)/);
@@ -641,16 +641,16 @@ test("0.9.18 shows the clicker first and removes every earning action from Next 
 });
 
 
-test("1.0.0 uses the original Sovereign Empire capital seal as the sole tap target", () => {
+test("0.9.26 restores the transparent founder portrait as the sole animated tap target", () => {
   const start = html.indexOf('<section id="homeScreen"');
   const end = html.indexOf('<section id="businessScreen"', start);
   const home = html.slice(start, end);
   assert.match(home, /<button class="tap-button mascot-button" id="tapButton"/);
-  assert.match(home, /class="capital-sigil" viewBox="0 0 240 240"/);
-  assert.doesNotMatch(home, /empire-founder\\.webp|tap-mascot/);
-  assert.match(html, /@layer sovereign2027/);
-  assert.match(html, /#homeScreen \.tap-button\.mascot-button\.is-hit \.capital-sigil\{animation:seal-strike/);
-  assert.match(html, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?\.capital-sigil\{animation:none\}/);
+  assert.ok(home.includes('<img class="tap-mascot" src="./assets/empire-founder.webp"'));
+  assert.doesNotMatch(home, /capital-sigil/);
+  assert.match(html, /@layer founderportrait0926/);
+  assert.ok(html.includes("#homeScreen .tap-button.mascot-button.is-hit .tap-mascot{animation:founder-impact-0926"));
+  assert.match(html, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?\.tap-mascot\{animation:none\}/);
   assert.match(source, /\$\("tapButton"\)\.addEventListener\("click",tap\)/);
   assert.match(source, /function tap\(\)[\s\S]*?playTapFeedback\(reward\)/);
   assert.ok(home.includes("Нажимай на печать империи, чтобы пополнять капитал."));
