@@ -2116,6 +2116,121 @@ body{
       }
     }
 
+
+    @layer empireworld {
+      /* 0.9.23 — Founder’s stage: the clicker is the game's central character, not a generic button. */
+      #homeScreen>.tap-panel{
+        position:relative;isolation:isolate;overflow:hidden;
+        min-height:0;padding:17px 14px 16px;gap:4px;
+        border:1px solid rgba(213,190,141,.36);
+        border-radius:15px 15px 5px 15px;
+        background:
+          radial-gradient(ellipse at 50% 40%,rgba(208,177,116,.15),transparent 43%),
+          linear-gradient(180deg,#30382a 0%,#252d23 48%,#1c241d 100%);
+        box-shadow:inset 0 1px rgba(255,250,231,.07),0 17px 32px rgba(0,0,0,.24);
+      }
+      #homeScreen>.tap-panel:before{
+        inset:8px;border:1px solid rgba(224,199,151,.17);
+        border-radius:10px 10px 3px 10px;
+      }
+      #homeScreen>.tap-panel:after{
+        content:"FOUNDER / 001";
+        position:absolute;z-index:0;top:17px;right:19px;
+        color:rgba(226,202,157,.42);
+        font:600 8px/1 "IBM Plex Mono",monospace;letter-spacing:1.35px;
+        pointer-events:none;
+      }
+      #homeScreen .tap-copy{position:relative;z-index:1;margin:0 0 1px}
+      #homeScreen .tap-kicker{
+        color:#d8bc85;font-size:8px;letter-spacing:1.8px;
+      }
+      #homeScreen .tap-copy h3{
+        margin:7px 0 5px;font-size:clamp(19px,5.2vw,22px);
+        letter-spacing:-.7px;color:#f4eedf;
+      }
+      #homeScreen .tap-copy p{
+        max-width:310px;color:#c5c2ad;font-size:10px;line-height:1.55;
+      }
+      #homeScreen .tap-button.mascot-button{
+        position:relative;z-index:1;flex:0 0 auto;
+        width:min(340px,94vw);height:min(430px,112vw);min-height:0;
+        margin:0 auto;padding:0;overflow:visible;
+        contain:layout;
+        transform-origin:50% 88%;
+        background:transparent;border:0;border-radius:0;box-shadow:none;
+      }
+      #homeScreen .tap-mascot{
+        display:block;width:100%;height:100%;
+        object-fit:contain;object-position:center bottom;
+        image-rendering:auto;will-change:transform,filter;
+        filter:drop-shadow(0 15px 13px rgba(0,0,0,.32));
+      }
+      #homeScreen .tap-button.mascot-button:active{
+        transform:translateY(2px) scale(.985);background:transparent;box-shadow:none;
+      }
+      #homeScreen .tap-button.mascot-button.is-hit .tap-mascot{
+        animation:founder-impact-0923 .36s cubic-bezier(.18,.82,.22,1);
+      }
+      @keyframes founder-impact-0923{
+        0%{transform:translateY(0) scale(1) rotate(0)}
+        28%{transform:translateY(8px) scale(.955,.975) rotate(-1.25deg)}
+        58%{transform:translateY(-4px) scale(1.018,.99) rotate(.55deg)}
+        100%{transform:translateY(0) scale(1) rotate(0)}
+      }
+      #homeScreen .tap-feedback{
+        top:13%;font-size:clamp(23px,6.2vw,29px);
+        color:#f4d18c;text-shadow:0 3px 10px rgba(0,0,0,.72);
+        z-index:6;
+      }
+      #homeScreen .tap-spark{z-index:5;box-shadow:0 0 10px rgba(228,190,116,.4)}
+      #homeScreen .tap-hint{
+        position:relative;z-index:1;margin-top:-2px;
+        color:#e4c995;font:600 9px/1.5 "IBM Plex Mono",monospace;
+        letter-spacing:.25px;
+      }
+      #homeScreen .hero{
+        border-radius:5px 15px 15px 5px;
+        background-color:#263326;
+        box-shadow:0 13px 26px rgba(0,0,0,.2);
+      }
+      #homeScreen .hero .balance{font-variant-numeric:tabular-nums}
+      #businessScreen .page-title:before{
+        content:"PORTFOLIO / ";color:#d5a477;
+        font:600 8px/1 "IBM Plex Mono",monospace;letter-spacing:1.25px;
+        display:block;margin-bottom:8px;
+      }
+      #tasksScreen .page-title:before{
+        content:"FIELD NOTES / ";color:#9bc8b8;
+        font:600 8px/1 "IBM Plex Mono",monospace;letter-spacing:1.25px;
+        display:block;margin-bottom:8px;
+      }
+      #ratingScreen .page-title:before{
+        content:"THE EXCHANGE / ";color:#a9c0e4;
+        font:600 8px/1 "IBM Plex Mono",monospace;letter-spacing:1.25px;
+        display:block;margin-bottom:8px;
+      }
+      #profileScreen .page-title:before{
+        content:"OWNER'S RECORD / ";color:#d6b98b;
+        font:600 8px/1 "IBM Plex Mono",monospace;letter-spacing:1.25px;
+        display:block;margin-bottom:8px;
+      }
+      @media(max-width:390px){
+        #homeScreen>.tap-panel{padding:16px 12px 14px}
+        #homeScreen .tap-button.mascot-button{
+          width:min(320px,92vw);height:min(390px,108vw);
+        }
+      }
+      @media(max-width:340px){
+        #homeScreen .tap-button.mascot-button{
+          width:min(285px,90vw);height:min(340px,108vw);
+        }
+        #homeScreen .tap-copy p{font-size:9px}
+      }
+      @media(prefers-reduced-motion:reduce){
+        #homeScreen .tap-button.mascot-button.is-hit .tap-mascot{animation:none}
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2131,7 +2246,7 @@ body{
           <div class="tap-copy">
             <div class="tap-kicker">ТВОЙ ПАРТНЁР ПО БИЗНЕСУ</div>
             <h3>Основатель империи</h3>
-            <p>Нажимай на золотую монету и пополняй капитал. Твои предприятия работают даже без тебя.</p>
+            <p>Нажимай на основателя, чтобы пополнять капитал. Предприятия продолжают приносить доход, пока ты развиваешь империю.</p>
           </div>
           <button class="tap-button mascot-button" id="tapButton" type="button" aria-label="Нажать на основателя империи и получить капитал"><img class="tap-mascot" src="./assets/empire-founder.webp" alt="" width="140" height="304" fetchpriority="high" decoding="async" draggable="false"><span class="tap-button-label">Нажать и получить капитал</span></button>
           <div class="tap-hint" id="tapHint">За нажатие: +1 ◈</div>
