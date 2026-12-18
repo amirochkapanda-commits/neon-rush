@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **1.0.0**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.27**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -306,3 +306,11 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Gives daily play, rankings and profile a shared visual language with distinct screen compositions and information hierarchy.
 - Adds reduced-motion support for screen transitions and seal motion. Removes the old founder portrait from the rendered Home screen.
 - No economy, balance, business prices, rewards, progression, research effects, storage format, offline cap, or gameplay handlers changed.
+
+
+## 0.9.27 — Imperial Atlas art-direction pass
+- Consolidated the visual direction around the Imperial Atlas interpretation of Founder's Ledger: architectural silhouettes, mineral-green materials, aged-brass accents and restrained editorial typography.
+- Reworked the founder clicker as the central interactive character stage with a larger responsive art area, clearer portrait hierarchy and the existing hit animation preserved.
+- Gave the business portfolio, daily dispatch, leaderboard and owner dossier distinct composition rules instead of repeating the same panel treatment.
+- Refined mobile navigation, touch surfaces, contrast and spacing. Reduced-motion behavior remains respected.
+- No economy, progression, reward, business, research or interaction rules changed.

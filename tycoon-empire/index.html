@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart, founderportrait0926;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart, founderportrait0926, empirestudio0927;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -2775,6 +2775,144 @@ body{
         #homeScreen .tap-button.mascot-button.is-hit .tap-mascot{animation:none}
       }
     }
+
+    @layer empirestudio0927 {
+      /* 0.9.27 — Imperial Atlas: a single authored visual system with a different composition for each game discipline. */
+      :root{
+        --bg:#141811;--panel:#20271e;--panel2:#2b3327;--line:rgba(222,198,150,.2);
+        --text:#f2ead8;--muted:#b1ad98;--cyan:#d4df9b;--cyan2:#a9bd79;
+        --gold:#dfb779;--green:#b7ce91;--surface-shadow:0 16px 34px rgba(0,0,0,.24);
+      }
+      body{
+        background:
+          radial-gradient(ellipse at 50% -18%,rgba(180,157,103,.12),transparent 44%),
+          linear-gradient(180deg,#171d15 0%,#11160f 100%);
+        font-family:"Manrope",sans-serif;
+      }
+      .app{max-width:560px;padding-left:17px;padding-right:17px}
+      .top{padding:17px 1px 18px;border-bottom:1px solid rgba(222,198,150,.13);margin-bottom:17px}
+      .brand{gap:12px}
+      .brand-mark{width:42px;height:42px;border-radius:4px 13px 4px 13px;background:#d1b27b;color:#24271d;box-shadow:none}
+      .brand-name{font:800 14px "Manrope",sans-serif;letter-spacing:2px}
+      .brand-sub{font:600 8px "IBM Plex Mono",monospace;letter-spacing:1.55px;color:#b9b19a}
+      .profile-chip{background:transparent;border:0;border-left:1px solid var(--line);border-radius:0;padding:4px 0 4px 11px}
+      .avatar{width:31px;height:31px;border-radius:50%;background:#c9b184;color:#29271e}
+      .profile-name{font-size:10px;max-width:84px}
+      .section-head{margin:25px 1px 11px}
+      .section-title{font:800 13px "Manrope",sans-serif;letter-spacing:.15px}
+      .section-note{font:600 9px "IBM Plex Mono",monospace;letter-spacing:.35px}
+      .panel{border-radius:5px 17px 5px 17px;box-shadow:none}
+      #homeScreen>.tap-panel{
+        min-height:0;padding:17px 14px 13px;
+        background:
+          radial-gradient(ellipse at 50% 77%,rgba(201,177,125,.13),transparent 42%),
+          linear-gradient(145deg,#293629 0%,#20291f 58%,#192219 100%);
+        border:1px solid rgba(216,190,137,.42);
+        border-left:3px solid #c9e18d;
+        border-radius:4px 20px 4px 20px;
+        box-shadow:0 18px 36px rgba(0,0,0,.2);
+      }
+      #homeScreen .tap-copy{max-width:370px}
+      #homeScreen .tap-kicker{font-size:8px;letter-spacing:1.9px;color:#dfc58e}
+      #homeScreen .tap-copy h3{font-size:clamp(20px,5vw,24px);letter-spacing:-.8px}
+      #homeScreen .tap-copy p{font-size:10px;line-height:1.65;color:#c9c7b2}
+      #homeScreen .tap-button.mascot-button{
+        width:clamp(176px,52vw,216px);
+        aspect-ratio:170/384;
+        margin:5px auto 0;
+      }
+      #homeScreen .tap-button.mascot-button:before{
+        left:5%;right:5%;top:8%;bottom:1%;
+        border:0;border-radius:48% 48% 12% 12%;
+        background:radial-gradient(ellipse at 50% 45%,rgba(207,187,139,.14),transparent 67%);
+        box-shadow:none;
+      }
+      #homeScreen .tap-mascot{filter:drop-shadow(0 17px 13px rgba(0,0,0,.4))}
+      #homeScreen .tap-hint{
+        padding-top:9px;font-size:10px;letter-spacing:.8px;
+        border-top:1px solid rgba(222,198,150,.2);min-width:190px;
+      }
+      #homeScreen .hero{
+        margin-top:17px;min-height:188px;border-radius:4px 18px 4px 18px;
+        border:1px solid rgba(222,198,150,.23);border-left:3px solid #b9c98a;
+        background:linear-gradient(125deg,#252f22,#1c261d 72%,#263124);
+        box-shadow:none;
+      }
+      #homeScreen .hero .eyebrow{color:#d6c08e}
+      #homeScreen .hero .balance{font-size:clamp(32px,8vw,42px)}
+      #homeScreen .stats{gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:15px 0 19px}
+      #homeScreen .stat{background:transparent;border:0;border-right:1px solid var(--line);border-radius:0;padding:12px 9px}
+      #homeScreen .stat:last-child{border-right:0}
+      #homeScreen .stat-icon{font-size:13px;color:var(--gold)}
+      #homeScreen .stat-label{font:600 8px "IBM Plex Mono",monospace;letter-spacing:.4px}
+      #homeScreen .stat-value{font-size:13px}
+      #homeScreen .goal-card{border-radius:4px 14px 4px 14px;background:#272e22;border:1px solid rgba(222,198,150,.2)}
+      #businessScreen .portfolio-register{border-radius:4px 18px 4px 18px}
+      #businessScreen .portfolio-register-head{border-radius:4px 18px 0 0;background:#273326}
+      #businessScreen .business-list{border-top:1px solid rgba(222,198,150,.24)}
+      #businessScreen .business{
+        background:transparent;border:0;border-bottom:1px solid rgba(222,198,150,.17);
+        border-radius:0;box-shadow:none;padding-top:13px;padding-bottom:16px;
+      }
+      #businessScreen .business:active{background:rgba(205,190,144,.06)}
+      #businessScreen .biz-landscape{border-radius:3px 13px 3px 13px;overflow:hidden}
+      #businessScreen .biz-icon{border-radius:3px 11px 3px 11px;background:#303a2b}
+      #businessScreen .buy-btn{border-radius:3px 10px 3px 10px;background:#d6bd8b;color:#29261d;box-shadow:none}
+      #businessScreen .upgrade-btn{border-radius:3px 9px 3px 9px}
+      #tasksScreen .page-title,#ratingScreen .page-title{font-size:25px;letter-spacing:-1px}
+      #tasksScreen .page-sub,#ratingScreen .page-sub{max-width:360px;line-height:1.7}
+      #tasksScreen .daily-card{
+        position:relative;overflow:hidden;align-items:flex-end;min-height:166px;
+        padding:18px;border:1px solid rgba(222,198,150,.27);
+        border-radius:4px 22px 4px 22px;
+        background:linear-gradient(135deg,#35412c 0%,#283326 52%,#1c271e 100%);
+      }
+      #tasksScreen .daily-card:after{
+        content:"";position:absolute;right:-18px;top:-35px;width:154px;height:154px;
+        border:1px solid rgba(224,190,130,.22);border-radius:50%;
+        box-shadow:0 0 0 14px rgba(224,190,130,.035),0 0 0 30px rgba(224,190,130,.025);
+        pointer-events:none;
+      }
+      #tasksScreen .daily-card>*{position:relative;z-index:1}
+      #tasksScreen .daily-eyebrow{font:700 8px "IBM Plex Mono",monospace;letter-spacing:1.5px;color:#e0c58e}
+      #tasksScreen .daily-card h3{font:800 16px "Manrope",sans-serif}
+      #tasksScreen .daily-big{font-size:34px;color:#e1c18b}
+      #tasksScreen .quest{border:0;border-bottom:1px solid rgba(222,198,150,.18);border-radius:0;background:transparent;padding:13px 2px}
+      #tasksScreen .quest-icon{border-radius:3px 10px 3px 10px;background:#303a2b;color:#e0c58e}
+      #tasksScreen #achievementList{background:transparent;border:1px solid rgba(222,198,150,.2);padding:5px 14px}
+      #ratingScreen .ranking-register{border-radius:4px 20px 4px 20px;background:#293628;border-color:rgba(222,198,150,.3)}
+      #ratingScreen .ranking-sheet{background:transparent;border:0;border-top:1px solid rgba(222,198,150,.24);border-radius:0;padding:15px 3px}
+      #ratingScreen .ranking-empty{border:1px solid rgba(222,198,150,.2);border-radius:4px 18px 4px 18px;background:#20291f}
+      #profileScreen .dossier-masthead{padding-top:5px}
+      #profileScreen .dossier-title{font-size:clamp(30px,8vw,38px);letter-spacing:-1.6px}
+      #profileScreen .owner-plate{border-radius:4px 18px 4px 18px;background:#293528;border-color:rgba(222,198,150,.27)}
+      #profileScreen .owner-monogram{border-radius:50%;background:#d0b782;color:#29271e}
+      #profileScreen .dossier-ledger{border-radius:4px 14px 4px 14px;background:#20271e;border-color:rgba(222,198,150,.18)}
+      #profileScreen .dossier-ledger-feature strong{color:#e2c38e}
+      #profileScreen .archive-status{border-radius:4px 12px 4px 12px;background:#253126}
+      #profileScreen .backup-register{border-radius:4px 18px 4px 18px;background:#293528;border-color:rgba(222,198,150,.24)}
+      #profileScreen .primary-btn{border-radius:3px 10px 3px 10px;background:#d6bd8b;color:#29261d}
+      .nav{
+        width:min(100%,560px);padding:9px 13px calc(9px + env(safe-area-inset-bottom));
+        background:rgba(20,25,18,.96);border-top:1px solid rgba(222,198,150,.22);
+        backdrop-filter:blur(16px);
+      }
+      .nav-btn{position:relative;border-radius:3px 12px 3px 12px;color:#9e9c89;font-size:9px;letter-spacing:.15px}
+      .nav-btn .nav-icon{font-size:18px}
+      .nav-btn.active{color:#e3c991;background:rgba(211,188,139,.1)}
+      .nav-btn.active:before{content:"";position:absolute;top:0;left:25%;right:25%;height:2px;background:#d9bd86}
+      .toast{border-radius:3px 12px 3px 12px;background:#e6d5b0;color:#28261e}
+      @media(max-width:390px){
+        .app{padding-left:13px;padding-right:13px}
+        #homeScreen>.tap-panel{padding:14px 11px 11px}
+        #homeScreen .tap-button.mascot-button{width:min(194px,52vw)}
+        #tasksScreen .daily-card{min-height:154px;padding:14px}
+      }
+      @media(prefers-reduced-motion:reduce){
+        #homeScreen .tap-button.mascot-button:before{animation:none}
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2996,7 +3134,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.26</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.27</strong></div>
         </div>
 
         <div class="backup-register">
