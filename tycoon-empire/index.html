@@ -2915,7 +2915,7 @@ body{
 
   
     @layer imperialatelier0928 {
-      /* 0.9.29 — correct the founder portrait's real aspect ratio and give each screen a clear visual role. */
+      /* 0.9.30 — correct the founder portrait's real aspect ratio and give each screen a clear visual role. */
       :root{
         --bg:#11170f;--panel:#20291f;--panel2:#2b3628;--line:rgba(222,198,150,.2);
         --text:#f2ead8;--muted:#b7b29c;--cyan:#d4df9b;--cyan2:#a9bd79;
@@ -3033,7 +3033,7 @@ body{
     }
 
   
-    /* 0.9.29 — keep the home recommendation as navigation, while every purchase remains in Business. */
+    /* 0.9.30 — keep the home recommendation as navigation, while every purchase remains in Business. */
     #homeScreen .goal-cta{display:grid;justify-items:stretch;align-content:center;gap:8px;flex:0 0 108px;min-width:0}
     #homeScreen .goal-cta .goal-status{max-width:none;padding:0 0 7px;border-left:0;border-bottom:1px solid rgba(201,243,107,.2);text-align:center}
     #homeScreen .goal-cta .goal-action{width:100%;min-width:0;max-width:none;min-height:40px;padding:8px 7px;font-size:10px}
@@ -3240,7 +3240,7 @@ body{
           <div class="owner-index">В ИГРЕ</div>
         </div>
 
-        <div class="dossier-section-head"><span>ТВОИ РЕЗУЛЬТАТЫ</span></div>
+        <section class="referral-desk" aria-labelledby="referralDeskTitle">\n          <div class="referral-desk-head"><div><span class="referral-kicker">РАСШИРЯЙ КРУГ ИМПЕРИИ</span><h2 id="referralDeskTitle">Партнёрская сеть</h2><p>Приглашай новых игроков и открывай особые предприятия.</p></div><div class="referral-seal" aria-hidden="true">✦</div></div>\n          <div class="referral-countline"><strong id="referralCount">—</strong><span>приглашённых предпринимателей</span></div>\n          <div class="referral-rewards" id="referralRewards" aria-live="polite"><div class="referral-loading">Проверяем партнёрскую сеть…</div></div>\n          <div class="referral-share"><div><strong>Твоя личная ссылка</strong><span id="referralStatus">Доступна после подключения Telegram</span></div><button class="referral-share-btn" id="referralShare" type="button" disabled>Пригласить</button></div>\n        </section>\n\n        <div class="dossier-section-head"><span>ТВОИ РЕЗУЛЬТАТЫ</span></div>
         <div class="dossier-ledger" aria-label="Статистика профиля">
           <div class="dossier-ledger-row dossier-ledger-feature">
             <span>Всего заработано</span>
@@ -3264,7 +3264,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.29</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.30</strong></div>
         </div>
 
         <div class="backup-register">
@@ -3354,7 +3354,7 @@ body{
         const u=tg.initDataUnsafe && tg.initDataUnsafe.user;
         if(u){playerName=(u.first_name||"Предприниматель").slice(0,24);playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
       }
-      const storageKey="tycoon_empire_v1_"+((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) ? tg.initDataUnsafe.user.id : "guest");
+      const API_BASE="https://tycoon-empire-api.onrender.com";\n      let referralCount=0,referralLink="";\n      function renderReferralRewards(data){\n        const node=$("referralRewards"),count=$("referralCount");if(!node||!count)return;\n        const rewards=Array.isArray(data?.rewards)?data.rewards:[];\n        count.textContent=Number.isSafeInteger(data?.count)?String(data.count):"—";\n        const icons={partner_pavilion:"⌂",commerce_tower:"▥",global_hub:"◎",empire_headquarters:"♜"};\n        node.innerHTML=rewards.map(item=>'<div class="referral-reward '+(item.unlocked?'is-open':'')+'"><div class="referral-reward-icon" aria-hidden="true">'+(icons[item.id]||'✦')+'</div><div><strong>'+item.name+'</strong><span>'+item.required+' '+(item.required===1?'РЕФЕРАЛ':item.required<5?'РЕФЕРАЛА':'РЕФЕРАЛОВ')+' · '+(item.unlocked?'ОТКРЫТО':'ЗАКРЫТО')+'</span></div></div>').join("");\n      }\n      async function loadReferralDesk(){\n        const button=$("referralShare"),status=$("referralStatus");if(!button||!status)return;\n        if(!tg||!tg.initData){status.textContent="Открой игру через Telegram, чтобы получить личную ссылку";renderReferralRewards({count:0,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});return;}\n        try{\n          const configResponse=await fetch(API_BASE+"/api/v1/referral-config",{headers:{Accept:"application/json"},cache:"no-store"});\n          if(!configResponse.ok)throw new Error("config");\n          const config=await configResponse.json();\n          const user=tg.initDataUnsafe?.user;\n          if(config.botUsername&&user?.id){\n            const base=config.appShortName?"https://t.me/"+config.botUsername+"/"+config.appShortName:"https://t.me/"+config.botUsername;\n            referralLink=base+"?startapp=ref_"+encodeURIComponent(String(user.id));\n            button.disabled=false;status.textContent="Персональная ссылка готова. Приглашай новых игроков.";\n          }else{status.textContent="Ссылка появится после настройки Telegram Mini App";}\n          const response=await fetch(API_BASE+"/api/v1/referrals",{headers:{Authorization:"tma "+tg.initData,Accept:"application/json"},cache:"no-store"});\n          if(!response.ok)throw new Error("referrals");\n          renderReferralRewards(await response.json());\n        }catch(error){\n          status.textContent=referralLink?"Ссылка готова; учёт приглашений ещё не подключён":"Реферальный сервер пока не настроен";\n          renderReferralRewards({count:0,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});\n        }\n      }\n      $("referralShare")?.addEventListener("click",()=>{\n        if(!referralLink)return;\n        const shareUrl="https://t.me/share/url?url="+encodeURIComponent(referralLink)+"&text="+encodeURIComponent("Присоединяйся ко мне в TYCOON EMPIRE!");\n        if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);\n        else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(referralLink).then(()=>showToast("Личная ссылка скопирована"),()=>showToast("Не удалось скопировать ссылку"));\n        else showToast("Открой игру через Telegram, чтобы поделиться ссылкой");\n      });\n      const storageKey="tycoon_empire_v1_"+((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) ? tg.initDataUnsafe.user.id : "guest");
       function load(){
         try{
           const stored=loadStoredState(localStorage,storageKey);
@@ -3783,7 +3783,7 @@ body{
       $("resetButton").addEventListener("click",()=>{
         if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){try{const fresh=initial();const backupCleared=resetStoredState(localStorage,storageKey,fresh);state=fresh;setSaveStatus(true);saveFailureAnnounced=false;render();showToast(backupCleared?"Прогресс сброшен":"Прогресс сброшен, но старая копия не удалена");}catch(e){setSaveStatus(false);showToast("Не удалось сбросить прогресс — данные не изменены");}}
       });
-      load();render();
+      load();render();loadReferralDesk();
       // Keep economy accrual at 1 Hz, but avoid rebuilding every business,
       // research and market card on every tick. Full UI refresh runs at 0.2 Hz.
       let lastFullRenderAt=Date.now();
