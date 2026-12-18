@@ -660,7 +660,7 @@ test("0.9.21 uses the original founder mascot as the main tap target and gives a
   assert.match(home, /<button class="tap-button mascot-button" id="tapButton"/);
   assert.match(home, /src="\.\/assets\/empire-founder\.webp"/);
   assert.match(home, /class="tap-mascot"[^>]*alt=""/);
-  assert.match(home, /width="140" height="304"/);
+  assert.match(home, /width="832" height="1248"/);
   assert.ok(home.includes("Основатель империи"));
   assert.ok(!home.includes("empire-beaver.webp"));
   assert.ok(!home.includes("Бобр-магнат"));
@@ -705,4 +705,13 @@ test("0.9.24 presents achievements as stateful empire milestones and keeps the f
   assert.match(html, /\.achievement\.is-ready:before/);
   assert.ok(html.includes("Нажимай на основателя, чтобы пополнять капитал."));
   assert.ok(html.includes("<strong>0.9.24</strong>"));
+});
+
+
+test("0.9.25 gives the founder a responsive stage composition and preserves native portrait dimensions", () => {
+  assert.match(html, /empire-founder\\.webp\\?v=0925/);
+  assert.match(html, /width="832" height="1248"/);
+  assert.match(html, /@layer founderstage/);
+  assert.match(html, /@keyframes founder-stage-impact/);
+  assert.match(html, /@media\\(prefers-reduced-motion:reduce\\)[\\s\\S]*?founder-stage-impact/);
 });

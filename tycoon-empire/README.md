@@ -288,3 +288,11 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Daily achievements now read as a connected milestone record with distinct locked, ready-to-claim and claimed states.
 - The founder clicker instruction now describes the actual tap target accurately.
 - All achievement claim actions and reward values remain unchanged.
+
+
+## 0.9.25 — Founder’s Stage
+- Reframes the founder clicker as a dedicated scene within the game world, using a restrained architectural arch, grounded light and a stage baseline rather than a generic button surface.
+- Gives the full-body character more responsive screen presence across narrow phones while preserving the single tap target and accepted-tap reward flow.
+- Uses the portrait's native 832×1248 intrinsic dimensions in markup and versions the asset URL to avoid stale browser-cache copies.
+- Refines the accepted-tap motion into a compact compression-and-rebound response; reduced-motion remains supported.
+- No economy, progression, save, business or reward rules changed.
