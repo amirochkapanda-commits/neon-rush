@@ -3722,7 +3722,14 @@ body{
       }
       function syncGoalAction(){
         const action=$("goalAction");
-        if(action){action.disabled=!recommendedGoal;action.textContent=recommendedGoal?"К объекту":"Все цели";action.setAttribute("aria-label",recommendedGoal?"Открыть рекомендованный объект во вкладке Бизнес":"Все текущие цели выполнены");}
+        if(!action)return;
+        if(!recommendedGoal){action.disabled=true;action.textContent="Все цели";action.setAttribute("aria-label","Все текущие цели выполнены");return;}
+        const item=catalog.find(entry=>entry.id===recommendedGoal.id);
+        const price= item ? (recommendedGoal.type==="buy"?cost(item):upgradeCost(item)) : Infinity;
+        const affordable=Number.isFinite(price)&&state.coins>=price;
+        action.disabled=false;
+        action.textContent=affordable?(recommendedGoal.type==="buy"?"Купить":"Улучшить"):"К объекту";
+        action.setAttribute("aria-label",affordable?(recommendedGoal.type==="buy"?"Купить рекомендованное предприятие":"Купить рекомендованное улучшение"):"Открыть рекомендованный объект во вкладке Бизнес");
       }
       function renderGoal(){
         const title=$("goalTitle"),copy=$("goalCopy"),bar=$("goalProgressBar"),text=$("goalProgressText"),status=$("goalStatus");
@@ -3732,7 +3739,7 @@ body{
           const price=cost(nextBusiness),remaining=Math.max(0,price-state.coins),available=remaining<=0;
           recommendedGoal={type:"buy",id:nextBusiness.id};
           title.textContent="Открой "+nextBusiness.name;
-          copy.textContent=available?"Предприятие готово к покупке. Кнопка переведёт прямо к нему во вкладке «Бизнес».":"Осталось "+fmt(remaining)+" ◈. Нажимай на штаб или дождись пассивного дохода.";
+          copy.textContent=available?"Предприятие готово. Его можно купить прямо здесь.":"Осталось "+fmt(remaining)+" ◈ до покупки. Нажимай на штаб или дождись пассивного дохода.";
           text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
           bar.style.width=Math.min(100,state.coins/Math.max(1,price)*100).toFixed(1)+"%";
           status.textContent=available?"ГОТОВО К ПОКУПКЕ":"КОПИ КАПИТАЛ";
@@ -3744,7 +3751,7 @@ body{
           const price=upgradeCost(upgradeBusiness),remaining=Math.max(0,price-state.coins),available=remaining<=0;
           recommendedGoal={type:"upgrade",id:upgradeBusiness.id};
           title.textContent="Улучши "+upgradeBusiness.name;
-          copy.textContent=available?"Улучшение готово. Кнопка переведёт прямо к нему во вкладке «Бизнес».":"Осталось "+fmt(remaining)+" ◈ до улучшения. Зарабатывай через штаб или пассивный доход.";
+          copy.textContent=available?"Улучшение готово. Его можно приобрести прямо здесь.":"Осталось "+fmt(remaining)+" ◈ до улучшения. Зарабатывай через штаб или пассивный доход.";
           text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
           bar.style.width=Math.min(100,state.coins/Math.max(1,price)*100).toFixed(1)+"%";
           status.textContent=available?"МОЖНО УЛУЧШИТЬ":"КОПИ НА УЛУЧШЕНИЕ";
@@ -3770,6 +3777,16 @@ body{
           row.classList.add("is-recommended");
           setTimeout(()=>row.classList.remove("is-recommended"),1800);
         });
+      }
+      function buyRecommendedGoal(){
+        if(!recommendedGoal)return;
+        const goal={...recommendedGoal};
+        const item=catalog.find(entry=>entry.id===goal.id);
+        if(!item){openRecommendedBusiness();return;}
+        const price=goal.type==="buy"?cost(item):upgradeCost(item);
+        if(!Number.isFinite(price)||state.coins<price){openRecommendedBusiness();return;}
+        if(goal.type==="buy")buy(goal.id);
+        else if(goal.type==="upgrade")buyUpgrade(goal.id);
       }
       function render(){
         const income=incomePerSecond(),count=countBusinesses(),lvl=level();
@@ -3809,7 +3826,7 @@ body{
       document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>go(btn.dataset.tab)));
       document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>go(btn.dataset.go)));
       $("tapButton").addEventListener("click",tap);
-      $("goalAction").addEventListener("click",openRecommendedBusiness);
+      $("goalAction").addEventListener("click",buyRecommendedGoal);
       document.addEventListener("click",e=>{
         const buyBtn=e.target.closest("[data-buy]");if(buyBtn){buy(buyBtn.dataset.buy);return;}
         const upgradeBtn=e.target.closest("[data-upgrade]");if(upgradeBtn){buyUpgrade(upgradeBtn.dataset.upgrade);return;}
