@@ -63,3 +63,15 @@ test("duplicate initData fields are rejected", () => {
     error => error instanceof TelegramAuthError && error.code === "DUPLICATE_FIELD"
   );
 });
+
+test("valid signed referral start_param is returned as a referrer ID", () => {
+  const user = verifyTelegramInitData(signedInitData({ start_param: "ref_987654321" }), token, now);
+  assert.equal(user.referrerId, "987654321");
+});
+
+test("self-referral and malformed start parameters are ignored", () => {
+  const self = verifyTelegramInitData(signedInitData({ start_param: "ref_123456789" }), token, now);
+  const malformed = verifyTelegramInitData(signedInitData({ start_param: "ref_not-a-number" }), token, now);
+  assert.equal(self.referrerId, null);
+  assert.equal(malformed.referrerId, null);
+});
