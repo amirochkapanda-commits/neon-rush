@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart, founderportrait0926;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -2707,7 +2707,75 @@ body{
         #businessScreen .business .biz-landscape{transition:none}
       }
     }
-\n  </style>
+\n  
+    @layer founderportrait0926 {
+      /* The founder is the actual game control: use the shipped transparent character asset, not a decorative seal. */
+      #homeScreen>.tap-panel{
+        min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+        gap:0;padding:16px 14px 12px;overflow:hidden;text-align:center;
+        background:
+          radial-gradient(ellipse at 50% 70%,rgba(187,203,139,.12),transparent 43%),
+          linear-gradient(155deg,#293629 0%,#20291f 58%,#182119 100%);
+        border:1px solid rgba(212,190,143,.34);
+        border-radius:5px 22px 5px 22px;
+      }
+      #homeScreen>.tap-panel:before{inset:8px;border-color:rgba(226,180,119,.18);z-index:0}
+      #homeScreen>.tap-panel:after{left:18px;right:18px;bottom:43px;background:linear-gradient(90deg,transparent,rgba(226,180,119,.28),transparent)}
+      #homeScreen .tap-copy{width:100%;margin:0 0 1px;text-align:center;z-index:2}
+      #homeScreen .tap-kicker{color:#d4df9b;font:700 8px "IBM Plex Mono",monospace;letter-spacing:1.6px}
+      #homeScreen .tap-copy h3{margin:6px 0 5px;color:#f5ead5;font:800 clamp(18px,4.8vw,22px) "Manrope",sans-serif;letter-spacing:-.7px}
+      #homeScreen .tap-copy p{max-width:330px;margin:0 auto;color:#c2c2a9;font:500 10px/1.55 "Manrope",sans-serif}
+      #homeScreen .tap-button.mascot-button{
+        display:block;position:relative;isolation:isolate;flex:0 0 auto;
+        width:min(170px,46vw);height:auto;aspect-ratio:170/384;
+        margin:3px auto 0;padding:0;overflow:visible;contain:layout;
+        border:0;border-radius:0;background:transparent;box-shadow:none;
+        touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+      }
+      #homeScreen .tap-button.mascot-button:before{
+        content:"";position:absolute;z-index:-1;left:8%;right:8%;top:9%;bottom:2%;
+        border:1px solid rgba(226,180,119,.25);border-radius:48% 48% 8% 8%;
+        box-shadow:0 0 0 10px rgba(226,180,119,.025),0 0 30px rgba(178,200,125,.09);
+        animation:founder-halo-0926 7s ease-in-out infinite;
+      }
+      #homeScreen .tap-button.mascot-button:after{content:none}
+      #homeScreen .tap-mascot{
+        display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;
+        pointer-events:none;user-select:none;-webkit-user-drag:none;
+        image-rendering:auto;filter:drop-shadow(0 13px 11px rgba(0,0,0,.32));
+        transform-origin:50% 88%;will-change:transform,filter;
+      }
+      #homeScreen .tap-button-label{display:none}
+      #homeScreen .tap-button.mascot-button:active{transform:none;filter:none;box-shadow:none}
+      #homeScreen .tap-button.mascot-button.is-hit .tap-mascot{animation:founder-impact-0926 .36s cubic-bezier(.18,.82,.22,1)}
+      @keyframes founder-impact-0926{
+        0%{transform:translateY(0) scale(1) rotate(0)}
+        28%{transform:translateY(7px) scale(.96,.985) rotate(-1deg)}
+        67%{transform:translateY(-4px) scale(1.015) rotate(.65deg)}
+        100%{transform:translateY(0) scale(1) rotate(0)}
+      }
+      @keyframes founder-halo-0926{0%,100%{opacity:.55;transform:scale(.985)}50%{opacity:1;transform:scale(1.025)}}
+      #homeScreen .tap-hint{
+        position:relative;z-index:2;margin:0 auto;padding:7px 12px 0;
+        color:#e0c596;font:700 10px "IBM Plex Mono",monospace;letter-spacing:.65px;
+      }
+      #homeScreen .tap-feedback{top:22%;font-size:14px}
+      #homeScreen .tap-spark{top:43%}
+      @media(max-width:390px){
+        #homeScreen>.tap-panel{padding:14px 12px 10px}
+        #homeScreen .tap-button.mascot-button{width:min(154px,45vw)}
+        #homeScreen .tap-copy p{max-width:300px;font-size:9px}
+      }
+      @media(max-width:340px){
+        #homeScreen .tap-button.mascot-button{width:min(142px,44vw)}
+        #homeScreen .tap-copy h3{font-size:17px}
+      }
+      @media(prefers-reduced-motion:reduce){
+        #homeScreen .tap-button.mascot-button:before{animation:none}
+        #homeScreen .tap-button.mascot-button.is-hit .tap-mascot{animation:none}
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="app">
@@ -2725,37 +2793,7 @@ body{
             <p>Нажимай на печать империи, чтобы пополнять капитал. Предприятия продолжают приносить доход, пока ты развиваешь империю.</p>
           </div>
           <button class="tap-button mascot-button" id="tapButton" type="button" aria-label="Нажать на печать империи и получить капитал">
-            <svg class="capital-sigil" viewBox="0 0 240 240" role="presentation" aria-hidden="true" focusable="false">
-              <defs>
-                <radialGradient id="sigil-metal" cx="34%" cy="24%" r="82%"><stop offset="0" stop-color="#f7e7bd"/><stop offset=".34" stop-color="#c99455"/><stop offset=".72" stop-color="#80502d"/><stop offset="1" stop-color="#3d2c20"/></radialGradient>
-                <linearGradient id="sigil-edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7e7b5"/><stop offset=".48" stop-color="#a56c3b"/><stop offset="1" stop-color="#e3c18a"/></linearGradient>
-                <linearGradient id="sigil-city" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e8d5a5"/><stop offset="1" stop-color="#a8bd79"/></linearGradient>
-                <radialGradient id="sigil-light"><stop stop-color="#d9e7a1" stop-opacity=".55"/><stop offset="1" stop-color="#d9e7a1" stop-opacity="0"/></radialGradient>
-                <filter id="sigil-shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
-              </defs>
-              <ellipse cx="120" cy="219" rx="72" ry="11" fill="#050906" opacity=".55" filter="url(#sigil-shadow)"/>
-              <circle cx="120" cy="116" r="103" fill="#0b100b" opacity=".58"/>
-              <circle cx="120" cy="112" r="99" fill="url(#sigil-metal)" stroke="#d6b77c" stroke-width="1.5"/>
-              <circle cx="120" cy="112" r="91" fill="none" stroke="#f1dfb1" stroke-opacity=".62" stroke-width="1"/>
-              <circle cx="120" cy="112" r="84" fill="none" stroke="#543a26" stroke-width="1.2" stroke-dasharray="1.5 5"/>
-              <circle cx="120" cy="112" r="72" fill="#1c2a1d" stroke="#e1c58b" stroke-opacity=".75" stroke-width="1.3"/>
-              <circle cx="120" cy="112" r="65" fill="url(#sigil-light)"/>
-              <path d="M56 157h128" stroke="#d9c08c" stroke-opacity=".55" stroke-width="1"/>
-              <g fill="url(#sigil-city)" stroke="#dce8b0" stroke-opacity=".48" stroke-width=".8">
-                <path d="M66 157v-31l13-9 13 9v31Z"/><path d="M92 157V94l17-11 17 11v63Z"/>
-                <path d="M128 157v-43l14-9 14 9v43Z"/><path d="M158 157v-28l11-7 11 7v28Z"/>
-                <path d="M104 83V67h4V56h5v27M137 105V87h4V75h5v30"/>
-              </g>
-              <g fill="#31432b">
-                <path d="M72 130h4v6h-4zm10 0h4v6h-4zm17-25h4v7h-4zm12 0h4v7h-4zm-12 15h4v7h-4zm12 0h4v7h-4zm22-3h4v6h-4zm11 0h4v6h-4zm-11 15h4v6h-4zm11 0h4v6h-4zm22-3h4v5h-4z"/>
-              </g>
-              <path d="M54 158c21-10 42-13 66-13s45 3 66 13" fill="none" stroke="#e7d5a4" stroke-width="1.2"/>
-              <path d="M83 171h74" stroke="#e2c58b" stroke-width="1.1" stroke-linecap="round"/>
-              <path d="M120 32l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#f3e3b9" stroke="#9e7447" stroke-width="1"/>
-              <g fill="#f1dfb5"><circle cx="120" cy="17" r="2"/><circle cx="205" cy="112" r="2"/><circle cx="35" cy="112" r="2"/></g>
-              <text x="120" y="190" text-anchor="middle" fill="#f1dfb5" font-family="Georgia,serif" font-size="9" letter-spacing="3">TYCOON EMPIRE</text>
-              <text x="120" y="203" text-anchor="middle" fill="#d6b77c" font-family="monospace" font-size="6.5" letter-spacing="2.5">FOUNDER'S SEAL</text>
-            </svg>
+            <img class="tap-mascot" src="./assets/empire-founder.webp" alt="" draggable="false" fetchpriority="high">
             <span class="tap-button-label">Нажать и получить капитал</span>
           </button>
           <div class="tap-hint" id="tapHint">За нажатие: +1 ◈</div>
@@ -2958,7 +2996,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.25</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.26</strong></div>
         </div>
 
         <div class="backup-register">
