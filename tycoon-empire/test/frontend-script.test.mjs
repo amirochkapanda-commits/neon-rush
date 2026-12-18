@@ -326,7 +326,7 @@ test("0.9.7 gives the Home screen a bespoke city centerpiece and clearer game-fi
   assert.ok(home.includes('id="goalTitle"'));
   assert.ok(home.includes('id="goalStatus"'));
   assert.ok(home.includes('id="tapButton"'));
-  assert.ok(home.includes('src="./assets/empire-founder.webp"'));
+  assert.ok(home.includes('src="./assets/empire-founder.webp?v=0925"'));
   assert.match(html, /@layer homeworld\s*\{/);
   assert.match(html, /#homeScreen \.home-stats \.stat\+\.stat/);
   assert.match(html, /#homeScreen \.tap-button:active/);
