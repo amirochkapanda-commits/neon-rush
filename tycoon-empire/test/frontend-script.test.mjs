@@ -128,7 +128,10 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.match(source,/function renderGoal\(\)/);
   assert.doesNotMatch(source,/button\.dataset\.action=available\?"buy":"tap"/);
   assert.match(source,/status\.textContent=available\?"ГОТОВО К ПОКУПКЕ":"КОПИ КАПИТАЛ"/);
-  assert.match(source,/function openRecommendedBusiness\(\)/);\n  assert.match(source,/\$\("goalAction"\)\.addEventListener\("click",openRecommendedBusiness\)/);\n  assert.doesNotMatch(home,/id="homeBusinesses"/);\n  assert.doesNotMatch(source,/renderBusiness\("homeBusinesses"/);
+  assert.match(source,/function openRecommendedBusiness\(\)/);
+  assert.match(source,/\$\("goalAction"\)\.addEventListener\("click",openRecommendedBusiness\)/);
+  assert.doesNotMatch(home,/id="homeBusinesses"/);
+  assert.doesNotMatch(source,/renderBusiness\("homeBusinesses"/);
   assert.match(source,/\$\("tapButton"\)\.addEventListener\("click",tap\)/);
   assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
   assert.match(match[1],/achievements\.mjs\?v=0\.7\.6/);
