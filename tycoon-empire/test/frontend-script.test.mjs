@@ -669,7 +669,8 @@ test("0.9.25 gives every business district a bespoke wide architectural scene wi
   assert.match(source,/data-buy=/);
   assert.match(source,/data-upgrade=/);
 });
-\ntest("0.9.21 gives bottom navigation a clear selected marker and restrained touch feedback", () => {
+
+test("0.9.21 gives bottom navigation a clear selected marker and restrained touch feedback", () => {
   assert.ok(html.includes("@layer interactionpolish {"));
   assert.match(html, /\.nav-btn::before\{[\s\S]*?width:14px;height:2px/);
   assert.match(html, /\.nav-btn\.active::before\{opacity:1;transform:translateX\(-50%\) scaleX\(1\)\}/);
