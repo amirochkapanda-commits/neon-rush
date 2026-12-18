@@ -685,13 +685,13 @@ test("0.9.21 gives bottom navigation a clear selected marker and restrained touc
 
 
 test("0.9.22 enlarges the founder clicker and provides repeatable animated tap feedback", () => {
-  assert.match(html, /@layer foundation,[\\s\\S]*?clickerquality;/);
-  assert.match(html, /#homeScreen \.tap-button\.mascot-button\\{[\\s\\S]*?width:min\\(340px,88vw\\);[\\s\\S]*?height:390px/);
+  assert.match(html, /@layer foundation,[\s\S]*?clickerquality;/);
+  assert.match(html, /#homeScreen \.tap-button\.mascot-button\{[\s\S]*?width:min\(340px,88vw\);[\s\S]*?height:390px/);
   assert.match(html, /@keyframes founder-press-0922/);
   assert.match(html, /@keyframes founder-spark-0922/);
   assert.match(source, /button\.dataset\.hitId/);
   assert.match(source, /button\.classList\.remove\("is-hit"\);void button\.offsetWidth;button\.classList\.add\("is-hit"\)/);
   assert.match(source, /className="tap-spark"/);
-  assert.match(html, /@media\\(prefers-reduced-motion:reduce\\)[\\s\\S]*?#homeScreen \.tap-spark\\{animation:none;opacity:0\\}/);
+  assert.match(html, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?#homeScreen \.tap-spark\{animation:none;opacity:0\}/);
   assert.ok(html.includes("<strong>0.9.22</strong>"));
 });
