@@ -3107,7 +3107,10 @@ body{
             <div class="goal-progress-track"><div class="goal-progress-fill" id="goalProgressBar"></div></div>
             <div class="goal-progress-text" id="goalProgressText">0 / 25 ◈</div>
           </div>
-          <div class="goal-status" id="goalStatus">КОПИ КАПИТАЛ</div>
+          <div class="goal-cta">
+            <div class="goal-status" id="goalStatus">КОПИ КАПИТАЛ</div>
+            <button class="goal-action" id="goalAction" type="button">К бизнесу</button>
+          </div>
         </section>
         <section class="district-atlas" aria-labelledby="districtAtlasTitle">
           <div class="atlas-heading">
@@ -3122,9 +3125,7 @@ body{
           </div>
           <div class="atlas-legend"><span><i class="atlas-dot built"></i>Застроен</span><span><i class="atlas-dot open"></i>Доступен</span><span><i class="atlas-dot locked"></i>Закрыт</span></div>
         </section>
-        <div class="section-head"><div class="section-title">Мои предприятия</div><button class="section-note" data-go="business" style="border:0;background:none">Все →</button></div>
-        <div class="business-list" id="homeBusinesses"></div>
-        <div class="footer-note">Игровая валюта действует только внутри игры и не имеет денежной стоимости.</div>
+         <div class="footer-note">Игровая валюта действует только внутри игры и не имеет денежной стоимости.</div>
       </section>
 
       <section id="businessScreen" class="tab-screen">
@@ -3335,7 +3336,7 @@ body{
         return s;
       }
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
-      let state=initial(), activeTab="home", toastTimer=null, saveFailureAnnounced=false;
+      let state=initial(), activeTab="home", toastTimer=null, saveFailureAnnounced=false, recommendedGoal=null;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let playerName="Предприниматель", playerInitial="T";
       if(tg){
@@ -3539,7 +3540,7 @@ body{
           const progress=qty
             ? '<div class="biz-upgrade"><div class="biz-upgrade-meta"><span>Уровень бизнеса</span><b>'+tier+' / 5</b></div><div class="progress-wrap" aria-label="Уровень улучшения '+tier+' из 5"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div>'
             : '';
-          return '<article class="business biz-'+item.id+' '+(locked?'locked ':'')+(qty?'owned':'available')+'"><div class="biz-scene" aria-hidden="true">'+businessScene(item.id)+'</div><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div class="biz-record"><div class="biz-record-top"><span class="biz-state">'+holdingStatus+'</span><span class="biz-owned">'+qty+' шт.</span></div><div class="biz-heading"><div class="biz-name">'+item.name+'</div></div><div class="biz-meta">'+item.desc+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ <span>в секунду · за бизнес</span></div>'+progress+'<details class="biz-insights"><summary>Доход и окупаемость</summary><div class="biz-insight-grid"><div>Покупка<b>'+insight.purchase+'</b></div><div>Улучшение<b>'+insight.upgrade+'</b></div></div></details></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+purchaseLabel+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button>'+upgradeAction+'</div></article>';
+          return '<article data-business-id="'+item.id+'" class="business biz-'+item.id+' '+(locked?'locked ':'')+(qty?'owned':'available')+'"><div class="biz-scene" aria-hidden="true">'+businessScene(item.id)+'</div><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div class="biz-record"><div class="biz-record-top"><span class="biz-state">'+holdingStatus+'</span><span class="biz-owned">'+qty+' шт.</span></div><div class="biz-heading"><div class="biz-name">'+item.name+'</div></div><div class="biz-meta">'+item.desc+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ <span>в секунду · за бизнес</span></div>'+progress+'<details class="biz-insights"><summary>Доход и окупаемость</summary><div class="biz-insight-grid"><div>Покупка<b>'+insight.purchase+'</b></div><div>Улучшение<b>'+insight.upgrade+'</b></div></div></details></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+purchaseLabel+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button>'+upgradeAction+'</div></article>';
         }).join("");
       }
       function renderDistrictAtlas(){
@@ -3646,11 +3647,12 @@ body{
       function renderQuests(){
         const qs=questItems(),done=qs.filter(q=>state.daily.quests[q.id]).length;
         $("questProgress").textContent=done+" / "+qs.length;
-        $("questList").innerHTML=qs.map(q=>{
-          const claimed=!!state.daily.quests[q.id],ready=q.value>=q.target;
+        const pending=qs.filter(q=>!state.daily.quests[q.id]);
+        $("questList").innerHTML=pending.length?pending.map(q=>{
+          const ready=q.value>=q.target;
           const progress=Math.min(100,Math.max(0,q.target>0?(q.value/q.target)*100:0));
-          return '<div class="quest"><div class="quest-icon">'+q.icon+'</div><div class="quest-copy"><div class="quest-title">'+q.title+'</div><div class="quest-progress">'+q.desc+' · '+fmt(Math.min(q.value,q.target))+' / '+fmt(q.target)+'</div><div class="quest-meter" role="progressbar" aria-label="Прогресс задания" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(progress)+'"><span style="width:'+progress+'%"></span></div><div class="reward">Награда: +'+q.reward+' ◈</div></div><button class="claim-btn '+(claimed?'done':ready?'ready':'')+'" data-quest="'+q.id+'" '+((claimed||!ready)?'disabled':'')+'>'+(claimed?'Готово':ready?'Забрать':'В процессе')+'</button></div>';
-        }).join("");
+          return '<div class="quest"><div class="quest-icon">'+q.icon+'</div><div class="quest-copy"><div class="quest-title">'+q.title+'</div><div class="quest-progress">'+q.desc+' · '+fmt(Math.min(q.value,q.target))+' / '+fmt(q.target)+'</div><div class="quest-meter" role="progressbar" aria-label="Прогресс задания" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(progress)+'"><span style="width:'+progress+'%"></span></div><div class="reward">Награда: +'+q.reward+' ◈</div></div><button class="claim-btn '+(ready?'ready':'')+'" data-quest="'+q.id+'" '+(!ready?'disabled':'')+'>'+(ready?'Забрать':'В процессе')+'</button></div>';
+        }).join(""):'<div class="quest-empty">Все задания на сегодня выполнены. Новые появятся после обновления дня.</div>';
         $("dailyClaim").disabled=!!state.daily.claimed;
         $("dailyClaim").textContent=state.daily.claimed?"Получено":"Забрать +"+dailyReward();
         $("dailyText").textContent=state.daily.claimed?"Бонус получен. Продолжай серию завтра. Следующая награда будет "+(75+Math.min(5,Math.max(0,state.streak))*25)+" ◈.":"Заходи каждый день: серия повышает награду до 200 ◈.";
@@ -3663,8 +3665,9 @@ body{
         const nextBusiness=catalog.find(item=>level()>=item.unlock&&!owned(item.id));
         if(nextBusiness){
           const price=cost(nextBusiness),remaining=Math.max(0,price-state.coins),available=remaining<=0;
+          recommendedGoal={type:"buy",id:nextBusiness.id};
           title.textContent="Открой "+nextBusiness.name;
-          copy.textContent=available?"Можно открыть прямо сейчас. Перейди во вкладку «Бизнес», чтобы приобрести предприятие.":"Осталось "+fmt(remaining)+" ◈. Нажимай на штаб или дождись пассивного дохода.";
+          copy.textContent=available?"Предприятие готово к покупке. Кнопка переведёт прямо к нему во вкладке «Бизнес».":"Осталось "+fmt(remaining)+" ◈. Нажимай на штаб или дождись пассивного дохода.";
           text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
           bar.style.width=Math.min(100,state.coins/Math.max(1,price)*100).toFixed(1)+"%";
           status.textContent=available?"ГОТОВО К ПОКУПКЕ":"КОПИ КАПИТАЛ";
@@ -3673,18 +3676,34 @@ body{
         const upgradeBusiness=catalog.find(item=>owned(item.id)>0&&upgradeLevel(item.id)<5);
         if(upgradeBusiness){
           const price=upgradeCost(upgradeBusiness),remaining=Math.max(0,price-state.coins),available=remaining<=0;
+          recommendedGoal={type:"upgrade",id:upgradeBusiness.id};
           title.textContent="Улучши "+upgradeBusiness.name;
-          copy.textContent=available?"Улучшение даст этому бизнесу +45% дохода. Перейди во вкладку «Бизнес», чтобы улучшить его.":"Осталось "+fmt(remaining)+" ◈ до улучшения. Зарабатывай через штаб или пассивный доход.";
+          copy.textContent=available?"Улучшение готово. Кнопка переведёт прямо к нему во вкладке «Бизнес».":"Осталось "+fmt(remaining)+" ◈ до улучшения. Зарабатывай через штаб или пассивный доход.";
           text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
           bar.style.width=Math.min(100,state.coins/Math.max(1,price)*100).toFixed(1)+"%";
           status.textContent=available?"МОЖНО УЛУЧШИТЬ":"КОПИ НА УЛУЧШЕНИЕ";
           return;
         }
+        recommendedGoal=null;
         title.textContent="Империя растёт";
         copy.textContent="Все текущие улучшения завершены. Открой бизнес-портфель и продолжай расширение.";
         text.textContent="Портфель открыт";
         bar.style.width="100%";
         status.textContent="СМОТРИ В БИЗНЕСЕ";
+        const action=$("goalAction");
+        if(action){action.disabled=!recommendedGoal;action.textContent=recommendedGoal?"К объекту":"Все цели";action.setAttribute("aria-label",recommendedGoal?"Открыть рекомендованный объект во вкладке Бизнес":"Все текущие цели выполнены");}
+      }
+      function openRecommendedBusiness(){
+        if(!recommendedGoal)return;
+        const targetId=recommendedGoal.id;
+        go("business");
+        requestAnimationFrame(()=>{
+          const row=document.querySelector('[data-business-id="'+targetId+'"]');
+          if(!row)return;
+          row.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+          row.classList.add("is-recommended");
+          setTimeout(()=>row.classList.remove("is-recommended"),1800);
+        });
       }
       function render(){
         const income=incomePerSecond(),count=countBusinesses(),lvl=level();
@@ -3704,7 +3723,7 @@ body{
         $("profileLevel").textContent="Уровень "+lvl+" · "+(lvl<3?"Начинающий":lvl<7?"Предприниматель":lvl<12?"Магнат":"Легенда");
         $("profileEarned").textContent=fmt(state.lifetime)+" ◈";$("profileTaps").textContent=fmt(state.taps);$("profileBuys").textContent=fmt(state.buys);$("profileResearch").textContent=researchCatalog.reduce((sum,x)=>sum+researchLevel(x.id),0)+" / 9";$("profileIncome").textContent=fmtRate(income)+" / сек";
         $("saveMode").textContent=tg?"Telegram · локально на устройстве":"Браузер · локально на устройстве";
-        renderDistrictAtlas();renderBusiness("homeBusinesses",3);renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderResourceMarket();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
+        renderDistrictAtlas();renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderResourceMarket();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
       }
       const tabScrollPositions={home:0,business:0,tasks:0,rating:0,profile:0};
       function go(tab){
@@ -3724,6 +3743,7 @@ body{
       document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>go(btn.dataset.tab)));
       document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>go(btn.dataset.go)));
       $("tapButton").addEventListener("click",tap);
+      $("goalAction").addEventListener("click",openRecommendedBusiness);
       document.addEventListener("click",e=>{
         const buyBtn=e.target.closest("[data-buy]");if(buyBtn){buy(buyBtn.dataset.buy);return;}
         const upgradeBtn=e.target.closest("[data-upgrade]");if(upgradeBtn){buyUpgrade(upgradeBtn.dataset.upgrade);return;}
