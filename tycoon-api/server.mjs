@@ -20,6 +20,12 @@ const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 const DATABASE_URL = process.env.DATABASE_URL || "";
 const ALLOWED_ORIGINS = parseAllowedOrigins(process.env.ALLOWED_ORIGINS);
+const TELEGRAM_BOT_USERNAME = (process.env.TELEGRAM_BOT_USERNAME || "").replace(/^@/, "").trim();
+const TELEGRAM_APP_SHORT_NAME = (process.env.TELEGRAM_APP_SHORT_NAME || "").trim();
+const referralConfig = Object.freeze({
+  botUsername: /^[A-Za-z0-9_]{5,32}$/.test(TELEGRAM_BOT_USERNAME) ? TELEGRAM_BOT_USERNAME : null,
+  appShortName: /^[A-Za-z0-9_-]{1,64}$/.test(TELEGRAM_APP_SHORT_NAME) ? TELEGRAM_APP_SHORT_NAME : null
+});
 
 const pool = DATABASE_URL ? new Pool(createDatabasePoolConfig({
   connectionString: DATABASE_URL,
@@ -237,6 +243,10 @@ async function route(req, res) {
     await enforceRateLimit(identity.id, "leaderboard", 60, 60_000);
     const result = await getLeaderboard(pool, { playerId: identity.id, period, timestamp: Date.now() });
     return json(res, 200, result);
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/v1/referral-config") {
+    return json(res, 200, referralConfig);
   }
 
   if (req.method === "GET" && url.pathname === "/api/v1/referrals") {
