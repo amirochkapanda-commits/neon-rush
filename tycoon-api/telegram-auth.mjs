@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { parseReferralStartParam } from "./referrals.mjs";
 
 export class TelegramAuthError extends Error {
   constructor(code, message) {
@@ -68,6 +69,7 @@ export function verifyTelegramInitData(initData, botToken, now = Date.now(), max
   return {
     id: String(user.id),
     firstName: typeof user.first_name === "string" ? user.first_name.trim().slice(0, 64) || "Предприниматель" : "Предприниматель",
-    username: typeof user.username === "string" ? user.username.trim().slice(0, 64) : null
+    username: typeof user.username === "string" ? user.username.trim().slice(0, 64) : null,
+    referrerId: parseReferralStartParam(values.get("start_param") || null, String(user.id))
   };
 }
