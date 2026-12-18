@@ -3032,7 +3032,17 @@ body{
       }
     }
 
-  </style>
+  
+    /* 0.9.29 — keep the home recommendation as navigation, while every purchase remains in Business. */
+    #homeScreen .goal-cta{display:grid;justify-items:stretch;align-content:center;gap:8px;flex:0 0 108px;min-width:0}
+    #homeScreen .goal-cta .goal-status{max-width:none;padding:0 0 7px;border-left:0;border-bottom:1px solid rgba(201,243,107,.2);text-align:center}
+    #homeScreen .goal-cta .goal-action{width:100%;min-width:0;max-width:none;min-height:40px;padding:8px 7px;font-size:10px}
+    #homeScreen .goal-cta .goal-action:disabled{opacity:.42;filter:grayscale(.6);cursor:default;box-shadow:none}
+    #businessScreen .business.is-recommended{background:rgba(201,243,107,.11);outline:2px solid rgba(201,243,107,.75);outline-offset:3px;transition:background .2s,outline-color .2s}
+    #tasksScreen .quest-empty{padding:18px 4px;color:#c5d0b8;font-size:12px;line-height:1.55;text-align:center;border-top:1px solid rgba(201,243,107,.16);border-bottom:1px solid rgba(201,243,107,.16)}
+    @media(max-width:380px){#homeScreen .goal-cta{flex-basis:88px}#homeScreen .goal-cta .goal-action{font-size:9px}}
+    @media(prefers-reduced-motion:reduce){#businessScreen .business.is-recommended{transition:none}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -3659,6 +3669,10 @@ body{
         $("streakInfo").textContent="🔥 Серия: "+(state.daily.claimed?state.streak:Math.max(0,nextDailyStreak()-1))+" дн.";
         $("achievementList").innerHTML=achievements().map(a=>'<div class="achievement '+(a.claimed?'is-claimed':a.unlocked?'is-ready':'is-locked')+'"><div class="ach-icon">'+a.icon+'</div><div><div class="ach-title">'+a.title+'</div><div class="ach-desc">'+a.description+'</div><div class="ach-desc">Прогресс: '+fmt(a.progress)+' / '+fmt(a.target)+(a.unit?' '+a.unit:'')+'</div><div class="reward">Награда: +'+fmt(a.reward)+' ◈</div></div>'+(a.claimed?'<div class="ach-status">ПОЛУЧЕНО</div>':a.unlocked?'<button class="claim-btn ready" data-achievement="'+a.id+'">Забрать</button>':'<div class="ach-status">В ПУТИ</div>')+'</div>').join("");
       }
+      function syncGoalAction(){
+        const action=$("goalAction");
+        if(action){action.disabled=!recommendedGoal;action.textContent=recommendedGoal?"К объекту":"Все цели";action.setAttribute("aria-label",recommendedGoal?"Открыть рекомендованный объект во вкладке Бизнес":"Все текущие цели выполнены");}
+      }
       function renderGoal(){
         const title=$("goalTitle"),copy=$("goalCopy"),bar=$("goalProgressBar"),text=$("goalProgressText"),status=$("goalStatus");
         if(!title||!copy||!bar||!text||!status)return;
@@ -3671,6 +3685,7 @@ body{
           text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
           bar.style.width=Math.min(100,state.coins/Math.max(1,price)*100).toFixed(1)+"%";
           status.textContent=available?"ГОТОВО К ПОКУПКЕ":"КОПИ КАПИТАЛ";
+          syncGoalAction();
           return;
         }
         const upgradeBusiness=catalog.find(item=>owned(item.id)>0&&upgradeLevel(item.id)<5);
@@ -3682,6 +3697,7 @@ body{
           text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
           bar.style.width=Math.min(100,state.coins/Math.max(1,price)*100).toFixed(1)+"%";
           status.textContent=available?"МОЖНО УЛУЧШИТЬ":"КОПИ НА УЛУЧШЕНИЕ";
+          syncGoalAction();
           return;
         }
         recommendedGoal=null;
@@ -3690,8 +3706,7 @@ body{
         text.textContent="Портфель открыт";
         bar.style.width="100%";
         status.textContent="СМОТРИ В БИЗНЕСЕ";
-        const action=$("goalAction");
-        if(action){action.disabled=!recommendedGoal;action.textContent=recommendedGoal?"К объекту":"Все цели";action.setAttribute("aria-label",recommendedGoal?"Открыть рекомендованный объект во вкладке Бизнес":"Все текущие цели выполнены");}
+        syncGoalAction();
       }
       function openRecommendedBusiness(){
         if(!recommendedGoal)return;
