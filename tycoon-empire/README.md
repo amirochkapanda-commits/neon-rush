@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.28**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.29**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -20,6 +20,9 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
 - Manual save export to a JSON backup and validated restore from a TYCOON EMPIRE backup file. Restore is transactional: the active session changes only after the new snapshot is written successfully.
 - Visible local-save status; storage write failures are surfaced instead of being silently ignored. Reset writes a fresh primary snapshot before clearing the previous recovery copy.
 - Telegram WebApp SDK bootstrap for preview/demo mode.
+- Completed daily quests disappear after their reward is claimed; completed-but-unclaimed quests remain visible until collected.
+- All business, upgrade and research purchases are located in the Business tab. The Home next-step action navigates to and highlights the recommended business without purchasing from Home.
+- Referral backend foundation: signed Telegram `start_param` attribution, one-time referral records, and exclusive object milestones at 1, 3, 5 and 10 verified referrals. This is not live until PostgreSQL and the Telegram bot token are configured and the frontend share-link flow is connected.
 
 ## Visual direction — Founder's Ledger (0.8.0)
 - Original art direction inspired by a private-capital ledger: mineral green surfaces, warm ivory typography, aged-brass accents, ruled dividers and restrained geometric detailing.
