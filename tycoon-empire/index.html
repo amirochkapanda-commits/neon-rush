@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart;
+    @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart, clickerquality;
 
     @layer foundation {
 :root{color-scheme:dark;--bg:#090e18;--panel:#111a2a;--panel2:#172338;--line:rgba(160,184,220,.12);--text:#f4f7ff;--muted:#8795ad;--cyan:#5be3ed;--cyan2:#23b9cb;--gold:#ffc86b;--green:#73e0ae;--danger:#ff8c8c;--r:20px}
@@ -1858,7 +1858,76 @@ body{
       }
     }
 
-</style>
+
+    @layer clickerquality {
+      /* 0.9.22 — larger founder portrait and repeatable, layered tap feedback. */
+      #homeScreen>.tap-panel{
+        padding:18px 14px 16px;
+        gap:5px;
+      }
+      #homeScreen .tap-button.mascot-button{
+        width:min(340px,88vw);
+        height:390px;
+        min-height:390px;
+        margin:2px auto 0;
+        transform-origin:50% 88%;
+        contain:layout paint;
+      }
+      #homeScreen .tap-mascot{
+        width:100%;
+        height:100%;
+        object-fit:contain;
+        object-position:center bottom;
+        image-rendering:auto;
+        filter:drop-shadow(0 13px 13px rgba(0,0,0,.28));
+        will-change:transform,filter;
+      }
+      #homeScreen .tap-button.mascot-button.is-hit .tap-mascot{
+        animation:founder-press-0922 .34s cubic-bezier(.2,.82,.22,1);
+      }
+      @keyframes founder-press-0922{
+        0%{transform:translateY(0) scale(1) rotate(0)}
+        34%{transform:translateY(7px) scale(.955,.975) rotate(-1.1deg)}
+        68%{transform:translateY(-3px) scale(1.012,.995) rotate(.45deg)}
+        100%{transform:translateY(0) scale(1) rotate(0)}
+      }
+      #homeScreen .tap-feedback{
+        top:9%;
+        font-size:clamp(22px,6vw,27px);
+        letter-spacing:-.7px;
+        filter:drop-shadow(0 3px 7px rgba(0,0,0,.28));
+      }
+      #homeScreen .tap-spark{
+        position:absolute;
+        z-index:4;
+        left:50%;
+        top:48%;
+        width:7px;
+        height:7px;
+        border:1px solid rgba(241,209,143,.95);
+        border-radius:50%;
+        background:radial-gradient(circle,#fff3cf 0 20%,#d6a957 65%,rgba(214,169,87,0) 100%);
+        pointer-events:none;
+        animation:founder-spark-0922 .58s cubic-bezier(.12,.7,.2,1) both;
+      }
+      @keyframes founder-spark-0922{
+        0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}
+        18%{opacity:1}
+        100%{opacity:0;transform:translate(calc(-50% + var(--spark-x)),calc(-50% + var(--spark-y))) scale(.05)}
+      }
+      @media(max-width:390px){
+        #homeScreen .tap-button.mascot-button{width:min(310px,86vw);height:350px;min-height:350px}
+      }
+      @media(max-width:340px){
+        #homeScreen .tap-button.mascot-button{width:280px;height:320px;min-height:320px}
+      }
+      @media(prefers-reduced-motion:reduce){
+        #homeScreen .tap-button.mascot-button.is-hit .tap-mascot{animation:none}
+        #homeScreen .tap-spark{animation:none;opacity:0}
+      }
+    }
+
+  </style>
 </head>
 <body>
   <div class="app">
@@ -2270,7 +2339,7 @@ body{
       function incomePerSecond(coverage=currentResourceCoverage()){return catalog.reduce((sum,item)=>sum+owned(item.id)*effectiveRate(item,coverage),0);}
       function countBusinesses(){return catalog.reduce((sum,item)=>sum+owned(item.id),0);}
       function showToast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1900);}
-      function playTapFeedback(reward){const button=$("tapButton");if(!button)return;button.classList.add("is-hit");setTimeout(()=>button.classList.remove("is-hit"),260);const effect=document.createElement("span");effect.className="tap-feedback";effect.setAttribute("aria-hidden","true");effect.textContent="+"+fmt(reward)+" ◈";button.appendChild(effect);setTimeout(()=>effect.remove(),820);}
+      function playTapFeedback(reward){const button=$("tapButton");if(!button)return;const hitId=String((Number(button.dataset.hitId)||0)+1);button.dataset.hitId=hitId;button.classList.remove("is-hit");void button.offsetWidth;button.classList.add("is-hit");setTimeout(()=>{if(button.dataset.hitId===hitId)button.classList.remove("is-hit");},340);const effect=document.createElement("span");effect.className="tap-feedback";effect.setAttribute("aria-hidden","true");effect.textContent="+"+fmt(reward)+" ◈";button.appendChild(effect);setTimeout(()=>effect.remove(),820);for(let i=0;i<6;i++){const spark=document.createElement("span");spark.className="tap-spark";spark.setAttribute("aria-hidden","true");const angle=(-150+i*24)*Math.PI/180;const distance=42+(i%2)*18;spark.style.setProperty("--spark-x",(Math.cos(angle)*distance).toFixed(1)+"px");spark.style.setProperty("--spark-y",(Math.sin(angle)*distance-12).toFixed(1)+"px");button.appendChild(spark);setTimeout(()=>spark.remove(),620);}}
       function tap(){const now=Date.now();if(!isTapAllowed(state.lastTapAt,now))return;state.lastTapAt=now;const reward=tapReward();addMoney(reward);state.taps++;state.daily.taps++;save();render();playTapFeedback(reward);if(state.taps===1)showToast("Первый капитал заработан! +"+reward+" ◈");}
       function buy(id){
         const item=catalog.find(x=>x.id===id);if(!item)return;
