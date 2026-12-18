@@ -2231,6 +2231,47 @@ body{
       }
     }
 
+  
+    @layer milestoneart0924 {
+      /* 0.9.24 — milestones are engraved into the empire's growth record, not shown as generic rewards. */
+      #tasksScreen #achievementList{
+        padding:2px 0 2px 13px;border:0;border-left:1px solid rgba(198,163,106,.42);
+        border-radius:0;background:transparent;
+      }
+      #tasksScreen .achievement{
+        position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;
+        align-items:start;gap:10px;padding:13px 5px 13px 0;
+        border-bottom:1px solid rgba(198,163,106,.17);
+      }
+      #tasksScreen .achievement:last-child{border-bottom:0}
+      #tasksScreen .achievement:before{
+        content:"";position:absolute;left:-17px;top:24px;width:7px;height:7px;
+        border:1px solid #9c895f;border-radius:50%;background:#22291e;
+      }
+      #tasksScreen .achievement.is-claimed:before{background:#d2b477;border-color:#e4c990}
+      #tasksScreen .achievement.is-ready:before{background:#a9c987;border-color:#d4e4ae;box-shadow:0 0 0 3px rgba(169,201,135,.12)}
+      #tasksScreen .ach-icon{
+        width:32px;height:32px;display:grid;place-items:center;
+        border:1px solid rgba(198,163,106,.3);border-radius:2px 9px 2px 9px;
+        background:#293326;color:#e0c58f;font-size:16px;
+      }
+      #tasksScreen .achievement.is-claimed .ach-icon{background:#d2b477;border-color:#e6cc98;color:#2a2a1e}
+      #tasksScreen .achievement.is-ready .ach-icon{border-color:rgba(169,201,135,.65);background:#303c2a}
+      #tasksScreen .achievement.is-locked .ach-icon{filter:saturate(.55);opacity:.72}
+      #tasksScreen .ach-title{color:#eee6d2;font-size:11px;font-weight:800;letter-spacing:-.1px}
+      #tasksScreen .ach-desc{color:#aaa58f;font-size:9px;line-height:1.45}
+      #tasksScreen .ach-desc+.ach-desc{color:#c6a978;font:500 8px/1.5 "IBM Plex Mono",monospace}
+      #tasksScreen .achievement .reward{margin-top:5px;color:#d2b477;font:500 8px "IBM Plex Mono",monospace}
+      #tasksScreen .ach-status{align-self:center;color:#8f967d;font:600 7px "IBM Plex Mono",monospace;letter-spacing:.55px}
+      #tasksScreen .achievement.is-claimed .ach-status{color:#d2b477}
+      #tasksScreen .achievement.is-ready .claim-btn{min-width:72px;min-height:36px;border-radius:2px 8px 2px 8px}
+      @media(max-width:360px){
+        #tasksScreen .achievement{grid-template-columns:30px minmax(0,1fr) auto;gap:7px}
+        #tasksScreen .ach-icon{width:29px;height:29px}
+        #tasksScreen .achievement .claim-btn{min-width:60px;padding:7px 5px}
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2449,7 +2490,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.23</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.24</strong></div>
         </div>
 
         <div class="backup-register">
@@ -2837,7 +2878,7 @@ body{
         $("dailyClaim").textContent=state.daily.claimed?"Получено":"Забрать +"+dailyReward();
         $("dailyText").textContent=state.daily.claimed?"Бонус получен. Продолжай серию завтра. Следующая награда будет "+(75+Math.min(5,Math.max(0,state.streak))*25)+" ◈.":"Заходи каждый день: серия повышает награду до 200 ◈.";
         $("streakInfo").textContent="🔥 Серия: "+(state.daily.claimed?state.streak:Math.max(0,nextDailyStreak()-1))+" дн.";
-        $("achievementList").innerHTML=achievements().map(a=>'<div class="achievement"><div class="ach-icon">'+a.icon+'</div><div><div class="ach-title">'+a.title+'</div><div class="ach-desc">'+a.description+'</div><div class="ach-desc">Прогресс: '+fmt(a.progress)+' / '+fmt(a.target)+(a.unit?' '+a.unit:'')+'</div><div class="reward">Награда: +'+fmt(a.reward)+' ◈</div></div>'+(a.claimed?'<div class="ach-status">ПОЛУЧЕНО</div>':a.unlocked?'<button class="claim-btn ready" data-achievement="'+a.id+'">Забрать</button>':'<div class="ach-status">В ПУТИ</div>')+'</div>').join("");
+        $("achievementList").innerHTML=achievements().map(a=>''<div class="achievement '+(a.claimed?'is-claimed':a.unlocked?'is-ready':'is-locked')+'"><div class="ach-icon">'+a.icon+'</div><div><div class="ach-title">'+a.title+'</div><div class="ach-desc">'+a.description+'</div><div class="ach-desc">Прогресс: '+fmt(a.progress)+' / '+fmt(a.target)+(a.unit?' '+a.unit:'')+'</div><div class="reward">Награда: +'+fmt(a.reward)+' ◈</div></div>'+(a.claimed?'<div class="ach-status">ПОЛУЧЕНО</div>':a.unlocked?'<button class="claim-btn ready" data-achievement="'+a.id+'">Забрать</button>':'<div class="ach-status">В ПУТИ</div>')+'</div>').join("");
       }
       function renderGoal(){
         const title=$("goalTitle"),copy=$("goalCopy"),bar=$("goalProgressBar"),text=$("goalProgressText"),status=$("goalStatus");
