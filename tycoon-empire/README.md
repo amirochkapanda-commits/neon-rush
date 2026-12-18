@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.24**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **1.0.0**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -296,3 +296,13 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Uses the portrait's native 832×1248 intrinsic dimensions in markup and versions the asset URL to avoid stale browser-cache copies.
 - Refines the accepted-tap motion into a compact compression-and-rebound response; reduced-motion remains supported.
 - No economy, progression, save, business or reward rules changed.
+
+
+## 1.0.0 — Sovereign Empire Art Direction
+- Replaces the low-resolution founder portrait click target with an original, scalable vector capital seal depicting the growing city. The same existing tap button, accepted-tap feedback, reward calculation, cooldown, save flow and progression remain intact.
+- Establishes a unified Sovereign Empire visual system: mineral-green architectural surfaces, parchment typography, aged-brass detailing, engraved geometry and a restrained city-atlas motif.
+- Re-composes the Home screen around the capital seal, live treasury, skyline, progression and district atlas. The clicker is now a compact, responsive interactive game object rather than a large static portrait.
+- Rebuilds the Business catalogue as an illustrated investment register with sector-specific emblems, clearer financial hierarchy and tactile acquisition/upgrade controls.
+- Gives daily play, rankings and profile a shared visual language with distinct screen compositions and information hierarchy.
+- Adds reduced-motion support for screen transitions and seal motion. Removes the old founder portrait from the rendered Home screen.
+- No economy, balance, business prices, rewards, progression, research effects, storage format, offline cap, or gameplay handlers changed.
