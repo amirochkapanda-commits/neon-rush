@@ -739,7 +739,7 @@ test("claimed daily quests disappear while completed-but-unclaimed quests remain
   assert.match(source,/data-quest=/);
 });
 
-test("all business purchases and upgrades live in the Business tab; home recommendation only navigates to the target", () => {
+test("Next Step can buy the recommended business or upgrade directly when affordable", () => {
   const homeStart=html.indexOf('<section id="homeScreen"');
   const businessStart=html.indexOf('<section id="businessScreen"',homeStart);
   const home=html.slice(homeStart,businessStart);
@@ -747,9 +747,13 @@ test("all business purchases and upgrades live in the Business tab; home recomme
   assert.match(home,/id="goalAction"/);
   assert.match(source,/recommendedGoal=\{type:"buy",id:nextBusiness\.id\}/);
   assert.match(source,/recommendedGoal=\{type:"upgrade",id:upgradeBusiness\.id\}/);
+  assert.match(source,/function syncGoalAction\(\)[\s\S]*?action\.textContent=affordable\?\(recommendedGoal\.type==="buy"\?"Купить":"Улучшить"\):"К объекту"/);
+  assert.match(source,/function buyRecommendedGoal\(\)[\s\S]*?if\(goal\.type==="buy"\)buy\(goal\.id\);[\s\S]*?buyUpgrade\(goal\.id\)/);
+  assert.match(source,/function openRecommendedBusiness\(\)/);
   assert.match(source,/row\.scrollIntoView\(/);
   assert.match(source,/row\.classList\.add\("is-recommended"\)/);
   assert.match(source,/data-business-id=/);
+  assert.match(source,/\$\("goalAction"\)\.addEventListener\("click",buyRecommendedGoal\)/);
 });
 
 test("0.9.30 adds a Telegram referral desk with signed referral count and private invite link handling", () => {
