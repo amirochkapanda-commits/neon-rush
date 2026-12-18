@@ -591,13 +591,13 @@ test("0.9.15 numbers all eight business plots as one coherent city district regi
   assert.ok(html.includes("<strong>0.9.29</strong>"));
 });
 
-test("0.9.15 carries the same numbered district identity from the home preview into the full business register", () => {
+test("0.9.15 keeps district numbering in the Business register after removing home purchase previews", () => {
   assert.match(html, /#businessScreen \.business-list,#homeScreen #homeBusinesses\{counter-reset:empire-district\}/);
   assert.match(html, /#businessScreen \.business,#homeScreen #homeBusinesses \.business\{counter-increment:empire-district\}/);
   assert.match(html, /#businessScreen \.business \.biz-icon:after,#homeScreen #homeBusinesses \.biz-icon:after/);
   assert.match(html, /#homeScreen #homeBusinesses \.business\.biz-kiosk\{--biz-accent:#e3bd78\}/);
   assert.match(html, /#homeScreen #homeBusinesses \.business\.biz-space\{--biz-accent:#b9a8df\}/);
-  assert.match(html, /renderBusiness\("homeBusinesses",3\)/);
+  assert.doesNotMatch(html, /renderBusiness\("homeBusinesses",3\)/);
   assert.ok(html.includes("<strong>0.9.29</strong>"));
 });
 
@@ -611,7 +611,8 @@ test("0.9.15 renders a connected city parcel plan with truthful ownership densit
   assert.match(source, /const stage=qty>=5\?"stage-3":qty>=2\?"stage-2":qty\?"stage-1":""/);
   assert.match(source, /countLabel=qty\?"×"\+fmt\(qty\)/);
   assert.match(source, /откроется на "\+item\.unlock\+" уровне/);
-  assert.match(source, /renderDistrictAtlas\(\);renderBusiness\("homeBusinesses",3\)/);
+  assert.match(source, /renderDistrictAtlas\(\);renderBusiness\("allBusinesses"\)/);
+  assert.doesNotMatch(source, /renderBusiness\("homeBusinesses"/);
   assert.ok(html.includes("<strong>0.9.29</strong>"));
   assert.match(html, /@media\(max-width:390px\)/);
   assert.match(html, /@media\(max-width:340px\)/);
