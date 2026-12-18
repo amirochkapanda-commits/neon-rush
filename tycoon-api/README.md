@@ -35,6 +35,11 @@ Process liveness.
 ### GET /health/ready
 Readiness indicator. Returns HTTP 503 until DATABASE_URL, a reachable database, and TELEGRAM_BOT_TOKEN are configured.
 
+### GET /api/v1/referrals
+Header: `Authorization: tma <Telegram.WebApp.initData>`
+
+Returns the authenticated player's verified referral count and the four exclusive object milestones (1, 3, 5 and 10 referrals). Referral attribution is read only from Telegram-signed `start_param=ref_<telegram_user_id>` data and is recorded once, when a new player row is first created. Self-referrals, malformed IDs, unknown inviters and repeat attributions are ignored.
+
 ### GET /api/v1/leaderboard?period=weekly|all-time
 Header: Authorization: tma <Telegram.WebApp.initData>
 
@@ -68,6 +73,8 @@ Copy .env.example and set:
 - DATABASE_URL: connection string for a persistent PostgreSQL database.
 - PG_SSL=true only when required by the database provider and its TLS certificate setup.
 - ALLOWED_ORIGINS: exact frontend origins, comma-separated. The production default contains only the deployed game origin; add `http://localhost:5173` explicitly only in a local development environment.
+
+Referral endpoints require the same configured `DATABASE_URL` and `TELEGRAM_BOT_TOKEN` as the game API. The frontend referral share flow additionally needs the Telegram bot username and Mini App short name; never place the bot token in frontend code.
 
 Never commit real secrets to GitHub. Do not use a temporary/expiring database for real player progress.
 
