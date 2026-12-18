@@ -258,7 +258,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   assert.ok(profile.includes("Серверное сохранение и авторизация Telegram ещё не подключены"));
   assert.ok(html.includes("#profileScreen .dossier-ledger-row"));
   assert.ok(html.includes("#profileScreen .backup-register"));
-  assert.ok(html.includes('<strong>0.9.21</strong>'));
+  assert.ok(html.includes('<strong>0.9.22</strong>'));
 });
 
 
@@ -277,7 +277,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(html.includes("const stateLabel=maxed?'Все шаги пройдены'"));
   assert.ok(html.includes("#businessScreen .research-register"));
   assert.ok(html.includes("#businessScreen .research-track span.is-filled"));
-  assert.ok(html.includes('<strong>0.9.21</strong>'));
+  assert.ok(html.includes('<strong>0.9.22</strong>'));
 });
 
 test("0.9.7 gives the business portfolio an Empire Holdings register and readable asset states", () => {
@@ -293,7 +293,7 @@ test("0.9.7 gives the business portfolio an Empire Holdings register and readabl
   assert.ok(html.includes('class="biz-state"'));
   assert.ok(html.includes('#businessScreen .business-list{counter-reset:portfolio-entry;display:grid;gap:0'));
   assert.ok(html.includes('#businessScreen .portfolio-register-ledger'));
-  assert.ok(html.includes('<strong>0.9.21</strong>'));
+  assert.ok(html.includes('<strong>0.9.22</strong>'));
 });
 
 
@@ -498,7 +498,7 @@ test("0.9.9 preserves all research mechanics, IDs and level progression", () => 
   assert.ok(source.includes('const price=researchCost(item)'));
   assert.ok(source.includes("state.research[id]=tier+1"));
   assert.ok(source.includes('researchBtn.dataset.research'));
-  assert.ok(html.includes('<strong>0.9.21</strong>'));
+  assert.ok(html.includes('<strong>0.9.22</strong>'));
 });
 
 
