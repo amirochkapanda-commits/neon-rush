@@ -685,7 +685,7 @@ test("0.9.21 gives bottom navigation a clear selected marker and restrained touc
 
 
 test("0.9.22 enlarges the founder clicker and provides repeatable animated tap feedback", () => {
-  assert.ok(html.includes("@layer clickerquality {")););
+  assert.ok(html.includes("@layer clickerquality {"));
   assert.match(html, /#homeScreen \.tap-button\.mascot-button\{[\s\S]*?width:min\(340px,88vw\);[\s\S]*?height:390px/);
   assert.match(html, /@keyframes founder-press-0922/);
   assert.match(html, /@keyframes founder-spark-0922/);
