@@ -28,3 +28,11 @@ test("player rows have a monotonic non-negative revision for optimistic concurre
   assert.match(schema, /ADD COLUMN IF NOT EXISTS revision BIGINT NOT NULL DEFAULT 0/);
   assert.doesNotMatch(schema, /DROP TABLE\s+tycoon_players/i);
 });
+
+test("referrals are attributed once per newly created Telegram player", () => {
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS tycoon_referrals/);
+  assert.match(schema, /referred_user_id BIGINT PRIMARY KEY REFERENCES tycoon_players/);
+  assert.match(schema, /referrer_user_id BIGINT NOT NULL REFERENCES tycoon_players/);
+  assert.match(schema, /CHECK \(referred_user_id <> referrer_user_id\)/);
+  assert.match(schema, /tycoon_referrals_referrer_idx/);
+});
