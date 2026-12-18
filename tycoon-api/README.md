@@ -69,12 +69,12 @@ The API does not expose a generic state-write endpoint. Player rows store a vers
 ## Configuration
 
 Copy .env.example and set:
-- TELEGRAM_BOT_TOKEN: token created by the project owner in BotFather. Keep it secret.
+- TELEGRAM_BOT_TOKEN: token created by the project owner in BotFather. Keep it secret.\n- TELEGRAM_BOT_USERNAME: public bot username (without @), used to build personal invite links.\n- TELEGRAM_APP_SHORT_NAME: optional public Mini App short name configured in BotFather; omit only when the bot opens its main Mini App directly.
 - DATABASE_URL: connection string for a persistent PostgreSQL database.
 - PG_SSL=true only when required by the database provider and its TLS certificate setup.
 - ALLOWED_ORIGINS: exact frontend origins, comma-separated. The production default contains only the deployed game origin; add `http://localhost:5173` explicitly only in a local development environment.
 
-Referral endpoints require the same configured `DATABASE_URL` and `TELEGRAM_BOT_TOKEN` as the game API. The frontend referral share flow additionally needs the Telegram bot username and Mini App short name; never place the bot token in frontend code.
+Referral endpoints require the same configured `DATABASE_URL` and `TELEGRAM_BOT_TOKEN` as the game API. The frontend referral share flow reads the public bot username and Mini App short name from `/api/v1/referral-config`; never place the bot token in frontend code.
 
 Never commit real secrets to GitHub. Do not use a temporary/expiring database for real player progress.
 
