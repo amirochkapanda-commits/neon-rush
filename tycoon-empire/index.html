@@ -3387,7 +3387,10 @@ body{
             referralLink=base+"?startapp=ref_"+encodeURIComponent(String(user.id));
             button.disabled=false;status.textContent="Персональная ссылка готова. Приглашай новых игроков.";
           }else{status.textContent="Ссылка появится после настройки Telegram Mini App";}
-          const response=await fetch(API_BASE+"/api/v1/referrals",{headers:{Authorization:"tma "+tg.initData,Accept:"application/json"},cache:"no-store"});
+          const authHeaders={Authorization:"tma "+tg.initData,Accept:"application/json"};
+          const sessionResponse=await fetch(API_BASE+"/api/v1/session",{method:"POST",headers:authHeaders,cache:"no-store"});
+          if(!sessionResponse.ok)throw new Error("session");
+          const response=await fetch(API_BASE+"/api/v1/referrals",{headers:authHeaders,cache:"no-store"});
           if(!response.ok)throw new Error("referrals");
           renderReferralRewards(await response.json());
         }catch(error){
