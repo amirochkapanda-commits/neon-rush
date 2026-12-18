@@ -2634,7 +2634,80 @@ body{
       }
     }
 
-  </style>
+
+    @layer empireart {
+      /* District cinema: each holding is presented as a place in the player's growing city. */
+      #businessScreen .portfolio-register-head{min-height:188px;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+      #businessScreen .portfolio-register-head:before{content:"";position:absolute;inset:auto 0 0;height:112px;z-index:-1;background:linear-gradient(180deg,transparent,#17271d 95%);pointer-events:none}
+      #businessScreen .portfolio-register-head:after{right:-35px;top:-35px;width:210px;height:210px;border-color:rgba(226,180,119,.18)}
+      #businessScreen .portfolio-register-title-row{position:relative;z-index:1;align-items:flex-end}
+      #businessScreen .portfolio-register-title-row h1{font-size:clamp(27px,7vw,34px);line-height:1.04}
+      #businessScreen .portfolio-register-ledger{position:relative;z-index:1;margin-top:18px}
+      #businessScreen .business-list{gap:0;border-top:1px solid rgba(226,180,119,.2)}
+      #businessScreen .business{
+        position:relative;display:grid;grid-template-columns:minmax(0,1fr) 82px;grid-template-rows:112px auto;
+        gap:0 12px;align-items:start;padding:0 0 18px;margin:0;
+        border:0;border-bottom:1px solid rgba(226,180,119,.2);border-radius:0;background:transparent;
+        overflow:hidden;isolation:isolate;
+      }
+      #businessScreen .business:before{content:none}
+      #businessScreen .business .biz-scene{grid-column:1/-1;grid-row:1;position:relative;height:112px;overflow:hidden;border:1px solid rgba(226,180,119,.2);border-bottom:0;background:#1a2a20}
+      #businessScreen .business .biz-scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,21,15,.35),transparent 46%,rgba(13,21,15,.12)),linear-gradient(0deg,#1a241b 0%,transparent 42%);pointer-events:none}
+      #businessScreen .business .biz-scene:before{content:counter(empire-district,decimal-leading-zero);position:absolute;z-index:2;left:11px;top:9px;color:#f0d8a7;font:700 8px "IBM Plex Mono",monospace;letter-spacing:1.5px;text-shadow:0 1px 5px #111}
+      #businessScreen .business .biz-landscape{display:block;width:100%;height:100%;object-fit:cover}
+      #businessScreen .business .biz-icon{display:none}
+      #businessScreen .business .biz-record{grid-column:1;grid-row:2;min-width:0;padding:0 0 0 7px}
+      #businessScreen .business .biz-record-top{margin:0 0 4px}
+      #businessScreen .business .biz-name{font-size:15px;letter-spacing:-.4px}
+      #businessScreen .business .biz-meta{max-width:38ch;font-size:10px;line-height:1.5}
+      #businessScreen .business .biz-income{margin-top:9px;font-size:12px}
+      #businessScreen .business .biz-actions{grid-column:2;grid-row:2;display:grid;align-content:start;gap:7px;min-width:0;padding:0}
+      #businessScreen .business .buy-btn,#businessScreen .business .upgrade-btn{min-height:38px;padding:7px 4px;font-size:9px}
+      #businessScreen .business .buy-cost{font-size:8px}
+      #businessScreen .business .biz-upgrade{margin-top:10px}
+      #businessScreen .business .biz-insights{margin-top:8px}
+      #businessScreen .business .biz-insights summary{padding:5px 0}
+      #businessScreen .business.locked .biz-scene{filter:saturate(.48) brightness(.72)}
+      #businessScreen .business.owned .biz-scene{border-color:rgba(183,209,140,.34)}
+      #businessScreen .business.owned .biz-scene:after{background:linear-gradient(90deg,rgba(13,21,15,.22),transparent 52%),linear-gradient(0deg,#1a241b 0%,transparent 48%)}
+      #businessScreen .business.owned .biz-state{color:#c9dc91}
+      #businessScreen .research-register{position:relative}
+      #businessScreen .research-register-head{position:relative;overflow:hidden}
+      #businessScreen .research-register-head:after{content:"";position:absolute;right:5px;bottom:-22px;width:128px;height:128px;border:1px solid rgba(212,223,155,.15);border-radius:50%;box-shadow:0 0 0 13px rgba(212,223,155,.025),0 0 0 29px rgba(212,223,155,.02);pointer-events:none}
+      #businessScreen .research{position:relative}
+      #businessScreen .research-track{display:flex;gap:4px;margin-top:9px}
+      #businessScreen .research-track span{height:3px;flex:1;background:#354332}
+      #businessScreen .research-track span.is-filled{background:#d4df9b;box-shadow:0 0 8px rgba(212,223,155,.22)}
+      #tasksScreen .daily-card{position:relative;overflow:hidden;min-height:154px;align-items:end}
+      #tasksScreen .daily-card:before{content:"";position:absolute;right:104px;top:-48px;width:170px;height:170px;border:1px solid rgba(226,180,119,.2);border-radius:50%;box-shadow:0 0 0 13px rgba(226,180,119,.035),0 0 0 31px rgba(226,180,119,.025);pointer-events:none}
+      #tasksScreen .daily-card>div{position:relative;z-index:1}
+      #tasksScreen .daily-big{font-size:36px;line-height:1.2;text-shadow:0 0 24px rgba(226,180,119,.28)}
+      #tasksScreen #achievementList{padding:4px 14px;border:0;border-top:1px solid rgba(226,180,119,.22);border-bottom:1px solid rgba(226,180,119,.22);border-radius:0;background:transparent}
+      #tasksScreen .achievement{position:relative;min-height:78px;padding:13px 0;gap:13px}
+      #tasksScreen .achievement .ach-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(226,180,119,.25);background:linear-gradient(145deg,#34452f,#1d2b20);font-size:20px}
+      #tasksScreen .achievement .ach-title{font-size:12px}
+      #tasksScreen .achievement .reward{font:700 8px "IBM Plex Mono",monospace}
+      #ratingScreen .ranking-register{position:relative;min-height:180px;overflow:hidden;background:linear-gradient(135deg,#293b2b,#1a281e)}
+      #ratingScreen .ranking-register:after{content:"";position:absolute;right:-20px;bottom:-88px;width:240px;height:240px;border:1px solid rgba(226,180,119,.2);border-radius:50%;box-shadow:0 0 0 18px rgba(226,180,119,.035),0 0 0 40px rgba(226,180,119,.02);pointer-events:none}
+      #ratingScreen .ranking-empty{position:relative;overflow:hidden;border-top:1px solid rgba(226,180,119,.22);border-bottom:1px solid rgba(226,180,119,.22);border-left:0;border-right:0;border-radius:0;background:transparent}
+      #ratingScreen .ranking-empty .big svg{width:64px;height:64px;stroke:#d4df9b;fill:none;stroke-width:1.3}
+      #profileScreen .owner-plate{position:relative;overflow:hidden}
+      #profileScreen .owner-plate:after{content:"";position:absolute;right:12px;top:-48px;width:150px;height:150px;border:1px solid rgba(226,180,119,.17);border-radius:50%;box-shadow:0 0 0 12px rgba(226,180,119,.025),0 0 0 27px rgba(226,180,119,.02);pointer-events:none}
+      @media(max-width:430px){
+        #businessScreen .business{grid-template-columns:minmax(0,1fr) 76px;grid-template-rows:104px auto;gap:0 9px;padding-bottom:16px}
+        #businessScreen .business .biz-scene{height:104px}
+        #businessScreen .business .biz-meta{font-size:9px}
+        #businessScreen .business .biz-name{font-size:14px}
+      }
+      @media(max-width:350px){
+        #businessScreen .business{grid-template-columns:minmax(0,1fr) 69px;gap:0 7px}
+        #businessScreen .business .biz-actions{font-size:8px}
+      }
+      @media(prefers-reduced-motion:reduce){
+        #businessScreen .business .biz-landscape{transition:none}
+      }
+    }
+\n  </style>
 </head>
 <body>
   <div class="app">
@@ -2885,7 +2958,7 @@ body{
         <div class="dossier-ledger archive-ledger">
           <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
           <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.24</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.25</strong></div>
         </div>
 
         <div class="backup-register">
@@ -3141,6 +3214,20 @@ body{
         const scene=drawings[id]||drawings.kiosk;
         return '<svg class="business-art" viewBox="0 0 64 64" role="presentation" focusable="false" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="13" fill="#202d1d"/><circle cx="47" cy="16" r="12" fill="currentColor" opacity=".09"/><path d="M5 51c9-4 17 2 27-1s18-4 27 0v9H5z" fill="#172319"/><path d="M5 53h54" stroke="currentColor" stroke-width=".8" opacity=".32"/><g stroke="#d9edbd" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">'+scene+'</g></svg>';
       }
+      function businessScene(id){
+        const scenes={
+          kiosk:{accent:"#e5bd79",sky:"#26362a",ground:"#17241b",art:'<path d="M92 111V68h176v43Z" fill="#806044"/><path d="M82 69 98 32h164l16 37Z" fill="#d4aa70"/><path d="M82 69c0 12 23 12 23 0 0 12 23 12 23 0 0 12 23 12 23 0 0 12 23 12 23 0 0 12 23 12 23 0 0 12 23 12 23 0" fill="#f1d8a6"/><path d="M112 79h42v32h-42zM174 80h65v20h-65z" fill="#26392a"/><path d="M181 86h50M181 92h50" stroke="#e8d5ac" stroke-width="2"/><path d="M70 111h222" stroke="#e4c18c" stroke-width="2"/>'},
+          market:{accent:"#a8c987",sky:"#263b30",ground:"#17251e",art:'<path d="M90 110V62l90-43 92 43v48Z" fill="#718d5e"/><path d="M78 64 180 9l104 55" fill="none" stroke="#e0d3a6" stroke-width="7"/><path d="M111 73h138v37H111z" fill="#263d2d"/><path d="M126 78h34v32h-34zM173 78h59v15h-59zM173 99h59v11h-59z" fill="#d3b17a"/><path d="M126 84h34M126 91h34" stroke="#e6d8b5" stroke-width="2"/><path d="M65 111h230" stroke="#b7cd91" stroke-width="2"/>'},
+          workshop:{accent:"#d3a773",sky:"#34352a",ground:"#1e261d",art:'<path d="M83 110V65l52-35 42 23 47-36 54 37v56Z" fill="#8a6544"/><path d="m83 65 52-35 42 23 47-36 54 37" fill="none" stroke="#e0bd88" stroke-width="6"/><path d="M111 76h45v34h-45zM177 76h71v23h-71z" fill="#25382b"/><circle cx="224" cy="45" r="18" fill="#d9aa70"/><circle cx="224" cy="45" r="8" fill="#2b3928"/><path d="M224 20v8m0 34v8m-25-25h8m34 0h8m-43-17 6 6m24 24 6 6m0-36-6 6m-24 24-6 6" stroke="#f0d2a0" stroke-width="3"/><path d="M66 111h230" stroke="#d7b783" stroke-width="2"/>'},
+          restaurant:{accent:"#dda17d",sky:"#3b3028",ground:"#231e1a",art:'<path d="M98 110V59h164v51Z" fill="#76513d"/><path d="M82 61h196l-15-34H97Z" fill="#d58e6b"/><path d="M82 61c0 13 24 13 24 0 0 13 24 13 24 0 0 13 24 13 24 0 0 13 24 13 24 0 0 13 24 13 24 0 0 13 24 13 24 0" fill="#f0c99a"/><path d="M117 77h48v33h-48zM184 77h51v20h-51z" fill="#28392b"/><path d="M191 84h37M191 91h37" stroke="#edc99d" stroke-width="2"/><circle cx="180" cy="43" r="8" fill="#e2c18a"/><path d="M180 27v-8m-15 24h-8m38 0h8" stroke="#f0d2a0" stroke-width="2"/><path d="M66 111h230" stroke="#e7c39a" stroke-width="2"/>'},
+          factory:{accent:"#a5bd91",sky:"#283a30",ground:"#18251f",art:'<path d="M69 111V70l43 25V59l48 30V47l48 28V58h69v25h25v28Z" fill="#718a6a"/><path d="M238 82V13h25v69Z" fill="#9eaf8c"/><path d="M244 13c-15-12 15-15 3-27m24 50c-12-10 12-13 2-23" fill="none" stroke="#b7c5a1" stroke-width="4" stroke-linecap="round"/><path d="M89 89h22v22H89zM132 91h22v20h-22zM178 83h22v28h-22zM226 92h22v19h-22z" fill="#243829"/><path d="M69 111h257" stroke="#d5e1b8" stroke-width="2"/>'},
+          tech:{accent:"#91c8ba",sky:"#233b3a",ground:"#142522",art:'<path d="M105 111V42l38-25h76l38 25v69Z" fill="#6c9889"/><path d="M118 47h126v64H118z" fill="#1b3531"/><path d="M135 55h24v22h-24zM171 55h24v22h-24zM207 55h24v22h-24zM135 85h24v18h-24zM171 85h24v18h-24zM207 85h24v18h-24z" fill="#b5d8c0" opacity=".8"/><path d="M118 42h126M153 17v-8m18 8v-8m18 8v-8" stroke="#d4e8d2" stroke-width="2"/><path d="M65 111h230" stroke="#9fcdb9" stroke-width="2"/>'},
+          tower:{accent:"#c8c39c",sky:"#2c3931",ground:"#17231c",art:'<path d="M125 111V20h112v91Z" fill="#a0ae8d"/><path d="M139 32h84v79h-84z" fill="#293d30"/><path d="M148 41h13v15h-13zM174 41h13v15h-13zM200 41h13v15h-13zM148 67h13v15h-13zM174 67h13v15h-13zM200 67h13v15h-13zM148 92h13v12h-13zM174 92h13v12h-13zM200 92h13v12h-13z" fill="#d8d9b4"/><path d="M169 20V7h24v13M181 7V0" stroke="#e1e4c3" stroke-width="3"/><path d="M65 111h230" stroke="#d5ddbb" stroke-width="2"/>'},
+          space:{accent:"#b9a8df",sky:"#29283e",ground:"#1a1b2b",art:'<path d="M180 12c28 26 34 62 12 99-34-18-47-51-12-99Z" fill="#9c8ac4"/><path d="m170 87-33 25 8-38m42 19 29 24-5-40" fill="#d5c7ed"/><path d="M180 24c17 25 20 52 5 73" fill="none" stroke="#eee5ff" stroke-width="4"/><circle cx="186" cy="61" r="8" fill="#c9f36b"/><circle cx="186" cy="61" r="3" fill="#293a2b"/><path d="M94 111h172" stroke="#c8b8e9" stroke-width="2"/><path d="M105 31h22m-11-11v22m132 5h16m-8-8v16M86 78h16m-8-8v16" stroke="#e0d1ff" stroke-width="2" stroke-linecap="round"/><circle cx="260" cy="24" r="3" fill="#eee5ff"/><circle cx="115" cy="52" r="2" fill="#eee5ff"/>'}
+        };
+        const scene=scenes[id]||scenes.kiosk;
+        return '<svg class="biz-landscape" viewBox="0 0 360 132" role="presentation" aria-hidden="true" focusable="false"><rect width="360" height="132" fill="'+scene.sky+'"/><path d="M0 94 32 72l24 17 35-31 31 27 32-37 33 32 36-39 34 34 32-25 41 35v47H0Z" fill="#18271e" opacity=".72"/><circle cx="300" cy="25" r="24" fill="'+scene.accent+'" opacity=".12"/><path d="M0 108c55-14 91-8 141 0s123 7 219-5v29H0Z" fill="'+scene.ground+'"/><path d="M0 111h360" stroke="'+scene.accent+'" stroke-opacity=".35" stroke-width="1"/>'+scene.art+'<path d="M16 17h36M16 22h19M309 17h35" stroke="'+scene.accent+'" stroke-opacity=".35" stroke-width="1"/><circle cx="330" cy="91" r="2" fill="'+scene.accent+'"/><circle cx="23" cy="92" r="2" fill="'+scene.accent+'"/></svg>';
+      }
       function renderBusiness(containerId,limit){
         const node=$(containerId);if(!node)return;
         const arr=catalog.slice(0,limit||catalog.length);
@@ -3157,7 +3244,7 @@ body{
           const progress=qty
             ? '<div class="biz-upgrade"><div class="biz-upgrade-meta"><span>Уровень бизнеса</span><b>'+tier+' / 5</b></div><div class="progress-wrap" aria-label="Уровень улучшения '+tier+' из 5"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div>'
             : '';
-          return '<article class="business biz-'+item.id+' '+(locked?'locked ':'')+(qty?'owned':'available')+'"><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div class="biz-record"><div class="biz-record-top"><span class="biz-state">'+holdingStatus+'</span><span class="biz-owned">'+qty+' шт.</span></div><div class="biz-heading"><div class="biz-name">'+item.name+'</div></div><div class="biz-meta">'+item.desc+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ <span>в секунду · за бизнес</span></div>'+progress+'<details class="biz-insights"><summary>Доход и окупаемость</summary><div class="biz-insight-grid"><div>Покупка<b>'+insight.purchase+'</b></div><div>Улучшение<b>'+insight.upgrade+'</b></div></div></details></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+purchaseLabel+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button>'+upgradeAction+'</div></article>';
+          return '<article class="business biz-'+item.id+' '+(locked?'locked ':'')+(qty?'owned':'available')+'"><div class="biz-scene" aria-hidden="true">'+businessScene(item.id)+'</div><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div class="biz-record"><div class="biz-record-top"><span class="biz-state">'+holdingStatus+'</span><span class="biz-owned">'+qty+' шт.</span></div><div class="biz-heading"><div class="biz-name">'+item.name+'</div></div><div class="biz-meta">'+item.desc+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ <span>в секунду · за бизнес</span></div>'+progress+'<details class="biz-insights"><summary>Доход и окупаемость</summary><div class="biz-insight-grid"><div>Покупка<b>'+insight.purchase+'</b></div><div>Улучшение<b>'+insight.upgrade+'</b></div></div></details></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+purchaseLabel+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button>'+upgradeAction+'</div></article>';
         }).join("");
       }
       function renderDistrictAtlas(){

@@ -212,7 +212,7 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
   assert.ok(html.includes("businessEmblem(item.id)"));
   assert.ok(html.includes(".business .biz-icon:after"));
   assert.ok(html.includes(".business .biz-icon svg"));
-  assert.ok(html.includes("<strong>0.9.24</strong>"));
+  assert.ok(html.includes("<strong>0.9.25</strong>"));
 });
 
 
@@ -656,7 +656,20 @@ test("1.0.0 uses the original Sovereign Empire capital seal as the sole tap targ
   assert.ok(home.includes("Нажимай на печать империи, чтобы пополнять капитал."));
 });
 
-test("0.9.21 gives bottom navigation a clear selected marker and restrained touch feedback", () => {
+
+test("0.9.25 gives every business district a bespoke wide architectural scene without changing its economy", () => {
+  const script=source.slice(source.indexOf("function businessScene(id)"),source.indexOf("function renderBusiness(containerId,limit)"));
+  for (const id of ["kiosk","market","workshop","restaurant","factory","tech","tower","space"]) assert.ok(script.includes(id+":"), "missing district scene "+id);
+  assert.match(script,/class="biz-landscape" viewBox="0 0 360 132"/);
+  assert.match(source,/class="biz-scene" aria-hidden="true">'+businessScene\(item\.id\)/);
+  assert.match(html,/#businessScreen \.business \.biz-scene\{grid-column:1\/-1/);
+  assert.match(html,/#businessScreen \.business\.owned \.biz-scene/);
+  assert.match(html,/#businessScreen \.business\.locked \.biz-scene/);
+  assert.match(source,/const qty=owned\(item\.id\),locked=level\(\)<item\.unlock,price=cost\(item\),afford=state\.coins>=price/);
+  assert.match(source,/data-buy=/);
+  assert.match(source,/data-upgrade=/);
+});
+\ntest("0.9.21 gives bottom navigation a clear selected marker and restrained touch feedback", () => {
   assert.ok(html.includes("@layer interactionpolish {"));
   assert.match(html, /\.nav-btn::before\{[\s\S]*?width:14px;height:2px/);
   assert.match(html, /\.nav-btn\.active::before\{opacity:1;transform:translateX\(-50%\) scaleX\(1\)\}/);
