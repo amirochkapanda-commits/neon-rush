@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.21**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.22**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -266,3 +266,11 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Refines touch feedback with a brief pressed response and consistent icon emphasis, without changing destinations or navigation behavior.
 - Preserves compact sizing on narrow phones and disables the new motion under reduced-motion preferences.
 - No gameplay, progression, economy, reward, save or API behavior changed.
+
+
+## 0.9.22 — Founder Clicker Feel
+- Increases the existing founder mascot's display size while preserving the original image, composition, and single tap target.
+- Adds a repeatable press-and-rebound animation, floating reward feedback, and a restrained particle burst for each accepted tap.
+- Prevents overlapping animation cleanup timers from cancelling newer tap feedback.
+- Preserves the existing tap reward, cooldown, save flow, reduced-motion support, and five-hour offline-income cap.
+- Adds frontend regression assertions for the larger clicker and the new tap-feedback sequence.
