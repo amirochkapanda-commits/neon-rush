@@ -129,7 +129,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.doesNotMatch(source,/button\.dataset\.action=available\?"buy":"tap"/);
   assert.match(source,/status\.textContent=available\?"ГОТОВО К ПОКУПКЕ":"КОПИ КАПИТАЛ"/);
   assert.match(source,/function openRecommendedBusiness\(\)/);
-  assert.match(source,/\$\("goalAction"\)\.addEventListener\("click",openRecommendedBusiness\)/);
+  assert.match(source,/\$\("goalAction"\)\.addEventListener\("click",buyRecommendedGoal\)/);
   assert.doesNotMatch(home,/id="homeBusinesses"/);
   assert.doesNotMatch(source,/renderBusiness\("homeBusinesses"/);
   assert.match(source,/\$\("tapButton"\)\.addEventListener\("click",tap\)/);
