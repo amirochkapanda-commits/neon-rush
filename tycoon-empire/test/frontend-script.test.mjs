@@ -132,7 +132,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.match(source,/\$\("tapButton"\)\.addEventListener\("click",tap\)/);
   assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
   assert.match(match[1],/achievements\.mjs\?v=0\.7\.6/);
-  assert.match(html,/<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22)<\/strong>/);
+  assert.match(html,/<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|23)<\/strong>/);
 });
 
 
@@ -176,7 +176,7 @@ test("0.8.0 visual foundation remains available beneath the current game-first a
   assert.match(html, /\.nav/);
   assert.match(html, /EMPIRE ARCADE/);
   assert.match(html, /ИДЕЯ · ДЕЛО · РОСТ/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|23)<\/strong>/);
 });
 
 
@@ -186,7 +186,7 @@ test("0.8.1 gives business, research, daily tasks and achievements distinct ledg
   }
   assert.match(html, /DAILY\\A DISPATCH/);
   assert.match(html, /grid-template-columns:minmax\(0,1fr\) 116px/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|23)<\/strong>/);
 });
 
 
@@ -200,7 +200,7 @@ test("0.9.7 applies the new game palette to the native shell and brand", () => {
   assert.match(html, /tg\.setBackgroundColor\("#171914"\)/);
   assert.match(html, /daily-big" aria-hidden="true">◈/);
   assert.match(html, /ranking-empty \.big/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|23)<\/strong>/);
 });
 
 
@@ -223,7 +223,7 @@ test("0.8.7 organizes the design system into explicit cascade layers and gives u
   }
   assert.match(html, /\.business \.progress-wrap:after/);
   assert.match(html, /repeating-linear-gradient\([\s\S]*?20% - 1px[\s\S]*?20%/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|23)<\/strong>/);
 });
 
 
@@ -239,7 +239,7 @@ test("0.8.7 gives the Leaders screen an original Empire Register layout without 
   assert.match(html, /Общий рейтинг откроется/);
   assert.match(html, /#ratingScreen \.ranking-sheet/);
   assert.match(html, /#ratingScreen \.ranking-empty/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|23)<\/strong>/);
 });
 
 
@@ -258,7 +258,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   assert.ok(profile.includes("Серверное сохранение и авторизация Telegram ещё не подключены"));
   assert.ok(html.includes("#profileScreen .dossier-ledger-row"));
   assert.ok(html.includes("#profileScreen .backup-register"));
-  assert.ok(html.includes('<strong>0.9.22</strong>'));
+  assert.ok(html.includes('<strong>0.9.23</strong>'));
 });
 
 
@@ -277,7 +277,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(html.includes("const stateLabel=maxed?'Все шаги пройдены'"));
   assert.ok(html.includes("#businessScreen .research-register"));
   assert.ok(html.includes("#businessScreen .research-track span.is-filled"));
-  assert.ok(html.includes('<strong>0.9.22</strong>'));
+  assert.ok(html.includes('<strong>0.9.23</strong>'));
 });
 
 test("0.9.7 gives the business portfolio an Empire Holdings register and readable asset states", () => {
@@ -293,7 +293,7 @@ test("0.9.7 gives the business portfolio an Empire Holdings register and readabl
   assert.ok(html.includes('class="biz-state"'));
   assert.ok(html.includes('#businessScreen .business-list{counter-reset:portfolio-entry;display:grid;gap:0'));
   assert.ok(html.includes('#businessScreen .portfolio-register-ledger'));
-  assert.ok(html.includes('<strong>0.9.22</strong>'));
+  assert.ok(html.includes('<strong>0.9.23</strong>'));
 });
 
 
@@ -306,7 +306,7 @@ test("0.9.7 replaces bureaucratic ledger styling with a distinctive game-first v
   assert.match(html, /Открывай новые места. Каждое приносит монеты/);
   assert.match(html, /#businessScreen/);
   assert.match(html, /prefers-reduced-motion:reduce/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|23)<\/strong>/);
 });
 
 
@@ -355,7 +355,7 @@ test("0.9.7 gives all eight businesses bespoke sector artwork and preserves thei
   assert.match(html, /#businessScreen \.business\.biz-space/);
   assert.match(html, /@media\(max-width:340px\)/);
   assert.match(html, /prefers-reduced-motion:reduce\)\{#businessScreen \.business/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22)<\/strong>/);
+  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|23)<\/strong>/);
 });
 
 
@@ -373,7 +373,7 @@ test("0.9.7 upgrades the eight business illustrations into distinct miniature pl
   assert.match(html,/Откроется с ур\. /);
   assert.match(html,/Работает/);
   assert.match(html,/Можно открыть/);
-  assert.match(html,/<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22)<\/strong>/);
+  assert.match(html,/<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|23)<\/strong>/);
 });
 
 
@@ -498,7 +498,7 @@ test("0.9.9 preserves all research mechanics, IDs and level progression", () => 
   assert.ok(source.includes('const price=researchCost(item)'));
   assert.ok(source.includes("state.research[id]=tier+1"));
   assert.ok(source.includes('researchBtn.dataset.research'));
-  assert.ok(html.includes('<strong>0.9.22</strong>'));
+  assert.ok(html.includes('<strong>0.9.23</strong>'));
 });
 
 
