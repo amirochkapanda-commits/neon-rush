@@ -3376,7 +3376,7 @@ body{
       }
       async function loadReferralDesk(){
         const button=$("referralShare"),status=$("referralStatus");if(!button||!status)return;
-        if(!tg||!tg.initData){status.textContent="Открой игру через Telegram, чтобы получить личную ссылку";renderReferralRewards({count:0,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});return;}
+        if(!tg||!tg.initData){status.textContent="Открой игру через Telegram, чтобы получить личную ссылку";renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});return;}
         try{
           const configResponse=await fetch(API_BASE+"/api/v1/referral-config",{headers:{Accept:"application/json"},cache:"no-store"});
           if(!configResponse.ok)throw new Error("config");
@@ -3392,7 +3392,7 @@ body{
           renderReferralRewards(await response.json());
         }catch(error){
           status.textContent=referralLink?"Ссылка готова; учёт приглашений ещё не подключён":"Реферальный сервер пока не настроен";
-          renderReferralRewards({count:0,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});
+          renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});
         }
       }
       $("referralShare")?.addEventListener("click",()=>{
