@@ -630,16 +630,16 @@ test("0.9.18 keeps district names readable and raises compact UI text above micr
 });
 
 
-test("0.9.18 shows the clicker first and removes every earning action from Next Step", () => {
+test("0.9.18 keeps the clicker first and routes the Next Step action to Business", () => {
   const start = html.indexOf('<section id="homeScreen"');
   const end = html.indexOf('<section id="businessScreen"', start);
   const home = html.slice(start, end);
   assert.ok(home.indexOf('class="tap-panel"') < home.indexOf('class="hero"'));
   assert.ok(home.indexOf('id="tapButton"') < home.indexOf('id="balance"'));
   assert.ok(home.includes('id="goalStatus"'));
-  assert.doesNotMatch(home, /id="goalAction"/);
+  assert.match(home, /id="goalAction"/);
   assert.match(source, /function renderGoal\(\)[\s\S]*?status\.textContent=available\?"ГОТОВО К ПОКУПКЕ":"КОПИ КАПИТАЛ"/);
-  assert.doesNotMatch(source, /goalAction/);
+  assert.match(source, /function openRecommendedBusiness\(\)/);
   assert.match(source, /\$\("tapButton"\)\.addEventListener\("click",tap\)/);
   assert.ok(html.includes("<strong>0.9.29</strong>"));
 });
@@ -735,7 +735,7 @@ test("claimed daily quests disappear while completed-but-unclaimed quests remain
   assert.match(source,/const pending=qs\.filter\(q=>!state\.daily\.quests\[q\.id\]\)/);
   assert.match(source,/pending\.length\?pending\.map\(q=>/);
   assert.match(source,/Все задания на сегодня выполнены/);
-  assert.match(source,/const done=qs\.filter\(q=>state\.daily\.quests\[q\.id\]\)\.length/);
+  assert.match(source,/const qs=questItems\(\),done=qs\.filter\(q=>state\.daily\.quests\[q\.id\]\)\.length/);
   assert.match(source,/data-quest=/);
 });
 
