@@ -1,6 +1,6 @@
 # TYCOON EMPIRE
 
-Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.22**.
+Mobile-first Russian incremental business tycoon. Current frontend version: **0.9.23**.
 
 ## Implemented gameplay
 - Responsive single-page interface with five sections: Home, Business, Tasks, Rating, Profile.
@@ -274,3 +274,11 @@ This remains a frontend prototype. A successful static-site deployment does not 
 - Prevents overlapping animation cleanup timers from cancelling newer tap feedback.
 - Preserves the existing tap reward, cooldown, save flow, reduced-motion support, and five-hour offline-income cap.
 - Adds frontend regression assertions for the larger clicker and the new tap-feedback sequence.
+
+
+## 0.9.23 — Founder’s City Art Direction
+- Establishes a clearer visual grammar across the five existing destinations: founder's seal, city atlas, ownership register, research workshop, daily dispatch, ranking record and owner dossier.
+- Refines the home screen around the founder and the growing city, using the existing game assets and live economy data.
+- Gives business purchase and upgrade controls stronger tactile states without changing prices, rewards or progression.
+- Makes daily quests read as a dispatch ledger and preserves the existing lightweight game structure.
+- No new gameplay systems or economy changes.
