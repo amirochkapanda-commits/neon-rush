@@ -3366,7 +3366,7 @@ body{
       }
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
       let state=initial(), activeTab="home", toastTimer=null, saveFailureAnnounced=false, recommendedGoal=null;
-      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSessionReady=false, serverRefreshInFlight=false, lastServerRefreshAt=0, serverRefreshFailureCount=0, nextServerRefreshAt=0, serverBootstrapInFlight=false, lastServerBootstrapAttemptAt=0;
+      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSaveConflict=false, serverSessionReady=false, serverRefreshInFlight=false, lastServerRefreshAt=0, serverRefreshFailureCount=0, nextServerRefreshAt=0, serverBootstrapInFlight=false, lastServerBootstrapAttemptAt=0;
       let leaderboardRequestInFlight=null, lastLeaderboardLoadAt=0, leaderboardDirty=false, leaderboardChangeVersion=0;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let playerName="Предприниматель", playerInitial="T";
@@ -3449,11 +3449,18 @@ body{
             localServerRevision:readLocalServerRevision(),
             serverRevision:session.revision
           })){
+            serverSaveConflict=false;
             state=serverState;serverGameMode=true;
             if(save())persistLocalServerRevision(session.revision);
             render();
           }else{
+            // Never silently run an unsynchronized local save as if it were online.
+            // Keep the local data intact and make the conflict visible until a safe
+            // migration/reconciliation flow is implemented.
             serverGameMode=false;
+            serverSaveConflict=true;
+            setSaveStatus(true);
+            showToast("Сохранения различаются. Скачай копию в профиле; прогресс не объединён.");
           }
           const emptyRanking=$("rankingEmpty");if(emptyRanking)emptyRanking.hidden=true;
           if(activeTab==="rating")void loadLeaderboard(true);
@@ -3530,7 +3537,7 @@ body{
         }
         state.lastAt=Math.max(state.lastAt,now);save();
       }
-      function setSaveStatus(saved){const node=$("saveStatus");if(!node)return;node.textContent=saved?(serverGameMode?"Сервер · копия на устройстве":"Сохранено локально"):(serverGameMode?"Ошибка локальной копии":"Ошибка записи");node.classList.toggle("failed",!saved);node.setAttribute("aria-label",saved?(serverGameMode?"Игровой прогресс сохранён на сервере и скопирован на устройство":"Прогресс сохранён на этом устройстве"):(serverGameMode?"Серверный прогресс сохранён, но локальная копия не обновилась":"Не удалось сохранить прогресс на этом устройстве"));}
+      function setSaveStatus(saved){const node=$("saveStatus");if(!node)return;const conflict=serverSaveConflict&&!serverGameMode;node.textContent=conflict?"Конфликт сохранений · только локально":saved?(serverGameMode?"Сервер · копия на устройстве":"Сохранено локально"):(serverGameMode?"Ошибка локальной копии":"Ошибка записи");node.classList.toggle("failed",!saved||conflict);node.setAttribute("aria-label",conflict?"Локальное сохранение отличается от серверного. Прогресс не синхронизирован; скачай резервную копию в профиле.":saved?(serverGameMode?"Игровой прогресс сохранён на сервере и скопирован на устройство":"Прогресс сохранён на этом устройстве"):(serverGameMode?"Серверный прогресс сохранён, но локальная копия не обновилась":"Не удалось сохранить прогресс на этом устройстве"));}
       function save(){try{saveStoredState(localStorage,storageKey,state);localSaveExists=true;setSaveStatus(true);saveFailureAnnounced=false;return true;}catch(e){setSaveStatus(false);if(!saveFailureAnnounced){showToast("Не удалось сохранить прогресс. Скачай копию");saveFailureAnnounced=true;}return false;}}
       const BACKUP_FORMAT="TYCOON_EMPIRE_SAVE";
       function downloadBackup(){
