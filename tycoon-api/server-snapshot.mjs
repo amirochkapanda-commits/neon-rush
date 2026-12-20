@@ -4,7 +4,7 @@ export async function getGameSnapshot(pool, playerId, timestamp = Date.now()) {
   if (!pool || typeof pool.query !== "function") {
     throw new TypeError("database pool is required");
   }
-  if (typeof playerId !== "string" || !/^\\d{1,20}$/.test(playerId)) {
+  if (typeof playerId !== "string" || !/^\d{1,20}$/.test(playerId)) {
     throw new TypeError("playerId is invalid");
   }
   if (!Number.isSafeInteger(timestamp) || timestamp < 0) {
