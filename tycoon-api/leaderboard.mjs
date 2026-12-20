@@ -1,5 +1,13 @@
 const CATEGORY_CAPS = Object.freeze({ activity: 40, empire: 25, strategy: 20, events: 15 });
 
+function safeDisplayName(value) {
+  return String(value ?? "")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 64) || "Предприниматель";
+}
+
 export function getWeekStart(timestamp = Date.now()) {
   if (!Number.isFinite(timestamp)) throw new TypeError("timestamp must be finite");
   const date = new Date(timestamp);
@@ -133,11 +141,18 @@ export async function getLeaderboard(pool, {
     );
   }
 
-  const entries = result.rows.map(row => Object.freeze({
-    rank: Number(row.rank),
-    name: String(row.first_name || "Предприниматель").slice(0, 64),
-    tp: Number(row.score)
-  }));
+  const entries = result.rows.map(row => {
+    const rank = Number(row.rank);
+    const tp = Number(row.score);
+    if (!Number.isSafeInteger(rank) || rank < 1 || !Number.isFinite(tp) || tp < 0) {
+      throw new Error("Leaderboard query returned invalid ranking data");
+    }
+    return Object.freeze({
+      rank,
+      name: safeDisplayName(row.first_name),
+      tp
+    });
+  });
   const own = result.rows.find(row => row.telegram_user_id === playerId);
   return Object.freeze({
     period,

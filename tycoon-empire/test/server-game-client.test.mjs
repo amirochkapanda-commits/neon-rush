@@ -249,7 +249,7 @@ test("leaderboard rejects invalid periods and malformed entries", async () => {
 });
 
 
-test("a stalled server request is aborted and does not leave the action queue hanging", async () => {
+test("a stalled server request is classified as a timeout and does not leave the action queue hanging", async () => {
   let aborted = false;
   const client = createServerGameClient({
     getInitData: () => "signed-init-data",
@@ -262,7 +262,7 @@ test("a stalled server request is aborted and does not leave the action queue ha
     })
   });
   await assert.rejects(client.openSession(), error =>
-    error instanceof ServerGameClientError && error.code === "NETWORK_ERROR");
+    error instanceof ServerGameClientError && error.code === "REQUEST_TIMEOUT");
   assert.equal(aborted, true);
 });
 
@@ -400,4 +400,45 @@ test("read-only snapshot refresh is queued behind in-flight game actions", async
   assert.deepEqual(calls, ["session", "action", "snapshot"]);
   assert.equal(refreshed.revision, 11);
   assert.equal(client.getSnapshot().revision, 11);
+});
+
+
+test("session responses reject arrays instead of accepting them as game state", async () => {
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    fetchImpl: async () => response({ state: [], revision: 1 })
+  });
+  await assert.rejects(client.openSession(), error =>
+    error instanceof ServerGameClientError && error.code === "INVALID_SESSION");
+});
+
+test("invalid offline earnings are safely normalized to zero", async () => {
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    fetchImpl: async () => response({ state: { coins: 100 }, revision: 1, offlineEarned: -5 })
+  });
+  const session = await client.openSession();
+  assert.equal(session.offlineEarned, 0);
+});
+
+test("leaderboard display names are normalized and negative TP is rejected", async () => {
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    fetchImpl: async () => response({
+      period: "weekly", entries: [{ rank: 1, name: "  A\\nB\\u0000  ", tp: 4 }],
+      playerRank: 1, playerTp: 4
+    })
+  });
+  const result = await client.getLeaderboard("weekly");
+  assert.equal(result.entries[0].name, "A B");
+
+  const invalidClient = createServerGameClient({
+    getInitData: () => "signed",
+    fetchImpl: async () => response({
+      period: "weekly", entries: [{ rank: 1, name: "Player", tp: -1 }],
+      playerRank: 1, playerTp: 0
+    })
+  });
+  await assert.rejects(invalidClient.getLeaderboard("weekly"), error =>
+    error instanceof ServerGameClientError && error.code === "INVALID_LEADERBOARD_RESPONSE");
 });

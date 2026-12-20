@@ -48,6 +48,19 @@ function statesMatch(left, right) {
   }
 }
 
+function safeDisplayName(value) {
+  return String(value ?? "")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 64) || "Предприниматель";
+}
+
+function nonNegativeFiniteNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? number : 0;
+}
+
 export function shouldAdoptServerState({
   localSaveExists = false,
   localState = null,
@@ -71,8 +84,8 @@ export function shouldAdoptServerState({
 }
 
 function validSessionPayload(payload) {
-  return payload && typeof payload === "object" &&
-    payload.state && typeof payload.state === "object" &&
+  return payload && typeof payload === "object" && !Array.isArray(payload) &&
+    payload.state && typeof payload.state === "object" && !Array.isArray(payload.state) &&
     Number.isSafeInteger(payload.revision) && payload.revision >= 0;
 }
 
@@ -116,14 +129,20 @@ export function createServerGameClient({
           ...(controller ? { signal: controller.signal } : {}),
           cache: "no-store"
         });
-      } catch {
+      } catch (error) {
+        if (controller?.signal.aborted || error?.name === "AbortError") {
+          throw new ServerGameClientError("REQUEST_TIMEOUT", "The game server did not respond in time.");
+        }
         throw new ServerGameClientError("NETWORK_ERROR", "Could not reach the game server.");
       }
 
       let payload;
       try {
         payload = await response.json();
-      } catch {
+      } catch (error) {
+        if (controller?.signal.aborted || error?.name === "AbortError") {
+          throw new ServerGameClientError("REQUEST_TIMEOUT", "The game server did not respond in time.");
+        }
         throw new ServerGameClientError("INVALID_SERVER_RESPONSE", "The game server returned an invalid response.", response.status);
       }
       if (!response.ok) {
@@ -181,7 +200,7 @@ export function createServerGameClient({
     }
     state = payload.state;
     revision = payload.revision;
-    return Object.freeze({ state, revision, offlineEarned: Number(payload.offlineEarned) || 0, player: payload.player ?? null });
+    return Object.freeze({ state, revision, offlineEarned: nonNegativeFiniteNumber(payload.offlineEarned), player: payload.player ?? null });
   }
 
   async function refreshSnapshotNow() {
@@ -200,7 +219,7 @@ export function createServerGameClient({
     return Object.freeze({
       state,
       revision,
-      offlineEarned: Number(payload.offlineEarned) || 0,
+      offlineEarned: nonNegativeFiniteNumber(payload.offlineEarned),
       serverTime: typeof payload.serverTime === "string" ? payload.serverTime : null
     });
   }
@@ -236,17 +255,17 @@ export function createServerGameClient({
       const payload = await request("/api/v1/leaderboard?period=" + encodeURIComponent(period));
       if (!payload || payload.period !== period || !Array.isArray(payload.entries) ||
           !(payload.playerRank === null || (Number.isSafeInteger(payload.playerRank) && payload.playerRank > 0)) ||
-          !Number.isFinite(Number(payload.playerTp))) {
+          !Number.isFinite(Number(payload.playerTp)) || Number(payload.playerTp) < 0) {
         throw new ServerGameClientError("INVALID_LEADERBOARD_RESPONSE", "The leaderboard response is incomplete.");
       }
       const entries = payload.entries.map(entry => {
         if (!entry || !Number.isSafeInteger(entry.rank) || entry.rank < 1 ||
-            typeof entry.name !== "string" || !Number.isFinite(Number(entry.tp))) {
+            typeof entry.name !== "string" || !Number.isFinite(Number(entry.tp)) || Number(entry.tp) < 0) {
           throw new ServerGameClientError("INVALID_LEADERBOARD_RESPONSE", "The leaderboard contains an invalid entry.");
         }
         return Object.freeze({
           rank: entry.rank,
-          name: entry.name.slice(0, 64),
+          name: safeDisplayName(entry.name),
           tp: Number(entry.tp)
         });
       });

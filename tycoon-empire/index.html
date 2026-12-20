@@ -3323,7 +3323,7 @@ body{
     import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "./resource-economy.mjs?v=0.7.7";
     import { calculateResourceTrade, getResourceMarketQuote } from "./resource-market.mjs?v=0.6.1";
     import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs?v=0.7.6";
-    import { createServerGameClient, shouldAdoptServerState } from "./server-game-client.mjs?v=0.1.4";
+    import { createServerGameClient, shouldAdoptServerState } from "./server-game-client.mjs?v=0.1.5";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -3372,7 +3372,7 @@ body{
       if(tg){
         try{tg.ready();tg.expand();if(tg.themeParams && tg.setHeaderColor)tg.setHeaderColor("#171914");if(tg.setBackgroundColor)tg.setBackgroundColor("#171914");}catch(e){}
         const u=tg.initDataUnsafe && tg.initDataUnsafe.user;
-        if(u){playerName=(u.first_name||"Предприниматель").slice(0,24);playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
+        if(u){playerName=String(u.first_name||"Предприниматель").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g," ").replace(/\s+/g," ").trim().slice(0,24)||"Предприниматель";playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
       }
       const API_BASE="https://tycoon-empire-api.onrender.com";
       const serverGameClient=createServerGameClient({apiBase:API_BASE,getInitData:()=>tg?.initData||""});
@@ -4057,7 +4057,7 @@ body{
               render();
             }).catch(()=>{
               // Exponential backoff keeps an outage from causing one request per second.
-              serverRefreshFailureCount=Math.min(6,serverRefreshFailureCount+1);
+              serverRefreshFailureCount=Math.min(7,serverRefreshFailureCount+1);
               nextServerRefreshAt=Date.now()+Math.min(60000,1000*Math.pow(2,serverRefreshFailureCount-1));
             }).finally(()=>{serverRefreshInFlight=false;});
           }

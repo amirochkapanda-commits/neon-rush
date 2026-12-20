@@ -920,7 +920,7 @@ test("periodic snapshot failures use bounded exponential backoff", () => {
   const timerStart = source.indexOf("setInterval(()=>{", source.indexOf("let lastFullRenderAt"));
   const timerEnd = source.indexOf("},1000);", timerStart);
   const timer = source.slice(timerStart, timerEnd);
-  assert.match(timer, /serverRefreshFailureCount=Math\.min\(6,serverRefreshFailureCount\+1\)/);
+  assert.match(timer, /serverRefreshFailureCount=Math\.min\(7,serverRefreshFailureCount\+1\)/);
   assert.match(timer, /nextServerRefreshAt=Date\.now\(\)\+Math\.min\(60000,1000\*Math\.pow\(2,serverRefreshFailureCount-1\)\)/);
   assert.match(timer, /serverRefreshFailureCount=0;nextServerRefreshAt=0/);
 });
