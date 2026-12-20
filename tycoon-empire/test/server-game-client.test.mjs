@@ -529,7 +529,8 @@ test("legacy save migration is authenticated, serialized, and updates the client
         state: { coins: 500, businesses: { kiosk: 2 } },
         revision: 1,
         alreadyImported: false,
-        leaderboardTpImported: false
+        leaderboardTpImported: false,
+        leaderboardEligible: false
       });
     }
   });
@@ -541,6 +542,7 @@ test("legacy save migration is authenticated, serialized, and updates the client
   });
   assert.equal(result.revision, 1);
   assert.equal(result.alreadyImported, false);
+  assert.equal(result.leaderboardEligible, false);
   assert.equal(client.getSnapshot().state.coins, 500);
   assert.equal(calls[1].url, "https://tycoon-empire-api.onrender.com/api/v1/migrate-local-save");
   assert.equal(calls[1].options.method, "POST");
@@ -556,7 +558,7 @@ test("legacy save migration rejects malformed responses without changing the cli
     getInitData: () => "signed-init-data",
     fetchImpl: async url => url.endsWith("/api/v1/session")
       ? response({ state: { coins: 100 }, revision: 0 })
-      : response({ state: { coins: 900 }, revision: 1, alreadyImported: false, leaderboardTpImported: true })
+      : response({ state: { coins: 900 }, revision: 1, alreadyImported: false, leaderboardTpImported: true, leaderboardEligible: false })
   });
   await client.openSession();
   await assert.rejects(client.migrateLocalSave({
