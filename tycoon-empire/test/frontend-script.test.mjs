@@ -1023,6 +1023,7 @@ test("profile exposes one-time migration only for a local save conflict with an 
   assert.match(html, /Рейтинг TP не переносится/);
   assert.match(html, /Содержимое локального файла нельзя криптографически подтвердить/);
   assert.match(html, /навсегда останется вне недельного и общего рейтинга/);
+  assert.match(html, /аккаунт навсегда исключается из недельного и общего рейтинга/);
   assert.match(html, /data\.eligible===false/);
   assert.match(html, /аккаунт не участвует в недельном и общем рейтинге/);
 });
