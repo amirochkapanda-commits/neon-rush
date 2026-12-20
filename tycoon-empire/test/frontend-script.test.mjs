@@ -864,3 +864,9 @@ test("the Leaders tab refreshes after server actions without hammering leaderboa
   assert.match(source, /leaderboardChangeVersion===requestedVersion\)leaderboardDirty=false/);
   assert.match(source, /leaderboardDirty&&now-lastLeaderboardLoadAt>=10000&&!leaderboardRequestInFlight/);
 });
+
+
+test("malformed optional referral configuration cannot break launch or recovery timestamps", () => {
+  assert.match(source, /if\(config\?\.botUsername&&user\?\.id\)/);
+  assert.match(source, /state=sanitizeState\(session\.state\);lastServerRefreshAt=Date\.now\(\);leaderboardDirty=true/);
+});
