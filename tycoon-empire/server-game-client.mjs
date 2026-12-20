@@ -184,6 +184,27 @@ export function createServerGameClient({
     return Object.freeze({ state, revision, offlineEarned: Number(payload.offlineEarned) || 0, player: payload.player ?? null });
   }
 
+  async function refreshSnapshotNow() {
+    if (!Number.isSafeInteger(revision) || revision < 0) {
+      throw new ServerGameClientError("SESSION_REQUIRED", "Open a server session before refreshing the game snapshot.");
+    }
+    const payload = await request("/api/v1/snapshot");
+    if (!validSessionPayload(payload)) {
+      throw new ServerGameClientError("INVALID_SNAPSHOT", "The game server snapshot is incomplete.");
+    }
+    if (payload.revision < revision) {
+      throw new ServerGameClientError("STALE_SNAPSHOT", "The game server returned an older snapshot.");
+    }
+    state = payload.state;
+    revision = payload.revision;
+    return Object.freeze({
+      state,
+      revision,
+      offlineEarned: Number(payload.offlineEarned) || 0,
+      serverTime: typeof payload.serverTime === "string" ? payload.serverTime : null
+    });
+  }
+
   return Object.freeze({
     openSession() {
       // Session refreshes share the same queue as actions, so they cannot reset
@@ -196,6 +217,14 @@ export function createServerGameClient({
     performAction(action, options = {}) {
       // Serialize writes so rapid taps never race with the same server revision.
       const pending = actionQueue.then(() => performActionNow(action, options));
+      actionQueue = pending.catch(() => {});
+      return pending;
+    },
+
+    refreshSnapshot() {
+      // Read-only snapshots share the queue, so their responses cannot overwrite
+      // the local state from an action that completed after the snapshot was sent.
+      const pending = actionQueue.then(refreshSnapshotNow);
       actionQueue = pending.catch(() => {});
       return pending;
     },
