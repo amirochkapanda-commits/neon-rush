@@ -26,6 +26,13 @@ test("save conflicts remain visible and never silently switch to local-only play
   assert.match(source, /Локальное сохранение отличается от серверного\. Прогресс не синхронизирован/);
 });
 
+test("backup restore during a server conflict explicitly warns that PostgreSQL will remain unchanged", () => {
+  assert.match(source, /const restorePrompt=serverSaveConflict\?"Восстановить локальную копию\?[\s\S]*?серверное сохранение не изменится и конфликт останется\."/);
+  assert.match(source, /showToast\(serverSaveConflict\?"Локальная копия восстановлена\. Серверное сохранение не изменено\."/);
+  assert.match(source, /gameVersion:"0\.9\.30"/);
+  assert.doesNotMatch(source, /gameVersion:"0\.7\.7"/);
+});
+
 test("save conflicts are explained in the player profile and remain visibly separate from server storage", () => {
   assert.match(html, /id="saveLocationTitle"/);
   assert.match(source, /Обнаружен конфликт сохранений/);
