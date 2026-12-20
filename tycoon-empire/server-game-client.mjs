@@ -40,11 +40,34 @@ export function isPristineGameState(state) {
   return true;
 }
 
-export function shouldAdoptServerState({ localSaveExists = false, localState = null, serverState = null } = {}) {
+function statesMatch(left, right) {
+  try {
+    return JSON.stringify(left) === JSON.stringify(right);
+  } catch {
+    return false;
+  }
+}
+
+export function shouldAdoptServerState({
+  localSaveExists = false,
+  localState = null,
+  serverState = null,
+  localServerRevision = null,
+  serverRevision = null
+} = {}) {
   if (!serverState || typeof serverState !== "object" || Array.isArray(serverState)) return false;
-  // A non-empty legacy local save is never replaced by a newly-created empty server row.
-  // Existing server progress, however, always wins over a stale local mirror.
-  return !localSaveExists || isPristineGameState(localState) || !isPristineGameState(serverState);
+
+  // New players and untouched local saves can safely adopt the authoritative server row.
+  if (!localSaveExists || isPristineGameState(localState)) return true;
+
+  // Older releases stored a server mirror locally without its revision. Exact equality
+  // is safe to recognize as a mirror; a different progressed save is ambiguous.
+  if (statesMatch(localState, serverState)) return true;
+
+  // Once a local mirror has a recorded server revision, only adopt an equal or newer
+  // server revision. This protects local progress from stale or unexpected server rows.
+  return Number.isSafeInteger(localServerRevision) && localServerRevision >= 0 &&
+    Number.isSafeInteger(serverRevision) && serverRevision >= localServerRevision;
 }
 
 function validSessionPayload(payload) {
