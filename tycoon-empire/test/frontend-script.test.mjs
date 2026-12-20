@@ -242,8 +242,9 @@ test("0.8.7 gives the Leaders screen an original Empire Register layout without 
   assert.match(html, /class="panel ranking-sheet ranking-alltime"/);
   assert.match(html, /class="ranking-index"/);
   assert.match(html, /class="empty-kicker"/);
-  assert.match(html, /Здесь появятся игроки/);
-  assert.match(html, /Общий рейтинг откроется/);
+  assert.match(html, /Подключи Telegram/);
+  assert.match(html, /id="weeklyLeaderboard"/);
+  assert.match(html, /id="allTimeLeaderboard"/);
   assert.match(html, /#ratingScreen \.ranking-sheet/);
   assert.match(html, /#ratingScreen \.ranking-empty/);
   assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)<\/strong>/);
@@ -424,7 +425,8 @@ test("0.9.7 unifies daily goals and leaderboard screens with the City Districts 
   assert.ok(html.includes("#ratingScreen .ranking-empty{border:1px dashed"));
   assert.ok(html.includes("Результаты за текущую неделю."));
   assert.ok(html.includes("Общий рейтинг пока не подключён")==false);
-  assert.ok(html.includes("Сейчас реальные места ещё не рассчитываются."));
+  assert.ok(html.includes("serverGameClient.getLeaderboard(\"weekly\")"));
+  assert.ok(html.includes("serverGameClient.getLeaderboard(\"all-time\")"));
   assert.ok(html.includes("prefers-reduced-motion:reduce){#tasksScreen .quest-meter span{transition:none}}"));
 });
 
@@ -457,7 +459,7 @@ test("0.9.7 rebuilds the Leaders tab as two clear competition formats without fa
   const start=html.indexOf('<section id="ratingScreen"');
   const end=html.indexOf('</section>',start);
   const rating=html.slice(start,end);
-  for(const token of ['Лидеры империи','Эта неделя','За всё время','НЕДЕЛЬНЫЙ ЗАЧЁТ','ОБЩИЙ ЗАЧЁТ','TP — очки рейтинга','Общий рейтинг откроется','реальные места ещё не рассчитываются']) assert.ok(rating.includes(token), 'missing leaderboard detail: '+token);
+  for(const token of ['Лидеры империи','Эта неделя','За всё время','НЕДЕЛЬНЫЙ ЗАЧЁТ','ОБЩИЙ ЗАЧЁТ','TP — очки рейтинга','weeklyLeaderboard','allTimeLeaderboard','Недельный и общий рейтинги загружаются']) assert.ok(rating.includes(token), 'missing leaderboard detail: '+token);
   assert.ok(rating.includes('Сброс в понедельник · UTC'));
   assert.ok(rating.includes('Нельзя')===false);
   assert.ok(html.includes('@layer leaderboard {'));
