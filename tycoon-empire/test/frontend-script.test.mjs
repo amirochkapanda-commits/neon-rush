@@ -853,3 +853,14 @@ test("referral configuration failure cannot block the authenticated server game 
   assert.ok(sessionAt >= 0 && referralStatsAt > sessionAt, "session bootstrap must remain independent of optional referral stats");
   assert.doesNotMatch(source, /if\(!configResponse\.ok\)throw new Error\("config"\)/);
 });
+
+
+test("the Leaders tab refreshes after server actions without hammering leaderboard endpoints", () => {
+  assert.match(source, /leaderboardDirty=false, leaderboardChangeVersion=0/);
+  assert.match(source, /leaderboardDirty=true;leaderboardChangeVersion\+\+/);
+  assert.match(source, /if\(activeTab===\"rating\"\)void loadLeaderboard\(\)/);
+  assert.match(source, /if\(!force&&leaderboardDirty&&sinceLastLoad<10000\)return/);
+  assert.match(source, /if\(!force&&!leaderboardDirty&&sinceLastLoad<30000\)return/);
+  assert.match(source, /leaderboardChangeVersion===requestedVersion\)leaderboardDirty=false/);
+  assert.match(source, /leaderboardDirty&&now-lastLeaderboardLoadAt>=10000&&!leaderboardRequestInFlight/);
+});
