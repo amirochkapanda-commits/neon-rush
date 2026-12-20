@@ -1,0 +1,118 @@
+const DEFAULT_API_BASE = "https://tycoon-empire-api.onrender.com";
+
+export class ServerGameClientError extends Error {
+  constructor(code, message, status = 0) {
+    super(message);
+    this.name = "ServerGameClientError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+function validSessionPayload(payload) {
+  return payload && typeof payload === "object" &&
+    payload.state && typeof payload.state === "object" &&
+    Number.isSafeInteger(payload.revision) && payload.revision >= 0;
+}
+
+export function createServerGameClient({
+  apiBase = DEFAULT_API_BASE,
+  getInitData,
+  fetchImpl = globalThis.fetch?.bind(globalThis),
+  createIdempotencyKey = () => globalThis.crypto?.randomUUID?.()
+} = {}) {
+  if (typeof getInitData !== "function") throw new TypeError("getInitData must be a function");
+  if (typeof fetchImpl !== "function") throw new TypeError("fetchImpl must be a function");
+  if (typeof createIdempotencyKey !== "function") throw new TypeError("createIdempotencyKey must be a function");
+
+  const base = String(apiBase).replace(/\\/+$/, "");
+  let revision = null;
+  let state = null;
+
+  async function request(path, { method = "GET", body, headers = {} } = {}) {
+    const initData = getInitData();
+    if (typeof initData !== "string" || !initData.trim()) {
+      throw new ServerGameClientError("AUTH_REQUIRED", "Telegram session data is unavailable.");
+    }
+
+    let response;
+    try {
+      response = await fetchImpl(base + path, {
+        method,
+        headers: {
+          Authorization: "tma " + initData,
+          ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+          ...headers
+        },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        cache: "no-store"
+      });
+    } catch {
+      throw new ServerGameClientError("NETWORK_ERROR", "Could not reach the game server.");
+    }
+
+    let payload;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new ServerGameClientError("INVALID_SERVER_RESPONSE", "The game server returned an invalid response.", response.status);
+    }
+    if (!response.ok) {
+      throw new ServerGameClientError(
+        typeof payload?.error === "string" ? payload.error : "SERVER_ERROR",
+        typeof payload?.message === "string" ? payload.message : "The game server rejected the request.",
+        response.status
+      );
+    }
+    return payload;
+  }
+
+  return Object.freeze({
+    async openSession() {
+      const payload = await request("/api/v1/session", { method: "POST", body: {} });
+      if (!validSessionPayload(payload)) {
+        throw new ServerGameClientError("INVALID_SESSION", "The game server session is incomplete.");
+      }
+      state = payload.state;
+      revision = payload.revision;
+      return Object.freeze({ state, revision, offlineEarned: Number(payload.offlineEarned) || 0, player: payload.player ?? null });
+    },
+
+    async performAction(action, { idempotencyKey } = {}) {
+      if (!Number.isSafeInteger(revision) || revision < 0) {
+        throw new ServerGameClientError("SESSION_REQUIRED", "Open a server session before sending game actions.");
+      }
+      if (!action || typeof action !== "object" || Array.isArray(action) || typeof action.type !== "string") {
+        throw new ServerGameClientError("INVALID_ACTION", "A valid game action is required.");
+      }
+      const key = idempotencyKey ?? createIdempotencyKey();
+      if (typeof key !== "string" || key.length < 16 || key.length > 128) {
+        throw new ServerGameClientError("INVALID_IDEMPOTENCY_KEY", "A valid idempotency key is required.");
+      }
+      const payload = await request("/api/v1/action", {
+        method: "POST",
+        body: action,
+        headers: {
+          "Idempotency-Key": key,
+          "X-Game-Revision": String(revision)
+        }
+      });
+      if (!validSessionPayload(payload)) {
+        throw new ServerGameClientError("INVALID_ACTION_RESPONSE", "The game server action response is incomplete.");
+      }
+      state = payload.state;
+      revision = payload.revision;
+      return Object.freeze({
+        state,
+        revision,
+        result: payload.result ?? null,
+        replayed: payload.replayed === true,
+        idempotencyKey: key
+      });
+    },
+
+    getSnapshot() {
+      return revision === null ? null : Object.freeze({ state, revision });
+    }
+  });
+}
