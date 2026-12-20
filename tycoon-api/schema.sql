@@ -100,3 +100,8 @@ CREATE TABLE IF NOT EXISTS tycoon_save_migrations (
   imported_revision BIGINT NOT NULL CHECK (imported_revision > 0),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Legacy local saves cannot be independently verified. Keep those accounts
+-- outside competitive scoring so imported balances cannot be converted into TP.
+ALTER TABLE tycoon_players
+  ADD COLUMN IF NOT EXISTS leaderboard_eligible BOOLEAN NOT NULL DEFAULT TRUE;
