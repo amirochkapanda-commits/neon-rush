@@ -297,7 +297,7 @@ test("matching local and server states from the previous release are safely reco
   }), true);
 });
 
-test("revision metadata permits a newer server mirror but rejects a server rollback", () => {
+test("revision metadata adopts only a strictly newer server mirror when states differ", () => {
   const localState = pristineState();
   localState.coins = 1000;
   localState.taps = 5;
@@ -306,7 +306,7 @@ test("revision metadata permits a newer server mirror but rejects a server rollb
   serverState.taps = 6;
   const args = { localSaveExists: true, localState, serverState, localServerRevision: 20 };
   assert.equal(shouldAdoptServerState({ ...args, serverRevision: 21 }), true);
-  assert.equal(shouldAdoptServerState({ ...args, serverRevision: 20 }), true);
+  assert.equal(shouldAdoptServerState({ ...args, serverRevision: 20 }), false);
   assert.equal(shouldAdoptServerState({ ...args, serverRevision: 19 }), false);
   assert.equal(shouldAdoptServerState({ ...args, serverRevision: null }), false);
 });
@@ -457,4 +457,21 @@ test("server game client forwards Telegram direct-link startapp data to the API"
   });
   await client.openSession();
   assert.equal(captured.options.headers["X-Telegram-Start-Param"], startParam);
+});
+
+
+test("an equal server revision never overwrites a different progressed local save", () => {
+  const localState = pristineState();
+  localState.coins = 900;
+  localState.taps = 9;
+  const serverState = pristineState();
+  serverState.coins = 800;
+  serverState.taps = 8;
+  assert.equal(shouldAdoptServerState({
+    localSaveExists: true,
+    localState,
+    serverState,
+    localServerRevision: 12,
+    serverRevision: 12
+  }), false);
 });
