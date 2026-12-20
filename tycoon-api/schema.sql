@@ -91,3 +91,12 @@ CREATE TABLE IF NOT EXISTS tycoon_referrals (
 
 CREATE INDEX IF NOT EXISTS tycoon_referrals_referrer_idx
   ON tycoon_referrals (referrer_user_id, created_at DESC);
+
+
+-- One-time, auditable import of an existing local save into a pristine Telegram account.
+CREATE TABLE IF NOT EXISTS tycoon_save_migrations (
+  telegram_user_id BIGINT PRIMARY KEY REFERENCES tycoon_players(telegram_user_id) ON DELETE CASCADE,
+  source_hash CHAR(64) NOT NULL,
+  imported_revision BIGINT NOT NULL CHECK (imported_revision > 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
