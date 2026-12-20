@@ -830,3 +830,17 @@ test("leaderboard UI keeps TP separate from spendable game capital", () => {
   assert.match(rating,/Очки нельзя потратить, передать или обменять на ◈/);
   assert.doesNotMatch(source,/addMoney\([^\n]*TP/);
 });
+
+
+test("Telegram server mode never accrues passive income against the local mirror", () => {
+  const timerStart = source.indexOf("setInterval(()=>{", source.indexOf("let lastFullRenderAt"));
+  const timerEnd = source.indexOf("},1000);", timerStart);
+  const timer = source.slice(timerStart, timerEnd);
+  assert.ok(timerStart >= 0 && timerEnd > timerStart, "main economy timer must exist");
+  assert.match(timer, /if\(serverGameMode\)\{/);
+  assert.match(timer, /now-lastServerRefreshAt>=30000&&!serverRefreshInFlight/);
+  assert.match(timer, /serverGameClient\.openSession\(\)/);
+  assert.match(timer, /state=sanitizeState\(session\.state\)/);
+  assert.ok(timer.indexOf("if(serverGameMode){") < timer.indexOf("calculatePassiveAccrual("), "server mode must exit before client-side accrual");
+  assert.match(source, /lastServerRefreshAt=Date\.now\(\)/);
+});
