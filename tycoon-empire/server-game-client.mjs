@@ -57,11 +57,15 @@ export function createServerGameClient({
   apiBase = DEFAULT_API_BASE,
   getInitData,
   fetchImpl = globalThis.fetch?.bind(globalThis),
-  createIdempotencyKey = () => globalThis.crypto?.randomUUID?.()
+  createIdempotencyKey = () => globalThis.crypto?.randomUUID?.(),
+  requestTimeoutMs = 15000
 } = {}) {
   if (typeof getInitData !== "function") throw new TypeError("getInitData must be a function");
   if (typeof fetchImpl !== "function") throw new TypeError("fetchImpl must be a function");
   if (typeof createIdempotencyKey !== "function") throw new TypeError("createIdempotencyKey must be a function");
+  if (!Number.isSafeInteger(requestTimeoutMs) || requestTimeoutMs < 1 || requestTimeoutMs > 60000) {
+    throw new TypeError("requestTimeoutMs must be an integer between 1 and 60000");
+  }
 
   const base = String(apiBase).replace(/\/+$/, "");
   let revision = null;
@@ -73,36 +77,43 @@ export function createServerGameClient({
       throw new ServerGameClientError("AUTH_REQUIRED", "Telegram session data is unavailable.");
     }
 
-    let response;
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), requestTimeoutMs) : null;
     try {
-      response = await fetchImpl(base + path, {
-        method,
-        headers: {
-          Authorization: "tma " + initData,
-          ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-          ...headers
-        },
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-        cache: "no-store"
-      });
-    } catch {
-      throw new ServerGameClientError("NETWORK_ERROR", "Could not reach the game server.");
-    }
+      let response;
+      try {
+        response = await fetchImpl(base + path, {
+          method,
+          headers: {
+            Authorization: "tma " + initData,
+            ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+            ...headers
+          },
+          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+          ...(controller ? { signal: controller.signal } : {}),
+          cache: "no-store"
+        });
+      } catch {
+        throw new ServerGameClientError("NETWORK_ERROR", "Could not reach the game server.");
+      }
 
-    let payload;
-    try {
-      payload = await response.json();
-    } catch {
-      throw new ServerGameClientError("INVALID_SERVER_RESPONSE", "The game server returned an invalid response.", response.status);
+      let payload;
+      try {
+        payload = await response.json();
+      } catch {
+        throw new ServerGameClientError("INVALID_SERVER_RESPONSE", "The game server returned an invalid response.", response.status);
+      }
+      if (!response.ok) {
+        throw new ServerGameClientError(
+          typeof payload?.error === "string" ? payload.error : "SERVER_ERROR",
+          typeof payload?.message === "string" ? payload.message : "The game server rejected the request.",
+          response.status
+        );
+      }
+      return payload;
+    } finally {
+      if (timeoutId !== null) clearTimeout(timeoutId);
     }
-    if (!response.ok) {
-      throw new ServerGameClientError(
-        typeof payload?.error === "string" ? payload.error : "SERVER_ERROR",
-        typeof payload?.message === "string" ? payload.message : "The game server rejected the request.",
-        response.status
-      );
-    }
-    return payload;
   }
 
   let actionQueue = Promise.resolve();
