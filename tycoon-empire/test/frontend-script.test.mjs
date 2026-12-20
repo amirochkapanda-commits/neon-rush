@@ -26,6 +26,15 @@ test("save conflicts remain visible and never silently switch to local-only play
   assert.match(source, /Локальное сохранение отличается от серверного\. Прогресс не синхронизирован/);
 });
 
+test("save conflicts are explained in the player profile and remain visibly separate from server storage", () => {
+  assert.match(html, /id="saveLocationTitle"/);
+  assert.match(source, /Обнаружен конфликт сохранений/);
+  assert.match(source, /Локальный прогресс сохранён отдельно и сейчас не синхронизируется с сервером/);
+  assert.match(source, /saveStorageBadge"\)\.textContent=serverSaveConflict&&!serverGameMode\?"КОНФЛИКТ"/);
+  assert.match(source, /Обнаружены разные версии сохранения на устройстве и сервере/);
+  assert.match(source, /serverSaveConflict=true;\s*setSaveStatus\(true\);\s*render\(\);/);
+});
+
 test("frontend daily state uses shared UTC rules and counts offline income", () => {
   assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.6/);
   assert.match(match[1], /passive-accrual\.mjs\?v=0\.7\.7/);
