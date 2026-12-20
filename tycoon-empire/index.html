@@ -3324,7 +3324,7 @@ body{
     import { calculateResourceTrade, getResourceMarketQuote } from "./resource-market.mjs?v=0.6.1";
     import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs?v=0.7.6";
     import { createServerGameClient, shouldAdoptServerState } from "./server-game-client.mjs?v=0.1.6";
-    import { buildTelegramReferralLink } from "./telegram-links.mjs?v=0.1.2";
+    import { buildTelegramReferralLink, readTelegramStartParam } from "./telegram-links.mjs?v=0.1.3";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -3376,13 +3376,10 @@ body{
         if(u){playerName=String(u.first_name||"Предприниматель").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g," ").replace(/\s+/g," ").trim().slice(0,24)||"Предприниматель";playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
       }
       const API_BASE="https://tycoon-empire-api.onrender.com";
-      const telegramStartParam=(()=>{
-        try{
-          const fromLaunchUrl=new URLSearchParams(window.location.search).get("tgWebAppStartParam");
-          const candidate=fromLaunchUrl||tg?.initDataUnsafe?.start_param||"";
-          return typeof candidate==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(candidate)?candidate:"";
-        }catch(e){return "";}
-      })();
+      const telegramStartParam=readTelegramStartParam({
+        search:window.location.search,
+        initDataStartParam:tg?.initDataUnsafe?.start_param
+      });
       const serverGameClient=createServerGameClient({apiBase:API_BASE,getInitData:()=>tg?.initData||"",getStartParam:()=>telegramStartParam});
       let referralCount=0,referralLink="";
       async function fetchReferralJson(url,options={}){
