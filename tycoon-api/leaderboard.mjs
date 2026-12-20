@@ -113,7 +113,7 @@ export async function getLeaderboard(pool, {
     result = await pool.query(
       `WITH ranked AS (
          SELECT p.telegram_user_id, p.first_name, s.weekly_tp,
-           ROW_NUMBER() OVER (ORDER BY s.weekly_tp DESC, s.updated_at ASC, p.created_at ASC) AS rank
+           ROW_NUMBER() OVER (ORDER BY s.weekly_tp DESC, s.updated_at ASC, p.created_at ASC, p.telegram_user_id ASC) AS rank
          FROM tycoon_weekly_scores s
          JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id
          WHERE s.week_start = $1 AND s.league = $2
@@ -133,7 +133,7 @@ export async function getLeaderboard(pool, {
          GROUP BY p.telegram_user_id, p.first_name, p.created_at
        ), ranked AS (
          SELECT telegram_user_id, first_name, score,
-           ROW_NUMBER() OVER (ORDER BY score DESC, created_at ASC) AS rank
+           ROW_NUMBER() OVER (ORDER BY score DESC, created_at ASC, telegram_user_id ASC) AS rank
          FROM totals
        )
        SELECT telegram_user_id, first_name, score, rank
