@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { getGameSnapshot } from "../server-snapshot.mjs";
+import { createInitialState, encodePersistedGameState, GameError } from "../game.mjs";
+
+test("game snapshot projects offline income with a read-only database query", async () => {
+  const savedAt = Date.parse("2026-12-14T12:00:00.000Z");
+  const state = createInitialState(savedAt);
+  state.businesses.kiosk = 2;
+  const persisted = encodePersistedGameState(state);
+  const calls = [];
+  const pool = {
+    async query(sql, values) {
+      calls.push({ sql, values });
+      return {
+        rowCount: 1,
+        rows: [{ game_state: persisted, revision: "17" }]
+      };
+    }
+  };
+
+  const timestamp = savedAt + 60 * 60 * 1000;
+  const snapshot = await getGameSnapshot(pool, "123456789", timestamp);
+
+  assert.equal(snapshot.revision, 17);
+  assert.ok(snapshot.offlineEarned > 0);
+  assert.equal(snapshot.state.lastAt, timestamp);
+  assert.equal(snapshot.serverTime, new Date(timestamp).toISOString());
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].values, ["123456789"]);
+  assert.match(calls[0].sql, /^SELECT game_state, revision FROM tycoon_players/);
+  assert.doesNotMatch(calls[0].sql, /\b(?:UPDATE|INSERT|DELETE)\b/i);
+  assert.equal(persisted.state.lastAt, savedAt, "the persisted snapshot must not be mutated");
+});
+
+test("game snapshot requires an existing player row", async () => {
+  const pool = { query: async () => ({ rowCount: 0, rows: [] }) };
+  await assert.rejects(
+    getGameSnapshot(pool, "123456789", Date.parse("2026-12-14T12:00:00.000Z")),
+    error => error instanceof GameError && error.code === "PLAYER_NOT_FOUND" && error.status === 404
+  );
+});
+
+test("game snapshot validates player identity, timestamp and revision", async () => {
+  const timestamp = Date.parse("2026-12-14T12:00:00.000Z");
+  const state = encodePersistedGameState(createInitialState(timestamp));
+  const pool = { query: async () => ({ rowCount: 1, rows: [{ game_state: state, revision: "not-a-number" }] }) };
+
+  await assert.rejects(getGameSnapshot({}, "123", timestamp), TypeError);
+  await assert.rejects(getGameSnapshot(pool, "12x", timestamp), TypeError);
+  await assert.rejects(getGameSnapshot(pool, "123", timestamp + 0.5), TypeError);
+  await assert.rejects(
+    getGameSnapshot(pool, "123", timestamp),
+    error => error instanceof GameError && error.code === "INVALID_REVISION"
+  );
+});
