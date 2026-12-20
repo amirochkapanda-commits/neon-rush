@@ -23,3 +23,15 @@ test("referral statistics remain available through their own authenticated endpo
   assert.match(route, /authenticatedUser\(req\)/);
   assert.match(route, /getReferralSummary\(identity\.id\)/);
 });
+
+
+test("periodic snapshot endpoint is authenticated, rate limited and read-only", () => {
+  const start = serverSource.indexOf('if (req.method === "GET" && url.pathname === "/api/v1/snapshot")');
+  const end = serverSource.indexOf('if (req.method === "POST" && url.pathname === "/api/v1/session")', start);
+  assert.ok(start >= 0 && end > start, "snapshot route must exist");
+  const route = serverSource.slice(start, end);
+  assert.match(route, /authenticatedUser\(req\)/);
+  assert.match(route, /enforceRateLimit\(identity\.id, "snapshot", 120, 60_000\)/);
+  assert.match(route, /getGameSnapshot\(pool, identity\.id, Date\.now\(\)\)/);
+  assert.doesNotMatch(route, /withPlayer|UPDATE|INSERT|DELETE/);
+});
