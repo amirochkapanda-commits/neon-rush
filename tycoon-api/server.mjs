@@ -322,6 +322,7 @@ async function route(req, res) {
 
   if (req.method === "POST" && url.pathname === "/api/v1/migrate-local-save") {
     const identity = authenticatedUser(req);
+    await requireDatabase();
     await enforceRateLimit(identity.id, "save-migration", 3, 60_000);
     const payload = await readJsonRequest(req, 64 * 1024);
     if (!payload || payload.format !== "TYCOON_EMPIRE_SAVE" || payload.schemaVersion !== 1 ||
