@@ -3365,7 +3365,7 @@ body{
       }
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
       let state=initial(), activeTab="home", toastTimer=null, saveFailureAnnounced=false, recommendedGoal=null;
-      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSessionReady=false, serverRefreshInFlight=false, lastServerRefreshAt=0, serverBootstrapInFlight=false, lastServerBootstrapAttemptAt=0;
+      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSessionReady=false, serverRefreshInFlight=false, lastServerRefreshAt=0, serverRefreshFailureCount=0, nextServerRefreshAt=0, serverBootstrapInFlight=false, lastServerBootstrapAttemptAt=0;
       let leaderboardRequestInFlight=null, lastLeaderboardLoadAt=0, leaderboardDirty=false, leaderboardChangeVersion=0;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let playerName="Предприниматель", playerInitial="T";
@@ -3407,6 +3407,7 @@ body{
           const session=await serverGameClient.openSession();
           serverSessionReady=true;
           lastServerRefreshAt=Date.now();
+          serverRefreshFailureCount=0;nextServerRefreshAt=0;
           const serverState=sanitizeState(session.state);
           serverBootstrapPending=false;
           if(shouldAdoptServerState({
@@ -3581,6 +3582,7 @@ body{
           const response=await serverGameClient.performAction(action);
           state=sanitizeState(response.state);
           lastServerRefreshAt=Date.now();
+          serverRefreshFailureCount=0;nextServerRefreshAt=0;
           leaderboardDirty=true;leaderboardChangeVersion++;
           if(save())persistLocalServerRevision(response.revision);
           render();
@@ -3592,7 +3594,7 @@ body{
           if(error?.code==="REVISION_CONFLICT"||error?.code==="NETWORK_ERROR"){
             try{
               const session=await serverGameClient.openSession();
-              state=sanitizeState(session.state);lastServerRefreshAt=Date.now();leaderboardDirty=true;leaderboardChangeVersion++;
+              state=sanitizeState(session.state);lastServerRefreshAt=Date.now();serverRefreshFailureCount=0;nextServerRefreshAt=0;leaderboardDirty=true;leaderboardChangeVersion++;
               if(save())persistLocalServerRevision(session.revision);
               render();refreshed=true;
               if(activeTab==="rating")void loadLeaderboard();
@@ -4045,15 +4047,18 @@ body{
           if(activeTab==="rating"&&leaderboardDirty&&now-lastLeaderboardLoadAt>=10000&&!leaderboardRequestInFlight)void loadLeaderboard();
           // PostgreSQL is authoritative in Telegram mode; refresh its state instead
           // of accruing passive income against the browser's mirrored copy.
-          if(now-lastServerRefreshAt>=30000&&!serverRefreshInFlight){
+          if(now-lastServerRefreshAt>=30000&&now>=nextServerRefreshAt&&!serverRefreshInFlight){
             serverRefreshInFlight=true;
             void serverGameClient.refreshSnapshot().then(session=>{
               state=sanitizeState(session.state);
               lastServerRefreshAt=Date.now();
+              serverRefreshFailureCount=0;nextServerRefreshAt=0;
               if(save())persistLocalServerRevision(session.revision);
               render();
             }).catch(()=>{
-              // Keep the last confirmed state visible and retry on the next tick.
+              // Exponential backoff keeps an outage from causing one request per second.
+              serverRefreshFailureCount=Math.min(6,serverRefreshFailureCount+1);
+              nextServerRefreshAt=Date.now()+Math.min(60000,1000*Math.pow(2,serverRefreshFailureCount-1));
             }).finally(()=>{serverRefreshInFlight=false;});
           }
           if(now-lastFullRenderAt>=5000){lastFullRenderAt=now;render();}
