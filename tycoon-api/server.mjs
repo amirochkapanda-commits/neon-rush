@@ -58,7 +58,7 @@ async function getReferralSummary(playerId) {
     "SELECT COUNT(*)::bigint AS count FROM tycoon_referrals WHERE referrer_user_id = $1",
     [playerId]
   );
-  return referralProgress(Number(result.rows[0]?.count || 0));
+  return referralProgress(result.rows[0]?.count ?? "0");
 }
 
 async function enforceRateLimit(playerId, scope, limit, windowMs) {
