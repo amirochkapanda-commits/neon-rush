@@ -3560,7 +3560,7 @@ body{
         if(!serverSessionReady||!serverSaveConflict||serverGameMode||!localSaveExists||serverBootstrapPending){
           showToast("Сначала дождись проверки серверного сохранения");return;
         }
-        const accepted=window.confirm("Перенести локальный прогресс в этот Telegram-аккаунт?\n\nСервер должен быть пустым. Перенос одноразовый. Содержимое локального файла нельзя криптографически подтвердить, поэтому его значения не считаются доказанными. Рейтинг TP не переносится. Перед продолжением скачай резервную копию.");
+        const accepted=window.confirm("Перенести локальный прогресс в этот Telegram-аккаунт?\n\nСервер должен быть пустым. Перенос одноразовый. Содержимое локального файла нельзя криптографически подтвердить. После переноса аккаунт навсегда останется вне недельного и общего рейтинга, а новые TP начисляться не будут. Перед продолжением скачай резервную копию.");
         if(!accepted)return;
         const button=$("migrateSave");button.disabled=true;
         try{
@@ -4025,6 +4025,15 @@ body{
           list.replaceChildren();own.textContent="Недоступно";return;
         }
         const leagueNames={rookie:"Новая империя",rising:"Растущая империя",veteran:"Опытные предприниматели"};
+        if(data.eligible===false){
+          status.textContent="Старое сохранение перенесено · аккаунт вне рейтинга";
+          list.replaceChildren();
+          const note=document.createElement("p");note.className="setting-note";
+          note.textContent="Чтобы импортированный прогресс не давал нечестного преимущества, TP не начисляются, а аккаунт не участвует в недельном и общем рейтинге.";
+          list.appendChild(note);own.textContent="Вне рейтинга";
+          if(weekly){$("leaderboardOwnRank").textContent="Аккаунт вне рейтинга";$("leaderboardOwnLabel").textContent="TP не начисляются";}
+          return;
+        }
         if(weekly){
           const weekText=data.weekStart?new Date(data.weekStart+"T00:00:00Z").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}):"текущая неделя";
           status.textContent="Неделя с "+weekText+" · "+(leagueNames[data.league]||"общий зачёт");
