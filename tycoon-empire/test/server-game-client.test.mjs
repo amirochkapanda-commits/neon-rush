@@ -334,7 +334,7 @@ test("periodic snapshots use an authenticated read-only GET and retain the serve
   const snapshot = await client.refreshSnapshot();
 
   assert.equal(calls[1].url, "https://tycoon-empire-api.onrender.com/api/v1/snapshot");
-  assert.equal(calls[1].options.method, undefined, "snapshot must use GET");
+  assert.equal(calls[1].options.method, "GET", "snapshot must use GET");
   assert.equal(calls[1].options.body, undefined);
   assert.equal(calls[1].options.headers.Authorization, "tma signed-init-data");
   assert.equal(snapshot.revision, 5);
