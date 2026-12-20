@@ -20,8 +20,8 @@ function compareTelegramKeys(left, right) {
 function safeTelegramName(value, fallback = "") {
   if (typeof value !== "string") return fallback;
   return value
-    .replace(/[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ")
+    .replace(/\s+/g, " ")
     .trim()
     .slice(0, 64) || fallback;
 }
@@ -77,7 +77,8 @@ export function verifyTelegramInitData(initData, botToken, now = Date.now(), max
   } catch {
     throw new TelegramAuthError("INVALID_USER", "Telegram user information is invalid.");
   }
-  if (!user || !Number.isSafeInteger(user.id) || user.id <= 0) {
+  if (!user || typeof user !== "object" || Array.isArray(user) ||
+      !Number.isSafeInteger(user.id) || user.id <= 0) {
     throw new TelegramAuthError("INVALID_USER", "Telegram user ID is invalid.");
   }
 

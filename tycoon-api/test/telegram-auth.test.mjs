@@ -103,7 +103,7 @@ test("Telegram display names are normalized and usernames must match Telegram sy
   const data = signedInitData({
     user: JSON.stringify({
       id: 123456789,
-      first_name: "  Alex\\n\\u0000  Smith  ",
+      first_name: "  Alex\n\u0000  Smith  ",
       username: "not a valid username"
     })
   });
