@@ -846,11 +846,15 @@ test("Telegram server mode never accrues passive income against the local mirror
 });
 
 
-test("referral configuration failure cannot block the authenticated server game session", () => {
-  assert.match(source, /let config=\{\};[\s\S]*?if\(configResponse\.ok\)config=await configResponse\.json\(\);[\s\S]*?catch\(error\)\{\}/);
-  const sessionAt = source.indexOf("const session=await serverGameClient.openSession()");
-  const referralStatsAt = source.indexOf('fetch(API_BASE+"/api/v1/referrals"', sessionAt);
-  assert.ok(sessionAt >= 0 && referralStatsAt > sessionAt, "session bootstrap must remain independent of optional referral stats");
+test("referral configuration loads in parallel and cannot delay the authenticated game session", () => {
+  const configStart = source.indexOf("const configPromise=(async()=>");
+  const sessionAt = source.indexOf("const session=await serverGameClient.openSession()", configStart);
+  const configAwaitAt = source.indexOf("const config=await configPromise", sessionAt);
+  const referralStatsAt = source.indexOf('fetch(API_BASE+"/api/v1/referrals"', configAwaitAt);
+  assert.ok(configStart >= 0 && sessionAt > configStart, "optional referral config must start before session opening");
+  assert.ok(configAwaitAt > sessionAt, "the game session must open before waiting for optional referral config");
+  assert.ok(referralStatsAt > configAwaitAt, "referral stats remain a separate post-session request");
+  assert.match(source, /catch\(error\)\{return \{\};\}/);
   assert.doesNotMatch(source, /if\(!configResponse\.ok\)throw new Error\("config"\)/);
 });
 
