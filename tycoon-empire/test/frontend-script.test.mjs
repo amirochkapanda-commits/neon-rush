@@ -779,7 +779,10 @@ test("0.9.30 adds a Telegram referral desk with signed referral count and privat
   assert.match(source,/const API_BASE="https:\/\/tycoon-empire-api\.onrender\.com"/);
   assert.match(source,/Authorization:"tma "\+tg\.initData/);
   assert.ok(source.includes("buildTelegramReferralLink({"), "referral link must be built by the tested Telegram deep-link helper");
-  assert.ok(source.includes("playerId:session.player?.id"), "referral identity must come from the authenticated server session");
+  assert.ok(source.includes('API_BASE+"/api/v1/referral-token"'), "referral token must be issued by the authenticated server");
+  assert.ok(source.includes("startParam:tokenPayload?.startParam"), "deep links must use the server-signed referral token");
+  assert.ok(source.includes("getStartParam:()=>telegramStartParam"), "Telegram launch data must be forwarded to the API for server verification");
+  assert.ok(!source.includes("playerId:session.player?.id"), "raw Telegram IDs must not be used as referral tokens");
   assert.ok(!source.includes("playerId:user?.id"), "unsigned Telegram profile data must not supply the referral identity");
   assert.match(source,/button\.disabled=true;referralLink=""/);
   const sessionReady=source.indexOf('const session=await serverGameClient.openSession()');
@@ -895,7 +898,7 @@ test("the Leaders tab refreshes after server actions without hammering leaderboa
 
 
 test("malformed optional referral configuration cannot break launch or recovery timestamps", () => {
-  assert.ok(source.includes("buildTelegramReferralLink({") && source.includes("playerId:session.player?.id"));
+  assert.ok(source.includes("buildTelegramReferralLink({") && source.includes("startParam:tokenPayload?.startParam"));
   assert.match(source, /state=sanitizeState\(session\.state\);lastServerRefreshAt=Date\.now\(\);serverRefreshFailureCount=0;nextServerRefreshAt=0;leaderboardDirty=true/);
 });
 
