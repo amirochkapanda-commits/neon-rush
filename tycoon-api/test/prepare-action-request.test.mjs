@@ -63,3 +63,21 @@ test("accepts bounded buy and sell resource trade parameters", async () => {
     assert.equal(prepared.action.quantity, 10000);
   }
 });
+
+test("rejects unknown catalog IDs before database work", async () => {
+  const invalid = [
+    { type: "buy", id: "unknown-business", code: "UNKNOWN_BUSINESS" },
+    { type: "upgrade", id: "unknown-business", code: "UNKNOWN_BUSINESS" },
+    { type: "research", id: "unknown-research", code: "UNKNOWN_RESEARCH" },
+    { type: "choose_doctrine", id: "unknown-doctrine", code: "UNKNOWN_DOCTRINE" },
+    { type: "claim_quest", id: "unknown-quest", code: "UNKNOWN_QUEST" },
+    { type: "claim_achievement", id: "unknown-achievement", code: "UNKNOWN_ACHIEVEMENT" },
+    { type: "trade_resource", id: "unknown-resource", side: "buy", quantity: 1, code: "UNKNOWN_RESOURCE" }
+  ];
+  for (const { code, ...action } of invalid) {
+    await assert.rejects(
+      prepareActionRequest(request({ body: JSON.stringify(action) })),
+      { code }
+    );
+  }
+});
