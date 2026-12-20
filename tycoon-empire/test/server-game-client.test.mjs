@@ -53,23 +53,59 @@ test("actions cannot be sent before a session is opened", async () => {
     error instanceof ServerGameClientError && error.code === "SESSION_REQUIRED");
 });
 
-test("a stale revision error is surfaced without silently retrying an action", async () => {
-  let calls = 0;
+test("a stale revision refreshes the snapshot and retries once with the same idempotency key", async () => {
+  const calls = [];
+  let actionAttempts = 0;
   const client = createServerGameClient({
     getInitData: () => "signed",
     createIdempotencyKey: () => "0123456789abcdef",
-    fetchImpl: async () => {
-      calls++;
-      return calls === 1
-        ? response({ state: {}, revision: 2 })
-        : response({ error: "REVISION_CONFLICT", message: "Refresh session." }, 409);
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      if (url.endsWith("/api/v1/session")) return response({ state: { coins: 100 }, revision: 2 });
+      if (url.endsWith("/api/v1/snapshot")) return response({ state: { coins: 105 }, revision: 3 });
+      actionAttempts++;
+      return actionAttempts === 1
+        ? response({ error: "REVISION_CONFLICT", message: "Refresh session." }, 409)
+        : response({ state: { coins: 106 }, revision: 4, result: { type: "tap", reward: 1 }, replayed: true });
     }
   });
   await client.openSession();
-  await assert.rejects(client.performAction({ type: "tap" }), error =>
-    error instanceof ServerGameClientError && error.status === 409 && error.code === "REVISION_CONFLICT");
-  assert.equal(calls, 2, "one session request and exactly one action request");
-  assert.equal(client.getSnapshot().revision, 2, "failed action must not mutate the cached snapshot");
+  const result = await client.performAction({ type: "tap" });
+  assert.equal(calls.length, 4);
+  assert.equal(calls[1].url.endsWith("/api/v1/action"), true);
+  assert.equal(calls[2].url.endsWith("/api/v1/snapshot"), true);
+  assert.equal(calls[3].url.endsWith("/api/v1/action"), true);
+  assert.equal(calls[1].options.headers["Idempotency-Key"], calls[3].options.headers["Idempotency-Key"]);
+  assert.equal(calls[1].options.headers["X-Game-Revision"], "2");
+  assert.equal(calls[3].options.headers["X-Game-Revision"], "3");
+  assert.equal(result.revision, 4);
+  assert.equal(result.replayed, true);
+});
+
+
+
+test("a timed-out action refreshes and retries with the same key to recover a committed result", async () => {
+  const calls = [];
+  let actionAttempts = 0;
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    createIdempotencyKey: () => "timeout-recovery-key-001",
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      if (url.endsWith("/api/v1/session")) return response({ state: { coins: 100 }, revision: 5 });
+      if (url.endsWith("/api/v1/snapshot")) return response({ state: { coins: 101 }, revision: 6 });
+      actionAttempts++;
+      if (actionAttempts === 1) throw new Error("connection dropped after server commit");
+      return response({ state: { coins: 101 }, revision: 6, result: { type: "tap", reward: 1 }, replayed: true });
+    }
+  });
+  await client.openSession();
+  const result = await client.performAction({ type: "tap" });
+  assert.equal(calls.length, 4);
+  assert.equal(calls[1].options.headers["Idempotency-Key"], calls[3].options.headers["Idempotency-Key"]);
+  assert.equal(result.replayed, true);
+  assert.equal(result.state.coins, 101);
+  assert.equal(client.getSnapshot().revision, 6);
 });
 
 test("missing Telegram auth data fails before making a network request", async () => {
