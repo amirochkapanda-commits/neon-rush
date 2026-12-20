@@ -1020,7 +1020,7 @@ test("profile exposes one-time migration only for a local save conflict with an 
   assert.match(html, /id="migrateSave" hidden/);
   assert.match(html, /serverSaveConflict&&!serverGameMode&&localSaveExists&&serverSessionReady/);
   assert.match(html, /serverGameClient\.migrateLocalSave\(payload\)/);
-  assert.match(html, /Рейтинг TP не переносится/);
+  assert.match(html, /TP не начисляются/);
   assert.match(html, /Содержимое локального файла нельзя криптографически подтвердить/);
   assert.match(html, /навсегда останется вне недельного и общего рейтинга/);
   assert.match(html, /аккаунт навсегда исключается из недельного и общего рейтинга/);
