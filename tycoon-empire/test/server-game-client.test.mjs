@@ -511,3 +511,54 @@ test("an equal server revision never overwrites a different progressed local sav
     serverRevision: 12
   }), false);
 });
+
+
+test("legacy save migration is authenticated, serialized, and updates the client revision", async () => {
+  const calls = [];
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      if (url.endsWith("/api/v1/session")) {
+        return response({ state: { coins: 100 }, revision: 0 });
+      }
+      return response({
+        state: { coins: 500, businesses: { kiosk: 2 } },
+        revision: 1,
+        alreadyImported: false,
+        leaderboardTpImported: false
+      });
+    }
+  });
+  await client.openSession();
+  const result = await client.migrateLocalSave({
+    format: "TYCOON_EMPIRE_SAVE",
+    schemaVersion: 1,
+    state: { coins: 500, businesses: { kiosk: 2 } }
+  });
+  assert.equal(result.revision, 1);
+  assert.equal(result.alreadyImported, false);
+  assert.equal(client.getSnapshot().state.coins, 500);
+  assert.equal(calls[1].url, "https://tycoon-empire-api.onrender.com/api/v1/migrate-local-save");
+  assert.equal(calls[1].options.method, "POST");
+  assert.deepEqual(JSON.parse(calls[1].options.body), {
+    format: "TYCOON_EMPIRE_SAVE",
+    schemaVersion: 1,
+    state: { coins: 500, businesses: { kiosk: 2 } }
+  });
+});
+
+test("legacy save migration rejects malformed responses without changing the client state", async () => {
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    fetchImpl: async url => url.endsWith("/api/v1/session")
+      ? response({ state: { coins: 100 }, revision: 0 })
+      : response({ state: { coins: 900 }, revision: 1, alreadyImported: false, leaderboardTpImported: true })
+  });
+  await client.openSession();
+  await assert.rejects(client.migrateLocalSave({
+    format: "TYCOON_EMPIRE_SAVE", schemaVersion: 1, state: { coins: 900, businesses: {} }
+  }), { code: "INVALID_MIGRATION_RESPONSE" });
+  assert.equal(client.getSnapshot().revision, 0);
+  assert.equal(client.getSnapshot().state.coins, 100);
+});
