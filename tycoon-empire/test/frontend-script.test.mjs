@@ -1014,3 +1014,14 @@ test("backup import validates size and format, and persists before replacing in-
     "the current in-memory state must only change after local persistence succeeds");
   assert.match(block, /if\(serverBootstrapPending\|\|serverGameMode\)/);
 });
+
+
+test("profile exposes one-time migration only for a local save conflict with an authenticated server session", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /id="migrateSave" hidden/);
+  assert.match(html, /serverSaveConflict&&!serverGameMode&&localSaveExists&&serverSessionReady/);
+  assert.match(html, /serverGameClient\.migrateLocalSave\(payload\)/);
+  assert.match(html, /leaderboardTpImported/);
+  assert.match(html, /Рейтинг TP не переносится/);
+  assert.match(html, /Содержимое локального файла нельзя криптографически подтвердить/);
+});
