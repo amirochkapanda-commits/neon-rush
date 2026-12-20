@@ -844,8 +844,8 @@ test("Telegram gameplay adopts server state without overwriting a legacy local s
   assert.match(source, /serverRevisionStorageKey=storageKey\+"_server_revision"/);
   assert.match(source, /serverBootstrapPending=true/);
   assert.match(source, /serverGameMode=true/);
-  assert.match(source, /Сервер · копия на устройстве/);
-  assert.match(source, /Telegram · локально \(перенос не выполнен\)/);
+  assert.ok(source.includes('saveLocationCopy").textContent="Игра автоматически запоминает твои результаты."'));
+  assert.ok(source.includes('saveMode").textContent="Автоматически'));
 });
 
 test("all state-changing gameplay systems use revision-aware server actions in Telegram mode", () => {
