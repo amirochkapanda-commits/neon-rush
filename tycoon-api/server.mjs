@@ -1,4 +1,5 @@
 import http from "node:http";
+import { migrateLegacySave } from "./save-migration.mjs";
 import { createTelegramBotService, verifyTelegramWebhookSecret } from "./telegram-bot.mjs";
 import { configureHttpServer } from "./http-server-config.mjs";
 import { parseAllowedOrigins, isOriginAllowed } from "./origin-policy.mjs";
@@ -315,6 +316,24 @@ async function route(req, res) {
       state: output.state,
       offlineEarned: output.result.offlineEarned,
       revision: output.revision,
+      serverTime: new Date().toISOString()
+    });
+  }
+
+  if (req.method === "POST" && url.pathname === "/api/v1/migrate-local-save") {
+    const identity = authenticatedUser(req);
+    await enforceRateLimit(identity.id, "save-migration", 3, 60_000);
+    const payload = await readJsonRequest(req, 64 * 1024);
+    if (!payload || payload.format !== "TYCOON_EMPIRE_SAVE" || payload.schemaVersion !== 1 ||
+        !payload.state || typeof payload.state !== "object" || Array.isArray(payload.state)) {
+      throw new GameError("INVALID_LEGACY_SAVE", "Файл старого сохранения имеет неверный формат.");
+    }
+    const migrated = await migrateLegacySave(pool, identity, payload.state, Date.now());
+    return json(res, 200, {
+      state: migrated.state,
+      revision: migrated.revision,
+      alreadyImported: migrated.alreadyImported,
+      leaderboardTpImported: false,
       serverTime: new Date().toISOString()
     });
   }
