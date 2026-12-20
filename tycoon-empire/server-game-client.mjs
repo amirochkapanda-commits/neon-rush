@@ -77,10 +77,11 @@ export function shouldAdoptServerState({
   // is safe to recognize as a mirror; a different progressed save is ambiguous.
   if (statesMatch(localState, serverState)) return true;
 
-  // Once a local mirror has a recorded server revision, only adopt an equal or newer
-  // server revision. This protects local progress from stale or unexpected server rows.
+  // A strictly newer server revision is authoritative. If revisions are equal but
+  // states differ, preserve the local save: it may contain progress written after
+  // the last acknowledged server sync. Exact mirrors were accepted above.
   return Number.isSafeInteger(localServerRevision) && localServerRevision >= 0 &&
-    Number.isSafeInteger(serverRevision) && serverRevision >= localServerRevision;
+    Number.isSafeInteger(serverRevision) && serverRevision > localServerRevision;
 }
 
 function validSessionPayload(payload) {
