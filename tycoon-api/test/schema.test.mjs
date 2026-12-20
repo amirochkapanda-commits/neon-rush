@@ -22,6 +22,13 @@ test("existing receipt tables are upgraded without dropping records", () => {
   assert.doesNotMatch(schema, /DROP TABLE\s+tycoon_action_receipts/i);
 });
 
+test("existing receipt rows receive a monotonic sequence without resetting the receipt table", () => {
+  assert.match(schema, /ADD COLUMN IF NOT EXISTS receipt_id BIGSERIAL/i);
+  assert.match(schema, /CREATE INDEX IF NOT EXISTS tycoon_action_receipts_sequence_idx\s+ON tycoon_action_receipts \(telegram_user_id, receipt_id DESC\)/i);
+  assert.doesNotMatch(schema, /DROP TABLE\s+tycoon_action_receipts/i);
+  assert.doesNotMatch(schema, /TRUNCATE\s+tycoon_action_receipts/i);
+});
+
 
 test("player rows have a monotonic non-negative revision for optimistic concurrency", () => {
   assert.match(schema, /revision BIGINT NOT NULL DEFAULT 0 CHECK \(revision >= 0\)/);
