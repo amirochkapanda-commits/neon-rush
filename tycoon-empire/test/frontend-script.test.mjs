@@ -148,7 +148,7 @@ test("save failures are visible and imports only replace progress after a succes
   assert.match(html, /id="saveStatus"/);
   assert.match(html, /Сохранено локально/);
   assert.match(source, /function setSaveStatus\(saved\)/);
-  assert.match(source, /function save\(\)\{try\{saveStoredState\(localStorage,storageKey,state\);setSaveStatus\(true\);/);
+  assert.match(source, /function save\(\)\{try\{saveStoredState\(localStorage,storageKey,state\);localSaveExists=true;setSaveStatus\(true\);/);
   assert.match(source, /catch\(e\)\{setSaveStatus\(false\);if\(!saveFailureAnnounced\)/);
   const persistAt = source.indexOf("saveStoredState(localStorage,storageKey,restored)");
   const applyAt = source.indexOf("state=restored;setSaveStatus(true)", persistAt);
@@ -873,4 +873,26 @@ test("the Leaders tab refreshes after server actions without hammering leaderboa
 test("malformed optional referral configuration cannot break launch or recovery timestamps", () => {
   assert.match(source, /if\(config\?\.botUsername&&user\?\.id\)/);
   assert.match(source, /state=sanitizeState\(session\.state\);lastServerRefreshAt=Date\.now\(\);leaderboardDirty=true/);
+});
+
+
+test("successful local writes mark a save as existing before a later server bootstrap", () => {
+  const saveAt = source.indexOf("function save()");
+  const persistAt = source.indexOf("saveStoredState(localStorage,storageKey,state)", saveAt);
+  const markAt = source.indexOf("localSaveExists=true", persistAt);
+  const catchAt = source.indexOf("catch(e)", persistAt);
+  assert.ok(saveAt >= 0 && persistAt > saveAt && markAt > persistAt && markAt < catchAt,
+    "only a successfully persisted local save should be protected from an empty server bootstrap");
+});
+
+test("a failed Telegram session bootstrap is retried without overlapping requests", () => {
+  assert.match(source, /serverBootstrapInFlight=false, lastServerBootstrapAttemptAt=0/);
+  assert.match(source, /if\(!button\|\|!status\|\|serverBootstrapInFlight\)return/);
+  assert.match(source, /serverBootstrapInFlight=true;[\s\S]*?lastServerBootstrapAttemptAt=Date\.now\(\)/);
+  assert.match(source, /finally\{\s*serverBootstrapInFlight=false;\s*\}/);
+  const timerStart = source.indexOf("setInterval(()=>{", source.indexOf("let lastFullRenderAt"));
+  const timerEnd = source.indexOf("},1000);", timerStart);
+  const timer = source.slice(timerStart, timerEnd);
+  assert.match(timer, /if\(tg\?\.initData&&!serverSessionReady&&!serverBootstrapInFlight&&now-lastServerBootstrapAttemptAt>=30000\)/);
+  assert.match(timer, /void loadReferralDesk\(\)/);
 });
