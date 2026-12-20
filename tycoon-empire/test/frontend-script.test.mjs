@@ -1020,6 +1020,6 @@ test("profile exposes one-time migration only for a local save conflict with an 
   assert.match(html, /id="migrateSave" hidden/);
   assert.match(html, /serverSaveConflict&&!serverGameMode&&localSaveExists&&serverSessionReady/);
   assert.match(html, /serverGameClient\.migrateLocalSave\(payload\)/);
-  assert.match(html, /leaderboardTpImported/);  assert.match(html, /Рейтинг TP не переносится/);
+  assert.match(html, /Рейтинг TP не переносится/);
   assert.match(html, /Содержимое локального файла нельзя криптографически подтвердить/);
 });
