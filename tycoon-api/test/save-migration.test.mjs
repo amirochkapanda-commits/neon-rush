@@ -66,6 +66,8 @@ test("migration is one-time, transactional, and does not import leaderboard TP",
   assert.equal(result.alreadyImported, false);
   assert.equal(result.state.coins, 900);
   assert.ok(pool.calls.some(call => call.sql.startsWith("INSERT INTO tycoon_save_migrations")));
+  const saveUpdate = pool.calls.find(call => call.sql.startsWith("UPDATE tycoon_players"));
+  assert.match(saveUpdate.sql, /leaderboard_eligible = FALSE/);
   assert.equal(pool.calls.at(-2).sql, "COMMIT");
   assert.equal(pool.calls.at(-1).sql, "RELEASE");
 });
