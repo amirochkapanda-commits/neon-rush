@@ -52,3 +52,9 @@ test("legacy save migration audit table is one-time and non-destructive", () => 
   assert.match(schema, /imported_revision BIGINT NOT NULL CHECK \(imported_revision > 0\)/);
   assert.doesNotMatch(schema, /DROP TABLE\s+tycoon_save_migrations/i);
 });
+
+
+test("unverified legacy imports default to ranked for existing and new accounts, migration can opt out", () => {
+  assert.match(schema, /leaderboard_eligible BOOLEAN NOT NULL DEFAULT TRUE/);
+  assert.match(schema, /ADD COLUMN IF NOT EXISTS leaderboard_eligible BOOLEAN NOT NULL DEFAULT TRUE/);
+});
