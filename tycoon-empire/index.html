@@ -3390,9 +3390,12 @@ body{
         if(!tg||!tg.initData){serverBootstrapPending=false;status.textContent="Открой игру через Telegram, чтобы получить личную ссылку";renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});return;}
         serverBootstrapPending=true;
         try{
-          const configResponse=await fetch(API_BASE+"/api/v1/referral-config",{headers:{Accept:"application/json"},cache:"no-store"});
-          if(!configResponse.ok)throw new Error("config");
-          const config=await configResponse.json();
+          let config={};
+          // Referral configuration is optional and must not block game startup.
+          try{
+            const configResponse=await fetch(API_BASE+"/api/v1/referral-config",{headers:{Accept:"application/json"},cache:"no-store"});
+            if(configResponse.ok)config=await configResponse.json();
+          }catch(error){}
           const user=tg.initDataUnsafe?.user;
           let candidateLink="";
           if(config.botUsername&&user?.id){
