@@ -3196,7 +3196,7 @@ body{
         <div class="ranking-register" aria-label="Таблица лидеров">
           <div class="register-kicker">ГОРОД РАСТЁТ <span>ТАБЛИЦА ЛИДЕРОВ</span></div>
           <div class="register-main">
-            <div><strong>Твоё место впереди</strong><span>НЕДЕЛЯ И ВСЯ ИСТОРИЯ</span></div>
+            <div><strong id="leaderboardOwnRank">Подключаем рейтинг</strong><span id="leaderboardOwnLabel">НЕДЕЛЯ И ВСЯ ИСТОРИЯ</span></div>
             <div class="register-seal" aria-hidden="true">
               <svg viewBox="0 0 48 48"><path d="M15 8h18v8a9 9 0 0 1-18 0V8Zm9 17v8m-8 7h16m-8-7c-6 0-10-3-10-9H8c0 6 3 10 8 11m16-2c5-1 8-5 8-9h-6c0 6-4 9-10 9Z"/></svg>
             </div>
@@ -3207,19 +3207,25 @@ body{
           <div class="ranking-index"><b>01</b><span>НЕДЕЛЬНЫЙ ЗАЧЁТ</span></div>
           <div class="section-head"><div class="section-title">Эта неделя</div><span class="badge">Сброс в понедельник · UTC</span></div>
           <p class="setting-note">Результаты за текущую неделю. Баланс игровых монет не влияет на место.</p>
+          <p class="setting-note" id="weeklyLeaderStatus" aria-live="polite">Открой игру через Telegram, чтобы загрузить рейтинг.</p>
+          <div class="leaderboard-list" id="weeklyLeaderboard" aria-live="polite"></div>
+          <div class="setting-row"><span>Твоё место</span><strong id="weeklyPlayerRank">—</strong></div>
         </div>
         <div class="panel ranking-sheet ranking-alltime">
           <div class="ranking-index"><b>02</b><span>ОБЩИЙ ЗАЧЁТ</span></div>
           <div class="section-head"><div class="section-title">За всё время</div><span class="badge">Весь путь</span></div>
           <p class="setting-note">Сумма заработанных TP за всё время. Очки нельзя потратить, передать или обменять на ◈.</p>
+          <p class="setting-note" id="allTimeLeaderStatus" aria-live="polite">Открой игру через Telegram, чтобы загрузить рейтинг.</p>
+          <div class="leaderboard-list" id="allTimeLeaderboard" aria-live="polite"></div>
+          <div class="setting-row"><span>Твоё место</span><strong id="allTimePlayerRank">—</strong></div>
         </div>
-        <div class="panel ranking-empty">
+        <div class="panel ranking-empty" id="rankingEmpty">
           <div class="empty-kicker">ТАБЛИЦЫ ПОКА ЗАКРЫТЫ</div>
           <div class="big" aria-hidden="true">
             <svg viewBox="0 0 48 48"><path d="M15 7h18v8a9 9 0 0 1-18 0V7Zm9 17v8m-8 8h16m-8-8c-6 0-10-3-10-9H8c0 6 3 10 8 11m16-2c5-1 8-5 8-9h-6c0 6-4 9-10 9Z"/></svg>
           </div>
-          <h3>Здесь появятся игроки</h3>
-          <p>Общий рейтинг откроется после подключения общего сохранения и подтверждённого входа. Сейчас реальные места ещё не рассчитываются.</p>
+          <h3>Подключи Telegram</h3>
+          <p>Недельный и общий рейтинги загружаются после подтверждённого входа. Игровые монеты не добавляют TP.</p>
         </div>
       </section>
 
@@ -3359,7 +3365,8 @@ body{
       }
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
       let state=initial(), activeTab="home", toastTimer=null, saveFailureAnnounced=false, recommendedGoal=null;
-      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false;
+      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSessionReady=false;
+      let leaderboardRequestInFlight=null, lastLeaderboardLoadAt=0;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let playerName="Предприниматель", playerInitial="T";
       if(tg){
@@ -3394,6 +3401,7 @@ body{
           }
           const authHeaders={Authorization:"tma "+tg.initData,Accept:"application/json"};
           const session=await serverGameClient.openSession();
+          serverSessionReady=true;
           const serverState=sanitizeState(session.state);
           serverBootstrapPending=false;
           if(shouldAdoptServerState({localSaveExists,localState:state,serverState})){
@@ -3401,6 +3409,7 @@ body{
           }else{
             serverGameMode=false;
           }
+          if(activeTab==="rating")void loadLeaderboard(true);
           if(candidateLink){
             referralLink=candidateLink;button.disabled=false;status.textContent="Персональная ссылка готова. Приглашай новых игроков.";
           }else{status.textContent="Ссылка появится после настройки Telegram Mini App";}
@@ -3408,7 +3417,7 @@ body{
           if(!response.ok)throw new Error("referrals");
           renderReferralRewards(await response.json());
         }catch(error){
-          serverBootstrapPending=false;
+          serverBootstrapPending=false;serverSessionReady=false;
           status.textContent=referralLink?"Ссылка готова; статистика временно недоступна":"Реферальный сервер пока не настроен";
           renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});
         }
@@ -3862,6 +3871,63 @@ body{
         $("saveMode").textContent=serverGameMode?"Telegram · сервер + копия":tg?"Telegram · локально (перенос не выполнен)":"Браузер · локально на устройстве";
         renderDistrictAtlas();renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderResourceMarket();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
       }
+      function formatTp(value){
+        return Math.max(0,Number(value)||0).toLocaleString("ru-RU",{maximumFractionDigits:2});
+      }
+      function renderLeaderboardPeriod(period,data,error){
+        const weekly=period==="weekly";
+        const status=$(weekly?"weeklyLeaderStatus":"allTimeLeaderStatus");
+        const list=$(weekly?"weeklyLeaderboard":"allTimeLeaderboard");
+        const own=$(weekly?"weeklyPlayerRank":"allTimePlayerRank");
+        if(!status||!list||!own)return;
+        if(error){
+          status.textContent="Не удалось загрузить таблицу. Попробуй открыть вкладку ещё раз.";
+          list.replaceChildren();own.textContent="Недоступно";return;
+        }
+        const leagueNames={rookie:"Новая империя",rising:"Растущая империя",veteran:"Опытные предприниматели"};
+        if(weekly){
+          const weekText=data.weekStart?new Date(data.weekStart+"T00:00:00Z").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}):"текущая неделя";
+          status.textContent="Неделя с "+weekText+" · "+(leagueNames[data.league]||"общий зачёт");
+        }else status.textContent="Сумма TP за все завершённые и текущие недели.";
+        list.replaceChildren();
+        const top=data.entries.slice(0,10);
+        if(!top.length){
+          const empty=document.createElement("p");empty.className="setting-note";
+          empty.textContent="Пока нет участников с набранными TP. Первые действия появятся в рейтинге.";
+          list.appendChild(empty);
+        }else{
+          for(const entry of top){
+            const row=document.createElement("div");row.className="setting-row";
+            const name=document.createElement("span");name.textContent=entry.rank+". "+entry.name;
+            const score=document.createElement("strong");score.textContent=formatTp(entry.tp)+" TP";
+            row.append(name,score);list.appendChild(row);
+          }
+        }
+        own.textContent=data.playerRank?("№"+data.playerRank+" · "+formatTp(data.playerTp)+" TP"):("Пока без места · "+formatTp(data.playerTp)+" TP");
+        if(weekly){
+          $("leaderboardOwnRank").textContent=data.playerRank?("Твоё место: №"+data.playerRank):"Заработай первые TP";
+          $("leaderboardOwnLabel").textContent=formatTp(data.playerTp)+" TP · "+(leagueNames[data.league]||"недельный зачёт");
+        }
+      }
+      async function loadLeaderboard(force=false){
+        if(!serverSessionReady||!tg?.initData)return;
+        if(leaderboardRequestInFlight)return leaderboardRequestInFlight;
+        if(!force&&Date.now()-lastLeaderboardLoadAt<30000)return;
+        const loading="Загружаем официальный рейтинг…";
+        $("weeklyLeaderStatus").textContent=loading;
+        $("allTimeLeaderStatus").textContent=loading;
+        leaderboardRequestInFlight=(async()=>{
+          const [weekly,allTime]=await Promise.allSettled([
+            serverGameClient.getLeaderboard("weekly"),
+            serverGameClient.getLeaderboard("all-time")
+          ]);
+          renderLeaderboardPeriod("weekly",weekly.status==="fulfilled"?weekly.value:null,weekly.status==="rejected");
+          renderLeaderboardPeriod("all-time",allTime.status==="fulfilled"?allTime.value:null,allTime.status==="rejected");
+          lastLeaderboardLoadAt=Date.now();
+        })();
+        try{await leaderboardRequestInFlight;}
+        finally{leaderboardRequestInFlight=null;}
+      }
       const tabScrollPositions={home:0,business:0,tasks:0,rating:0,profile:0};
       function go(tab){
         if(!$(tab+"Screen"))return;
@@ -3875,6 +3941,10 @@ body{
           if(active)el.setAttribute("aria-current","page");else el.removeAttribute("aria-current");
         });
         render();
+        if(tab==="rating"){
+          if(serverSessionReady)void loadLeaderboard();
+          else if(serverBootstrapPending){$("weeklyLeaderStatus").textContent="Подключаем серверный профиль…";$("allTimeLeaderStatus").textContent="Подключаем серверный профиль…";}
+        }
         window.scrollTo(0,tabScrollPositions[tab]||0);
       }
       document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>go(btn.dataset.tab)));
