@@ -340,9 +340,11 @@ async function start() {
   server.listen(PORT, "0.0.0.0", () => {
     console.log("[tycoon-api] listening on port " + PORT);
     if (telegramBot && process.env.RENDER_EXTERNAL_URL) {
-      telegramBot.configure({ webhookUrl: process.env.RENDER_EXTERNAL_URL }).catch(error => {
-        console.error("[tycoon-api] Telegram bot setup failed:", error?.name || "Error");
-      });
+      telegramBot.configure({ webhookUrl: process.env.RENDER_EXTERNAL_URL })
+        .then(() => console.log("[tycoon-api] Telegram bot commands and webhook configured"))
+        .catch(error => {
+          console.error("[tycoon-api] Telegram bot setup failed:", error?.name || "Error");
+        });
     } else if (telegramBot) {
       console.warn("[tycoon-api] RENDER_EXTERNAL_URL is missing; Telegram webhook setup skipped");
     }
