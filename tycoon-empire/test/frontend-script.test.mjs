@@ -183,7 +183,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
 test("save failures are visible and imports only replace progress after a successful write", () => {
   assert.match(match[1], /save-storage\.mjs\?v=0\.7\.6/);
   assert.match(html, /id="saveStatus"/);
-  assert.match(source, /saveStatus\")\.textContent=saved\?"Включено":"Повторная попытка"/);
+  assert.ok(source.includes('node.textContent=saved?"Включено":"Повторная попытка"'));
   assert.match(source, /function setSaveStatus\(saved\)/);
   assert.match(source, /function save\(\)\{try\{saveStoredState\(localStorage,storageKey,state\);localSaveExists=true;setSaveStatus\(true\);/);
   assert.match(source, /catch\(e\)\{setSaveStatus\(false\);if\(!saveFailureAnnounced\)/);
