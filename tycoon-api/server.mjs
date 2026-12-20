@@ -16,6 +16,7 @@ import { RevisionHeaderError, assertExpectedRevision, incrementRevision, Revisio
 import { prepareActionRequest } from "./prepare-action-request.mjs";
 import { referralProgress, recordReferralForNewPlayer } from "./referrals.mjs";
 import { getGameSnapshot } from "./server-snapshot.mjs";
+import { applyApiSecurityHeaders } from "./response-security.mjs";
 
 const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
@@ -78,12 +79,10 @@ async function enforceRateLimit(playerId, scope, limit, windowMs) {
 
 function json(res, status, payload) {
   const body = JSON.stringify(payload);
+  applyApiSecurityHeaders(res);
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
-    "Content-Length": Buffer.byteLength(body),
-    "Cache-Control": "no-store",
-    "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "no-referrer"
+    "Content-Length": Buffer.byteLength(body)
   });
   res.end(body);
 }
