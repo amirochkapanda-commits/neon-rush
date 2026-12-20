@@ -21,7 +21,7 @@ test("webhook secret is deterministic and validated in constant time", () => {
 test("start message contains a Telegram Mini App launch button", () => {
   const message = createTelegramStartMessage(appUrl);
   assert.match(message.text, /TYCOON EMPIRE/);
-  assert.deepEqual(message.reply_markup.inline_keyboard[0][0].web_app, { url: appUrl });
+  assert.deepEqual(message.reply_markup.inline_keyboard[0][0].web_app, { url: appUrl + "/" });
   assert.throws(() => createTelegramStartMessage("http://insecure.example"), /HTTPS/);
 });
 
@@ -58,7 +58,12 @@ test("start and game commands send a Mini App button", async () => {
   assert.deepEqual(await service.handleUpdate({ message: { text: "/start", chat: { id: 42 } } }), { handled: true, command: "start" });
   assert.deepEqual(await service.handleUpdate({ message: { text: "/game@Tycoon_empire_bot", chat: { id: 42 } } }), { handled: true, command: "game" });
   assert.equal(calls.length, 2);
-  assert.equal(calls[0].payload.reply_markup.inline_keyboard[0][0].web_app.url, appUrl);
+  assert.equal(calls[0].payload.reply_markup.inline_keyboard[0][0].web_app.url, appUrl + "/");
+  const referral = "ref_123456789_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef";
+  const result = await service.handleUpdate({ message: { text: "/start " + referral, chat: { id: 42 } } });
+  assert.deepEqual(result, { handled: true, command: "start", referral: true });
+  const launchUrl = new URL(calls[2].payload.reply_markup.inline_keyboard[0][0].web_app.url);
+  assert.equal(launchUrl.searchParams.get("tgWebAppStartParam"), referral);
 });
 
 test("help and about commands respond; unrelated messages are ignored", async () => {

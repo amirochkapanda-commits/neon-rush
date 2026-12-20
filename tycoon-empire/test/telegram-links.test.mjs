@@ -4,16 +4,16 @@ import { buildTelegramReferralLink } from "../telegram-links.mjs";
 
 const signedStartParam = "ref_123456789_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef";
 
-test("main Mini App referral links carry the server-signed startapp payload", () => {
+test("main bot referral links use /start payload so referrals survive the bot Start screen", () => {
   const link = buildTelegramReferralLink({
     botUsername: "@Tycoon_empire_bot",
     startParam: signedStartParam
   });
-  assert.equal(link, "https://t.me/Tycoon_empire_bot?startapp=" + signedStartParam);
-  assert.equal(new URL(link).searchParams.get("startapp"), signedStartParam);
+  assert.equal(link, "https://t.me/Tycoon_empire_bot?start=" + signedStartParam);
+  assert.equal(new URL(link).searchParams.get("start"), signedStartParam);
 });
 
-test("named Mini Apps use the app short name in the Telegram deep link", () => {
+test("named Mini Apps use the app short name in the Telegram startapp deep link", () => {
   assert.equal(
     buildTelegramReferralLink({
       botUsername: "Tycoon_empire_bot",

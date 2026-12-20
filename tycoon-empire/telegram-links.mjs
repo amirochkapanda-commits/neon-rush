@@ -18,8 +18,10 @@ export function buildTelegramReferralLink({ botUsername, appShortName = null, st
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(shortName)) return null;
   }
 
-  const base = shortName
-    ? `https://t.me/${username}/${shortName}`
-    : `https://t.me/${username}`;
-  return `${base}?startapp=${startParam}`;
+  // Named Mini Apps can receive startapp directly. Without a configured
+  // short name, use the bot's /start payload so the bot can relay it into
+  // the Web App button after a new user presses Telegram's Start button.
+  return shortName
+    ? `https://t.me/${username}/${shortName}?startapp=${startParam}`
+    : `https://t.me/${username}?start=${startParam}`;
 }

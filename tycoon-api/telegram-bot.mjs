@@ -18,6 +18,20 @@ function validHttpsUrl(value) {
   }
 }
 
+function validReferralStartParam(value) {
+  return typeof value === "string" &&
+    value.length <= 64 &&
+    /^ref_[1-9][0-9]{0,18}_[A-Za-z0-9_-]{32}$/.test(value)
+    ? value
+    : null;
+}
+
+function startPayloadFromText(text) {
+  if (typeof text !== "string") return null;
+  const match = text.trim().match(/^\/start(?:@[A-Za-z0-9_]+)?(?:\s+([A-Za-z0-9_-]{1,64}))?\s*$/i);
+  return match ? validReferralStartParam(match[1]) : null;
+}
+
 export function createTelegramWebhookSecret(botToken) {
   if (typeof botToken !== "string" || botToken.length < 20) {
     throw new TypeError("A valid Telegram bot token is required");
@@ -33,9 +47,12 @@ export function verifyTelegramWebhookSecret(received, expected) {
   return actualBytes.length === expectedBytes.length && timingSafeEqual(actualBytes, expectedBytes);
 }
 
-export function createTelegramStartMessage(webAppUrl) {
+export function createTelegramStartMessage(webAppUrl, startParam = null) {
   const url = validHttpsUrl(webAppUrl);
   if (!url) throw new TypeError("A valid HTTPS Mini App URL is required");
+  const launchUrl = new URL(url);
+  const referralParam = validReferralStartParam(startParam);
+  if (referralParam) launchUrl.searchParams.set("tgWebAppStartParam", referralParam);
   return {
     text: [
       "Добро пожаловать в TYCOON EMPIRE!",
@@ -47,7 +64,7 @@ export function createTelegramStartMessage(webAppUrl) {
     reply_markup: {
       inline_keyboard: [[{
         text: "Открыть TYCOON EMPIRE",
-        web_app: { url }
+        web_app: { url: launchUrl.toString() }
       }]]
     }
   };
@@ -129,7 +146,11 @@ export function createTelegramBotService({ botToken, webAppUrl, fetchImpl = glob
     } else if (command === "help") {
       text = "Как начать:\n1. Нажми «Открыть TYCOON EMPIRE».\n2. Развивай свой бизнес и покупай улучшения.\n3. Следи за заданиями и рейтингом внутри игры.\n\nКоманды: /start — запуск, /game — открыть игру, /about — о проекте.";
     } else {
-      const startMessage = createTelegramStartMessage(appUrl);
+      // When a user has not started the bot yet, Telegram first delivers
+      // /start <payload>. Preserve that signed payload through the bot's
+      // Web App button; otherwise the referral is lost at the Start screen.
+      const startParam = command === "start" ? startPayloadFromText(message?.text) : null;
+      const startMessage = createTelegramStartMessage(appUrl, startParam);
       text = startMessage.text;
       await call("sendMessage", {
         chat_id: chatId,
@@ -137,7 +158,7 @@ export function createTelegramBotService({ botToken, webAppUrl, fetchImpl = glob
         reply_markup: startMessage.reply_markup,
         disable_web_page_preview: true
       });
-      return { handled: true, command };
+      return { handled: true, command, referral: Boolean(startParam) };
     }
 
     await call("sendMessage", { chat_id: chatId, text, disable_web_page_preview: true });

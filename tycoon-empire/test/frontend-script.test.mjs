@@ -8,10 +8,11 @@ const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
 assert.ok(match, "the main module script must exist");
 const source = match[1].replace(/^\s*import\s+.*?;\s*$/gm, "");
 
-test("Telegram referral links use signed Mini App startapp deep links", () => {
-  assert.ok(match[1].includes("telegram-links.mjs?v=0.1.1"));
+test("Telegram referral links use signed bot start payloads when no Mini App short name is configured", () => {
+  assert.ok(match[1].includes("telegram-links.mjs?v=0.1.2"));
   assert.ok(source.includes("buildTelegramReferralLink({"));
-  assert.doesNotMatch(source, /\\?start=ref_/);
+  assert.ok(source.includes("tgWebAppStartParam"));
+  assert.ok(source.includes("telegramStartParam"));
 });
 
 test("the complete inline frontend module parses as JavaScript", () => {
