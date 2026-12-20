@@ -88,3 +88,35 @@ test("network and malformed response errors are explicit", async () => {
   await assert.rejects(invalidClient.openSession(), error =>
     error instanceof ServerGameClientError && error.code === "INVALID_SERVER_RESPONSE");
 });
+
+
+test("concurrent actions are serialized and use the latest server revision", async () => {
+  const calls = [];
+  let actionNumber = 0;
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    createIdempotencyKey: (() => { let n = 0; return () => "concurrent-key-" + String(++n).padStart(4, "0"); })(),
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      if (options.method === "POST" && url.endsWith("/api/v1/session")) {
+        return response({ state: { coins: 100 }, revision: 10 });
+      }
+      actionNumber += 1;
+      const revision = 10 + actionNumber;
+      return response({ state: { coins: 100 + actionNumber }, revision, result: { type: "tap" } });
+    }
+  });
+
+  await client.openSession();
+  const [first, second] = await Promise.all([
+    client.performAction({ type: "tap" }),
+    client.performAction({ type: "tap" })
+  ]);
+
+  const actions = calls.filter(call => call.url.endsWith("/api/v1/action"));
+  assert.equal(actions.length, 2);
+  assert.deepEqual(actions.map(call => call.options.headers["X-Game-Revision"]), ["10", "11"]);
+  assert.equal(first.revision, 11);
+  assert.equal(second.revision, 12);
+  assert.equal(client.getSnapshot().revision, 12);
+});
