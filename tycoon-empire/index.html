@@ -3968,7 +3968,7 @@ body{
           ?"Основной игровой прогресс хранится в PostgreSQL и проверяется сервером. На устройстве сохраняется резервная копия. Перенос старых локальных сохранений пока не включён."
           :"Данные хранятся в этом браузере в двух локальных слотах. Если последняя запись повредится, предыдущая копия будет восстановлена автоматически. Серверная синхронизация для этого сохранения ещё не включена.";
         $("importSave").disabled=serverGameMode||serverBootstrapPending;
-        $("resetButton").disabled=serverGameMode||serverBootstrapPending;
+        $("resetButton").disabled=serverGameMode||serverBootstrapPending||serverSaveConflict;$("resetButton").title=serverSaveConflict?"Сброс временно заблокирован, пока локальное и серверное сохранения различаются.":"Сбросить прогресс на этом устройстве";
         renderDistrictAtlas();renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderResourceMarket();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
       }
       function formatTp(value){
@@ -4078,7 +4078,7 @@ body{
         reader.readAsText(file);
       });
       $("resetButton").addEventListener("click",()=>{
-        if(serverBootstrapPending){showToast("Сначала заверши синхронизацию сохранения");return;}
+        if(serverBootstrapPending){showToast("Сначала заверши синхронизацию сохранения");return;}if(serverSaveConflict){showToast("Сброс заблокирован: сначала сохрани резервную копию и разреши конфликт сохранений.");return;}
         if(serverGameMode){showToast("Сброс серверного прогресса пока недоступен. Резервную копию можно скачать.");return;}
         if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){try{const fresh=initial();const backupCleared=resetStoredState(localStorage,storageKey,fresh);clearLocalServerRevision();localSaveExists=true;state=fresh;setSaveStatus(true);saveFailureAnnounced=false;render();showToast(backupCleared?"Прогресс сброшен":"Прогресс сброшен, но старая копия не удалена");}catch(e){setSaveStatus(false);showToast("Не удалось сбросить прогресс — данные не изменены");}}
       });
