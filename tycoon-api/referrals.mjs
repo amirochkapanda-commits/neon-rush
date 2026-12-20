@@ -23,12 +23,23 @@ export function parseReferralStartParam(value, playerId = null) {
 }
 
 export function referralProgress(count) {
-  const safeCount = Number.isSafeInteger(count) ? Math.max(0, count) : 0;
+  let exactCount = 0n;
+  try {
+    if (typeof count === "bigint") exactCount = count;
+    else if (typeof count === "number" && Number.isSafeInteger(count)) exactCount = BigInt(count);
+    else if (typeof count === "string" && /^[0-9]+$/.test(count)) exactCount = BigInt(count);
+  } catch {
+    exactCount = 0n;
+  }
+  if (exactCount < 0n) exactCount = 0n;
+  const safeCount = Number(exactCount > BigInt(Number.MAX_SAFE_INTEGER)
+    ? BigInt(Number.MAX_SAFE_INTEGER)
+    : exactCount);
   return {
     count: safeCount,
     rewards: REFERRAL_REWARDS.map(reward => ({
       ...reward,
-      unlocked: safeCount >= reward.required
+      unlocked: exactCount >= BigInt(reward.required)
     }))
   };
 }
