@@ -262,10 +262,10 @@ async function route(req, res) {
       const accrued = accrueOffline(rawState, Date.now());
       return { state: accrued.state, result: { offlineEarned: accrued.earned } };
     });
-    const referrals = await getReferralSummary(identity.id);
+    // Referral statistics are optional and have their own endpoint. Keep
+    // the core game session independent from referral-query availability.
     return json(res, 200, {
       player: { id: identity.id, firstName: identity.firstName, username: identity.username },
-      referrals,
       state: output.state,
       offlineEarned: output.result.offlineEarned,
       revision: output.revision,
