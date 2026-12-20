@@ -985,3 +985,32 @@ test("backup controls explain server-mode import restrictions and local conflict
   assert.match(source, /\$\("importSave"\)\.disabled=serverGameMode\|\|serverBootstrapPending/);
   assert.match(source, /\$\("importSave"\)\.title=serverGameMode\?/);
 });
+
+
+test("backup export writes the current state and includes an explicit format version", () => {
+  const start = source.indexOf("function downloadBackup()");
+  const end = source.indexOf("function restoreBackupText", start);
+  assert.ok(start >= 0 && end > start, "backup export function must exist");
+  const block = source.slice(start, end);
+  assert.match(block, /const saved=save()/);
+  assert.match(block, /format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0\.9\.30"/);
+  assert.match(block, /state:state/);
+  assert.match(block, /application\/json/);
+  assert.match(block, /URL\.revokeObjectURL\(url\)/);
+});
+
+test("backup import validates size and format, and persists before replacing in-memory progress", () => {
+  const start = source.indexOf("function restoreBackupText(rawText)");
+  const end = source.indexOf("function addMoney", start);
+  assert.ok(start >= 0 && end > start, "backup restore function must exist");
+  const block = source.slice(start, end);
+  assert.match(block, /rawText\.length>65536/);
+  assert.match(block, /payload\.format!==BACKUP_FORMAT/);
+  assert.match(block, /payload\.schemaVersion!==1/);
+  assert.match(block, /!payload\.state\.businesses/);
+  const persistAt = block.indexOf("saveStoredState(localStorage,storageKey,restored)");
+  const replaceAt = block.indexOf("state=restored");
+  assert.ok(persistAt >= 0 && replaceAt > persistAt,
+    "the current in-memory state must only change after local persistence succeeds");
+  assert.match(block, /if\(serverBootstrapPending\|\|serverGameMode\)/);
+});
