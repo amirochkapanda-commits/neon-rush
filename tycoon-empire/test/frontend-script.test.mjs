@@ -9,7 +9,7 @@ assert.ok(match, "the main module script must exist");
 const source = match[1].replace(/^\s*import\s+.*?;\s*$/gm, "");
 
 test("Telegram referral links use signed Mini App startapp deep links", () => {
-  assert.match(match[1], /telegram-links\\.mjs\\?v=0\\.1\\.0/);
+  assert.ok(match[1].includes("telegram-links.mjs?v=0.1.0"));
   assert.ok(source.includes("buildTelegramReferralLink({"));
   assert.doesNotMatch(source, /\\?start=ref_/);
 });
@@ -778,7 +778,7 @@ test("0.9.30 adds a Telegram referral desk with signed referral count and privat
   assert.match(profile,/id="referralShare"/);
   assert.match(source,/const API_BASE="https:\/\/tycoon-empire-api\.onrender\.com"/);
   assert.match(source,/Authorization:"tma "\+tg\.initData/);
-  assert.match(source,/startapp=ref_/);
+  assert.ok(source.includes("buildTelegramReferralLink({"), "referral link must be built by the tested Telegram deep-link helper");
   assert.match(source,/button\.disabled=true;referralLink=""/);
   const sessionReady=source.indexOf('const session=await serverGameClient.openSession()');
   const enableInvite=source.indexOf("button.disabled=false",sessionReady);
@@ -893,7 +893,7 @@ test("the Leaders tab refreshes after server actions without hammering leaderboa
 
 
 test("malformed optional referral configuration cannot break launch or recovery timestamps", () => {
-  assert.match(source, /if\(config\?\.botUsername&&user\?\.id\)/);
+  assert.ok(source.includes("buildTelegramReferralLink({") && source.includes("playerId:user?.id"));
   assert.match(source, /state=sanitizeState\(session\.state\);lastServerRefreshAt=Date\.now\(\);serverRefreshFailureCount=0;nextServerRefreshAt=0;leaderboardDirty=true/);
 });
 
