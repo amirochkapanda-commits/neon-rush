@@ -19,11 +19,12 @@ test("the complete inline frontend module parses as JavaScript", () => {
   assert.doesNotThrow(() => new vm.Script(source, { filename: "tycoon-empire/index.html#module" }));
 });
 
-test("save conflicts remain visible and never silently switch to local-only play", () => {
+test("save conflicts preserve both copies without interrupting gameplay with a technical toast", () => {
   assert.match(source, /serverSaveConflict=false/);
+  assert.match(source, /serverSaveConflict=true;\s*setSaveStatus\(true\);\s*render\(\);/);
   assert.match(source, /Конфликт сохранений · только локально/);
-  assert.match(source, /Сохранения различаются\. Скачай копию в профиле; прогресс не объединён\./);
-  assert.match(source, /Локальное сохранение отличается от серверного\. Прогресс не синхронизирован/);
+  assert.doesNotMatch(source, /showToast\("Сохранения различаются/);
+  assert.match(html, /<details class="advanced-group profile-save-details">/);
 });
 
 test("reset is blocked while local and server saves conflict, preserving the only local copy", () => {
