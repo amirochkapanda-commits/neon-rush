@@ -275,6 +275,21 @@ export function validateGameAction(action) {
     throw new GameError("INVALID_ACTION", "Некорректный идентификатор действия.");
   }
 
+  // Reject catalog misses before opening a database transaction or consuming a DB-backed rate limit.
+  const catalogErrors = {
+    buy: [BUSINESS_CATALOG, "UNKNOWN_BUSINESS", "Такого предприятия нет."],
+    upgrade: [BUSINESS_CATALOG, "UNKNOWN_BUSINESS", "Такого предприятия нет."],
+    research: [RESEARCH_CATALOG, "UNKNOWN_RESEARCH", "Такого исследования нет."],
+    choose_doctrine: [BUSINESS_DOCTRINES, "UNKNOWN_DOCTRINE", "Такой корпоративной стратегии нет."],
+    claim_quest: [DAILY_QUESTS, "UNKNOWN_QUEST", "Такого задания нет."],
+    claim_achievement: [ACHIEVEMENTS, "UNKNOWN_ACHIEVEMENT", "Такого достижения нет."],
+    trade_resource: [RESOURCE_NETWORKS, "UNKNOWN_RESOURCE", "Неизвестный ресурс."]
+  };
+  const catalogCheck = catalogErrors[type];
+  if (catalogCheck && !catalogCheck[0].some(item => item.id === action.id)) {
+    throw new GameError(catalogCheck[1], catalogCheck[2]);
+  }
+
   if (type === "trade_resource") {
     if (action.side !== "buy" && action.side !== "sell") {
       throw new GameError("INVALID_TRADE_SIDE", "Некорректное направление сделки.");
