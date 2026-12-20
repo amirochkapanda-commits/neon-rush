@@ -3409,8 +3409,16 @@ body{
           lastServerRefreshAt=Date.now();
           const serverState=sanitizeState(session.state);
           serverBootstrapPending=false;
-          if(shouldAdoptServerState({localSaveExists,localState:state,serverState})){
-            state=serverState;serverGameMode=true;save();render();
+          if(shouldAdoptServerState({
+            localSaveExists,
+            localState:state,
+            serverState,
+            localServerRevision:readLocalServerRevision(),
+            serverRevision:session.revision
+          })){
+            state=serverState;serverGameMode=true;
+            if(save())persistLocalServerRevision(session.revision);
+            render();
           }else{
             serverGameMode=false;
           }
@@ -3444,6 +3452,22 @@ body{
         else showToast("Открой игру через Telegram, чтобы поделиться ссылкой");
       });
       const storageKey="tycoon_empire_v1_"+((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) ? tg.initDataUnsafe.user.id : "guest");
+      const serverRevisionStorageKey=storageKey+"_server_revision";
+      function readLocalServerRevision(){
+        try{
+          const value=localStorage.getItem(serverRevisionStorageKey);
+          if(typeof value!=="string"||!/^(0|[1-9][0-9]*)$/.test(value))return null;
+          const revision=Number(value);
+          return Number.isSafeInteger(revision)&&revision>=0?revision:null;
+        }catch(e){return null;}
+      }
+      function persistLocalServerRevision(revision){
+        if(!Number.isSafeInteger(revision)||revision<0)return false;
+        try{localStorage.setItem(serverRevisionStorageKey,String(revision));return true;}catch(e){return false;}
+      }
+      function clearLocalServerRevision(){
+        try{localStorage.removeItem(serverRevisionStorageKey);}catch(e){}
+      }
       function load(){
         try{
           const stored=loadStoredState(localStorage,storageKey);
@@ -3557,7 +3581,8 @@ body{
           state=sanitizeState(response.state);
           lastServerRefreshAt=Date.now();
           leaderboardDirty=true;leaderboardChangeVersion++;
-          save();render();
+          if(save())persistLocalServerRevision(response.revision);
+          render();
           if(typeof onSuccess==="function")onSuccess(response.result||{});
           if(activeTab==="rating")void loadLeaderboard();
           return true;
@@ -3566,7 +3591,9 @@ body{
           if(error?.code==="REVISION_CONFLICT"||error?.code==="NETWORK_ERROR"){
             try{
               const session=await serverGameClient.openSession();
-              state=sanitizeState(session.state);lastServerRefreshAt=Date.now();leaderboardDirty=true;leaderboardChangeVersion++;save();render();refreshed=true;
+              state=sanitizeState(session.state);lastServerRefreshAt=Date.now();leaderboardDirty=true;leaderboardChangeVersion++;
+              if(save())persistLocalServerRevision(session.revision);
+              render();refreshed=true;
               if(activeTab==="rating")void loadLeaderboard();
             }catch(refreshError){}
           }
@@ -4005,7 +4032,7 @@ body{
       $("resetButton").addEventListener("click",()=>{
         if(serverBootstrapPending){showToast("Сначала заверши синхронизацию сохранения");return;}
         if(serverGameMode){showToast("Сброс серверного прогресса пока недоступен. Резервную копию можно скачать.");return;}
-        if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){try{const fresh=initial();const backupCleared=resetStoredState(localStorage,storageKey,fresh);state=fresh;setSaveStatus(true);saveFailureAnnounced=false;render();showToast(backupCleared?"Прогресс сброшен":"Прогресс сброшен, но старая копия не удалена");}catch(e){setSaveStatus(false);showToast("Не удалось сбросить прогресс — данные не изменены");}}
+        if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){try{const fresh=initial();const backupCleared=resetStoredState(localStorage,storageKey,fresh);clearLocalServerRevision();localSaveExists=true;state=fresh;setSaveStatus(true);saveFailureAnnounced=false;render();showToast(backupCleared?"Прогресс сброшен":"Прогресс сброшен, но старая копия не удалена");}catch(e){setSaveStatus(false);showToast("Не удалось сбросить прогресс — данные не изменены");}}
       });
       load();render();loadReferralDesk();
       // Keep economy accrual at 1 Hz, but avoid rebuilding every business,
@@ -4022,7 +4049,7 @@ body{
             void serverGameClient.openSession().then(session=>{
               state=sanitizeState(session.state);
               lastServerRefreshAt=Date.now();
-              save();
+              if(save())persistLocalServerRevision(session.revision);
               render();
             }).catch(()=>{
               // Keep the last confirmed state visible and retry on the next tick.
