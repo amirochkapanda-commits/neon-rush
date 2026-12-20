@@ -9,7 +9,7 @@ assert.ok(match, "the main module script must exist");
 const source = match[1].replace(/^\s*import\s+.*?;\s*$/gm, "");
 
 test("Telegram referral links use signed Mini App startapp deep links", () => {
-  assert.ok(match[1].includes("telegram-links.mjs?v=0.1.0"));
+  assert.ok(match[1].includes("telegram-links.mjs?v=0.1.1"));
   assert.ok(source.includes("buildTelegramReferralLink({"));
   assert.doesNotMatch(source, /\\?start=ref_/);
 });
