@@ -9,7 +9,7 @@ import { createDatabasePoolConfig } from "./database-pool-config.mjs";
 import { createInitialState, accrueOffline, applyGameAction, validateGameAction, decodePersistedGameState, encodePersistedGameState, GameError } from "./game.mjs";
 import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
 import { consumeDatabaseRateLimit } from "./database-rate-limit.mjs";
-import { getLeaderboard, recordLeaderboardAction } from "./leaderboard.mjs";
+import { getLeaderboard, recordEligibleLeaderboardAction } from "./leaderboard.mjs";
 import { parseLeaderboardPeriod } from "./leaderboard-period.mjs";
 import { IdempotencyKeyError } from "./idempotency.mjs";
 import { createDatabaseReadiness } from "./database-ready.mjs";
@@ -144,7 +144,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
       referrerId: identity.referrerId
     });
     const selected = await client.query(
-      "SELECT game_state, revision, created_at FROM tycoon_players WHERE telegram_user_id = $1 FOR UPDATE",
+      "SELECT game_state, revision, created_at, leaderboard_eligible FROM tycoon_players WHERE telegram_user_id = $1 FOR UPDATE",
       [identity.id]
     );
     if (selected.rowCount !== 1) throw new Error("Player row unavailable after upsert");
@@ -196,7 +196,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
     if (nextRevision !== incrementRevision(currentRevision)) throw new RevisionStateError();
 
     if (output.result?.type) {
-      await recordLeaderboardAction(client, { playerId: identity.id, createdAt: selected.rows[0].created_at, actionType: output.result.type, timestamp: Date.now() });
+      await recordEligibleLeaderboardAction(client, { eligible: selected.rows[0].leaderboard_eligible === true, playerId: identity.id, createdAt: selected.rows[0].created_at, actionType: output.result.type, timestamp: Date.now() });
     }
 
     if (idempotencyKey) {
