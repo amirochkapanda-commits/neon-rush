@@ -34,7 +34,7 @@ export function isPristineServerSave(state, timestamp = Date.now()) {
     lastTapAt: 0,
     daily: { ...value.daily, date: "normalized" }
   });
-  return normalize(state) === normalize(baseline);
+  return normalize(sanitizeGameState(state, timestamp)) === normalize(baseline);
 }
 
 export async function migrateLegacySave(pool, identity, rawState, timestamp = Date.now()) {
