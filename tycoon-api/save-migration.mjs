@@ -27,7 +27,7 @@ export function prepareLegacySaveImport(rawState, timestamp = Date.now()) {
 }
 
 export function isPristineServerSave(state, timestamp = Date.now()) {
-  const baseline = createInitialState(timestamp);
+  const baseline = sanitizeGameState(createInitialState(timestamp), timestamp);
   const normalize = value => JSON.stringify({
     ...value,
     lastAt: 0,
