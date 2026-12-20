@@ -779,3 +779,26 @@ test("0.9.30 adds a Telegram referral desk with signed referral count and privat
   assert.match(html,/@layer referral0929/);
 });
 
+
+
+test("Telegram gameplay adopts server state without overwriting a legacy local save", () => {
+  assert.match(match[1], /server-game-client\.mjs\?v=0\.1\.1/);
+  assert.match(source, /shouldAdoptServerState\(\{localSaveExists,localState:state,serverState\}\)/);
+  assert.match(source, /serverBootstrapPending=true/);
+  assert.match(source, /serverGameMode=true/);
+  assert.match(source, /Сервер · копия на устройстве/);
+  assert.match(source, /Telegram · локально \(перенос не выполнен\)/);
+});
+
+test("all state-changing gameplay systems use revision-aware server actions in Telegram mode", () => {
+  for (const action of [
+    '{type:"tap"}', '{type:"buy",id}', '{type:"upgrade",id}', '{type:"research",id}',
+    '{type:"choose_doctrine",id}', '{type:"trade_resource",id,side,quantity}',
+    '{type:"claim_daily"}', '{type:"claim_quest",id}', '{type:"claim_achievement",id}'
+  ]) {
+    assert.ok(source.includes(action), `missing server action mapping: ${action}`);
+  }
+  assert.match(source, /await serverGameClient\.performAction\(action\)/);
+  assert.match(source, /serverGameClient\.openSession\(\)/);
+  assert.match(source, /REVISION_CONFLICT/);
+});
