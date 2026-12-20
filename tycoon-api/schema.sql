@@ -22,8 +22,13 @@ CREATE TABLE IF NOT EXISTS tycoon_action_receipts (
   PRIMARY KEY (telegram_user_id, idempotency_key)
 );
 
+-- A monotonic insertion sequence is required for retention ordering:
+-- created_at uses transaction-start time and is not reliable for lock-serialized requests.
+ALTER TABLE tycoon_action_receipts
+  ADD COLUMN IF NOT EXISTS receipt_id BIGSERIAL;
+
 CREATE INDEX IF NOT EXISTS tycoon_action_receipts_retention_idx
-  ON tycoon_action_receipts (telegram_user_id, created_at DESC);
+  ON tycoon_action_receipts (telegram_user_id, receipt_id DESC);
 
 -- Upgrade databases created by earlier API revisions where the receipts table
 -- existed before request fingerprints were introduced. Legacy receipts receive
