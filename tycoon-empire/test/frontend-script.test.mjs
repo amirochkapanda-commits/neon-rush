@@ -153,6 +153,7 @@ test("save failures are visible and imports only replace progress after a succes
   const persistAt = source.indexOf("saveStoredState(localStorage,storageKey,restored)");
   const applyAt = source.indexOf("state=restored;setSaveStatus(true)", persistAt);
   assert.ok(persistAt >= 0 && applyAt > persistAt, "restored state must be persisted before replacing the active state");
+  assert.match(source, /clearLocalServerRevision\(\);localSaveExists=true;\s*state=restored/);
   const resetPersistAt = source.indexOf("resetStoredState(localStorage,storageKey,fresh)");
   const resetApplyAt = source.indexOf("state=fresh;", resetPersistAt);
   assert.ok(resetPersistAt >= 0 && resetApplyAt > resetPersistAt, "reset state must only become active after the fresh snapshot is written");
@@ -788,8 +789,11 @@ test("0.9.30 adds a Telegram referral desk with signed referral count and privat
 
 
 test("Telegram gameplay adopts server state without overwriting a legacy local save", () => {
-  assert.match(match[1], /server-game-client\.mjs\?v=0\.1\.2/);
-  assert.match(source, /shouldAdoptServerState\(\{localSaveExists,localState:state,serverState\}\)/);
+  assert.match(match[1], /server-game-client\.mjs\?v=0\.1\.3/);
+  assert.match(source, /shouldAdoptServerState\(\{/);
+  assert.match(source, /localServerRevision:readLocalServerRevision\(\)/);
+  assert.match(source, /serverRevision:session\.revision/);
+  assert.match(source, /serverRevisionStorageKey=storageKey\+"_server_revision"/);
   assert.match(source, /serverBootstrapPending=true/);
   assert.match(source, /serverGameMode=true/);
   assert.match(source, /Сервер · копия на устройстве/);
@@ -895,4 +899,16 @@ test("a failed Telegram session bootstrap is retried without overlapping request
   const timer = source.slice(timerStart, timerEnd);
   assert.match(timer, /if\(tg\?\.initData&&!serverSessionReady&&!serverBootstrapInFlight&&now-lastServerBootstrapAttemptAt>=30000\)/);
   assert.match(timer, /void loadReferralDesk\(\)/);
+});
+
+
+test("server revision markers follow successful local mirrors and are cleared for backup replacement", () => {
+  assert.match(source, /function readLocalServerRevision\(\)/);
+  assert.match(source, /function persistLocalServerRevision\(revision\)/);
+  assert.match(source, /Number\.isSafeInteger\(revision\)&&revision>=0/);
+  const actionSave = source.indexOf("if(save())persistLocalServerRevision(response.revision)");
+  const actionRender = source.indexOf("render();", actionSave);
+  assert.ok(actionSave >= 0 && actionRender > actionSave, "revision marker follows a successful action snapshot write");
+  assert.match(source, /if\(save\(\)\)persistLocalServerRevision\(session\.revision\)/);
+  assert.match(source, /clearLocalServerRevision\(\);localSaveExists=true;state=fresh/);
 });
