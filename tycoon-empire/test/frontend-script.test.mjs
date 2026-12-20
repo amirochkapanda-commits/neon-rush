@@ -767,9 +767,9 @@ test("0.9.30 adds a Telegram referral desk with signed referral count and privat
   assert.match(source,/Authorization:"tma "\+tg\.initData/);
   assert.match(source,/startapp=ref_/);
   assert.match(source,/button\.disabled=true;referralLink=""/);
-  const sessionReady=source.indexOf('if(!sessionResponse.ok)throw new Error("session")');
+  const sessionReady=source.indexOf('const session=await serverGameClient.openSession()');
   const enableInvite=source.indexOf("button.disabled=false",sessionReady);
-  assert.ok(sessionReady>=0&&enableInvite>sessionReady,"invite link must remain disabled until the inviter's server session exists");
+  assert.ok(sessionReady>=0&&enableInvite>sessionReady,"invite link must remain disabled until the inviter's authenticated server session exists");
   assert.match(source,/openTelegramLink\(shareUrl\)/);
   assert.match(source,/function renderReferralRewards\(data\)/);
   assert.match(source,/partner_pavilion/);
