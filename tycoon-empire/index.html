@@ -3398,7 +3398,7 @@ body{
           }catch(error){}
           const user=tg.initDataUnsafe?.user;
           let candidateLink="";
-          if(config.botUsername&&user?.id){
+          if(config?.botUsername&&user?.id){
             const base=config.appShortName?"https://t.me/"+config.botUsername+"/"+config.appShortName:"https://t.me/"+config.botUsername;
             candidateLink=base+"?startapp=ref_"+encodeURIComponent(String(user.id));
           }
@@ -3557,7 +3557,7 @@ body{
           if(error?.code==="REVISION_CONFLICT"||error?.code==="NETWORK_ERROR"){
             try{
               const session=await serverGameClient.openSession();
-              state=sanitizeState(session.state);leaderboardDirty=true;leaderboardChangeVersion++;save();render();refreshed=true;
+              state=sanitizeState(session.state);lastServerRefreshAt=Date.now();leaderboardDirty=true;leaderboardChangeVersion++;save();render();refreshed=true;
               if(activeTab==="rating")void loadLeaderboard();
             }catch(refreshError){}
           }
