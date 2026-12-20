@@ -3317,6 +3317,7 @@ body{
     import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "./resource-economy.mjs?v=0.7.7";
     import { calculateResourceTrade, getResourceMarketQuote } from "./resource-market.mjs?v=0.6.1";
     import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs?v=0.7.6";
+    import { createServerGameClient, shouldAdoptServerState } from "./server-game-client.mjs?v=0.1.1";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -3358,6 +3359,7 @@ body{
       }
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
       let state=initial(), activeTab="home", toastTimer=null, saveFailureAnnounced=false, recommendedGoal=null;
+      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let playerName="Предприниматель", playerInitial="T";
       if(tg){
@@ -3366,6 +3368,7 @@ body{
         if(u){playerName=(u.first_name||"Предприниматель").slice(0,24);playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
       }
       const API_BASE="https://tycoon-empire-api.onrender.com";
+      const serverGameClient=createServerGameClient({apiBase:API_BASE,getInitData:()=>tg?.initData||""});
       let referralCount=0,referralLink="";
       function renderReferralRewards(data){
         const node=$("referralRewards"),count=$("referralCount");if(!node||!count)return;
@@ -3377,7 +3380,8 @@ body{
       async function loadReferralDesk(){
         const button=$("referralShare"),status=$("referralStatus");if(!button||!status)return;
         button.disabled=true;referralLink="";
-        if(!tg||!tg.initData){status.textContent="Открой игру через Telegram, чтобы получить личную ссылку";renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});return;}
+        if(!tg||!tg.initData){serverBootstrapPending=false;status.textContent="Открой игру через Telegram, чтобы получить личную ссылку";renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});return;}
+        serverBootstrapPending=true;
         try{
           const configResponse=await fetch(API_BASE+"/api/v1/referral-config",{headers:{Accept:"application/json"},cache:"no-store"});
           if(!configResponse.ok)throw new Error("config");
@@ -3389,8 +3393,14 @@ body{
             candidateLink=base+"?startapp=ref_"+encodeURIComponent(String(user.id));
           }
           const authHeaders={Authorization:"tma "+tg.initData,Accept:"application/json"};
-          const sessionResponse=await fetch(API_BASE+"/api/v1/session",{method:"POST",headers:authHeaders,cache:"no-store"});
-          if(!sessionResponse.ok)throw new Error("session");
+          const session=await serverGameClient.openSession();
+          const serverState=sanitizeState(session.state);
+          serverBootstrapPending=false;
+          if(shouldAdoptServerState({localSaveExists,localState:state,serverState})){
+            state=serverState;serverGameMode=true;save();render();
+          }else{
+            serverGameMode=false;
+          }
           if(candidateLink){
             referralLink=candidateLink;button.disabled=false;status.textContent="Персональная ссылка готова. Приглашай новых игроков.";
           }else{status.textContent="Ссылка появится после настройки Telegram Mini App";}
@@ -3398,6 +3408,7 @@ body{
           if(!response.ok)throw new Error("referrals");
           renderReferralRewards(await response.json());
         }catch(error){
+          serverBootstrapPending=false;
           status.textContent=referralLink?"Ссылка готова; статистика временно недоступна":"Реферальный сервер пока не настроен";
           renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});
         }
@@ -3413,6 +3424,7 @@ body{
       function load(){
         try{
           const stored=loadStoredState(localStorage,storageKey);
+          localSaveExists=!!stored?.state;
           if(stored.state){
             state=sanitizeState(stored.state);
             if(stored.recovered)showToast("Прогресс восстановлен из резервной копии");
@@ -3436,7 +3448,7 @@ body{
         }
         state.lastAt=Math.max(state.lastAt,now);save();
       }
-      function setSaveStatus(saved){const node=$("saveStatus");if(!node)return;node.textContent=saved?"Сохранено локально":"Ошибка записи";node.classList.toggle("failed",!saved);node.setAttribute("aria-label",saved?"Прогресс сохранён на этом устройстве":"Не удалось сохранить прогресс на этом устройстве");}
+      function setSaveStatus(saved){const node=$("saveStatus");if(!node)return;node.textContent=saved?(serverGameMode?"Сервер · копия на устройстве":"Сохранено локально"):(serverGameMode?"Ошибка локальной копии":"Ошибка записи");node.classList.toggle("failed",!saved);node.setAttribute("aria-label",saved?(serverGameMode?"Игровой прогресс сохранён на сервере и скопирован на устройство":"Прогресс сохранён на этом устройстве"):(serverGameMode?"Серверный прогресс сохранён, но локальная копия не обновилась":"Не удалось сохранить прогресс на этом устройстве"));}
       function save(){try{saveStoredState(localStorage,storageKey,state);setSaveStatus(true);saveFailureAnnounced=false;return true;}catch(e){setSaveStatus(false);if(!saveFailureAnnounced){showToast("Не удалось сохранить прогресс. Скачай копию");saveFailureAnnounced=true;}return false;}}
       const BACKUP_FORMAT="TYCOON_EMPIRE_SAVE";
       function downloadBackup(){
@@ -3453,6 +3465,7 @@ body{
         }catch(e){showToast("Не удалось создать файл резервной копии");}
       }
       function restoreBackupText(rawText){
+        if(serverBootstrapPending||serverGameMode){showToast("Импорт сохранения в серверный аккаунт пока не включён. Текущий прогресс сохранён.");return;}
         try{
           if(typeof rawText!=="string"||rawText.length>65536)throw new Error("invalid size");
           const payload=JSON.parse(rawText);
@@ -3513,26 +3526,57 @@ body{
       function incomePerSecond(coverage=currentResourceCoverage()){return catalog.reduce((sum,item)=>sum+owned(item.id)*effectiveRate(item,coverage),0);}
       function countBusinesses(){return catalog.reduce((sum,item)=>sum+owned(item.id),0);}
       function showToast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1900);}
+      function gameActionBlocked(){if(!serverBootstrapPending)return false;showToast("Проверяем сохранение…");return true;}
+      async function applyServerAction(action,onSuccess){
+        if(!serverGameMode||!serverGameClient)return false;
+        try{
+          const response=await serverGameClient.performAction(action);
+          state=sanitizeState(response.state);
+          save();render();
+          if(typeof onSuccess==="function")onSuccess(response.result||{});
+          return true;
+        }catch(error){
+          let refreshed=false;
+          if(error?.code==="REVISION_CONFLICT"||error?.code==="NETWORK_ERROR"){
+            try{
+              const session=await serverGameClient.openSession();
+              state=sanitizeState(session.state);save();render();refreshed=true;
+            }catch(refreshError){}
+          }
+          if(refreshed){
+            showToast(error?.code==="REVISION_CONFLICT"?"Прогресс синхронизирован. Повтори действие.":"Связь восстановлена. Проверь результат действия.");
+          }else{
+            showToast(error?.message||"Сервер временно недоступен");
+          }
+          return false;
+        }
+      }
       function playTapFeedback(reward){const button=$("tapButton");if(!button)return;const hitId=String((Number(button.dataset.hitId)||0)+1);button.dataset.hitId=hitId;button.classList.remove("is-hit");void button.offsetWidth;button.classList.add("is-hit");setTimeout(()=>{if(button.dataset.hitId===hitId)button.classList.remove("is-hit");},340);const effect=document.createElement("span");effect.className="tap-feedback";effect.setAttribute("aria-hidden","true");effect.textContent="+"+fmt(reward)+" ◈";button.appendChild(effect);setTimeout(()=>effect.remove(),820);for(let i=0;i<6;i++){const spark=document.createElement("span");spark.className="tap-spark";spark.setAttribute("aria-hidden","true");const angle=(-150+i*24)*Math.PI/180;const distance=42+(i%2)*18;spark.style.setProperty("--spark-x",(Math.cos(angle)*distance).toFixed(1)+"px");spark.style.setProperty("--spark-y",(Math.sin(angle)*distance-12).toFixed(1)+"px");button.appendChild(spark);setTimeout(()=>spark.remove(),620);}}
-      function tap(){const now=Date.now();if(!isTapAllowed(state.lastTapAt,now))return;state.lastTapAt=now;const reward=tapReward();addMoney(reward);state.taps++;state.daily.taps++;save();render();playTapFeedback(reward);if(state.taps===1)showToast("Первый капитал заработан! +"+reward+" ◈");}
+      function tap(){if(gameActionBlocked())return;const now=Date.now();if(!isTapAllowed(state.lastTapAt,now))return;if(serverGameMode){void applyServerAction({type:"tap"},result=>{const reward=Number(result.reward)||0;playTapFeedback(reward);if(state.taps===1)showToast("Первый капитал заработан! +"+reward+" ◈");});return;}state.lastTapAt=now;const reward=tapReward();addMoney(reward);state.taps++;state.daily.taps++;save();render();playTapFeedback(reward);if(state.taps===1)showToast("Первый капитал заработан! +"+reward+" ◈");}
       function buy(id){
+        if(gameActionBlocked())return;
         const item=catalog.find(x=>x.id===id);if(!item)return;
         if(level()<item.unlock){showToast("Откроется на "+item.unlock+" уровне");return;}
         const price=cost(item);if(state.coins<price){showToast("Пока не хватает капитала");return;}
+        if(serverGameMode){void applyServerAction({type:"buy",id},()=>showToast(item.name+": покупка успешна"));return;}
         state.coins-=price;state.businesses[id]=owned(id)+1;state.buys++;state.daily.buys++;save();render();showToast(item.name+": покупка успешна");
       }
       function buyUpgrade(id){
+        if(gameActionBlocked())return;
         const item=catalog.find(x=>x.id===id);if(!item)return;
         if(!owned(id)){showToast("Сначала купи это предприятие");return;}
         const tier=upgradeLevel(id);if(tier>=5){showToast("Достигнут максимальный уровень улучшения");return;}
         const price=upgradeCost(item);if(state.coins<price){showToast("Пока не хватает капитала на улучшение");return;}
+        if(serverGameMode){void applyServerAction({type:"upgrade",id},()=>showToast(item.name+": эффективность +45%"));return;}
         state.coins-=price;state.upgrades[id]=tier+1;state.daily.upgrades=(state.daily.upgrades||0)+1;save();render();showToast(item.name+": эффективность +45%");
       }
       function buyResearch(id){
+        if(gameActionBlocked())return;
         const item=researchCatalog.find(x=>x.id===id);if(!item)return;
         if(level()<item.unlock){showToast("Исследование откроется на "+item.unlock+" уровне");return;}
         const tier=researchLevel(id);if(tier>=item.max){showToast("Исследование полностью завершено");return;}
         const price=researchCost(item);if(state.coins<price){showToast("Не хватает капитала на исследование");return;}
+        if(serverGameMode){void applyServerAction({type:"research",id},()=>showToast("Исследование завершено: "+item.name));return;}
         state.coins-=price;state.research[id]=tier+1;state.daily.researches=(state.daily.researches||0)+1;save();render();showToast("Исследование завершено: "+item.name);
       }
       function nextDailyStreak(){return getDailyStreak(state.lastDailyClaim,state.streak,Date.now());}
@@ -3544,17 +3588,19 @@ body{
         {id:"research1",icon:"🧪",title:"Инновации",desc:"Заверши одно корпоративное исследование",target:1,value:state.daily.researches||0,reward:150},
         {id:"earn500",icon:"💰",title:"Первые результаты",desc:"Заработай 500 монет сегодня",target:500,value:state.daily.earned||0,reward:75}
       ];}
-      function claimQuest(id){const q=questItems().find(x=>x.id===id);if(!q || q.value<q.target || state.daily.quests[id])return;state.daily.quests[id]=true;addMoney(q.reward,false);save();render();showToast("Награда получена: +"+q.reward+" ◈");}
+      function claimQuest(id){if(gameActionBlocked())return;const q=questItems().find(x=>x.id===id);if(!q || q.value<q.target || state.daily.quests[id])return;if(serverGameMode){void applyServerAction({type:"claim_quest",id},result=>showToast("Награда получена: +"+(Number(result.reward)||0)+" ◈"));return;}state.daily.quests[id]=true;addMoney(q.reward,false);save();render();showToast("Награда получена: +"+q.reward+" ◈");}
       function claimAchievement(id){
+        if(gameActionBlocked())return;
         const achievement=ACHIEVEMENTS.find(item=>item.id===id);
         const progress=getAchievementProgress(state,id);
         if(!achievement||!progress?.unlocked||state.achievementClaims[id])return;
+        if(serverGameMode){void applyServerAction({type:"claim_achievement",id},result=>showToast("Достижение получено: +"+fmt(Number(result.reward)||0)+" ◈"));return;}
         state.achievementClaims[id]=true;
         addMoney(achievement.reward,false);
         save();render();
         showToast("Достижение получено: +"+fmt(achievement.reward)+" ◈");
       }
-      function claimDaily(){if(state.daily.claimed)return;const streak=nextDailyStreak(),reward=dailyReward();state.streak=streak;state.lastDailyClaim=today();state.daily.claimed=true;addMoney(reward,false);save();render();showToast("День серии "+streak+": +"+reward+" ◈");}
+      function claimDaily(){if(gameActionBlocked()||state.daily.claimed)return;if(serverGameMode){void applyServerAction({type:"claim_daily"},result=>showToast("День серии "+(Number(result.streak)||0)+": +"+(Number(result.reward)||0)+" ◈"));return;}const streak=nextDailyStreak(),reward=dailyReward();state.streak=streak;state.lastDailyClaim=today();state.daily.claimed=true;addMoney(reward,false);save();render();showToast("День серии "+streak+": +"+reward+" ◈");}
       function achievements(){return ACHIEVEMENTS.map(item=>({
         ...item,
         ...getAchievementProgress(state,item.id),
@@ -3626,10 +3672,12 @@ body{
         }).join("");
       }
       function chooseDoctrine(id){
+        if(gameActionBlocked())return;
         if(state.doctrine){showToast("Стратегия уже выбрана и не меняется");return;}
         const item=BUSINESS_DOCTRINES.find(x=>x.id===id);
         if(!item||!canChooseBusinessDoctrine(id,state.businesses,level())){showToast("Нужен 5 уровень и предприятие выбранной отрасли");return;}
         if(!window.confirm("Выбрать стратегию «"+item.name+"» навсегда? Бонус будет действовать только на её отрасль."))return;
+        if(serverGameMode){void applyServerAction({type:"choose_doctrine",id},()=>showToast("Стратегия закреплена: "+item.name));return;}
         state.doctrine=id;save();render();showToast("Стратегия закреплена: "+item.name);
       }
       function renderResourceInventory(){
@@ -3645,6 +3693,8 @@ body{
         }).join("");
       }
       function tradeResource(id,side,quantity){
+        if(gameActionBlocked())return;
+        if(serverGameMode){void applyServerAction({type:"trade_resource",id,side,quantity},result=>showToast((side==="buy"?"Куплено ":"Продано ")+quantity+" ед. · "+fmt(Number(result.total)||0)+" ◈"));return;}
         const result=calculateResourceTrade({resources:state.resources,businesses:state.businesses,research:state.research,coins:state.coins,id,side,quantity,timestamp:Date.now()});
         if(!result.ok){
           const messages={WAREHOUSE_FULL:"На складе недостаточно места",INSUFFICIENT_FUNDS:"Не хватает капитала",INSUFFICIENT_STOCK:"Недостаточно ресурсов для продажи"};
@@ -3809,7 +3859,7 @@ body{
         $("profileName").textContent=playerName;$("profileAvatar").textContent=playerInitial;
         $("profileLevel").textContent="Уровень "+lvl+" · "+(lvl<3?"Начинающий":lvl<7?"Предприниматель":lvl<12?"Магнат":"Легенда");
         $("profileEarned").textContent=fmt(state.lifetime)+" ◈";$("profileTaps").textContent=fmt(state.taps);$("profileBuys").textContent=fmt(state.buys);$("profileResearch").textContent=researchCatalog.reduce((sum,x)=>sum+researchLevel(x.id),0)+" / 9";$("profileIncome").textContent=fmtRate(income)+" / сек";
-        $("saveMode").textContent=tg?"Telegram · локально на устройстве":"Браузер · локально на устройстве";
+        $("saveMode").textContent=serverGameMode?"Telegram · сервер + копия":tg?"Telegram · локально (перенос не выполнен)":"Браузер · локально на устройстве";
         renderDistrictAtlas();renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderResourceMarket();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
       }
       const tabScrollPositions={home:0,business:0,tasks:0,rating:0,profile:0};
@@ -3853,6 +3903,8 @@ body{
         reader.readAsText(file);
       });
       $("resetButton").addEventListener("click",()=>{
+        if(serverBootstrapPending){showToast("Сначала заверши синхронизацию сохранения");return;}
+        if(serverGameMode){showToast("Сброс серверного прогресса пока недоступен. Резервную копию можно скачать.");return;}
         if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){try{const fresh=initial();const backupCleared=resetStoredState(localStorage,storageKey,fresh);state=fresh;setSaveStatus(true);saveFailureAnnounced=false;render();showToast(backupCleared?"Прогресс сброшен":"Прогресс сброшен, но старая копия не удалена");}catch(e){setSaveStatus(false);showToast("Не удалось сбросить прогресс — данные не изменены");}}
       });
       load();render();loadReferralDesk();
