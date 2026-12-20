@@ -40,3 +40,26 @@ test("rejects invalid content type before database work", async () => {
 test("rejects unknown game actions before database work", async () => {
   await assert.rejects(prepareActionRequest(request({ body: '{"type":"set_balance","balance":999999}' })), { code: "UNKNOWN_ACTION" });
 });
+
+test("rejects invalid resource trade parameters before database work", async () => {
+  await assert.rejects(
+    prepareActionRequest(request({ body: '{"type":"trade_resource","id":"food","side":"transfer","quantity":1}' })),
+    { code: "INVALID_TRADE_SIDE" }
+  );
+  for (const quantity of [0, -1, 10001, 1.5, "2"]) {
+    await assert.rejects(
+      prepareActionRequest(request({ body: JSON.stringify({ type: "trade_resource", id: "food", side: "buy", quantity }) })),
+      { code: "INVALID_TRADE_QUANTITY" }
+    );
+  }
+});
+
+test("accepts bounded buy and sell resource trade parameters", async () => {
+  for (const side of ["buy", "sell"]) {
+    const prepared = await prepareActionRequest(request({
+      body: JSON.stringify({ type: "trade_resource", id: "food", side, quantity: 10000 })
+    }));
+    assert.equal(prepared.action.side, side);
+    assert.equal(prepared.action.quantity, 10000);
+  }
+});
