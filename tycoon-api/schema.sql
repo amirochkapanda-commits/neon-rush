@@ -75,8 +75,8 @@ CREATE INDEX IF NOT EXISTS tycoon_weekly_scores_player_idx
   ON tycoon_weekly_scores (telegram_user_id, week_start DESC);
 
 
--- A Telegram account can be attributed to one inviter only, on its first player creation.
--- Referrals are counted only from signed Telegram start parameters and never from client claims.
+-- A Telegram account can be attributed to one inviter only, on its first authenticated referral launch.
+-- Existing player rows may be attributed if they have no prior inviter; only signed Telegram start parameters are accepted.
 CREATE TABLE IF NOT EXISTS tycoon_referrals (
   referred_user_id BIGINT PRIMARY KEY REFERENCES tycoon_players(telegram_user_id) ON DELETE CASCADE,
   referrer_user_id BIGINT NOT NULL REFERENCES tycoon_players(telegram_user_id) ON DELETE CASCADE,
