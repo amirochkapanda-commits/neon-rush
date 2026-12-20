@@ -85,12 +85,35 @@ export function createTelegramBotService({ botToken, webAppUrl, fetchImpl = glob
   const webhookSecret = createTelegramWebhookSecret(botToken);
 
   async function call(method, payload) {
-    const response = await fetchImpl(TELEGRAM_API_BASE + "/bot" + botToken + "/" + method, {
+    const url = TELEGRAM_API_BASE + "/bot" + botToken + "/" + method;
+    const options = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-    });
+      body: JSON.stringify(payload)
+    };
+    let response;
+    let lastNetworkError;
+    // Render can restart overlapping instances during deploys. Retry transient
+    // fetch failures so a brief Telegram/network interruption does not leave
+    // bot commands or the webhook partially configured.
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        response = await fetchImpl(url, {
+          ...options,
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+        });
+        lastNetworkError = null;
+        break;
+      } catch (error) {
+        lastNetworkError = error;
+        if (attempt < 2) {
+          await new Promise(resolve => setTimeout(resolve, 200 * (attempt + 1)));
+        }
+      }
+    }
+    if (!response) {
+      throw new Error("Telegram Bot API network request failed: " + method, { cause: lastNetworkError });
+    }
     let result;
     try {
       result = await response.json();
