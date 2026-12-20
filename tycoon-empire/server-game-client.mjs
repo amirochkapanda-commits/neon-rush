@@ -177,7 +177,7 @@ export function createServerGameClient({
     if (typeof key !== "string" || key.length < 16 || key.length > 128) {
       throw new ServerGameClientError("INVALID_IDEMPOTENCY_KEY", "A valid idempotency key is required.");
     }
-    const payload = await request("/api/v1/action", {
+    const sendAction = () => request("/api/v1/action", {
       method: "POST",
       body: action,
       headers: {
@@ -185,6 +185,20 @@ export function createServerGameClient({
         "X-Game-Revision": String(revision)
       }
     });
+
+    let payload;
+    try {
+      payload = await sendAction();
+    } catch (error) {
+      // A timeout or dropped connection can happen after PostgreSQL committed.
+      // Refresh the authoritative revision, then retry once with the SAME key:
+      // the server receipt replays a committed action or safely applies an
+      // action that never reached the transaction.
+      const recoverable = ["NETWORK_ERROR", "REQUEST_TIMEOUT", "REVISION_CONFLICT"].includes(error?.code);
+      if (!recoverable) throw error;
+      await refreshSnapshotNow();
+      payload = await sendAction();
+    }
     if (!validSessionPayload(payload)) {
       throw new ServerGameClientError("INVALID_ACTION_RESPONSE", "The game server action response is incomplete.");
     }
