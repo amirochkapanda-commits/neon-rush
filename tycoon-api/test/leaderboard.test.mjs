@@ -88,8 +88,9 @@ test("leaderboard sanitizes display names and rejects invalid stored scores", as
 });
 
 test("all-time leaderboard sums weekly TP", async () => {
-  const pool = { async query(sql) {
+  const pool = { lastSql: "", async query(sql) {
     if (sql.includes("SELECT created_at")) return { rowCount: 1, rows: [{ created_at: "2026-12-01T00:00:00Z" }] };
+    this.lastSql = sql;
     return { rows: [{ telegram_user_id: "7", first_name: "Player", score: "90", rank: "1" }] };
   }};
   const result = await getLeaderboard(pool, { playerId: "7", period: "all-time" });
