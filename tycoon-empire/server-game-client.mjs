@@ -260,7 +260,7 @@ export function createServerGameClient({
         }
         const payload = await request("/api/v1/migrate-local-save", { method: "POST", body: backup });
         if (!validSessionPayload(payload) || payload.revision < revision ||
-            typeof payload.alreadyImported !== "boolean" || payload.leaderboardTpImported !== false) {
+            typeof payload.alreadyImported !== "boolean" || payload.leaderboardTpImported !== false || payload.leaderboardEligible !== false) {
           throw new ServerGameClientError("INVALID_MIGRATION_RESPONSE", "The save migration response is incomplete.");
         }
         state = payload.state;
@@ -269,7 +269,8 @@ export function createServerGameClient({
           state,
           revision,
           alreadyImported: payload.alreadyImported,
-          leaderboardTpImported: false
+          leaderboardTpImported: false,
+          leaderboardEligible: false
         });
       });
       actionQueue = pending.catch(() => {});
