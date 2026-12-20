@@ -3289,7 +3289,7 @@ body{
             <div class="backup-title">Сохранить игру</div>
             <span>ТВОЙ ПРОГРЕСС</span>
           </div>
-          <p class="backup-desc">Сохрани файл, чтобы перенести игру на другое устройство. При восстановлении он заменит текущий прогресс.</p>
+          <p class="backup-desc" id="backupDesc">Сохрани файл, чтобы перенести игру на другое устройство. При восстановлении он заменит текущий прогресс.</p>
           <div class="backup-actions"><button class="primary-btn" id="exportSave">↓ Скачать копию</button><button class="secondary-btn" id="importSave">↑ Восстановить</button></div>
           <input id="saveImportInput" type="file" accept=".json,application/json" hidden>
         </div>
@@ -3967,7 +3967,15 @@ body{
           :serverGameMode
           ?"Основной игровой прогресс хранится в PostgreSQL и проверяется сервером. На устройстве сохраняется резервная копия. Перенос старых локальных сохранений пока не включён."
           :"Данные хранятся в этом браузере в двух локальных слотах. Если последняя запись повредится, предыдущая копия будет восстановлена автоматически. Серверная синхронизация для этого сохранения ещё не включена.";
+        $("backupDesc").textContent=serverSaveConflict&&!serverGameMode
+          ?"Скачай локальную копию перед восстановлением. Импорт заменит только локальный прогресс и не изменит сохранение в PostgreSQL."
+          :serverGameMode
+          ?"Скачай резервную копию серверного прогресса. Импорт в аккаунт отключён, чтобы непроверенный файл не перезаписал серверное сохранение."
+          :serverBootstrapPending
+          ?"Сначала дождись завершения проверки серверного сохранения. До этого импорт временно недоступен."
+          :"Сохрани файл, чтобы перенести локальную игру на другое устройство. Восстановление заменит текущий локальный прогресс.";
         $("importSave").disabled=serverGameMode||serverBootstrapPending;
+        $("importSave").title=serverGameMode?"Импорт в серверный аккаунт пока отключён":serverBootstrapPending?"Дождись завершения синхронизации":"Восстановить локальную копию";
         $("resetButton").disabled=serverGameMode||serverBootstrapPending||serverSaveConflict;$("resetButton").title=serverSaveConflict?"Сброс временно заблокирован, пока локальное и серверное сохранения различаются.":"Сбросить прогресс на этом устройстве";
         renderDistrictAtlas();renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderResourceMarket();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
       }
