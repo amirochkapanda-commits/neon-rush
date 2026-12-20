@@ -3323,7 +3323,7 @@ body{
     import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "./resource-economy.mjs?v=0.7.7";
     import { calculateResourceTrade, getResourceMarketQuote } from "./resource-market.mjs?v=0.6.1";
     import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs?v=0.7.6";
-    import { createServerGameClient, shouldAdoptServerState } from "./server-game-client.mjs?v=0.1.2";
+    import { createServerGameClient, shouldAdoptServerState } from "./server-game-client.mjs?v=0.1.3";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -3522,6 +3522,7 @@ body{
           if(!restored.daily||restored.daily.date!==today())restored.daily=emptyDaily();
           restored.lastAt=Date.now();
           try{saveStoredState(localStorage,storageKey,restored);}catch(e){setSaveStatus(false);showToast("Не удалось сохранить копию — текущий прогресс не изменён");return;}
+          clearLocalServerRevision();localSaveExists=true;
           state=restored;setSaveStatus(true);saveFailureAnnounced=false;render();showToast("Прогресс успешно восстановлен");
         }catch(e){showToast("Файл повреждён или не является копией TYCOON EMPIRE");}
       }
