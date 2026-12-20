@@ -3366,7 +3366,7 @@ body{
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
       let state=initial(), activeTab="home", toastTimer=null, saveFailureAnnounced=false, recommendedGoal=null;
       let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSessionReady=false, serverRefreshInFlight=false, lastServerRefreshAt=0;
-      let leaderboardRequestInFlight=null, lastLeaderboardLoadAt=0;
+      let leaderboardRequestInFlight=null, lastLeaderboardLoadAt=0, leaderboardDirty=false, leaderboardChangeVersion=0;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let playerName="Предприниматель", playerInitial="T";
       if(tg){
@@ -3547,16 +3547,18 @@ body{
           const response=await serverGameClient.performAction(action);
           state=sanitizeState(response.state);
           lastServerRefreshAt=Date.now();
-          lastLeaderboardLoadAt=0;
+          leaderboardDirty=true;leaderboardChangeVersion++;
           save();render();
           if(typeof onSuccess==="function")onSuccess(response.result||{});
+          if(activeTab==="rating")void loadLeaderboard();
           return true;
         }catch(error){
           let refreshed=false;
           if(error?.code==="REVISION_CONFLICT"||error?.code==="NETWORK_ERROR"){
             try{
               const session=await serverGameClient.openSession();
-              state=sanitizeState(session.state);save();render();refreshed=true;
+              state=sanitizeState(session.state);leaderboardDirty=true;leaderboardChangeVersion++;save();render();refreshed=true;
+              if(activeTab==="rating")void loadLeaderboard();
             }catch(refreshError){}
           }
           if(refreshed){
@@ -3927,7 +3929,10 @@ body{
       async function loadLeaderboard(force=false){
         if(!serverSessionReady||!tg?.initData)return;
         if(leaderboardRequestInFlight)return leaderboardRequestInFlight;
-        if(!force&&Date.now()-lastLeaderboardLoadAt<30000)return;
+        const sinceLastLoad=Date.now()-lastLeaderboardLoadAt;
+        if(!force&&leaderboardDirty&&sinceLastLoad<10000)return;
+        if(!force&&!leaderboardDirty&&sinceLastLoad<30000)return;
+        const requestedVersion=leaderboardChangeVersion;
         const loading="Загружаем официальный рейтинг…";
         $("weeklyLeaderStatus").textContent=loading;
         $("allTimeLeaderStatus").textContent=loading;
@@ -3938,6 +3943,7 @@ body{
           ]);
           renderLeaderboardPeriod("weekly",weekly.status==="fulfilled"?weekly.value:null,weekly.status==="rejected");
           renderLeaderboardPeriod("all-time",allTime.status==="fulfilled"?allTime.value:null,allTime.status==="rejected");
+          if(weekly.status==="fulfilled"&&allTime.status==="fulfilled"&&leaderboardChangeVersion===requestedVersion)leaderboardDirty=false;
           lastLeaderboardLoadAt=Date.now();
         })();
         try{await leaderboardRequestInFlight;}
@@ -3999,6 +4005,7 @@ body{
       setInterval(()=>{
         const now=Date.now();
         if(serverGameMode){
+          if(activeTab==="rating"&&leaderboardDirty&&now-lastLeaderboardLoadAt>=10000&&!leaderboardRequestInFlight)void loadLeaderboard();
           // PostgreSQL is authoritative in Telegram mode; refresh its state instead
           // of accruing passive income against the browser's mirrored copy.
           if(now-lastServerRefreshAt>=30000&&!serverRefreshInFlight){
