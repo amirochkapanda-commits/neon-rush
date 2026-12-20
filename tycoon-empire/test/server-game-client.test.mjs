@@ -203,3 +203,47 @@ test("server progress is adopted when present, including when a local mirror is 
 test("invalid server state is never adopted", () => {
   assert.equal(shouldAdoptServerState({ localSaveExists: false, serverState: null }), false);
 });
+
+
+test("leaderboard requests are authenticated and validate the safe response shape", async () => {
+  const calls = [];
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      return response({
+        period: "weekly",
+        weekStart: "2026-12-14",
+        league: "rookie",
+        entries: [{ rank: 1, name: "Player", tp: "12.5" }],
+        playerRank: 1,
+        playerTp: "12.5"
+      });
+    }
+  });
+  const result = await client.getLeaderboard("weekly");
+  assert.equal(calls[0].url, "https://tycoon-empire-api.onrender.com/api/v1/leaderboard?period=weekly");
+  assert.equal(calls[0].options.method, "GET");
+  assert.equal(calls[0].options.headers.Authorization, "tma signed-init-data");
+  assert.deepEqual(result.entries, [{ rank: 1, name: "Player", tp: 12.5 }]);
+  assert.equal(result.playerRank, 1);
+});
+
+test("leaderboard rejects invalid periods and malformed entries", async () => {
+  let calls = 0;
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    fetchImpl: async () => {
+      calls++;
+      return response({
+        period: "weekly",
+        entries: [{ rank: 0, name: "Bad", tp: "not-a-number" }],
+        playerRank: null,
+        playerTp: 0
+      });
+    }
+  });
+  await assert.rejects(client.getLeaderboard("daily"), error => error.code === "INVALID_LEADERBOARD_PERIOD");
+  await assert.rejects(client.getLeaderboard("weekly"), error => error.code === "INVALID_LEADERBOARD_RESPONSE");
+  assert.equal(calls, 1);
+});
