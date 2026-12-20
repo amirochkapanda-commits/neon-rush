@@ -815,7 +815,7 @@ test("all state-changing gameplay systems use revision-aware server actions in T
 
 
 test("Leaders tab renders authenticated weekly and all-time TP from the server", () => {
-  assert.match(match[1], /server-game-client\.mjs\?v=0\.1\.2/);
+  assert.match(match[1], /server-game-client\.mjs\?v=0\.1\.3/);
   assert.match(source, /serverGameClient\.getLeaderboard\("weekly"\)/);
   assert.match(source, /serverGameClient\.getLeaderboard\("all-time"\)/);
   assert.match(source, /Promise\.allSettled/);
