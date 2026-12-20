@@ -844,3 +844,12 @@ test("Telegram server mode never accrues passive income against the local mirror
   assert.ok(timer.indexOf("if(serverGameMode){") < timer.indexOf("calculatePassiveAccrual("), "server mode must exit before client-side accrual");
   assert.match(source, /lastServerRefreshAt=Date\.now\(\)/);
 });
+
+
+test("referral configuration failure cannot block the authenticated server game session", () => {
+  assert.match(source, /let config=\{\};[\s\S]*?if\(configResponse\.ok\)config=await configResponse\.json\(\);[\s\S]*?catch\(error\)\{\}/);
+  const sessionAt = source.indexOf("const session=await serverGameClient.openSession()");
+  const referralStatsAt = source.indexOf('fetch(API_BASE+"/api/v1/referrals"', sessionAt);
+  assert.ok(sessionAt >= 0 && referralStatsAt > sessionAt, "session bootstrap must remain independent of optional referral stats");
+  assert.doesNotMatch(source, /if\(!configResponse\.ok\)throw new Error\("config"\)/);
+});
