@@ -43,3 +43,12 @@ test("referrals are attributed once per newly created Telegram player", () => {
   assert.match(schema, /CHECK \(referred_user_id <> referrer_user_id\)/);
   assert.match(schema, /tycoon_referrals_referrer_idx/);
 });
+
+
+test("legacy save migration audit table is one-time and non-destructive", () => {
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS tycoon_save_migrations/);
+  assert.match(schema, /telegram_user_id BIGINT PRIMARY KEY REFERENCES tycoon_players/);
+  assert.match(schema, /source_hash CHAR\(64\) NOT NULL/);
+  assert.match(schema, /imported_revision BIGINT NOT NULL CHECK \(imported_revision > 0\)/);
+  assert.doesNotMatch(schema, /DROP TABLE\s+tycoon_save_migrations/i);
+});
