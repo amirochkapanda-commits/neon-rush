@@ -43,6 +43,11 @@ export function leaderboardPointsForAction(actionType) {
   return points ? Object.freeze({ ...points }) : null;
 }
 
+export async function recordEligibleLeaderboardAction(client, { eligible, ...input } = {}) {
+  if (eligible !== true) return null;
+  return recordLeaderboardAction(client, input);
+}
+
 export async function recordLeaderboardAction(client, {
   playerId, createdAt, actionType, timestamp = Date.now()
 } = {}) {
@@ -95,7 +100,7 @@ export async function getLeaderboard(pool, {
   if (!Number.isFinite(timestamp)) throw new TypeError("timestamp must be finite");
 
   const player = await pool.query(
-    "SELECT created_at FROM tycoon_players WHERE telegram_user_id = $1",
+    "SELECT created_at, leaderboard_eligible FROM tycoon_players WHERE telegram_user_id = $1",
     [playerId]
   );
   if (player.rowCount !== 1) {
@@ -104,6 +109,18 @@ export async function getLeaderboard(pool, {
       "Player session is required before viewing the leaderboard.",
       404
     );
+  }
+
+  if (player.rows[0].leaderboard_eligible === false) {
+    return Object.freeze({
+      period,
+      weekStart: period === "weekly" ? getWeekStart(timestamp).toISOString().slice(0, 10) : null,
+      league: period === "weekly" ? getLeaderboardLeague(player.rows[0].created_at, getWeekStart(timestamp)) : null,
+      eligible: false,
+      entries: Object.freeze([]),
+      playerRank: null,
+      playerTp: 0
+    });
   }
 
   let result, weekStart = null, league = null;
@@ -116,7 +133,7 @@ export async function getLeaderboard(pool, {
            ROW_NUMBER() OVER (ORDER BY s.weekly_tp DESC, s.updated_at ASC, p.created_at ASC, p.telegram_user_id ASC) AS rank
          FROM tycoon_weekly_scores s
          JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id
-         WHERE s.week_start = $1 AND s.league = $2
+         WHERE s.week_start = $1 AND s.league = $2 AND p.leaderboard_eligible = TRUE
        )
        SELECT telegram_user_id, first_name, weekly_tp AS score, rank
        FROM ranked
@@ -130,6 +147,7 @@ export async function getLeaderboard(pool, {
          SELECT p.telegram_user_id, p.first_name, p.created_at, SUM(s.weekly_tp) AS score
          FROM tycoon_players p
          JOIN tycoon_weekly_scores s ON s.telegram_user_id = p.telegram_user_id
+         WHERE p.leaderboard_eligible = TRUE
          GROUP BY p.telegram_user_id, p.first_name, p.created_at
        ), ranked AS (
          SELECT telegram_user_id, first_name, score,
@@ -161,6 +179,7 @@ export async function getLeaderboard(pool, {
     period,
     weekStart: weekStart?.toISOString().slice(0, 10) ?? null,
     league,
+    eligible: true,
     entries,
     playerRank: own ? Number(own.rank) : null,
     playerTp: own ? Number(own.score) : 0
