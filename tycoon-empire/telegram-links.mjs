@@ -25,3 +25,30 @@ export function buildTelegramReferralLink({ botUsername, appShortName = null, st
     ? `https://t.me/${username}/${shortName}?startapp=${startParam}`
     : `https://t.me/${username}?start=${startParam}`;
 }
+
+
+function validLaunchParam(value) {
+  return typeof value === "string" &&
+    value.length <= 64 &&
+    /^[A-Za-z0-9_-]{1,64}$/.test(value);
+}
+
+/**
+ * Read Telegram's referral/start payload from either a bot-relayed Web App URL
+ * or Telegram's native start_param. The API still verifies the HMAC signature.
+ */
+export function readTelegramStartParam({ search = "", initDataStartParam = "" } = {}) {
+  let params;
+  try {
+    params = new URLSearchParams(typeof search === "string" ? search : "");
+  } catch {
+    params = new URLSearchParams();
+  }
+  const candidates = [
+    params.get("tgWebAppStartParam"),
+    params.get("startapp"),
+    params.get("start"),
+    initDataStartParam
+  ];
+  return candidates.find(validLaunchParam) || "";
+}
