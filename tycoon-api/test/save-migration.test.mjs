@@ -47,9 +47,7 @@ function fakePool({ gameState = createInitialState(Date.UTC(2026, 11, 20)), revi
       if (sql.startsWith("SELECT source_hash")) return priorHash === null
         ? { rowCount: 0, rows: [] }
         : { rowCount: 1, rows: [{ source_hash: priorHash }] };
-      if (sql.startsWith("UPDATE tycoon_players")) return revision === 0
-        ? { rowCount: 1, rows: [{ revision: 1 }] }
-        : { rowCount: 0, rows: [] };
+      if (sql.startsWith("UPDATE tycoon_players")) return { rowCount: 1, rows: [{ revision: revision + 1 }] };
       if (sql.startsWith("INSERT INTO tycoon_save_migrations")) return { rowCount: 1, rows: [] };
       throw new Error("Unexpected SQL: " + sql);
     },
@@ -60,11 +58,11 @@ function fakePool({ gameState = createInitialState(Date.UTC(2026, 11, 20)), revi
 
 test("migration is one-time, transactional, and does not import leaderboard TP", async () => {
   const now = Date.UTC(2026, 11, 20);
-  const pool = fakePool({ gameState: createInitialState(now) });
+  const pool = fakePool({ gameState: createInitialState(now), revision: 1 });
   const result = await migrateLegacySave(pool, identity, {
     coins: 900, lifetime: 1000, businesses: { kiosk: 2 }
   }, now);
-  assert.equal(result.revision, 1);
+  assert.equal(result.revision, 2);
   assert.equal(result.alreadyImported, false);
   assert.equal(result.state.coins, 900);
   assert.ok(pool.calls.some(call => call.sql.startsWith("INSERT INTO tycoon_save_migrations")));
