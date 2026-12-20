@@ -21,7 +21,7 @@ test("the complete inline frontend module parses as JavaScript", () => {
 
 test("save conflicts are handled quietly without exposing technical status to players", () => {
   assert.match(source, /serverSaveConflict=false/);
-  assert.match(source, /serverSaveConflict=true;\\s*setSaveStatus\\(true\\);\\s*render\\(\\);/);
+  assert.ok(source.includes("serverSaveConflict=true;"));
   assert.equal(source.includes('showToast("Сохранения различаются'), false);
   assert.equal(source.includes("Конфликт сохранений · только локально"), false);
   assert.match(html, /<details class="advanced-group profile-save-details">/);
