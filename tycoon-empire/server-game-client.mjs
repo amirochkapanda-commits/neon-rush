@@ -296,7 +296,7 @@ export function createServerGameClient({
         throw new ServerGameClientError("INVALID_LEADERBOARD_PERIOD", "A valid leaderboard period is required.");
       }
       const payload = await request("/api/v1/leaderboard?period=" + encodeURIComponent(period));
-      if (!payload || payload.period !== period || !Array.isArray(payload.entries) ||
+      if (!payload || payload.period !== period || typeof payload.eligible !== "boolean" || !Array.isArray(payload.entries) ||
           !(payload.playerRank === null || (Number.isSafeInteger(payload.playerRank) && payload.playerRank > 0)) ||
           !Number.isFinite(Number(payload.playerTp)) || Number(payload.playerTp) < 0) {
         throw new ServerGameClientError("INVALID_LEADERBOARD_RESPONSE", "The leaderboard response is incomplete.");
@@ -314,6 +314,7 @@ export function createServerGameClient({
       });
       return Object.freeze({
         period,
+        eligible: payload.eligible,
         weekStart: typeof payload.weekStart === "string" ? payload.weekStart : null,
         league: typeof payload.league === "string" ? payload.league : null,
         entries: Object.freeze(entries),
