@@ -19,6 +19,13 @@ test("the complete inline frontend module parses as JavaScript", () => {
   assert.doesNotThrow(() => new vm.Script(source, { filename: "tycoon-empire/index.html#module" }));
 });
 
+test("save conflicts remain visible and never silently switch to local-only play", () => {
+  assert.match(source, /serverSaveConflict=false/);
+  assert.match(source, /Конфликт сохранений · только локально/);
+  assert.match(source, /Сохранения различаются\. Скачай копию в профиле; прогресс не объединён\./);
+  assert.match(source, /Локальное сохранение отличается от серверного\. Прогресс не синхронизирован/);
+});
+
 test("frontend daily state uses shared UTC rules and counts offline income", () => {
   assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.6/);
   assert.match(match[1], /passive-accrual\.mjs\?v=0\.7\.7/);
