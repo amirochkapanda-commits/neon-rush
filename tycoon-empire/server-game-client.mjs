@@ -102,15 +102,23 @@ export function createServerGameClient({
     });
   }
 
+  async function openSessionNow() {
+    const payload = await request("/api/v1/session", { method: "POST", body: {} });
+    if (!validSessionPayload(payload)) {
+      throw new ServerGameClientError("INVALID_SESSION", "The game server session is incomplete.");
+    }
+    state = payload.state;
+    revision = payload.revision;
+    return Object.freeze({ state, revision, offlineEarned: Number(payload.offlineEarned) || 0, player: payload.player ?? null });
+  }
+
   return Object.freeze({
-    async openSession() {
-      const payload = await request("/api/v1/session", { method: "POST", body: {} });
-      if (!validSessionPayload(payload)) {
-        throw new ServerGameClientError("INVALID_SESSION", "The game server session is incomplete.");
-      }
-      state = payload.state;
-      revision = payload.revision;
-      return Object.freeze({ state, revision, offlineEarned: Number(payload.offlineEarned) || 0, player: payload.player ?? null });
+    openSession() {
+      // Session refreshes share the same queue as actions, so they cannot reset
+      // the revision while a previously queued action is still in flight.
+      const pending = actionQueue.then(openSessionNow);
+      actionQueue = pending.catch(() => {});
+      return pending;
     },
 
     performAction(action, options = {}) {
