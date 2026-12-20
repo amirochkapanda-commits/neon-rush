@@ -263,7 +263,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   for (const id of ["profileAvatar","profileName","profileLevel","profileEarned","profileTaps","profileBuys","profileResearch","profileIncome","saveMode","saveStatus","exportSave","importSave","saveImportInput","resetButton"]) {
     assert.ok(profile.includes(`id="${id}"`), `missing preserved profile control: ${id}`);
   }
-  assert.ok(profile.includes("Серверное сохранение и авторизация Telegram ещё не подключены"));
+  assert.ok(profile.includes("Серверная синхронизация для этого сохранения ещё не включена"));
   assert.ok(html.includes("#profileScreen .dossier-ledger-row"));
   assert.ok(html.includes("#profileScreen .backup-register"));
   assert.ok(html.includes('<strong>0.9.30</strong>'));
@@ -439,7 +439,7 @@ test("0.9.7 gives the Profile a player-first identity while preserving local-sav
   for (const id of ["profileAvatar","profileName","profileLevel","profileEarned","profileTaps","profileBuys","profileResearch","profileIncome","saveMode","saveStatus","exportSave","importSave","saveImportInput","resetButton"]) assert.ok(profile.includes('id="'+id+'"'));
   assert.ok(html.includes("@layer profileworld {"));
   assert.ok(html.includes("#profileScreen .owner-monogram"));
-  assert.ok(profile.includes("Серверное сохранение и авторизация Telegram ещё не подключены"));
+  assert.ok(profile.includes("Серверная синхронизация для этого сохранения ещё не включена"));
 });
 
 test("0.9.7 gives all five navigation destinations a consistent accessible line-art icon family", () => {
