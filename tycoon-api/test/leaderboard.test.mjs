@@ -68,6 +68,7 @@ test("weekly leaderboard is league-filtered and returns only safe display fields
   assert.equal(result.playerTp, 24.5);
   assert.deepEqual(result.entries, [{ rank: 3, name: "Player", tp: 24.5 }]);
   assert.match(calls[1].sql, /s\.league = \$2/);
+  assert.ok(calls[1].sql.includes("p.leaderboard_eligible = TRUE"));
   assert.match(calls[1].sql, /rank <= 50 OR telegram_user_id = \$3/);
   assert.match(calls[1].sql, /ORDER BY s\.weekly_tp DESC, s\.updated_at ASC, p\.created_at ASC, p\.telegram_user_id ASC/);
 });
@@ -102,7 +103,7 @@ test("all-time leaderboard sums weekly TP", async () => {
     pool.lastSql ?? "",
     /ORDER BY score DESC, created_at ASC, telegram_user_id ASC/
   );
-  assert.match(pool.lastSql ?? "", /p\\.leaderboard_eligible = TRUE/);
+  assert.ok(pool.lastSql?.includes("p.leaderboard_eligible = TRUE"));
 });
 
 test("leaderboard rejects invalid input and requires an existing player", async () => {
