@@ -113,8 +113,13 @@ function authenticatedUser(req) {
   // Direct-link startapp data is also exposed as tgWebAppStartParam by Telegram.
   // It is not accepted as a raw user claim: only server-issued HMAC tokens pass.
   const launchParam = req.headers["x-telegram-start-param"];
+  const hasLaunchParam = typeof launchParam === "string" && launchParam.length > 0;
   const signedReferrerId = verifySignedReferralStartParam(launchParam, BOT_TOKEN, identity.id);
-  return signedReferrerId ? { ...identity, referrerId: signedReferrerId } : identity;
+  return {
+    ...identity,
+    referralParamProvided: hasLaunchParam,
+    referrerId: signedReferrerId || null
+  };
 }
 
 async function requireDatabase() {
@@ -133,7 +138,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
       "VALUES ($1, $2, $3, $4::jsonb) ON CONFLICT (telegram_user_id) DO NOTHING RETURNING telegram_user_id",
       [identity.id, identity.firstName, identity.username, JSON.stringify(encodePersistedGameState(createInitialState()))]
     );
-    await recordReferralForAuthenticatedPlayer(client, {
+    const referralRecorded = await recordReferralForAuthenticatedPlayer(client, {
       playerId: identity.id,
       referrerId: identity.referrerId
     });
@@ -174,7 +179,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
         }
         await client.query("COMMIT");
         // Return the latest locked player state, not the historical snapshot from the original response.
-        return { state: decodedSave.state, result: prior.rows[0].response.result, replayed: true, revision: currentRevision };
+        return { state: decodedSave.state, result: prior.rows[0].response.result, replayed: true, revision: currentRevision, referralRecorded };
       }
     }
 
@@ -208,7 +213,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
     }
 
     await client.query("COMMIT");
-    return { ...output, revision: nextRevision, replayed: false };
+    return { ...output, revision: nextRevision, replayed: false, referralRecorded };
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     throw error;
@@ -234,7 +239,10 @@ async function route(req, res) {
       return json(res, 403, { error: "WEBHOOK_FORBIDDEN" });
     }
     const update = await readJsonRequest(req, 64 * 1024);
-    await telegramBot.handleUpdate(update);
+    const handled = await telegramBot.handleUpdate(update);
+    if (handled.handled && handled.command === "start") {
+      console.info("[tycoon-api] Telegram /start handled; referral_payload=" + String(handled.referral === true));
+    }
     return json(res, 200, { ok: true });
   }
 
@@ -294,6 +302,12 @@ async function route(req, res) {
       const accrued = accrueOffline(rawState, Date.now());
       return { state: accrued.state, result: { offlineEarned: accrued.earned } };
     });
+    if (identity.referralParamProvided) {
+      const outcome = !identity.referrerId
+        ? "invalid_or_unverified"
+        : output.referralRecorded ? "recorded" : "not_recorded";
+      console.info("[tycoon-api] referral attribution: " + outcome);
+    }
     // Referral statistics are optional and have their own endpoint. Keep
     // the core game session independent from referral-query availability.
     return json(res, 200, {
