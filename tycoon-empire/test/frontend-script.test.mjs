@@ -916,7 +916,7 @@ test("server revision markers follow successful local mirrors and are cleared fo
 
 
 test("periodic snapshot failures use bounded exponential backoff", () => {
-  assert.match(source, /serverRefreshFailureCount=0,nextServerRefreshAt=0/);
+  assert.match(source, /serverRefreshFailureCount=0,\s*nextServerRefreshAt=0/);
   const timerStart = source.indexOf("setInterval(()=>{", source.indexOf("let lastFullRenderAt"));
   const timerEnd = source.indexOf("},1000);", timerStart);
   const timer = source.slice(timerStart, timerEnd);
