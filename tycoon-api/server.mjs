@@ -207,7 +207,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
       await client.query(
         "DELETE FROM tycoon_action_receipts WHERE telegram_user_id = $1 AND idempotency_key NOT IN (" +
         "SELECT idempotency_key FROM tycoon_action_receipts WHERE telegram_user_id = $1 " +
-        "ORDER BY created_at DESC, idempotency_key DESC LIMIT 1000)",
+        "ORDER BY receipt_id DESC LIMIT 1000)",
         [identity.id]
       );
     }
