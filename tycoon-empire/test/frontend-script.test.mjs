@@ -26,6 +26,11 @@ test("save conflicts remain visible and never silently switch to local-only play
   assert.match(source, /Локальное сохранение отличается от серверного\. Прогресс не синхронизирован/);
 });
 
+test("reset is blocked while local and server saves conflict, preserving the only local copy", () => {
+  assert.match(source, /\$\("resetButton"\)\.disabled=serverGameMode\|\|serverBootstrapPending\|\|serverSaveConflict/);
+  assert.match(source, /if\(serverSaveConflict\)\{showToast\("Сброс заблокирован: сначала сохрани резервную копию и разреши конфликт сохранений\."\);return;\}/);
+});
+
 test("backup restore during a server conflict explicitly warns that PostgreSQL will remain unchanged", () => {
   assert.match(source, /const restorePrompt=serverSaveConflict\?"Восстановить локальную копию\?[\s\S]*?серверное сохранение не изменится и конфликт останется\."/);
   assert.match(source, /showToast\(serverSaveConflict\?"Локальная копия восстановлена\. Серверное сохранение не изменено\."/);
