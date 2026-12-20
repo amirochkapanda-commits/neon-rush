@@ -98,15 +98,19 @@ test("advanced business systems are collapsed by default to keep the main view c
   assert.match(html, /id="synergyList"/);
 });
 
-test("leaderboard copy is confined to the leaders tab and states that live data is not connected", () => {
+test("leaderboard copy and live data containers are confined to the leaders tab", () => {
   const start = html.indexOf('<section id="ratingScreen"');
   const end = html.indexOf('</section>', start);
   const rating = html.slice(start, end);
   assert.match(rating, /Эта неделя/);
   assert.match(rating, /За всё время/);
   assert.match(rating, /TP/);
-  assert.match(rating, /Здесь появятся игроки/);
-  assert.match(rating, /реальные места ещё не рассчитываются/);
+  assert.match(rating, /id="weeklyLeaderboard"/);
+  assert.match(rating, /id="allTimeLeaderboard"/);
+  assert.match(rating, /id="weeklyPlayerRank"/);
+  assert.match(rating, /id="allTimePlayerRank"/);
+  assert.match(rating, /id="leaderboardOwnRank"/);
+  assert.match(rating, /Подключи Telegram/);
   assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)<\/strong>/);
 });
 
@@ -801,4 +805,26 @@ test("all state-changing gameplay systems use revision-aware server actions in T
   assert.match(source, /await serverGameClient\.performAction\(action\)/);
   assert.match(source, /serverGameClient\.openSession\(\)/);
   assert.match(source, /REVISION_CONFLICT/);
+});
+
+
+test("Leaders tab renders authenticated weekly and all-time TP from the server", () => {
+  assert.match(match[1], /server-game-client\.mjs\?v=0\.1\.1/);
+  assert.match(source, /serverGameClient\.getLeaderboard\("weekly"\)/);
+  assert.match(source, /serverGameClient\.getLeaderboard\("all-time"\)/);
+  assert.match(source, /Promise\.allSettled/);
+  assert.match(source, /renderLeaderboardPeriod\("weekly"/);
+  assert.match(source, /renderLeaderboardPeriod\("all-time"/);
+  assert.match(source, /loadLeaderboard\(\)/);
+  assert.match(source, /formatTp\(entry\.tp\)/);
+  assert.match(source, /Твоё место/);
+});
+
+test("leaderboard UI keeps TP separate from spendable game capital", () => {
+  const ratingStart=html.indexOf('<section id="ratingScreen"');
+  const ratingEnd=html.indexOf('</section>',ratingStart);
+  const rating=html.slice(ratingStart,ratingEnd);
+  assert.match(rating,/TP — очки рейтинга, а не игровые монеты/);
+  assert.match(rating,/Очки нельзя потратить, передать или обменять на ◈/);
+  assert.doesNotMatch(source,/addMoney\([^\n]*TP/);
 });
