@@ -3365,7 +3365,7 @@ body{
       }
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
       let state=initial(), activeTab="home", toastTimer=null, saveFailureAnnounced=false, recommendedGoal=null;
-      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSessionReady=false;
+      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSessionReady=false, serverRefreshInFlight=false, lastServerRefreshAt=0;
       let leaderboardRequestInFlight=null, lastLeaderboardLoadAt=0;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let playerName="Предприниматель", playerInitial="T";
@@ -3402,6 +3402,7 @@ body{
           const authHeaders={Authorization:"tma "+tg.initData,Accept:"application/json"};
           const session=await serverGameClient.openSession();
           serverSessionReady=true;
+          lastServerRefreshAt=Date.now();
           const serverState=sanitizeState(session.state);
           serverBootstrapPending=false;
           if(shouldAdoptServerState({localSaveExists,localState:state,serverState})){
@@ -3542,6 +3543,7 @@ body{
         try{
           const response=await serverGameClient.performAction(action);
           state=sanitizeState(response.state);
+          lastServerRefreshAt=Date.now();
           lastLeaderboardLoadAt=0;
           save();render();
           if(typeof onSuccess==="function")onSuccess(response.result||{});
@@ -3993,6 +3995,23 @@ body{
       let lastFullRenderAt=Date.now();
       setInterval(()=>{
         const now=Date.now();
+        if(serverGameMode){
+          // PostgreSQL is authoritative in Telegram mode; refresh its state instead
+          // of accruing passive income against the browser's mirrored copy.
+          if(now-lastServerRefreshAt>=30000&&!serverRefreshInFlight){
+            serverRefreshInFlight=true;
+            void serverGameClient.openSession().then(session=>{
+              state=sanitizeState(session.state);
+              lastServerRefreshAt=Date.now();
+              save();
+              render();
+            }).catch(()=>{
+              // Keep the last confirmed state visible and retry on the next tick.
+            }).finally(()=>{serverRefreshInFlight=false;});
+          }
+          if(now-lastFullRenderAt>=5000){lastFullRenderAt=now;render();}
+          return;
+        }
         ensureDaily();
         const accrual=calculatePassiveAccrual(incomePerSecond(),now,Number(state.lastAt)||now,offlineCapHours());
         const resourceRun=simulateResourceEconomy(state.resources,state.businesses,state.research,accrual.elapsedMs);
