@@ -15,6 +15,7 @@ import { readJsonRequest, RequestBodyError } from "./request-body.mjs";
 import { RevisionHeaderError, assertExpectedRevision, incrementRevision, RevisionConflictError, RevisionStateError } from "./revision.mjs";
 import { prepareActionRequest } from "./prepare-action-request.mjs";
 import { referralProgress } from "./referrals.mjs";
+import { getGameSnapshot } from "./server-snapshot.mjs";
 
 const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
@@ -253,6 +254,13 @@ async function route(req, res) {
     const identity = authenticatedUser(req);
     await enforceRateLimit(identity.id, "referrals", 60, 60_000);
     return json(res, 200, await getReferralSummary(identity.id));
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/v1/snapshot") {
+    const identity = authenticatedUser(req);
+    await enforceRateLimit(identity.id, "snapshot", 120, 60_000);
+    const snapshot = await getGameSnapshot(pool, identity.id, Date.now());
+    return json(res, 200, snapshot);
   }
 
   if (req.method === "POST" && url.pathname === "/api/v1/session") {
