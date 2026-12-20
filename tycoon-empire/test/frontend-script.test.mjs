@@ -975,3 +975,13 @@ test("periodic snapshot failures use bounded exponential backoff", () => {
   assert.match(timer, /nextServerRefreshAt=Date\.now\(\)\+Math\.min\(60000,1000\*Math\.pow\(2,serverRefreshFailureCount-1\)\)/);
   assert.match(timer, /serverRefreshFailureCount=0;nextServerRefreshAt=0/);
 });
+
+
+test("backup controls explain server-mode import restrictions and local conflict behavior", () => {
+  assert.match(html, /<p class="backup-desc" id="backupDesc">/);
+  assert.match(source, /$("backupDesc")\.textContent=serverSaveConflict&&!serverGameMode/);
+  assert.match(source, /Импорт заменит только локальный прогресс и не изменит сохранение в PostgreSQL/);
+  assert.match(source, /Импорт в аккаунт отключён, чтобы непроверенный файл не перезаписал серверное сохранение/);
+  assert.match(source, /$("importSave")\.disabled=serverGameMode\|\|serverBootstrapPending/);
+  assert.match(source, /$("importSave")\.title=serverGameMode\?/);
+});
