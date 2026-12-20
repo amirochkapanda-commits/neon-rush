@@ -90,3 +90,20 @@ test("Telegram API errors are not silently treated as success", async () => {
   });
   await assert.rejects(() => service.handleUpdate({ message: { text: "/start", chat: { id: 42 } } }), /Telegram Bot API request failed/);
 });
+
+
+test("bot configuration retries transient Telegram network failures", async () => {
+  let attempts = 0;
+  const service = createTelegramBotService({
+    botToken: token,
+    webAppUrl: appUrl,
+    fetchImpl: async (url, options) => {
+      attempts += 1;
+      if (attempts === 1) throw new TypeError("temporary network failure");
+      return { ok: true, json: async () => ({ ok: true, result: true }) };
+    }
+  });
+  const result = await service.configure({ webhookUrl: "https://tycoon-empire-api.onrender.com" });
+  assert.equal(result.configured, true);
+  assert.equal(attempts, 6);
+});
