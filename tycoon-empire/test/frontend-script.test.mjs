@@ -1027,3 +1027,17 @@ test("profile exposes one-time migration only for a local save conflict with an 
   assert.match(html, /data\.eligible===false/);
   assert.match(html, /аккаунт не участвует в недельном и общем рейтинге/);
 });
+
+
+test("profile keeps technical save controls out of the normal player flow", () => {
+  const profileStart=html.indexOf('<section id="profileScreen"');
+  const profileEnd=html.indexOf('</section>',profileStart);
+  const profile=html.slice(profileStart,profileEnd);
+  assert.match(profile,/Прогресс сохраняется автоматически/);
+  assert.match(profile,/<details class="advanced-group profile-save-details">/);
+  assert.match(profile,/<summary><span>Резервная копия и настройки<\/span><small>Дополнительно<\/small><\/summary>/);
+  assert.match(profile,/id="exportSave"/);
+  assert.match(profile,/id="importSave"/);
+  assert.match(profile,/id="resetButton"/);
+  assert.doesNotMatch(source,/showToast\("Сохранения различаются/);
+});
