@@ -19,11 +19,11 @@ test("the complete inline frontend module parses as JavaScript", () => {
   assert.doesNotThrow(() => new vm.Script(source, { filename: "tycoon-empire/index.html#module" }));
 });
 
-test("save conflicts preserve both copies without interrupting gameplay with a technical toast", () => {
+test("save conflicts are handled quietly without exposing technical status to players", () => {
   assert.match(source, /serverSaveConflict=false/);
-  assert.match(source, /serverSaveConflict=true;\s*setSaveStatus\(true\);\s*render\(\);/);
-  assert.doesNotMatch(source, /showToast\("Сохранения различаются/);
-  assert.doesNotMatch(source, /showToast\("Сохранения различаются/);
+  assert.match(source, /serverSaveConflict=true;\\s*setSaveStatus\\(true\\);\\s*render\\(\\);/);
+  assert.doesNotMatch(source, /showToast\\("Сохранения различаются/);
+  assert.doesNotMatch(source, /Конфликт сохранений · только локально/);
   assert.match(html, /<details class="advanced-group profile-save-details">/);
 });
 
