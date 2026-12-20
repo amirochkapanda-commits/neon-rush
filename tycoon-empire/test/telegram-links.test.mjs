@@ -35,3 +35,15 @@ test("unsigned, malformed or oversized referral values never produce invite link
     assert.equal(buildTelegramReferralLink(input), null);
   }
 });
+
+
+test("launch parameter reader supports bot-relayed and native Telegram payloads", async () => {
+  const { readTelegramStartParam } = await import("../telegram-links.mjs");
+  assert.equal(readTelegramStartParam({ search: "?tgWebAppStartParam=" + signedStartParam }), signedStartParam);
+  assert.equal(readTelegramStartParam({ search: "?startapp=" + signedStartParam }), signedStartParam);
+  assert.equal(readTelegramStartParam({ search: "?start=" + signedStartParam }), signedStartParam);
+  assert.equal(readTelegramStartParam({ initDataStartParam: signedStartParam }), signedStartParam);
+  assert.equal(readTelegramStartParam({ search: "?tgWebAppStartParam=bad", initDataStartParam: signedStartParam }), signedStartParam);
+  assert.equal(readTelegramStartParam({ search: "?start=bad" }), "bad");
+  assert.equal(readTelegramStartParam({ search: "?start=" + "x".repeat(65) }), "");
+});
