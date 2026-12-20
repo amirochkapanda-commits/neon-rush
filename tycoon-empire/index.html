@@ -3273,7 +3273,7 @@ body{
         <div class="archive-status">
           <div class="archive-status-mark" aria-hidden="true">✓</div>
           <div class="archive-status-copy">
-            <strong>Прогресс сохранён</strong>
+            <strong id="saveLocationTitle">Прогресс сохранён</strong>
             <span id="saveLocationCopy">Игра запоминает твои результаты на этом устройстве</span>
           </div>
           <span class="archive-local-tag" id="saveStorageBadge">ЛОКАЛЬНО</span>
@@ -3460,6 +3460,7 @@ body{
             serverGameMode=false;
             serverSaveConflict=true;
             setSaveStatus(true);
+            render();
             showToast("Сохранения различаются. Скачай копию в профиле; прогресс не объединён.");
           }
           const emptyRanking=$("rankingEmpty");if(emptyRanking)emptyRanking.hidden=true;
@@ -3957,10 +3958,13 @@ body{
         $("profileName").textContent=playerName;$("profileAvatar").textContent=playerInitial;
         $("profileLevel").textContent="Уровень "+lvl+" · "+(lvl<3?"Начинающий":lvl<7?"Предприниматель":lvl<12?"Магнат":"Легенда");
         $("profileEarned").textContent=fmt(state.lifetime)+" ◈";$("profileTaps").textContent=fmt(state.taps);$("profileBuys").textContent=fmt(state.buys);$("profileResearch").textContent=researchCatalog.reduce((sum,x)=>sum+researchLevel(x.id),0)+" / 9";$("profileIncome").textContent=fmtRate(income)+" / сек";
-        $("saveMode").textContent=serverGameMode?"Telegram · сервер + копия":tg?"Telegram · локально (перенос не выполнен)":"Браузер · локально на устройстве";
-        $("saveLocationCopy").textContent=serverGameMode?"Основной прогресс хранится на сервере и копируется на это устройство.":"Прогресс сейчас хранится на этом устройстве.";
-        $("saveStorageBadge").textContent=serverGameMode?"СЕРВЕР + КОПИЯ":"ЛОКАЛЬНО";
-        $("saveFootnote").textContent=serverGameMode
+        $("saveMode").textContent=serverSaveConflict&&!serverGameMode?"Конфликт · локальный режим":serverGameMode?"Telegram · сервер + копия":tg?"Telegram · локально (перенос не выполнен)":"Браузер · локально на устройстве";
+        $("saveLocationTitle").textContent=serverSaveConflict&&!serverGameMode?"Обнаружен конфликт сохранений":"Прогресс сохранён";
+        $("saveLocationCopy").textContent=serverSaveConflict&&!serverGameMode?"Локальный прогресс сохранён отдельно и сейчас не синхронизируется с сервером.":serverGameMode?"Основной прогресс хранится на сервере и копируется на это устройство.":"Прогресс сейчас хранится на этом устройстве.";
+        $("saveStorageBadge").textContent=serverSaveConflict&&!serverGameMode?"КОНФЛИКТ":serverGameMode?"СЕРВЕР + КОПИЯ":"ЛОКАЛЬНО";
+        $("saveFootnote").textContent=serverSaveConflict&&!serverGameMode
+          ?"Обнаружены разные версии сохранения на устройстве и сервере. Игра не объединяет их автоматически и не отправляет локальный прогресс на сервер. Скачай резервную копию кнопкой выше; пока продолжишь играть локально."
+          :serverGameMode
           ?"Основной игровой прогресс хранится в PostgreSQL и проверяется сервером. На устройстве сохраняется резервная копия. Перенос старых локальных сохранений пока не включён."
           :"Данные хранятся в этом браузере в двух локальных слотах. Если последняя запись повредится, предыдущая копия будет восстановлена автоматически. Серверная синхронизация для этого сохранения ещё не включена.";
         $("importSave").disabled=serverGameMode||serverBootstrapPending;
