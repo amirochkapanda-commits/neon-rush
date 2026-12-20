@@ -218,6 +218,9 @@ function refreshDaily(state, timestamp) {
 }
 
 export function accrueOffline(rawState, timestamp = Date.now()) {
+  if (!Number.isSafeInteger(timestamp) || timestamp < 0) {
+    throw new GameError("INVALID_TIMESTAMP", "Некорректное время игрового действия.");
+  }
   const state = sanitizeGameState(rawState, timestamp);
   refreshDaily(state, timestamp);
   const elapsed = Math.max(0, Math.min(offlineCapHours(state) * 60 * 60 * 1000, timestamp - state.lastAt));
