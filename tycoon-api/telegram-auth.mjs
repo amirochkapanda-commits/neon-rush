@@ -17,6 +17,21 @@ function compareTelegramKeys(left, right) {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
+function safeTelegramName(value, fallback = "") {
+  if (typeof value !== "string") return fallback;
+  return value
+    .replace(/[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]/g, " ")
+    .replace(/\\s+/g, " ")
+    .trim()
+    .slice(0, 64) || fallback;
+}
+
+function safeTelegramUsername(value) {
+  return typeof value === "string" && /^[A-Za-z0-9_]{5,32}$/.test(value)
+    ? value
+    : null;
+}
+
 export function verifyTelegramInitData(initData, botToken, now = Date.now(), maxAgeSeconds = 86400) {
   if (typeof initData !== "string" || initData.length < 20 || initData.length > 8192) {
     throw new TelegramAuthError("INVALID_INIT_DATA", "Telegram authentication data is missing or invalid.");
@@ -68,8 +83,8 @@ export function verifyTelegramInitData(initData, botToken, now = Date.now(), max
 
   return {
     id: String(user.id),
-    firstName: typeof user.first_name === "string" ? user.first_name.trim().slice(0, 64) || "Предприниматель" : "Предприниматель",
-    username: typeof user.username === "string" ? user.username.trim().slice(0, 64) : null,
+    firstName: safeTelegramName(user.first_name, "Предприниматель"),
+    username: safeTelegramUsername(user.username),
     referrerId: parseReferralStartParam(values.get("start_param") || null, String(user.id))
   };
 }

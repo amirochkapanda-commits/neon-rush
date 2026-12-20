@@ -75,3 +75,39 @@ test("self-referral and malformed start parameters are ignored", () => {
   assert.equal(self.referrerId, null);
   assert.equal(malformed.referrerId, null);
 });
+
+
+test("future-dated initData beyond the small clock-skew allowance is rejected", () => {
+  const data = signedInitData({ auth_date: String(Math.floor(now / 1000) + 61) });
+  assert.throws(
+    () => verifyTelegramInitData(data, token, now),
+    error => error instanceof TelegramAuthError && error.code === "AUTH_EXPIRED"
+  );
+});
+
+test("malformed signed user JSON and unsafe Telegram IDs are rejected", () => {
+  const malformed = signedInitData({ user: "{not-json" });
+  assert.throws(
+    () => verifyTelegramInitData(malformed, token, now),
+    error => error instanceof TelegramAuthError && error.code === "INVALID_USER"
+  );
+
+  const unsafeId = signedInitData({ user: JSON.stringify({ id: Number.MAX_SAFE_INTEGER + 1 }) });
+  assert.throws(
+    () => verifyTelegramInitData(unsafeId, token, now),
+    error => error instanceof TelegramAuthError && error.code === "INVALID_USER"
+  );
+});
+
+test("Telegram display names are normalized and usernames must match Telegram syntax", () => {
+  const data = signedInitData({
+    user: JSON.stringify({
+      id: 123456789,
+      first_name: "  Alex\\n\\u0000  Smith  ",
+      username: "not a valid username"
+    })
+  });
+  const user = verifyTelegramInitData(data, token, now);
+  assert.equal(user.firstName, "Alex Smith");
+  assert.equal(user.username, null);
+});
