@@ -64,6 +64,8 @@ test("start and game commands send a Mini App button", async () => {
   assert.deepEqual(result, { handled: true, command: "start", referral: true });
   const launchUrl = new URL(calls[2].payload.reply_markup.inline_keyboard[0][0].web_app.url);
   assert.equal(launchUrl.searchParams.get("tgWebAppStartParam"), referral);
+  assert.match(calls[2].payload.text, /именно кнопкой ниже/);
+  assert.match(calls[2].payload.text, /не передаёт код приглашения/);
 });
 
 test("help and about commands respond; unrelated messages are ignored", async () => {
