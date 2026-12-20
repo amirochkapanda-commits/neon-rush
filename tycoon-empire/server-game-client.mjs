@@ -67,6 +67,41 @@ export function createServerGameClient({
     return payload;
   }
 
+  let actionQueue = Promise.resolve();
+
+  async function performActionNow(action, { idempotencyKey } = {}) {
+    if (!Number.isSafeInteger(revision) || revision < 0) {
+      throw new ServerGameClientError("SESSION_REQUIRED", "Open a server session before sending game actions.");
+    }
+    if (!action || typeof action !== "object" || Array.isArray(action) || typeof action.type !== "string") {
+      throw new ServerGameClientError("INVALID_ACTION", "A valid game action is required.");
+    }
+    const key = idempotencyKey ?? createIdempotencyKey();
+    if (typeof key !== "string" || key.length < 16 || key.length > 128) {
+      throw new ServerGameClientError("INVALID_IDEMPOTENCY_KEY", "A valid idempotency key is required.");
+    }
+    const payload = await request("/api/v1/action", {
+      method: "POST",
+      body: action,
+      headers: {
+        "Idempotency-Key": key,
+        "X-Game-Revision": String(revision)
+      }
+    });
+    if (!validSessionPayload(payload)) {
+      throw new ServerGameClientError("INVALID_ACTION_RESPONSE", "The game server action response is incomplete.");
+    }
+    state = payload.state;
+    revision = payload.revision;
+    return Object.freeze({
+      state,
+      revision,
+      result: payload.result ?? null,
+      replayed: payload.replayed === true,
+      idempotencyKey: key
+    });
+  }
+
   return Object.freeze({
     async openSession() {
       const payload = await request("/api/v1/session", { method: "POST", body: {} });
@@ -78,37 +113,11 @@ export function createServerGameClient({
       return Object.freeze({ state, revision, offlineEarned: Number(payload.offlineEarned) || 0, player: payload.player ?? null });
     },
 
-    async performAction(action, { idempotencyKey } = {}) {
-      if (!Number.isSafeInteger(revision) || revision < 0) {
-        throw new ServerGameClientError("SESSION_REQUIRED", "Open a server session before sending game actions.");
-      }
-      if (!action || typeof action !== "object" || Array.isArray(action) || typeof action.type !== "string") {
-        throw new ServerGameClientError("INVALID_ACTION", "A valid game action is required.");
-      }
-      const key = idempotencyKey ?? createIdempotencyKey();
-      if (typeof key !== "string" || key.length < 16 || key.length > 128) {
-        throw new ServerGameClientError("INVALID_IDEMPOTENCY_KEY", "A valid idempotency key is required.");
-      }
-      const payload = await request("/api/v1/action", {
-        method: "POST",
-        body: action,
-        headers: {
-          "Idempotency-Key": key,
-          "X-Game-Revision": String(revision)
-        }
-      });
-      if (!validSessionPayload(payload)) {
-        throw new ServerGameClientError("INVALID_ACTION_RESPONSE", "The game server action response is incomplete.");
-      }
-      state = payload.state;
-      revision = payload.revision;
-      return Object.freeze({
-        state,
-        revision,
-        result: payload.result ?? null,
-        replayed: payload.replayed === true,
-        idempotencyKey: key
-      });
+    performAction(action, options = {}) {
+      // Serialize writes so rapid taps never race with the same server revision.
+      const pending = actionQueue.then(() => performActionNow(action, options));
+      actionQueue = pending.catch(() => {});
+      return pending;
     },
 
     getSnapshot() {
