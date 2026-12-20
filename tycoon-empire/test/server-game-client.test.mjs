@@ -270,3 +270,43 @@ test("request timeout accepts only a positive bounded integer", () => {
   assert.throws(() => createServerGameClient({ getInitData: () => "signed", fetchImpl: async () => response({}), requestTimeoutMs: 0 }), /requestTimeoutMs/);
   assert.throws(() => createServerGameClient({ getInitData: () => "signed", fetchImpl: async () => response({}), requestTimeoutMs: 60001 }), /requestTimeoutMs/);
 });
+
+
+test("two different progressed saves are not overwritten without revision metadata", () => {
+  const localState = pristineState();
+  localState.coins = 2500;
+  localState.taps = 12;
+  const serverState = pristineState();
+  serverState.coins = 400;
+  serverState.taps = 4;
+  assert.equal(shouldAdoptServerState({
+    localSaveExists: true,
+    localState,
+    serverState
+  }), false);
+});
+
+test("matching local and server states from the previous release are safely recognized as a mirror", () => {
+  const mirror = pristineState();
+  mirror.coins = 2500;
+  mirror.taps = 12;
+  assert.equal(shouldAdoptServerState({
+    localSaveExists: true,
+    localState: mirror,
+    serverState: structuredClone(mirror)
+  }), true);
+});
+
+test("revision metadata permits a newer server mirror but rejects a server rollback", () => {
+  const localState = pristineState();
+  localState.coins = 1000;
+  localState.taps = 5;
+  const serverState = pristineState();
+  serverState.coins = 1100;
+  serverState.taps = 6;
+  const args = { localSaveExists: true, localState, serverState, localServerRevision: 20 };
+  assert.equal(shouldAdoptServerState({ ...args, serverRevision: 21 }), true);
+  assert.equal(shouldAdoptServerState({ ...args, serverRevision: 20 }), true);
+  assert.equal(shouldAdoptServerState({ ...args, serverRevision: 19 }), false);
+  assert.equal(shouldAdoptServerState({ ...args, serverRevision: null }), false);
+});
