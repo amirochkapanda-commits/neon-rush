@@ -3542,6 +3542,7 @@ body{
         try{
           const response=await serverGameClient.performAction(action);
           state=sanitizeState(response.state);
+          lastLeaderboardLoadAt=0;
           save();render();
           if(typeof onSuccess==="function")onSuccess(response.result||{});
           return true;
