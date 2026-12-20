@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createServerGameClient, ServerGameClientError } from "../server-game-client.mjs";
+import { createServerGameClient, ServerGameClientError, isPristineGameState, shouldAdoptServerState } from "../server-game-client.mjs";
 
 function response(payload, status = 200) {
   return { ok: status >= 200 && status < 300, status, json: async () => payload };
@@ -154,4 +154,52 @@ test("session refresh waits for an in-flight action before replacing the revisio
   assert.equal(session.revision, 30);
   assert.equal(client.getSnapshot().revision, 30);
   assert.equal(client.getSnapshot().state.coins, 100);
+});
+
+
+function pristineState() {
+  return {
+    coins: 100, lifetime: 0, taps: 0, buys: 0, businesses: {}, upgrades: {},
+    research: {}, resources: {}, doctrine: null, streak: 0, lastDailyClaim: null,
+    achievementClaims: {}, daily: { taps: 0, buys: 0, upgrades: 0, researches: 0, earned: 0, claimed: false, quests: {} }
+  };
+}
+
+test("fresh and empty saves are identified without relying on timestamps", () => {
+  const state = pristineState();
+  state.lastAt = Date.now();
+  assert.equal(isPristineGameState(state), true);
+  state.taps = 1;
+  assert.equal(isPristineGameState(state), false);
+});
+
+test("a fresh server row never overwrites a progressed legacy local save", () => {
+  const localState = pristineState();
+  localState.coins = 2500;
+  localState.businesses.kiosk = 3;
+  assert.equal(shouldAdoptServerState({
+    localSaveExists: true,
+    localState,
+    serverState: pristineState()
+  }), false);
+});
+
+test("server progress is adopted when present, including when a local mirror is stale", () => {
+  const serverState = pristineState();
+  serverState.taps = 12;
+  serverState.coins = 112;
+  assert.equal(shouldAdoptServerState({
+    localSaveExists: true,
+    localState: pristineState(),
+    serverState
+  }), true);
+  assert.equal(shouldAdoptServerState({
+    localSaveExists: false,
+    localState: null,
+    serverState
+  }), true);
+});
+
+test("invalid server state is never adopted", () => {
+  assert.equal(shouldAdoptServerState({ localSaveExists: false, serverState: null }), false);
 });
