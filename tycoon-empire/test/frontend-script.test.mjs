@@ -861,12 +861,17 @@ test("referral configuration loads in parallel and cannot delay the authenticate
   const configStart = source.indexOf("const configPromise=(async()=>");
   const sessionAt = source.indexOf("const session=await serverGameClient.openSession()", configStart);
   const configAwaitAt = source.indexOf("const config=await configPromise", sessionAt);
-  const referralStatsAt = source.indexOf('fetch(API_BASE+"/api/v1/referrals"', configAwaitAt);
+  const referralStatsAt = source.indexOf('fetchReferralJson(API_BASE+"/api/v1/referrals"', configAwaitAt);
   assert.ok(configStart >= 0 && sessionAt > configStart, "optional referral config must start before session opening");
   assert.ok(configAwaitAt > sessionAt, "the game session must open before waiting for optional referral config");
   assert.ok(referralStatsAt > configAwaitAt, "referral stats remain a separate post-session request");
   assert.match(source, /catch\(error\)\{return \{\};\}/);
   assert.doesNotMatch(source, /if\(!configResponse\.ok\)throw new Error\("config"\)/);
+  const fetchHelper=source.slice(source.indexOf("async function fetchReferralJson"),source.indexOf("function renderReferralRewards"));
+  assert.match(fetchHelper,/setTimeout\(\(\)=>controller\.abort\(\),5000\)/);
+  assert.match(fetchHelper,/await response\.json\(\)/);
+  assert.match(fetchHelper,/clearTimeout\(timeoutId\)/);
+  assert.match(source,/fetchReferralJson\(API_BASE\+"\/api\/v1\/referral-config"/);
 });
 
 

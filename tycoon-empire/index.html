@@ -3377,6 +3377,16 @@ body{
       const API_BASE="https://tycoon-empire-api.onrender.com";
       const serverGameClient=createServerGameClient({apiBase:API_BASE,getInitData:()=>tg?.initData||""});
       let referralCount=0,referralLink="";
+      async function fetchReferralJson(url,options={}){
+        const controller=typeof AbortController==="function"?new AbortController():null;
+        const timeoutId=controller?setTimeout(()=>controller.abort(),5000):null;
+        try{
+          const response=await fetch(url,{...options,...(controller?{signal:controller.signal}:{})});
+          let payload=null;
+          try{payload=await response.json();}catch(error){if(response.ok)throw error;}
+          return {response,payload};
+        }finally{if(timeoutId!==null)clearTimeout(timeoutId);}
+      }
       function renderReferralRewards(data){
         const node=$("referralRewards"),count=$("referralCount");if(!node||!count)return;
         const countValue=Number.isSafeInteger(data?.count)&&data.count>=0?data.count:null;
@@ -3414,10 +3424,9 @@ body{
           // config endpoint must never delay opening the player's game session.
           const configPromise=(async()=>{
             try{
-              const configResponse=await fetch(API_BASE+"/api/v1/referral-config",{headers:{Accept:"application/json"},cache:"no-store"});
+              const {response:configResponse,payload}=await fetchReferralJson(API_BASE+"/api/v1/referral-config",{headers:{Accept:"application/json"},cache:"no-store"});
               if(!configResponse.ok)return {};
-              const payload=await configResponse.json();
-              return payload&&typeof payload==="object"?payload:{};
+              return payload&&typeof payload==="object"&&!Array.isArray(payload)?payload:{};
             }catch(error){return {};}
           })();
           const user=tg.initDataUnsafe?.user;
@@ -3452,9 +3461,9 @@ body{
           if(candidateLink){
             referralLink=candidateLink;button.disabled=false;status.textContent="Персональная ссылка готова. Приглашай новых игроков.";
           }else{status.textContent="Ссылка появится после настройки Telegram Mini App";}
-          const response=await fetch(API_BASE+"/api/v1/referrals",{headers:authHeaders,cache:"no-store"});
+          const {response,payload}=await fetchReferralJson(API_BASE+"/api/v1/referrals",{headers:authHeaders,cache:"no-store"});
           if(!response.ok)throw new Error("referrals");
-          renderReferralRewards(await response.json());
+          renderReferralRewards(payload);
         }catch(error){
           serverBootstrapPending=false;
           status.textContent=referralLink?"Ссылка готова; статистика временно недоступна":"Реферальный сервер пока не настроен";
