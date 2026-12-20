@@ -4047,7 +4047,7 @@ body{
           // of accruing passive income against the browser's mirrored copy.
           if(now-lastServerRefreshAt>=30000&&!serverRefreshInFlight){
             serverRefreshInFlight=true;
-            void serverGameClient.openSession().then(session=>{
+            void serverGameClient.refreshSnapshot().then(session=>{
               state=sanitizeState(session.state);
               lastServerRefreshAt=Date.now();
               if(save())persistLocalServerRevision(session.revision);
