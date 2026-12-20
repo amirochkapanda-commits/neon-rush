@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS tycoon_action_receipts (
 ALTER TABLE tycoon_action_receipts
   ADD COLUMN IF NOT EXISTS receipt_id BIGSERIAL;
 
-CREATE INDEX IF NOT EXISTS tycoon_action_receipts_retention_idx
+CREATE INDEX IF NOT EXISTS tycoon_action_receipts_sequence_idx
   ON tycoon_action_receipts (telegram_user_id, receipt_id DESC);
 
 -- Upgrade databases created by earlier API revisions where the receipts table
