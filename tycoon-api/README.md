@@ -4,7 +4,7 @@ A separate Node.js API foundation for moving game state and economic decisions o
 
 ## Status
 
-The API is deployed as a separate Render web service and the frontend contains the authenticated Telegram Web App client. The API remains intentionally safe to run without credentials:
+The API is deployed as a separate Render web service. It also registers the Telegram webhook, bot commands and the «Играть» chat-menu button at startup when the bot token and Render public URL are available. The bot answers /start, /game, /help and /about; /start and /game include a direct Mini App launch button. The frontend contains the authenticated Telegram Web App client. The API remains intentionally safe to run without credentials:
 - GET /health/live reports that the process is running.
 - GET /health/ready reports whether PostgreSQL and Telegram authentication are configured.
 - Game endpoints return a controlled service-unavailable response until both are configured.
@@ -29,7 +29,7 @@ The browser preview can still run locally, but server-authoritative sessions req
 
 ## Endpoints
 
-### GET /health/live
+### Telegram bot\n\nThe API automatically calls Telegram Bot API methods `setWebhook`, `setMyCommands`, `setChatMenuButton`, `setMyDescription` and `setMyShortDescription` at startup. The webhook URL is derived from Render's `RENDER_EXTERNAL_URL`; the webhook secret is derived with SHA-256 from the server-only bot token and checked with a constant-time comparison. No webhook secret or bot token is exposed to the browser. The Mini App URL is configured with `TELEGRAM_WEB_APP_URL` (defaults to the current production frontend URL). The webhook accepts only Telegram message updates and responds to `/start`, `/game`, `/help` and `/about`.\n\n### GET /health/live
 Process liveness.
 
 ### GET /health/ready
@@ -69,7 +69,7 @@ The API does not expose a generic state-write endpoint. Player rows store a vers
 ## Configuration
 
 Copy .env.example and set:
-- TELEGRAM_BOT_TOKEN: token created by the project owner in BotFather. Keep it secret.\n- TELEGRAM_BOT_USERNAME: public bot username (without @), used to build personal invite links.\n- TELEGRAM_APP_SHORT_NAME: optional public Mini App short name configured in BotFather; omit only when the bot opens its main Mini App directly.
+- TELEGRAM_BOT_TOKEN: token created by the project owner in BotFather. Keep it secret.\n- TELEGRAM_BOT_USERNAME: public bot username (without @), used to build personal invite links.\n- TELEGRAM_APP_SHORT_NAME: optional public Mini App short name configured in BotFather; omit only when the bot opens its main Mini App directly.\n- TELEGRAM_WEB_APP_URL: public HTTPS URL of the deployed Mini App; defaults to the current production frontend URL.
 - DATABASE_URL: connection string for a persistent PostgreSQL database.
 - PG_SSL=true only when required by the database provider and its TLS certificate setup.
 - ALLOWED_ORIGINS: exact frontend origins, comma-separated. The production default contains only the deployed game origin; add `http://localhost:5173` explicitly only in a local development environment.

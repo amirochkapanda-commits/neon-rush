@@ -1,4 +1,5 @@
 import http from "node:http";
+import { createTelegramBotService, verifyTelegramWebhookSecret } from "./telegram-bot.mjs";
 import { configureHttpServer } from "./http-server-config.mjs";
 import { parseAllowedOrigins, isOriginAllowed } from "./origin-policy.mjs";
 import { readFile } from "node:fs/promises";
@@ -24,6 +25,8 @@ const DATABASE_URL = process.env.DATABASE_URL || "";
 const ALLOWED_ORIGINS = parseAllowedOrigins(process.env.ALLOWED_ORIGINS);
 const TELEGRAM_BOT_USERNAME = (process.env.TELEGRAM_BOT_USERNAME || "").replace(/^@/, "").trim();
 const TELEGRAM_APP_SHORT_NAME = (process.env.TELEGRAM_APP_SHORT_NAME || "").trim();
+const TELEGRAM_WEB_APP_URL = process.env.TELEGRAM_WEB_APP_URL || "https://tycoon-empire-p0us.onrender.com";
+const telegramBot = BOT_TOKEN ? createTelegramBotService({ botToken: BOT_TOKEN, webAppUrl: TELEGRAM_WEB_APP_URL }) : null;
 const referralConfig = Object.freeze({
   botUsername: /^[A-Za-z0-9_]{5,32}$/.test(TELEGRAM_BOT_USERNAME) ? TELEGRAM_BOT_USERNAME : null,
   appShortName: /^[A-Za-z0-9_-]{1,64}$/.test(TELEGRAM_APP_SHORT_NAME) ? TELEGRAM_APP_SHORT_NAME : null
@@ -218,6 +221,18 @@ async function route(req, res) {
 
   const url = new URL(req.url, "http://localhost");
 
+  if (req.method === "POST" && url.pathname === "/telegram/webhook") {
+    if (!telegramBot || !verifyTelegramWebhookSecret(
+      req.headers["x-telegram-bot-api-secret-token"],
+      telegramBot.webhookSecret
+    )) {
+      return json(res, 403, { error: "WEBHOOK_FORBIDDEN" });
+    }
+    const update = await readJsonRequest(req, 64 * 1024);
+    await telegramBot.handleUpdate(update);
+    return json(res, 200, { ok: true });
+  }
+
   if (req.method === "GET" && url.pathname === "/health/live") {
     return json(res, 200, { status: "alive", service: "tycoon-empire-api" });
   }
@@ -324,6 +339,13 @@ async function start() {
 
   server.listen(PORT, "0.0.0.0", () => {
     console.log("[tycoon-api] listening on port " + PORT);
+    if (telegramBot && process.env.RENDER_EXTERNAL_URL) {
+      telegramBot.configure({ webhookUrl: process.env.RENDER_EXTERNAL_URL }).catch(error => {
+        console.error("[tycoon-api] Telegram bot setup failed:", error?.name || "Error");
+      });
+    } else if (telegramBot) {
+      console.warn("[tycoon-api] RENDER_EXTERNAL_URL is missing; Telegram webhook setup skipped");
+    }
   });
 }
 

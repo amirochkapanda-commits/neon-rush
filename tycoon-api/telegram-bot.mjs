@@ -1,0 +1,148 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+
+const TELEGRAM_API_BASE = "https://api.telegram.org";
+const REQUEST_TIMEOUT_MS = 8_000;
+const BOT_COMMANDS = Object.freeze([
+  { command: "start", description: "Открыть TYCOON EMPIRE" },
+  { command: "game", description: "Запустить игру" },
+  { command: "help", description: "Помощь по игре" },
+  { command: "about", description: "О проекте TYCOON EMPIRE" }
+]);
+
+function validHttpsUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.username === "" && url.password === "" ? url.toString().replace(/\/$/, "") : null;
+  } catch {
+    return null;
+  }
+}
+
+export function createTelegramWebhookSecret(botToken) {
+  if (typeof botToken !== "string" || botToken.length < 20) {
+    throw new TypeError("A valid Telegram bot token is required");
+  }
+  return createHash("sha256").update("tycoon-empire:telegram-webhook:").update(botToken).digest("hex");
+}
+
+export function verifyTelegramWebhookSecret(received, expected) {
+  if (typeof received !== "string" || typeof expected !== "string" ||
+      !/^[a-f0-9]{64}$/.test(received) || !/^[a-f0-9]{64}$/.test(expected)) return false;
+  const actualBytes = Buffer.from(received, "hex");
+  const expectedBytes = Buffer.from(expected, "hex");
+  return actualBytes.length === expectedBytes.length && timingSafeEqual(actualBytes, expectedBytes);
+}
+
+export function createTelegramStartMessage(webAppUrl) {
+  const url = validHttpsUrl(webAppUrl);
+  if (!url) throw new TypeError("A valid HTTPS Mini App URL is required");
+  return {
+    text: [
+      "Добро пожаловать в TYCOON EMPIRE!",
+      "",
+      "Построй свою бизнес-империю: развивай компании, открывай новые возможности и соревнуйся с другими предпринимателями.",
+      "",
+      "Нажми кнопку ниже, чтобы начать игру."
+    ].join("\n"),
+    reply_markup: {
+      inline_keyboard: [[{
+        text: "Открыть TYCOON EMPIRE",
+        web_app: { url }
+      }]]
+    }
+  };
+}
+
+function commandFromText(text) {
+  if (typeof text !== "string") return null;
+  const match = text.trim().match(/^\/(start|game|help|about)(?:@[A-Za-z0-9_]+)?(?:\s|$)/i);
+  return match ? match[1].toLowerCase() : null;
+}
+
+export function createTelegramBotService({ botToken, webAppUrl, fetchImpl = globalThis.fetch } = {}) {
+  const appUrl = validHttpsUrl(webAppUrl);
+  if (typeof botToken !== "string" || botToken.length < 20) throw new TypeError("A valid Telegram bot token is required");
+  if (!appUrl) throw new TypeError("A valid HTTPS Mini App URL is required");
+  if (typeof fetchImpl !== "function") throw new TypeError("fetchImpl must be a function");
+
+  const webhookSecret = createTelegramWebhookSecret(botToken);
+
+  async function call(method, payload) {
+    const response = await fetchImpl(TELEGRAM_API_BASE + "/bot" + botToken + "/" + method, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+    });
+    let result;
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error("Telegram Bot API returned an invalid response");
+    }
+    if (!response.ok || result?.ok !== true) {
+      throw new Error("Telegram Bot API request failed: " + method);
+    }
+    return result.result;
+  }
+
+  async function configure({ webhookUrl }) {
+    const validWebhookUrl = validHttpsUrl(webhookUrl);
+    if (!validWebhookUrl) throw new TypeError("A valid HTTPS webhook URL is required");
+    await call("setWebhook", {
+      url: validWebhookUrl + "/telegram/webhook",
+      secret_token: webhookSecret,
+      allowed_updates: ["message"],
+      drop_pending_updates: false
+    });
+    await Promise.all([
+      call("setMyCommands", { commands: BOT_COMMANDS }),
+      call("setChatMenuButton", {
+        menu_button: {
+          type: "web_app",
+          text: "Играть",
+          web_app: { url: appUrl }
+        }
+      }),
+      call("setMyDescription", {
+        description: "TYCOON EMPIRE — построй свою бизнес-империю. Развивай компании, выполняй задания и соревнуйся в рейтингах."
+      }),
+      call("setMyShortDescription", {
+        short_description: "Построй свою бизнес-империю."
+      })
+    ]);
+    return { configured: true };
+  }
+
+  async function handleUpdate(update) {
+    if (!update || typeof update !== "object" || Array.isArray(update)) return { handled: false };
+    const message = update.message;
+    const chatId = message?.chat?.id;
+    const command = commandFromText(message?.text);
+    if ((typeof chatId !== "number" && typeof chatId !== "string") || !command) {
+      return { handled: false };
+    }
+
+    let text;
+    if (command === "about") {
+      text = "TYCOON EMPIRE — Telegram-игра в жанре idle tycoon. Создавай и развивай бизнес, открывай улучшения и поднимайся в рейтингах.";
+    } else if (command === "help") {
+      text = "Как начать:\n1. Нажми «Открыть TYCOON EMPIRE».\n2. Развивай свой бизнес и покупай улучшения.\n3. Следи за заданиями и рейтингом внутри игры.\n\nКоманды: /start — запуск, /game — открыть игру, /about — о проекте.";
+    } else {
+      const startMessage = createTelegramStartMessage(appUrl);
+      text = startMessage.text;
+      await call("sendMessage", {
+        chat_id: chatId,
+        text,
+        reply_markup: startMessage.reply_markup,
+        disable_web_page_preview: true
+      });
+      return { handled: true, command };
+    }
+
+    await call("sendMessage", { chat_id: chatId, text, disable_web_page_preview: true });
+    return { handled: true, command };
+  }
+
+  return Object.freeze({ configure, handleUpdate, webhookSecret });
+}
