@@ -4,6 +4,7 @@ import {
   getWeekStart, getLeaderboardLeague, leaderboardPointsForAction,
   recordLeaderboardAction, getLeaderboard, LEADERBOARD_CATEGORY_CAPS
 } from "../leaderboard.mjs";
+import { GameError } from "../game.mjs";
 
 test("weekly windows begin Monday at 00:00 UTC", () => {
   assert.equal(getWeekStart(Date.parse("2026-12-14T15:00:00Z")).toISOString(), "2026-12-14T00:00:00.000Z");
@@ -100,6 +101,7 @@ test("all-time leaderboard sums weekly TP", async () => {
 test("leaderboard rejects invalid input and requires an existing player", async () => {
   await assert.rejects(getLeaderboard({}, { playerId: "1" }), TypeError);
   const pool = { query: async () => ({ rowCount: 0, rows: [] }) };
-  await assert.rejects(getLeaderboard(pool, { playerId: "1" }), error => error.code === "PLAYER_NOT_FOUND");
+  await assert.rejects(getLeaderboard(pool, { playerId: "1" }), error =>
+    error instanceof GameError && error.code === "PLAYER_NOT_FOUND" && error.status === 404);
   await assert.rejects(getLeaderboard(pool, { playerId: "1", period: "daily" }), TypeError);
 });

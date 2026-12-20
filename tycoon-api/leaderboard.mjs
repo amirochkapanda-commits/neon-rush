@@ -1,3 +1,5 @@
+import { GameError } from "./game.mjs";
+
 const CATEGORY_CAPS = Object.freeze({ activity: 40, empire: 25, strategy: 20, events: 15 });
 
 function safeDisplayName(value) {
@@ -97,10 +99,11 @@ export async function getLeaderboard(pool, {
     [playerId]
   );
   if (player.rowCount !== 1) {
-    const error = new Error("Player session is required before viewing the leaderboard");
-    error.code = "PLAYER_NOT_FOUND";
-    error.status = 404;
-    throw error;
+    throw new GameError(
+      "PLAYER_NOT_FOUND",
+      "Player session is required before viewing the leaderboard.",
+      404
+    );
   }
 
   let result, weekStart = null, league = null;
