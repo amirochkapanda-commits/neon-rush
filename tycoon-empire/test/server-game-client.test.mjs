@@ -310,3 +310,94 @@ test("revision metadata permits a newer server mirror but rejects a server rollb
   assert.equal(shouldAdoptServerState({ ...args, serverRevision: 19 }), false);
   assert.equal(shouldAdoptServerState({ ...args, serverRevision: null }), false);
 });
+
+
+test("periodic snapshots use an authenticated read-only GET and retain the server revision", async () => {
+  const calls = [];
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      if (url.endsWith("/api/v1/session")) {
+        return response({ state: { coins: 100 }, revision: 5 });
+      }
+      return response({
+        state: { coins: 150 },
+        revision: 5,
+        offlineEarned: 50,
+        serverTime: "2026-12-20T15:00:00.000Z"
+      });
+    }
+  });
+
+  await client.openSession();
+  const snapshot = await client.refreshSnapshot();
+
+  assert.equal(calls[1].url, "https://tycoon-empire-api.onrender.com/api/v1/snapshot");
+  assert.equal(calls[1].options.method, undefined, "snapshot must use GET");
+  assert.equal(calls[1].options.body, undefined);
+  assert.equal(calls[1].options.headers.Authorization, "tma signed-init-data");
+  assert.equal(snapshot.revision, 5);
+  assert.equal(snapshot.offlineEarned, 50);
+  assert.equal(snapshot.state.coins, 150);
+  assert.equal(client.getSnapshot().revision, 5);
+});
+
+test("periodic snapshots cannot run before a server session is opened", async () => {
+  let calls = 0;
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    fetchImpl: async () => { calls++; return response({}); }
+  });
+  await assert.rejects(client.refreshSnapshot(), error =>
+    error instanceof ServerGameClientError && error.code === "SESSION_REQUIRED");
+  assert.equal(calls, 0);
+});
+
+test("stale snapshots never roll back a newer client revision", async () => {
+  let calls = 0;
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    fetchImpl: async url => {
+      calls++;
+      if (url.endsWith("/api/v1/session")) return response({ state: { coins: 100 }, revision: 8 });
+      return response({ state: { coins: 90 }, revision: 7 });
+    }
+  });
+  await client.openSession();
+  await assert.rejects(client.refreshSnapshot(), error =>
+    error instanceof ServerGameClientError && error.code === "STALE_SNAPSHOT");
+  assert.equal(client.getSnapshot().revision, 8);
+  assert.equal(client.getSnapshot().state.coins, 100);
+});
+
+test("read-only snapshot refresh is queued behind in-flight game actions", async () => {
+  const calls = [];
+  let releaseAction;
+  const actionGate = new Promise(resolve => { releaseAction = resolve; });
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    createIdempotencyKey: () => "snapshot-queue-key-001",
+    fetchImpl: async (url, options) => {
+      calls.push(url.endsWith("/api/v1/session") ? "session" : url.endsWith("/api/v1/action") ? "action" : "snapshot");
+      if (url.endsWith("/api/v1/session")) return response({ state: { coins: 100 }, revision: 10 });
+      if (url.endsWith("/api/v1/action")) {
+        await actionGate;
+        return response({ state: { coins: 101 }, revision: 11, result: { type: "tap" } });
+      }
+      return response({ state: { coins: 101 }, revision: 11, offlineEarned: 0 });
+    }
+  });
+
+  await client.openSession();
+  const action = client.performAction({ type: "tap" });
+  const snapshot = client.refreshSnapshot();
+  await Promise.resolve();
+  assert.deepEqual(calls, ["session", "action"]);
+  releaseAction();
+  await action;
+  const refreshed = await snapshot;
+  assert.deepEqual(calls, ["session", "action", "snapshot"]);
+  assert.equal(refreshed.revision, 11);
+  assert.equal(client.getSnapshot().revision, 11);
+});
