@@ -979,15 +979,12 @@ test("periodic snapshot failures use bounded exponential backoff", () => {
 });
 
 
-test("backup controls explain server-mode import restrictions and local conflict behavior", () => {
+test("backup controls stay secondary and use simple player-facing wording", () => {
   assert.match(html, /<p class="backup-desc" id="backupDesc">/);
-  assert.match(source, /\$\("backupDesc"\)\.textContent=serverSaveConflict&&!serverGameMode/);
-  assert.match(source, /Импорт заменит только локальный прогресс и не изменит сохранение в PostgreSQL/);
-  assert.match(source, /Импорт в аккаунт отключён, чтобы непроверенный файл не перезаписал серверное сохранение/);
+  assert.ok(source.includes('backupDesc").textContent="Резервная копия нужна, только если ты хочешь перенести игру на другое устройство."'));
   assert.match(source, /\$\("importSave"\)\.disabled=serverGameMode\|\|serverBootstrapPending/);
-  assert.match(source, /\$\("importSave"\)\.title=serverGameMode\?/);
+  assert.ok(source.includes('saveLocationTitle").textContent="Прогресс сохранён"'));
 });
-
 
 test("backup export writes the current state and includes an explicit format version", () => {
   const start = source.indexOf("function downloadBackup()");
