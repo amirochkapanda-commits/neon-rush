@@ -33,6 +33,26 @@ test("game snapshot projects offline income with a read-only database query", as
   assert.equal(persisted.state.lastAt, savedAt, "the persisted snapshot must not be mutated");
 });
 
+test("game snapshot never projects more than five hours of offline income", async () => {
+  const savedAt = Date.parse("2026-12-14T12:00:00.000Z");
+  const state = createInitialState(savedAt);
+  state.businesses.kiosk = 10;
+  const persisted = encodePersistedGameState(state);
+  const pool = {
+    async query() {
+      return { rowCount: 1, rows: [{ game_state: persisted, revision: "4" }] };
+    }
+  };
+
+  const timestamp = savedAt + 24 * 60 * 60 * 1000;
+  const snapshot = await getGameSnapshot(pool, "123456789", timestamp);
+  const expected = 0.35 * 10 * 5 * 60 * 60;
+  assert.ok(Math.abs(snapshot.offlineEarned - expected) < 1e-8);
+  assert.equal(snapshot.state.lastAt, timestamp);
+  assert.equal(snapshot.revision, 4);
+  assert.equal(persisted.state.lastAt, savedAt);
+});
+
 test("game snapshot requires an existing player row", async () => {
   const pool = { query: async () => ({ rowCount: 0, rows: [] }) };
   await assert.rejects(
