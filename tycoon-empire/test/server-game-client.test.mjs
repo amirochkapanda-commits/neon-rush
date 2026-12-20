@@ -251,6 +251,7 @@ test("leaderboard requests are authenticated and validate the safe response shap
         period: "weekly",
         weekStart: "2026-12-14",
         league: "rookie",
+        eligible: true,
         entries: [{ rank: 1, name: "Player", tp: "12.5" }],
         playerRank: 1,
         playerTp: "12.5"
@@ -273,6 +274,7 @@ test("leaderboard rejects invalid periods and malformed entries", async () => {
       calls++;
       return response({
         period: "weekly",
+        eligible: true,
         entries: [{ rank: 0, name: "Bad", tp: "not-a-number" }],
         playerRank: null,
         playerTp: 0
@@ -471,7 +473,7 @@ test("leaderboard display names are normalized and negative TP is rejected", asy
   const invalidClient = createServerGameClient({
     getInitData: () => "signed",
     fetchImpl: async () => response({
-      period: "weekly", entries: [{ rank: 1, name: "Player", tp: -1 }],
+      period: "weekly", eligible: true, entries: [{ rank: 1, name: "Player", tp: -1 }],
       playerRank: 1, playerTp: 0
     })
   });
