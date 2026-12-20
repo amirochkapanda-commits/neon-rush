@@ -842,7 +842,7 @@ test("Telegram server mode never accrues passive income against the local mirror
   const timer = source.slice(timerStart, timerEnd);
   assert.ok(timerStart >= 0 && timerEnd > timerStart, "main economy timer must exist");
   assert.match(timer, /if\(serverGameMode\)\{/);
-  assert.match(timer, /now-lastServerRefreshAt>=30000&&!serverRefreshInFlight/);
+  assert.match(timer, /now-lastServerRefreshAt>=30000&&now>=nextServerRefreshAt&&!serverRefreshInFlight/);
   assert.match(timer, /serverGameClient\.refreshSnapshot\(\)/);
   assert.doesNotMatch(timer, /serverGameClient\.openSession\(\)/);
   assert.match(timer, /state=sanitizeState\(session\.state\)/);
@@ -912,4 +912,15 @@ test("server revision markers follow successful local mirrors and are cleared fo
   assert.ok(actionSave >= 0 && actionRender > actionSave, "revision marker follows a successful action snapshot write");
   assert.match(source, /if\(save\(\)\)persistLocalServerRevision\(session\.revision\)/);
   assert.match(source, /clearLocalServerRevision\(\);localSaveExists=true;state=fresh/);
+});
+
+
+test("periodic snapshot failures use bounded exponential backoff", () => {
+  assert.match(source, /serverRefreshFailureCount=0,nextServerRefreshAt=0/);
+  const timerStart = source.indexOf("setInterval(()=>{", source.indexOf("let lastFullRenderAt"));
+  const timerEnd = source.indexOf("},1000);", timerStart);
+  const timer = source.slice(timerStart, timerEnd);
+  assert.match(timer, /serverRefreshFailureCount=Math\.min\(6,serverRefreshFailureCount\+1\)/);
+  assert.match(timer, /nextServerRefreshAt=Date\.now\(\)\+Math\.min\(60000,1000\*Math\.pow\(2,serverRefreshFailureCount-1\)\)/);
+  assert.match(timer, /serverRefreshFailureCount=0;nextServerRefreshAt=0/);
 });
