@@ -3379,10 +3379,28 @@ body{
       let referralCount=0,referralLink="";
       function renderReferralRewards(data){
         const node=$("referralRewards"),count=$("referralCount");if(!node||!count)return;
-        const rewards=Array.isArray(data?.rewards)?data.rewards:[];
-        count.textContent=Number.isSafeInteger(data?.count)?String(data.count):"—";
-        const icons={partner_pavilion:"⌂",commerce_tower:"▥",global_hub:"◎",empire_headquarters:"♜"};
-        node.innerHTML=rewards.map(item=>'<div class="referral-reward '+(item.unlocked?'is-open':'')+'"><div class="referral-reward-icon" aria-hidden="true">'+(icons[item.id]||'✦')+'</div><div><strong>'+item.name+'</strong><span>'+item.required+' '+(item.required===1?'РЕФЕРАЛ':item.required<5?'РЕФЕРАЛА':'РЕФЕРАЛОВ')+' · '+(item.unlocked?'ОТКРЫТО':'ЗАКРЫТО')+'</span></div></div>').join("");
+        const countValue=Number.isSafeInteger(data?.count)&&data.count>=0?data.count:null;
+        referralCount=countValue??0;
+        count.textContent=countValue===null?"—":String(countValue);
+        const rewards=[
+          {required:1,id:"partner_pavilion",name:"Партнёрский павильон",icon:"⌂"},
+          {required:3,id:"commerce_tower",name:"Башня партнёров",icon:"▥"},
+          {required:5,id:"global_hub",name:"Международный хаб",icon:"◎"},
+          {required:10,id:"empire_headquarters",name:"Штаб-квартира империи",icon:"♜"}
+        ];
+        const fragment=document.createDocumentFragment();
+        for(const reward of rewards){
+          const unlocked=countValue!==null&&countValue>=reward.required;
+          const card=document.createElement("div");card.className="referral-reward"+(unlocked?" is-open":"");
+          const icon=document.createElement("div");icon.className="referral-reward-icon";icon.setAttribute("aria-hidden","true");icon.textContent=reward.icon;
+          const copy=document.createElement("div");
+          const name=document.createElement("strong");name.textContent=reward.name;
+          const detail=document.createElement("span");
+          const plural=reward.required===1?"РЕФЕРАЛ":reward.required<5?"РЕФЕРАЛА":"РЕФЕРАЛОВ";
+          detail.textContent=reward.required+" "+plural+" · "+(unlocked?"ОТКРЫТО":"ЗАКРЫТО");
+          copy.append(name,detail);card.append(icon,copy);fragment.append(card);
+        }
+        node.replaceChildren(fragment);
       }
       async function loadReferralDesk(){
         const button=$("referralShare"),status=$("referralStatus");if(!button||!status||serverBootstrapInFlight)return;
