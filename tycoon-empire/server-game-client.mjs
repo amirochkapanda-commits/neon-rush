@@ -166,6 +166,37 @@ export function createServerGameClient({
       return pending;
     },
 
+    async getLeaderboard(period = "weekly") {
+      if (!["weekly", "all-time"].includes(period)) {
+        throw new ServerGameClientError("INVALID_LEADERBOARD_PERIOD", "A valid leaderboard period is required.");
+      }
+      const payload = await request("/api/v1/leaderboard?period=" + encodeURIComponent(period));
+      if (!payload || payload.period !== period || !Array.isArray(payload.entries) ||
+          !(payload.playerRank === null || (Number.isSafeInteger(payload.playerRank) && payload.playerRank > 0)) ||
+          !Number.isFinite(Number(payload.playerTp))) {
+        throw new ServerGameClientError("INVALID_LEADERBOARD_RESPONSE", "The leaderboard response is incomplete.");
+      }
+      const entries = payload.entries.map(entry => {
+        if (!entry || !Number.isSafeInteger(entry.rank) || entry.rank < 1 ||
+            typeof entry.name !== "string" || !Number.isFinite(Number(entry.tp))) {
+          throw new ServerGameClientError("INVALID_LEADERBOARD_RESPONSE", "The leaderboard contains an invalid entry.");
+        }
+        return Object.freeze({
+          rank: entry.rank,
+          name: entry.name.slice(0, 64),
+          tp: Number(entry.tp)
+        });
+      });
+      return Object.freeze({
+        period,
+        weekStart: typeof payload.weekStart === "string" ? payload.weekStart : null,
+        league: typeof payload.league === "string" ? payload.league : null,
+        entries: Object.freeze(entries),
+        playerRank: payload.playerRank,
+        playerTp: Number(payload.playerTp)
+      });
+    },
+
     getSnapshot() {
       return revision === null ? null : Object.freeze({ state, revision });
     }
