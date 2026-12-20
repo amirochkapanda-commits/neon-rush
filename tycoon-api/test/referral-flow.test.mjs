@@ -1,0 +1,58 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createTelegramBotService } from "../telegram-bot.mjs";
+import { createSignedReferralStartParam, verifySignedReferralStartParam } from "../referral-token.mjs";
+import { recordReferralForAuthenticatedPlayer } from "../referrals.mjs";
+import { readTelegramStartParam } from "../../tycoon-empire/telegram-links.mjs";
+
+const botToken = "123456:example-test-token-value-for-unit-test";
+const appUrl = "https://tycoon-empire-p0us.onrender.com";
+
+test("referral survives the complete bot Start -> Mini App -> authenticated attribution chain", async () => {
+  const referrerId = "987654321";
+  const referredId = "123456789";
+  const signedParam = createSignedReferralStartParam(referrerId, botToken);
+  const telegramCalls = [];
+  const bot = createTelegramBotService({
+    botToken,
+    webAppUrl: appUrl,
+    fetchImpl: async (url, options) => {
+      telegramCalls.push({ url, payload: JSON.parse(options.body) });
+      return { ok: true, json: async () => ({ ok: true, result: { message_id: 1 } }) };
+    }
+  });
+
+  const handled = await bot.handleUpdate({
+    update_id: 1,
+    message: { text: "/start " + signedParam, chat: { id: Number(referredId) } }
+  });
+  assert.deepEqual(handled, { handled: true, command: "start", referral: true });
+
+  const launchUrl = new URL(telegramCalls[0].payload.reply_markup.inline_keyboard[0][0].web_app.url);
+  assert.equal(launchUrl.origin, appUrl);
+  const launchParam = readTelegramStartParam({ search: launchUrl.search });
+  assert.equal(launchParam, signedParam);
+
+  const verifiedReferrer = verifySignedReferralStartParam(launchParam, botToken, referredId);
+  assert.equal(verifiedReferrer, referrerId);
+
+  const inserted = [];
+  const transactionClient = {
+    async query(sql, values) {
+      inserted.push({ sql, values });
+      return { rowCount: 1 };
+    }
+  };
+  assert.equal(await recordReferralForAuthenticatedPlayer(transactionClient, {
+    playerId: referredId,
+    referrerId: verifiedReferrer
+  }), true);
+  assert.deepEqual(inserted[0].values, [referrerId, referredId]);
+});
+
+test("referral chain rejects self-invites and tampered launch parameters", () => {
+  const signedParam = createSignedReferralStartParam("123456789", botToken);
+  assert.equal(verifySignedReferralStartParam(signedParam, botToken, "123456789"), null);
+  const tampered = signedParam.replace(/.$/, signedParam.endsWith("a") ? "b" : "a");
+  assert.equal(verifySignedReferralStartParam(tampered, botToken, "123456788"), null);
+});
