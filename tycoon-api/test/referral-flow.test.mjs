@@ -50,6 +50,40 @@ test("referral survives the complete bot Start -> Mini App -> authenticated attr
   assert.deepEqual(inserted[0].values, [referrerId, referredId]);
 });
 
+test("referral attribution is one-time and safely ignores an already-attributed account", async () => {
+  const calls = [];
+  const client = {
+    async query(sql, values) {
+      calls.push({ sql, values });
+      return { rowCount: 0 };
+    }
+  };
+  const signedParam = createSignedReferralStartParam("987654321", botToken);
+  const referrerId = verifySignedReferralStartParam(signedParam, botToken, "123456789");
+  assert.equal(await recordReferralForAuthenticatedPlayer(client, {
+    playerId: "123456789",
+    referrerId
+  }), false);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].sql, /ON CONFLICT \(referred_user_id\) DO NOTHING/);
+  assert.match(calls[0].sql, /WHERE EXISTS \(SELECT 1 FROM tycoon_players/);
+  assert.deepEqual(calls[0].values, ["987654321", "123456789"]);
+});
+
+test("invalid or self-referral identities never reach the database", async () => {
+  let calls = 0;
+  const client = { async query() { calls++; return { rowCount: 1 }; } };
+  assert.equal(await recordReferralForAuthenticatedPlayer(client, {
+    playerId: "123456789",
+    referrerId: "123456789"
+  }), false);
+  assert.equal(await recordReferralForAuthenticatedPlayer(client, {
+    playerId: "not-a-telegram-id",
+    referrerId: "987654321"
+  }), false);
+  assert.equal(calls, 0);
+});
+
 test("referral chain rejects self-invites and tampered launch parameters", () => {
   const signedParam = createSignedReferralStartParam("123456789", botToken);
   assert.equal(verifySignedReferralStartParam(signedParam, botToken, "123456789"), null);
