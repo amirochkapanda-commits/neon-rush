@@ -102,6 +102,7 @@ test("all-time leaderboard sums weekly TP", async () => {
     pool.lastSql ?? "",
     /ORDER BY score DESC, created_at ASC, telegram_user_id ASC/
   );
+  assert.match(pool.lastSql ?? "", /p\\.leaderboard_eligible = TRUE/);
 });
 
 test("leaderboard rejects invalid input and requires an existing player", async () => {
