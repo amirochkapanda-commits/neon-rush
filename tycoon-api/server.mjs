@@ -335,6 +335,7 @@ async function route(req, res) {
       revision: migrated.revision,
       alreadyImported: migrated.alreadyImported,
       leaderboardTpImported: false,
+      leaderboardEligible: false,
       serverTime: new Date().toISOString()
     });
   }
