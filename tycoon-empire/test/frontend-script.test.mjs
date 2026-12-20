@@ -788,7 +788,7 @@ test("0.9.30 adds a Telegram referral desk with signed referral count and privat
 
 
 test("Telegram gameplay adopts server state without overwriting a legacy local save", () => {
-  assert.match(match[1], /server-game-client\.mjs\?v=0\.1\.1/);
+  assert.match(match[1], /server-game-client\.mjs\?v=0\.1\.2/);
   assert.match(source, /shouldAdoptServerState\(\{localSaveExists,localState:state,serverState\}\)/);
   assert.match(source, /serverBootstrapPending=true/);
   assert.match(source, /serverGameMode=true/);
@@ -811,7 +811,7 @@ test("all state-changing gameplay systems use revision-aware server actions in T
 
 
 test("Leaders tab renders authenticated weekly and all-time TP from the server", () => {
-  assert.match(match[1], /server-game-client\.mjs\?v=0\.1\.1/);
+  assert.match(match[1], /server-game-client\.mjs\?v=0\.1\.2/);
   assert.match(source, /serverGameClient\.getLeaderboard\("weekly"\)/);
   assert.match(source, /serverGameClient\.getLeaderboard\("all-time"\)/);
   assert.match(source, /Promise\.allSettled/);
