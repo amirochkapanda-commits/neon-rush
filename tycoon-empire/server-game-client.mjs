@@ -253,6 +253,29 @@ export function createServerGameClient({
       return pending;
     },
 
+    migrateLocalSave(backup) {
+      const pending = actionQueue.then(async () => {
+        if (!Number.isSafeInteger(revision) || revision < 0) {
+          throw new ServerGameClientError("SESSION_REQUIRED", "Open a server session before migrating a local save.");
+        }
+        const payload = await request("/api/v1/migrate-local-save", { method: "POST", body: backup });
+        if (!validSessionPayload(payload) || payload.revision < revision ||
+            typeof payload.alreadyImported !== "boolean" || payload.leaderboardTpImported !== false) {
+          throw new ServerGameClientError("INVALID_MIGRATION_RESPONSE", "The save migration response is incomplete.");
+        }
+        state = payload.state;
+        revision = payload.revision;
+        return Object.freeze({
+          state,
+          revision,
+          alreadyImported: payload.alreadyImported,
+          leaderboardTpImported: false
+        });
+      });
+      actionQueue = pending.catch(() => {});
+      return pending;
+    },
+
     performAction(action, options = {}) {
       // Serialize writes so rapid taps never race with the same server revision.
       const pending = actionQueue.then(() => performActionNow(action, options));
