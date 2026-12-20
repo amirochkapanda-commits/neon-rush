@@ -23,6 +23,11 @@ test("exclusive referral objects unlock at exactly 1, 3, 5 and 10 referrals", ()
   }
   assert.equal(referralProgress(-1).count, 0);
   assert.equal(referralProgress(Number.NaN).count, 0);
+  assert.equal(referralProgress("3").count, 3);
+  assert.equal(referralProgress(3n).count, 3);
+  assert.equal(referralProgress("9007199254740993").count, Number.MAX_SAFE_INTEGER);
+  assert.equal(referralProgress("9007199254740993").rewards.at(-1).unlocked, true);
+  assert.equal(referralProgress("not-a-count").count, 0);
 });
 
 test("signed referral attribution also works for an existing player with no prior inviter", async () => {
