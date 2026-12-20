@@ -158,7 +158,7 @@ export function createTelegramBotService({ botToken, webAppUrl, fetchImpl = glob
         reply_markup: startMessage.reply_markup,
         disable_web_page_preview: true
       });
-      return { handled: true, command, referral: Boolean(startParam) };
+      return startParam ? { handled: true, command, referral: true } : { handled: true, command };
     }
 
     await call("sendMessage", { chat_id: chatId, text, disable_web_page_preview: true });
