@@ -1,0 +1,92 @@
+import { createHash } from "node:crypto";
+import { createInitialState, sanitizeGameState, encodePersistedGameState, decodePersistedGameState, GameError } from "./game.mjs";
+
+function stableJson(value) {
+  if (Array.isArray(value)) return "[" + value.map(stableJson).join(",") + "]";
+  if (value && typeof value === "object") {
+    return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stableJson(value[key])).join(",") + "}";
+  }
+  return JSON.stringify(value);
+}
+
+export function prepareLegacySaveImport(rawState, timestamp = Date.now()) {
+  if (!Number.isSafeInteger(timestamp) || timestamp < 0 ||
+      !rawState || typeof rawState !== "object" || Array.isArray(rawState) ||
+      !rawState.businesses || typeof rawState.businesses !== "object" || Array.isArray(rawState.businesses)) {
+    throw new GameError("INVALID_LEGACY_SAVE", "Файл старого сохранения имеет неверный формат.");
+  }
+  const state = sanitizeGameState(rawState, timestamp);
+  // Imported client timestamps must never create retroactive offline income.
+  state.lastAt = timestamp;
+  state.lastTapAt = 0;
+  if (state.daily.date !== createInitialState(timestamp).daily.date) {
+    state.daily = createInitialState(timestamp).daily;
+  }
+  const sourceHash = createHash("sha256").update(stableJson(rawState)).digest("hex");
+  return Object.freeze({ state, sourceHash });
+}
+
+export function isPristineServerSave(state, timestamp = Date.now()) {
+  const baseline = createInitialState(timestamp);
+  const normalize = value => JSON.stringify({
+    ...value,
+    lastAt: 0,
+    lastTapAt: 0,
+    daily: { ...value.daily, date: "normalized" }
+  });
+  return normalize(state) === normalize(baseline);
+}
+
+export async function migrateLegacySave(pool, identity, rawState, timestamp = Date.now()) {
+  const { state, sourceHash } = prepareLegacySaveImport(rawState, timestamp);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      "INSERT INTO tycoon_players (telegram_user_id, first_name, username, game_state) " +
+      "VALUES ($1, $2, $3, $4::jsonb) ON CONFLICT (telegram_user_id) DO NOTHING",
+      [identity.id, identity.firstName, identity.username, JSON.stringify(encodePersistedGameState(createInitialState(timestamp)))]
+    );
+    const selected = await client.query(
+      "SELECT game_state, revision FROM tycoon_players WHERE telegram_user_id = $1 FOR UPDATE",
+      [identity.id]
+    );
+    if (selected.rowCount !== 1) throw new GameError("PLAYER_NOT_FOUND", "Не удалось открыть серверное сохранение.", 409);
+    const decoded = decodePersistedGameState(selected.rows[0].game_state, timestamp);
+    const revision = Number(selected.rows[0].revision);
+    const prior = await client.query(
+      "SELECT source_hash FROM tycoon_save_migrations WHERE telegram_user_id = $1",
+      [identity.id]
+    );
+    if (prior.rowCount === 1) {
+      if (prior.rows[0].source_hash !== sourceHash) {
+        throw new GameError("SAVE_ALREADY_MIGRATED", "Для этого аккаунта уже переносилось другое сохранение.", 409);
+      }
+      await client.query("COMMIT");
+      return { state: decoded.state, revision, alreadyImported: true };
+    }
+    if (revision !== 0 || !isPristineServerSave(decoded.state, timestamp)) {
+      throw new GameError("SAVE_MIGRATION_NOT_AVAILABLE", "На сервере уже есть прогресс. Старое сохранение не было загружено.", 409);
+    }
+    const updated = await client.query(
+      "UPDATE tycoon_players SET game_state = $2::jsonb, revision = revision + 1, updated_at = NOW(), last_seen_at = NOW() " +
+      "WHERE telegram_user_id = $1 AND revision = 0 RETURNING revision",
+      [identity.id, JSON.stringify(encodePersistedGameState(state))]
+    );
+    if (updated.rowCount !== 1) {
+      throw new GameError("SAVE_MIGRATION_CONFLICT", "Серверное сохранение изменилось. Обнови игру и повтори проверку.", 409);
+    }
+    const nextRevision = Number(updated.rows[0].revision);
+    await client.query(
+      "INSERT INTO tycoon_save_migrations (telegram_user_id, source_hash, imported_revision) VALUES ($1, $2, $3)",
+      [identity.id, sourceHash, nextRevision]
+    );
+    await client.query("COMMIT");
+    return { state, revision: nextRevision, alreadyImported: false };
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
