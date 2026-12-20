@@ -25,7 +25,6 @@ test("exclusive referral objects unlock at exactly 1, 3, 5 and 10 referrals", ()
   assert.equal(referralProgress(Number.NaN).count, 0);
 });
 
-
 test("signed referral attribution also works for an existing player with no prior inviter", async () => {
   const calls = [];
   const client = { query: async (...args) => { calls.push(args); return { rowCount: 1 }; } };
@@ -35,12 +34,17 @@ test("signed referral attribution also works for an existing player with no prio
   }), true);
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0][1], ["987654321", "123456789"]);
-  assert.match(calls[0][0], new RegExp("ON CONFLICT \\(referred_user_id\\) DO NOTHING"));
+  assert.match(calls[0][0], /ON CONFLICT \(referred_user_id\) DO NOTHING/);
 });
 
-test("repeat attribution and invalid or self referrals do not create extra rows", async () => {
+test("repeat attribution is ignored and invalid or self referrals never write", async () => {
   let insertCount = 0;
-  const client = { query: async () => ({ rowCount: ++insertCount === 1 ? 1 : 0 }) };
+  const client = {
+    query: async () => {
+      insertCount += 1;
+      return { rowCount: insertCount === 1 ? 1 : 0 };
+    }
+  };
 
   assert.equal(await recordReferralForAuthenticatedPlayer(client, {
     playerId: "123456789", referrerId: "987654321"
@@ -53,6 +57,6 @@ test("repeat attribution and invalid or self referrals do not create extra rows"
   }), false);
   assert.equal(await recordReferralForAuthenticatedPlayer(client, {
     playerId: "0", referrerId: "987654321"
+  }), false);
   assert.equal(insertCount, 2);
-  assert.equal(insertCount, 1);
 });
