@@ -3897,6 +3897,7 @@ body{
           const weekText=data.weekStart?new Date(data.weekStart+"T00:00:00Z").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}):"текущая неделя";
           status.textContent="Неделя с "+weekText+" · "+(leagueNames[data.league]||"общий зачёт");
         }else status.textContent="Сумма TP за все завершённые и текущие недели.";
+        if(!serverGameMode)status.textContent+=" · Твоё старое сохранение пока не синхронизировано";
         list.replaceChildren();
         const top=data.entries.slice(0,10);
         if(!top.length){
@@ -3911,9 +3912,9 @@ body{
             row.append(name,score);list.appendChild(row);
           }
         }
-        own.textContent=data.playerRank?("№"+data.playerRank+" · "+formatTp(data.playerTp)+" TP"):("Пока без места · "+formatTp(data.playerTp)+" TP");
+        own.textContent=!serverGameMode?"Перенос сохранения не выполнен":data.playerRank?("№"+data.playerRank+" · "+formatTp(data.playerTp)+" TP"):("Пока без места · "+formatTp(data.playerTp)+" TP");
         if(weekly){
-          $("leaderboardOwnRank").textContent=data.playerRank?("Твоё место: №"+data.playerRank):"Заработай первые TP";
+          $("leaderboardOwnRank").textContent=!serverGameMode?"Сначала синхронизируй сохранение":data.playerRank?("Твоё место: №"+data.playerRank):"Заработай первые TP";
           $("leaderboardOwnLabel").textContent=formatTp(data.playerTp)+" TP · "+(leagueNames[data.league]||"недельный зачёт");
         }
       }
