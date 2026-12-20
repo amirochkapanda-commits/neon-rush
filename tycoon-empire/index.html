@@ -36,6 +36,7 @@
     .footer-note{text-align:center;color:#59677c;font-size:9px;line-height:1.5;margin:22px 10px 4px}
     @media(min-width:520px){.app{padding-left:20px;padding-right:20px}.nav{border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:18px 18px 0 0}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+    .profile-autosave-note{margin:14px 2px 0;color:var(--muted)}.profile-save-details{margin-top:8px}
     .advanced-group{margin-top:14px;border:1px solid var(--line);border-radius:17px;background:rgba(17,26,42,.58);overflow:hidden}.advanced-group>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;cursor:pointer;font-size:12px;font-weight:800}.advanced-group>summary::-webkit-details-marker{display:none}.advanced-group>summary:after{content:"＋";color:var(--cyan);font-size:17px}.advanced-group[open]>summary:after{content:"−"}.advanced-group>summary small{margin-left:auto;color:var(--muted);font-size:10px;font-weight:500}.advanced-content{padding:0 12px 12px}.advanced-content .section-head{margin-top:15px}.offline-note{font-size:10px;color:var(--muted);margin-top:7px}.offline-note strong{color:var(--cyan)}
 
     .business{background:linear-gradient(145deg,rgba(20,33,52,.98),rgba(15,24,39,.98));border:1px solid rgba(160,184,220,.1);box-shadow:0 7px 22px rgba(0,0,0,.12);transition:border-color .18s,transform .18s}.business:active{border-color:rgba(91,227,237,.4)}.biz-icon{border:1px solid rgba(160,184,220,.08);box-shadow:inset 0 1px rgba(255,255,255,.025)}.biz-heading{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0}.biz-name{min-width:0}.biz-owned{flex:0 0 auto;border-radius:20px;padding:3px 7px;background:#5be3ed12;color:var(--cyan);font-size:9px;font-weight:800}.biz-meta{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.biz-income{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 8px;border-radius:8px;background:rgba(115,224,174,.08);font-size:10px}.biz-insights{margin-top:7px;border-top:1px solid var(--line);padding-top:6px}.biz-insights summary{list-style:none;display:flex;align-items:center;gap:5px;color:var(--muted);font-size:9px;cursor:pointer}.biz-insights summary::-webkit-details-marker{display:none}.biz-insights summary:after{content:"＋";color:var(--cyan);font-size:12px}.biz-insights[open] summary:after{content:"−"}.biz-insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.biz-insight-grid>div{padding:7px;border-radius:9px;background:rgba(255,255,255,.035);color:var(--muted);font-size:9px}.biz-insight-grid b{display:block;color:var(--text);font-size:10px;margin-top:3px}.tap-button{position:relative;isolation:isolate}.tap-button:before{content:"";position:absolute;inset:-5px;border:1px solid rgba(91,227,237,.2);border-radius:29px;animation:tapHalo 3.2s ease-in-out infinite;z-index:-1}@keyframes tapHalo{0%,100%{transform:scale(.97);opacity:.28}50%{transform:scale(1.045);opacity:.75}}@media(max-width:360px){.app{padding-left:12px;padding-right:12px}.business{grid-template-columns:40px minmax(0,1fr) 84px;gap:8px;padding:10px}.biz-icon{width:40px;height:40px;font-size:21px}.biz-actions{min-width:84px}.biz-actions .buy-btn{min-width:84px;padding:9px 5px}.upgrade-btn{padding:8px 4px}}@media(prefers-reduced-motion:reduce){.tap-button:before{animation:none;opacity:.25}}
@@ -3269,35 +3270,41 @@ body{
           <div class="dossier-ledger-row dossier-ledger-last"><span>Доход сейчас</span><strong id="profileIncome">0 / сек</strong></div>
         </div>
 
-        <div class="dossier-section-head"><span>СОХРАНЕНИЕ ИГРЫ</span></div>
-        <div class="archive-status">
-          <div class="archive-status-mark" aria-hidden="true">✓</div>
-          <div class="archive-status-copy">
-            <strong id="saveLocationTitle">Прогресс сохранён</strong>
-            <span id="saveLocationCopy">Игра запоминает твои результаты на этом устройстве</span>
+        <p class="tiny profile-autosave-note">Прогресс сохраняется автоматически.</p>
+        <details class="advanced-group profile-save-details">
+          <summary><span>Резервная копия и настройки</span><small>Дополнительно</small></summary>
+          <div class="advanced-content">
+            <div class="dossier-section-head"><span>СОХРАНЕНИЕ ИГРЫ</span></div>
+            <div class="archive-status">
+              <div class="archive-status-mark" aria-hidden="true">✓</div>
+              <div class="archive-status-copy">
+                <strong id="saveLocationTitle">Прогресс сохранён</strong>
+                <span id="saveLocationCopy">Игра запоминает твои результаты на этом устройстве</span>
+              </div>
+              <span class="archive-local-tag" id="saveStorageBadge">ЛОКАЛЬНО</span>
+            </div>
+            <div class="dossier-ledger archive-ledger">
+              <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
+              <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
+              <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.30</strong></div>
+            </div>
+    
+            <div class="backup-register">
+              <div class="backup-register-head">
+                <div class="backup-title">Сохранить игру</div>
+                <span>ТВОЙ ПРОГРЕСС</span>
+              </div>
+              <p class="backup-desc" id="backupDesc">Сохрани файл, чтобы перенести игру на другое устройство. При восстановлении он заменит текущий прогресс.</p>
+              <div class="backup-actions"><button class="primary-btn" id="exportSave">↓ Скачать копию</button><button class="secondary-btn" id="importSave">↑ Восстановить</button></div>
+              <button class="secondary-btn backup-migrate" id="migrateSave" hidden>Перенести старый прогресс в Telegram</button>
+              <p class="tiny" id="migrationNote" hidden>Перенос доступен только в пустой серверный аккаунт. Старое сохранение нельзя подтвердить как честно заработанное. После переноса аккаунт навсегда исключается из недельного и общего рейтинга; TP не начисляются.</p>
+              <input id="saveImportInput" type="file" accept=".json,application/json" hidden>
+            </div>
+    
+            <div class="archive-footnote" id="saveFootnote">Данные хранятся в этом браузере в двух локальных слотах. Если последняя запись повредится, предыдущая копия будет восстановлена автоматически. Серверная синхронизация для этого сохранения ещё не включена.</div>
+            <div class="reset-register"><span>Начать заново</span><button class="reset-record-btn" id="resetButton">Сбросить прогресс</button></div>
           </div>
-          <span class="archive-local-tag" id="saveStorageBadge">ЛОКАЛЬНО</span>
-        </div>
-        <div class="dossier-ledger archive-ledger">
-          <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
-          <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.30</strong></div>
-        </div>
-
-        <div class="backup-register">
-          <div class="backup-register-head">
-            <div class="backup-title">Сохранить игру</div>
-            <span>ТВОЙ ПРОГРЕСС</span>
-          </div>
-          <p class="backup-desc" id="backupDesc">Сохрани файл, чтобы перенести игру на другое устройство. При восстановлении он заменит текущий прогресс.</p>
-          <div class="backup-actions"><button class="primary-btn" id="exportSave">↓ Скачать копию</button><button class="secondary-btn" id="importSave">↑ Восстановить</button></div>
-          <button class="secondary-btn backup-migrate" id="migrateSave" hidden>Перенести старый прогресс в Telegram</button>
-          <p class="tiny" id="migrationNote" hidden>Перенос доступен только в пустой серверный аккаунт. Старое сохранение нельзя подтвердить как честно заработанное. После переноса аккаунт навсегда исключается из недельного и общего рейтинга; TP не начисляются.</p>
-          <input id="saveImportInput" type="file" accept=".json,application/json" hidden>
-        </div>
-
-        <div class="archive-footnote" id="saveFootnote">Данные хранятся в этом браузере в двух локальных слотах. Если последняя запись повредится, предыдущая копия будет восстановлена автоматически. Серверная синхронизация для этого сохранения ещё не включена.</div>
-        <div class="reset-register"><span>Начать заново</span><button class="reset-record-btn" id="resetButton">Сбросить прогресс</button></div>
+        </details>
       </section>
     </main>
   </div>
@@ -3463,7 +3470,6 @@ body{
             serverSaveConflict=true;
             setSaveStatus(true);
             render();
-            showToast("Сохранения различаются. Скачай копию в профиле; прогресс не объединён.");
           }
           const emptyRanking=$("rankingEmpty");if(emptyRanking)emptyRanking.hidden=true;
           if(activeTab==="rating")void loadLeaderboard(true);
