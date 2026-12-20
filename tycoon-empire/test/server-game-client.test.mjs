@@ -247,3 +247,26 @@ test("leaderboard rejects invalid periods and malformed entries", async () => {
   await assert.rejects(client.getLeaderboard("weekly"), error => error.code === "INVALID_LEADERBOARD_RESPONSE");
   assert.equal(calls, 1);
 });
+
+
+test("a stalled server request is aborted and does not leave the action queue hanging", async () => {
+  let aborted = false;
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    requestTimeoutMs: 15,
+    fetchImpl: (_url, options) => new Promise((_resolve, reject) => {
+      options.signal.addEventListener("abort", () => {
+        aborted = true;
+        reject(new Error("aborted"));
+      }, { once: true });
+    })
+  });
+  await assert.rejects(client.openSession(), error =>
+    error instanceof ServerGameClientError && error.code === "NETWORK_ERROR");
+  assert.equal(aborted, true);
+});
+
+test("request timeout accepts only a positive bounded integer", () => {
+  assert.throws(() => createServerGameClient({ getInitData: () => "signed", fetchImpl: async () => response({}), requestTimeoutMs: 0 }), /requestTimeoutMs/);
+  assert.throws(() => createServerGameClient({ getInitData: () => "signed", fetchImpl: async () => response({}), requestTimeoutMs: 60001 }), /requestTimeoutMs/);
+});
