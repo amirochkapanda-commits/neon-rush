@@ -35,7 +35,7 @@ test("signed referral attribution also works for an existing player with no prio
   }), true);
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0][1], ["987654321", "123456789"]);
-  assert.match(calls[0][0], /ON CONFLICT \\(referred_user_id\\) DO NOTHING/);
+  assert.match(calls[0][0], /ON CONFLICT \(referred_user_id\) DO NOTHING/);
 });
 
 test("repeat attribution and invalid or self referrals do not create extra rows", async () => {
