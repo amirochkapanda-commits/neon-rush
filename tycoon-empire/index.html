@@ -31,7 +31,7 @@
     @keyframes screen-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
     @media(prefers-reduced-motion:reduce){.tab-screen.active{animation:none}}.nav{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);padding:9px 12px calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:rgba(10,16,27,.94);border-top:1px solid var(--line);backdrop-filter:blur(18px)}.nav-btn{background:transparent;border:0;border-radius:13px;padding:7px 2px 5px;color:#718199;display:grid;justify-items:center;gap:4px;font-size:9px;font-weight:700}.nav-btn .nav-icon{font-size:18px}.nav-btn.active{color:var(--cyan);background:#5be3ed12}
     .page-title{font:800 22px Manrope,sans-serif;margin:8px 0 5px}.page-sub{font-size:11px;color:var(--muted);margin:0 0 18px;line-height:1.5}.notice{font-size:10px;line-height:1.55;color:#91a1b7;background:#141f30;border:1px solid var(--line);padding:12px 13px;border-radius:14px;margin-top:15px}.notice strong{color:#d6e1f1}.daily-card{background:linear-gradient(120deg,#20364a,#17283c);border:1px solid #5be3ed26;border-radius:19px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.daily-card h3{font-size:13px;margin:0 0 5px}.daily-card p{font-size:10px;color:#a9bbce;margin:0}.daily-big{font-size:27px}.primary-btn{border:0;border-radius:13px;padding:12px 15px;background:linear-gradient(145deg,#7aefec,#30bbca);color:#06202a;font-size:11px;font-weight:900}.primary-btn:disabled{background:#26364b;color:#74839a}.ranking-empty{text-align:center;padding:35px 20px}.ranking-empty .big{font-size:35px}.ranking-empty h3{font:800 15px Manrope;margin:12px 0 6px}.ranking-empty p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
-    .profile-card{display:flex;align-items:center;gap:13px}.profile-avatar{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#ffdb8d,#d99439);display:grid;place-items:center;color:#34220c;font-size:22px;font-weight:900}.profile-data strong{font-size:14px}.profile-data span{display:block;color:var(--muted);font-size:10px;margin-top:4px}.setting-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:11px}.setting-row:last-child{border:0}.backup-panel{margin-top:12px}.backup-title{font-size:12px;font-weight:800}.backup-desc{font-size:10px;color:var(--muted);line-height:1.55;margin:6px 0 12px}.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.backup-actions button{width:100%;min-height:42px;padding:10px 8px;font-size:10px}.secondary-btn{border:1px solid rgba(91,227,237,.25);border-radius:13px;background:#1a2a3d;color:#bceff0;font-weight:900}.tiny{font-size:10px;color:var(--muted)}.save-status{font-size:10px;color:var(--green)}.save-status.failed{color:var(--danger)}
+    .profile-card{display:flex;align-items:center;gap:13px}.profile-avatar{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#ffdb8d,#d99439);display:grid;place-items:center;color:#34220c;font-size:22px;font-weight:900}.profile-data strong{font-size:14px}.profile-data span{display:block;color:var(--muted);font-size:10px;margin-top:4px}.setting-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:11px}.setting-row:last-child{border:0}.backup-panel{margin-top:12px}.backup-title{font-size:12px;font-weight:800}.backup-desc{font-size:10px;color:var(--muted);line-height:1.55;margin:6px 0 12px}.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.backup-actions button{width:100%;min-height:42px;padding:10px 8px;font-size:10px}.backup-migrate{width:100%;margin-top:8px;min-height:42px;padding:10px 8px;font-size:10px}.backup-register .tiny{margin:8px 0 0;line-height:1.55}.secondary-btn{border:1px solid rgba(91,227,237,.25);border-radius:13px;background:#1a2a3d;color:#bceff0;font-weight:900}.tiny{font-size:10px;color:var(--muted)}.save-status{font-size:10px;color:var(--green)}.save-status.failed{color:var(--danger)}
     .toast{position:fixed;z-index:10;left:50%;bottom:calc(87px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;pointer-events:none;padding:11px 15px;border-radius:12px;background:#e4ffff;color:#08212a;font-size:11px;font-weight:800;box-shadow:0 10px 30px #0006;transition:.2s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
     .footer-note{text-align:center;color:#59677c;font-size:9px;line-height:1.5;margin:22px 10px 4px}
     @media(min-width:520px){.app{padding-left:20px;padding-right:20px}.nav{border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:18px 18px 0 0}}
@@ -716,7 +716,7 @@
 #profileScreen .backup-register .backup-desc{margin:7px 0 13px;color:#aeb19b;font-size:9px;line-height:1.6}
 #profileScreen .backup-actions{gap:7px}
 #profileScreen .backup-actions button{min-height:44px;font-size:9px}
-#profileScreen .backup-register .secondary-btn{border:1px solid rgba(210,180,119,.36);background:#293429;color:#e0c58f}
+#profileScreen .backup-register .secondary-btn{border:1px solid rgba(210,180,119,.36);background:#293429;color:#e0c58f}#profileScreen .backup-migrate{border-color:rgba(210,180,119,.55);background:#3a3528;color:#f0d7a1}
 #profileScreen .archive-footnote{margin:13px 2px 0;padding-left:9px;border-left:1px solid rgba(210,180,119,.36);color:#929783;font-size:9px;line-height:1.65}
 #profileScreen .reset-register{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:19px 1px 4px;padding-top:11px;border-top:1px solid rgba(220,141,126,.23)}
 #profileScreen .reset-register>span{color:#a27f70;font:500 7px "IBM Plex Mono",monospace;letter-spacing:.6px}
@@ -3291,6 +3291,8 @@ body{
           </div>
           <p class="backup-desc" id="backupDesc">Сохрани файл, чтобы перенести игру на другое устройство. При восстановлении он заменит текущий прогресс.</p>
           <div class="backup-actions"><button class="primary-btn" id="exportSave">↓ Скачать копию</button><button class="secondary-btn" id="importSave">↑ Восстановить</button></div>
+          <button class="secondary-btn backup-migrate" id="migrateSave" hidden>Перенести старый прогресс в Telegram</button>
+          <p class="tiny" id="migrationNote" hidden>Перенос доступен только в пустой серверный аккаунт. Старое сохранение не имеет криптографической истории: его игровые значения будут проверены по структуре, но не подтверждены как честно заработанные. Рейтинг TP не переносится.</p>
           <input id="saveImportInput" type="file" accept=".json,application/json" hidden>
         </div>
 
@@ -3553,6 +3555,34 @@ body{
           setTimeout(()=>URL.revokeObjectURL(url),1500);
           showToast(saved?"Копия прогресса скачана":"Копия скачана, но автосохранение недоступно");
         }catch(e){showToast("Не удалось создать файл резервной копии");}
+      }
+      async function migrateLocalSave(){
+        if(!serverSessionReady||!serverSaveConflict||serverGameMode||!localSaveExists||serverBootstrapPending){
+          showToast("Сначала дождись проверки серверного сохранения");return;
+        }
+        const accepted=window.confirm("Перенести локальный прогресс в этот Telegram-аккаунт?\n\nСервер должен быть пустым. Перенос одноразовый. Содержимое локального файла нельзя криптографически подтвердить, поэтому его значения не считаются доказанными. Рейтинг TP не переносится. Перед продолжением скачай резервную копию.");
+        if(!accepted)return;
+        const button=$("migrateSave");button.disabled=true;
+        try{
+          const payload={format:BACKUP_FORMAT,schemaVersion:1,state:state};
+          const migrated=await serverGameClient.migrateLocalSave(payload);
+          state=sanitizeState(migrated.state);
+          serverGameMode=true;serverSaveConflict=false;serverSessionReady=true;
+          if(save())persistLocalServerRevision(migrated.revision);
+          render();
+          showToast(migrated.alreadyImported?"Этот прогресс уже перенесён":"Прогресс перенесён. Рейтинг TP не перенесён.");
+        }catch(error){
+          const code=error?.code||"";
+          if(code==="SAVE_MIGRATION_NOT_AVAILABLE"||code==="SAVE_ALREADY_MIGRATED"||code==="SAVE_MIGRATION_CONFLICT"){
+            showToast("Перенос невозможен: серверное сохранение уже использовалось или переносилось.");
+          }else if(code==="INVALID_LEGACY_SAVE"){
+            showToast("Старое сохранение не прошло проверку формата.");
+          }else{
+            showToast("Не удалось перенести прогресс. Локальная копия сохранена.");
+          }
+        }finally{
+          button.disabled=false;render();
+        }
       }
       function restoreBackupText(rawText){
         if(serverBootstrapPending||serverGameMode){showToast("Импорт сохранения в серверный аккаунт пока не включён. Текущий прогресс сохранён.");return;}
@@ -3975,6 +4005,8 @@ body{
           ?"Сначала дождись завершения проверки серверного сохранения. До этого импорт временно недоступен."
           :"Сохрани файл, чтобы перенести локальную игру на другое устройство. Восстановление заменит текущий локальный прогресс.";
         $("importSave").disabled=serverGameMode||serverBootstrapPending;
+        $("migrateSave").hidden=!(serverSaveConflict&&!serverGameMode&&localSaveExists&&serverSessionReady);
+        $("migrationNote").hidden=$("migrateSave").hidden;
         $("importSave").title=serverGameMode?"Импорт в серверный аккаунт пока отключён":serverBootstrapPending?"Дождись завершения синхронизации":"Восстановить локальную копию";
         $("resetButton").disabled=serverGameMode||serverBootstrapPending||serverSaveConflict;$("resetButton").title=serverSaveConflict?"Сброс временно заблокирован, пока локальное и серверное сохранения различаются.":"Сбросить прогресс на этом устройстве";
         renderDistrictAtlas();renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderResourceMarket();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
@@ -4077,6 +4109,8 @@ body{
       $("dailyClaim").addEventListener("click",claimDaily);
       $("exportSave").addEventListener("click",downloadBackup);
       $("importSave").addEventListener("click",()=> $("saveImportInput").click());
+      $("migrateSave").addEventListener("click",migrateLocalSave);
+
       $("saveImportInput").addEventListener("change",e=>{
         const file=e.target.files&&e.target.files[0];if(!file)return;
         if(file.size>65536){showToast("Файл слишком большой");e.target.value="";return;}
