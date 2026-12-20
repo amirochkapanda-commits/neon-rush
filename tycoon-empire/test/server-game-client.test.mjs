@@ -442,3 +442,19 @@ test("leaderboard display names are normalized and negative TP is rejected", asy
   await assert.rejects(invalidClient.getLeaderboard("weekly"), error =>
     error instanceof ServerGameClientError && error.code === "INVALID_LEADERBOARD_RESPONSE");
 });
+
+
+test("server game client forwards Telegram direct-link startapp data to the API", async () => {
+  let captured = null;
+  const startParam = "ref_987654321_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef";
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    getStartParam: () => startParam,
+    fetchImpl: async (url, options) => {
+      captured = { url, options };
+      return response({ state: { coins: 100 }, revision: 1, offlineEarned: 0 });
+    }
+  });
+  await client.openSession();
+  assert.equal(captured.options.headers["X-Telegram-Start-Param"], startParam);
+});

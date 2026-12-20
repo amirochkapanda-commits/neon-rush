@@ -3376,7 +3376,14 @@ body{
         if(u){playerName=String(u.first_name||"Предприниматель").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g," ").replace(/\s+/g," ").trim().slice(0,24)||"Предприниматель";playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
       }
       const API_BASE="https://tycoon-empire-api.onrender.com";
-      const serverGameClient=createServerGameClient({apiBase:API_BASE,getInitData:()=>tg?.initData||""});
+      const telegramStartParam=(()=>{
+        try{
+          const fromLaunchUrl=new URLSearchParams(window.location.search).get("tgWebAppStartParam");
+          const candidate=fromLaunchUrl||tg?.initDataUnsafe?.start_param||"";
+          return typeof candidate==="string"&&/^[A-Za-z0-9_-]{1,64}$/.test(candidate)?candidate:"";
+        }catch(e){return "";}
+      })();
+      const serverGameClient=createServerGameClient({apiBase:API_BASE,getInitData:()=>tg?.initData||"",getStartParam:()=>telegramStartParam});
       let referralCount=0,referralLink="";
       async function fetchReferralJson(url,options={}){
         const controller=typeof AbortController==="function"?new AbortController():null;
@@ -3454,13 +3461,13 @@ body{
           const emptyRanking=$("rankingEmpty");if(emptyRanking)emptyRanking.hidden=true;
           if(activeTab==="rating")void loadLeaderboard(true);
           const config=await configPromise;
-          const candidateLink=buildTelegramReferralLink({
+          const {response:tokenResponse,payload:tokenPayload}=await fetchReferralJson(API_BASE+"/api/v1/referral-token",{headers:authHeaders,cache:"no-store"});
+          const candidateLink=tokenResponse.ok?buildTelegramReferralLink({
             botUsername:config?.botUsername,
             appShortName:config?.appShortName,
-            // Use the player ID returned by the authenticated server session,
-            // never the unsigned initDataUnsafe profile as an attribution identity.
-            playerId:session.player?.id
-          })||"";
+            startParam:tokenPayload?.startParam
+          })||"":"";
+
           if(candidateLink){
             referralLink=candidateLink;button.disabled=false;status.textContent="Персональная ссылка готова. Приглашай новых игроков.";
           }else{status.textContent="Ссылка появится после настройки Telegram Mini App";}

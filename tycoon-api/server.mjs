@@ -16,6 +16,7 @@ import { readJsonRequest, RequestBodyError } from "./request-body.mjs";
 import { RevisionHeaderError, assertExpectedRevision, incrementRevision, RevisionConflictError, RevisionStateError } from "./revision.mjs";
 import { prepareActionRequest } from "./prepare-action-request.mjs";
 import { referralProgress, recordReferralForAuthenticatedPlayer } from "./referrals.mjs";
+import { createSignedReferralStartParam, verifySignedReferralStartParam } from "./referral-token.mjs";
 import { getGameSnapshot } from "./server-snapshot.mjs";
 import { applyApiSecurityHeaders } from "./response-security.mjs";
 
@@ -98,7 +99,7 @@ function applyCors(req, res) {
     res.setHeader("Vary", "Origin");
   }
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key, X-Game-Revision");
+  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key, X-Game-Revision, X-Telegram-Start-Param");
   res.setHeader("Access-Control-Expose-Headers", "Retry-After");
   res.setHeader("Access-Control-Max-Age", "600");
   return true;
@@ -108,7 +109,12 @@ function authenticatedUser(req) {
   if (!BOT_TOKEN) throw new GameError("AUTH_NOT_CONFIGURED", "Telegram bot token is not configured.", 503);
   const header = req.headers.authorization || "";
   if (!header.startsWith("tma ")) throw new TelegramAuthError("AUTH_REQUIRED", "Telegram authentication is required.");
-  return verifyTelegramInitData(header.slice(4), BOT_TOKEN);
+  const identity = verifyTelegramInitData(header.slice(4), BOT_TOKEN);
+  // Direct-link startapp data is also exposed as tgWebAppStartParam by Telegram.
+  // It is not accepted as a raw user claim: only server-issued HMAC tokens pass.
+  const launchParam = req.headers["x-telegram-start-param"];
+  const signedReferrerId = verifySignedReferralStartParam(launchParam, BOT_TOKEN, identity.id);
+  return signedReferrerId ? { ...identity, referrerId: signedReferrerId } : identity;
 }
 
 async function requireDatabase() {
@@ -258,6 +264,14 @@ async function route(req, res) {
 
   if (req.method === "GET" && url.pathname === "/api/v1/referral-config") {
     return json(res, 200, referralConfig);
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/v1/referral-token") {
+    const identity = authenticatedUser(req);
+    await enforceRateLimit(identity.id, "referral-token", 30, 60_000);
+    return json(res, 200, {
+      startParam: createSignedReferralStartParam(identity.id, BOT_TOKEN)
+    });
   }
 
   if (req.method === "GET" && url.pathname === "/api/v1/referrals") {

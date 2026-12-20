@@ -92,6 +92,7 @@ function validSessionPayload(payload) {
 export function createServerGameClient({
   apiBase = DEFAULT_API_BASE,
   getInitData,
+  getStartParam = () => "",
   fetchImpl = globalThis.fetch?.bind(globalThis),
   createIdempotencyKey = () => globalThis.crypto?.randomUUID?.(),
   requestTimeoutMs = 15000
@@ -109,6 +110,7 @@ export function createServerGameClient({
 
   async function request(path, { method = "GET", body, headers = {} } = {}) {
     const initData = getInitData();
+    const startParam = getStartParam();
     if (typeof initData !== "string" || !initData.trim()) {
       throw new ServerGameClientError("AUTH_REQUIRED", "Telegram session data is unavailable.");
     }
@@ -122,6 +124,9 @@ export function createServerGameClient({
           method,
           headers: {
             Authorization: "tma " + initData,
+            ...(typeof startParam === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(startParam)
+              ? { "X-Telegram-Start-Param": startParam }
+              : {}),
             ...(body === undefined ? {} : { "Content-Type": "application/json" }),
             ...headers
           },

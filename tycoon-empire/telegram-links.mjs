@@ -1,13 +1,13 @@
 const MAX_POSTGRES_BIGINT = 9223372036854775807n;
 
-export function buildTelegramReferralLink({ botUsername, appShortName = null, playerId } = {}) {
+export function buildTelegramReferralLink({ botUsername, appShortName = null, startParam } = {}) {
   const username = String(botUsername ?? "").trim().replace(/^@/, "");
-  const id = String(playerId ?? "").trim();
   if (!/^[A-Za-z0-9_]{5,32}$/.test(username)) return null;
-  if (!/^[1-9][0-9]{0,18}$/.test(id)) return null;
-
+  if (typeof startParam !== "string" || startParam.length > 64) return null;
+  const match = /^ref_([1-9][0-9]{0,18})_([A-Za-z0-9_-]{32})$/.exec(startParam);
+  if (!match) return null;
   try {
-    if (BigInt(id) > MAX_POSTGRES_BIGINT) return null;
+    if (BigInt(match[1]) > MAX_POSTGRES_BIGINT) return null;
   } catch {
     return null;
   }
@@ -21,5 +21,5 @@ export function buildTelegramReferralLink({ botUsername, appShortName = null, pl
   const base = shortName
     ? `https://t.me/${username}/${shortName}`
     : `https://t.me/${username}`;
-  return `${base}?startapp=ref_${id}`;
+  return `${base}?startapp=${startParam}`;
 }
