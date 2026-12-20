@@ -2,7 +2,8 @@ import { RESOURCE_NETWORKS, sanitizeResources, warehouseCapacity } from "./resou
 import { utcDate } from "./daily-rules.mjs";
 
 const BASE_PRICES = Object.freeze({ food:4, components:12, data:28, alloys:55 });
-const MAX_TRADE = 10000;
+export const MAX_RESOURCE_TRADE = 10000;
+const MAX_TRADE = MAX_RESOURCE_TRADE;
 function validResource(id) { return RESOURCE_NETWORKS.some(item => item.id === id); }
 function daySeed(day, id) {
   let hash = 2166136261;
