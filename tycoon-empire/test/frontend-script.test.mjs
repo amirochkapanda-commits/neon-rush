@@ -1018,6 +1018,8 @@ test("backup import validates size and format, and persists before replacing in-
 test("legacy save migration remains unavailable from the player interface", () => {
   assert.match(html, /id="migrateSave" hidden/);
   assert.match(source, /\$\("migrateSave"\)\.hidden=true/);
+  assert.doesNotMatch(source, /\$\("migrateSave"\)\.hidden=!/);
+  assert.match(source, /Local-save migration is intentionally unavailable in the player UI/);
   assert.match(source, /serverGameClient\.migrateLocalSave\(payload\)/);
   assert.match(html, /data\.eligible===false/);
 });
