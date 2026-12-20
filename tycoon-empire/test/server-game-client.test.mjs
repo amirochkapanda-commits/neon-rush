@@ -264,6 +264,7 @@ test("leaderboard requests are authenticated and validate the safe response shap
   assert.equal(calls[0].options.headers.Authorization, "tma signed-init-data");
   assert.deepEqual(result.entries, [{ rank: 1, name: "Player", tp: 12.5 }]);
   assert.equal(result.playerRank, 1);
+  assert.equal(result.eligible, true);
 });
 
 test("leaderboard rejects invalid periods and malformed entries", async () => {
@@ -563,4 +564,23 @@ test("legacy save migration rejects malformed responses without changing the cli
   }), { code: "INVALID_MIGRATION_RESPONSE" });
   assert.equal(client.getSnapshot().revision, 0);
   assert.equal(client.getSnapshot().state.coins, 100);
+});
+
+
+test("client accepts an explicitly unranked migrated account without ranking entries", async () => {
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    fetchImpl: async () => response({
+      period: "all-time",
+      eligible: false,
+      entries: [],
+      playerRank: null,
+      playerTp: 0
+    })
+  });
+  const result = await client.getLeaderboard("all-time");
+  assert.equal(result.eligible, false);
+  assert.deepEqual(result.entries, []);
+  assert.equal(result.playerRank, null);
+  assert.equal(result.playerTp, 0);
 });
