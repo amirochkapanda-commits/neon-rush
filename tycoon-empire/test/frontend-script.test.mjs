@@ -843,7 +843,8 @@ test("Telegram server mode never accrues passive income against the local mirror
   assert.ok(timerStart >= 0 && timerEnd > timerStart, "main economy timer must exist");
   assert.match(timer, /if\(serverGameMode\)\{/);
   assert.match(timer, /now-lastServerRefreshAt>=30000&&!serverRefreshInFlight/);
-  assert.match(timer, /serverGameClient\.openSession\(\)/);
+  assert.match(timer, /serverGameClient\.refreshSnapshot\(\)/);
+  assert.doesNotMatch(timer, /serverGameClient\.openSession\(\)/);
   assert.match(timer, /state=sanitizeState\(session\.state\)/);
   assert.ok(timer.indexOf("if(serverGameMode){") < timer.indexOf("calculatePassiveAccrual("), "server mode must exit before client-side accrual");
   assert.match(source, /lastServerRefreshAt=Date\.now\(\)/);
