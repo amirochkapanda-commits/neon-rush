@@ -9,6 +9,44 @@ export class ServerGameClientError extends Error {
   }
 }
 
+function isZeroMap(value) {
+  return value == null || (
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.values(value).every(item => Number(item) === 0)
+  );
+}
+
+export function isPristineGameState(state) {
+  if (!state || typeof state !== "object" || Array.isArray(state)) return false;
+  if (Number(state.coins) !== 100 || Number(state.lifetime) !== 0 ||
+      Number(state.taps) !== 0 || Number(state.buys) !== 0 ||
+      Number(state.streak) !== 0 || state.doctrine != null ||
+      state.lastDailyClaim != null) return false;
+
+  if (!isZeroMap(state.businesses) || !isZeroMap(state.upgrades) ||
+      !isZeroMap(state.research) || !isZeroMap(state.resources)) return false;
+
+  if (state.achievementClaims && Object.values(state.achievementClaims).some(value => value === true)) {
+    return false;
+  }
+
+  const daily = state.daily && typeof state.daily === "object" ? state.daily : {};
+  if (daily.claimed === true || Number(daily.taps) > 0 || Number(daily.buys) > 0 ||
+      Number(daily.upgrades) > 0 || Number(daily.researches) > 0 || Number(daily.earned) > 0) {
+    return false;
+  }
+  if (daily.quests && Object.values(daily.quests).some(value => value === true)) return false;
+  return true;
+}
+
+export function shouldAdoptServerState({ localSaveExists = false, localState = null, serverState = null } = {}) {
+  if (!serverState || typeof serverState !== "object" || Array.isArray(serverState)) return false;
+  // A non-empty legacy local save is never replaced by a newly-created empty server row.
+  // Existing server progress, however, always wins over a stale local mirror.
+  return !localSaveExists || isPristineGameState(localState) || !isPristineGameState(serverState);
+}
+
 function validSessionPayload(payload) {
   return payload && typeof payload === "object" &&
     payload.state && typeof payload.state === "object" &&
