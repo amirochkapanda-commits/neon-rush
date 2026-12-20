@@ -75,7 +75,7 @@ export async function migrateLegacySave(pool, identity, rawState, timestamp = Da
     // Session refreshes increment revision too. Eligibility is based on the
     // actual server game state, and the locked revision protects the write race.
     const updated = await client.query(
-      "UPDATE tycoon_players SET game_state = $2::jsonb, revision = revision + 1, updated_at = NOW(), last_seen_at = NOW() " +
+      "UPDATE tycoon_players SET game_state = $2::jsonb, leaderboard_eligible = FALSE, revision = revision + 1, updated_at = NOW(), last_seen_at = NOW() " +
       "WHERE telegram_user_id = $1 AND revision = $3 RETURNING revision",
       [identity.id, JSON.stringify(encodePersistedGameState(state)), revision]
     );
