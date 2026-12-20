@@ -22,7 +22,7 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
 - Telegram WebApp SDK bootstrap for preview/demo mode.
 - Completed daily quests disappear after their reward is claimed; completed-but-unclaimed quests remain visible until collected.
 - All business, upgrade and research purchases are located in the Business tab. The Home next-step action navigates to and highlights the recommended business without purchasing from Home.
-- Referral backend foundation: signed Telegram `start_param` attribution, one-time referral records, and exclusive object milestones at 1, 3, 5 and 10 verified referrals. This is not live until PostgreSQL and the Telegram bot token are configured and the frontend share-link flow is connected.
+- Telegram referral flow: personal links use the bot's Mini App deep-link format `https://t.me/<bot>/<app>?startapp=ref_<telegram_id>` (or the main Mini App form when no app short name is configured). The API verifies Telegram-signed `start_param` data and records a referral once, only when a new player is first created. Real-account Telegram end-to-end verification and BotFather Main Mini App configuration remain launch checks.
 
 ## Visual direction — Founder's Ledger (0.8.0)
 - Original art direction inspired by a private-capital ledger: mineral green surfaces, warm ivory typography, aged-brass accents, ruled dividers and restrained geometric detailing.

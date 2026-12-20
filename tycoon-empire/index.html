@@ -3324,6 +3324,7 @@ body{
     import { calculateResourceTrade, getResourceMarketQuote } from "./resource-market.mjs?v=0.6.1";
     import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs?v=0.7.6";
     import { createServerGameClient, shouldAdoptServerState } from "./server-game-client.mjs?v=0.1.5";
+    import { buildTelegramReferralLink } from "./telegram-links.mjs?v=0.1.0";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -3453,11 +3454,11 @@ body{
           const emptyRanking=$("rankingEmpty");if(emptyRanking)emptyRanking.hidden=true;
           if(activeTab==="rating")void loadLeaderboard(true);
           const config=await configPromise;
-          let candidateLink="";
-          if(config?.botUsername&&user?.id){
-            const base=config.appShortName?"https://t.me/"+config.botUsername+"/"+config.appShortName:"https://t.me/"+config.botUsername;
-            candidateLink=base+"?startapp=ref_"+encodeURIComponent(String(user.id));
-          }
+          const candidateLink=buildTelegramReferralLink({
+            botUsername:config?.botUsername,
+            appShortName:config?.appShortName,
+            playerId:user?.id
+          })||"";
           if(candidateLink){
             referralLink=candidateLink;button.disabled=false;status.textContent="Персональная ссылка готова. Приглашай новых игроков.";
           }else{status.textContent="Ссылка появится после настройки Telegram Mini App";}

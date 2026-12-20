@@ -8,6 +8,12 @@ const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
 assert.ok(match, "the main module script must exist");
 const source = match[1].replace(/^\s*import\s+.*?;\s*$/gm, "");
 
+test("Telegram referral links use signed Mini App startapp deep links", () => {
+  assert.match(match[1], /telegram-links\\.mjs\\?v=0\\.1\\.0/);
+  assert.match(source, /buildTelegramReferralLink\\(\\{/);
+  assert.doesNotMatch(source, /\\?start=ref_/);
+});
+
 test("the complete inline frontend module parses as JavaScript", () => {
   assert.doesNotThrow(() => new vm.Script(source, { filename: "tycoon-empire/index.html#module" }));
 });

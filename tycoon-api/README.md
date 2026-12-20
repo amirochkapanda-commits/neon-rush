@@ -4,13 +4,13 @@ A separate Node.js API foundation for moving game state and economic decisions o
 
 ## Status
 
-This is backend foundation code, not an enabled production game backend. It is intentionally safe to run without credentials:
+The API is deployed as a separate Render web service and the frontend contains the authenticated Telegram Web App client. The API remains intentionally safe to run without credentials:
 - GET /health/live reports that the process is running.
 - GET /health/ready reports whether PostgreSQL and Telegram authentication are configured.
 - Game endpoints return a controlled service-unavailable response until both are configured.
 - If a configured database is temporarily unreachable, readiness checks retry schema initialization after a short cooldown; a transient startup outage no longer requires a manual service restart.
 
-The browser game is not connected to this API yet. Do not describe the current public game as server-authoritative until the frontend is migrated and end-to-end tested.
+The browser preview can still run locally, but server-authoritative sessions require a real Telegram launch with valid signed initData. A complete real-account Telegram end-to-end test is still required before public launch.
 
 ## Security model
 
