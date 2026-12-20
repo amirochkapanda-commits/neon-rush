@@ -425,7 +425,7 @@ test("leaderboard display names are normalized and negative TP is rejected", asy
   const client = createServerGameClient({
     getInitData: () => "signed",
     fetchImpl: async () => response({
-      period: "weekly", entries: [{ rank: 1, name: "  A\\nB\\u0000  ", tp: 4 }],
+      period: "weekly", entries: [{ rank: 1, name: "  A" + String.fromCharCode(10) + "B" + String.fromCharCode(0) + "  ", tp: 4 }],
       playerRank: 1, playerTp: 4
     })
   });

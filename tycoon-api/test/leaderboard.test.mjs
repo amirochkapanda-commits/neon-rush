@@ -73,7 +73,7 @@ test("weekly leaderboard is league-filtered and returns only safe display fields
 test("leaderboard sanitizes display names and rejects invalid stored scores", async () => {
   const safePool = { async query(sql) {
     if (sql.includes("SELECT created_at")) return { rowCount: 1, rows: [{ created_at: "2026-12-01T00:00:00Z" }] };
-    return { rows: [{ telegram_user_id: "7", first_name: "  A\\nB\\u0000  ", score: "4", rank: "1" }] };
+    return { rows: [{ telegram_user_id: "7", first_name: "  A" + String.fromCharCode(10) + "B" + String.fromCharCode(0) + "  ", score: "4", rank: "1" }] };
   }};
   const safe = await getLeaderboard(safePool, { playerId: "7", period: "weekly", timestamp: Date.parse("2026-12-14T12:00:00Z") });
   assert.equal(safe.entries[0].name, "A B");
