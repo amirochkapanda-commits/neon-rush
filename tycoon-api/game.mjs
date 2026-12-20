@@ -5,7 +5,7 @@ import { calculateBusinessSynergies } from "../tycoon-empire/business-synergies.
 import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultiplier } from "../tycoon-empire/business-doctrines.mjs";
 import { calculateProductionChains } from "../tycoon-empire/production-chains.mjs";
 import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "../tycoon-empire/resource-economy.mjs";
-import { calculateResourceTrade } from "../tycoon-empire/resource-market.mjs";
+import { calculateResourceTrade, MAX_RESOURCE_TRADE } from "../tycoon-empire/resource-market.mjs";
 import { OFFLINE_CAP_HOURS } from "../tycoon-empire/offline-rules.mjs";
 
 export const BUSINESS_CATALOG = Object.freeze([
@@ -275,8 +275,13 @@ export function validateGameAction(action) {
     throw new GameError("INVALID_ACTION", "Некорректный идентификатор действия.");
   }
 
-  if (type === "trade_resource" && (typeof action.side !== "string" || !Number.isSafeInteger(action.quantity))) {
-    throw new GameError("INVALID_ACTION", "Некорректные параметры сделки.");
+  if (type === "trade_resource") {
+    if (action.side !== "buy" && action.side !== "sell") {
+      throw new GameError("INVALID_TRADE_SIDE", "Некорректное направление сделки.");
+    }
+    if (!Number.isSafeInteger(action.quantity) || action.quantity < 1 || action.quantity > MAX_RESOURCE_TRADE) {
+      throw new GameError("INVALID_TRADE_QUANTITY", "Некорректное количество.");
+    }
   }
   return action;
 }
