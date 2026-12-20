@@ -3365,7 +3365,7 @@ body{
       }
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
       let state=initial(), activeTab="home", toastTimer=null, saveFailureAnnounced=false, recommendedGoal=null;
-      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSessionReady=false, serverRefreshInFlight=false, lastServerRefreshAt=0;
+      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSessionReady=false, serverRefreshInFlight=false, lastServerRefreshAt=0, serverBootstrapInFlight=false, lastServerBootstrapAttemptAt=0;
       let leaderboardRequestInFlight=null, lastLeaderboardLoadAt=0, leaderboardDirty=false, leaderboardChangeVersion=0;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let playerName="Предприниматель", playerInitial="T";
@@ -3385,9 +3385,11 @@ body{
         node.innerHTML=rewards.map(item=>'<div class="referral-reward '+(item.unlocked?'is-open':'')+'"><div class="referral-reward-icon" aria-hidden="true">'+(icons[item.id]||'✦')+'</div><div><strong>'+item.name+'</strong><span>'+item.required+' '+(item.required===1?'РЕФЕРАЛ':item.required<5?'РЕФЕРАЛА':'РЕФЕРАЛОВ')+' · '+(item.unlocked?'ОТКРЫТО':'ЗАКРЫТО')+'</span></div></div>').join("");
       }
       async function loadReferralDesk(){
-        const button=$("referralShare"),status=$("referralStatus");if(!button||!status)return;
+        const button=$("referralShare"),status=$("referralStatus");if(!button||!status||serverBootstrapInFlight)return;
         button.disabled=true;referralLink="";
         if(!tg||!tg.initData){serverBootstrapPending=false;status.textContent="Открой игру через Telegram, чтобы получить личную ссылку";renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});return;}
+        serverBootstrapInFlight=true;
+        lastServerBootstrapAttemptAt=Date.now();
         serverBootstrapPending=true;
         try{
           // Fetch optional referral settings in parallel. A slow or unavailable
@@ -3430,6 +3432,8 @@ body{
           serverBootstrapPending=false;
           status.textContent=referralLink?"Ссылка готова; статистика временно недоступна":"Реферальный сервер пока не настроен";
           renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});
+        }finally{
+          serverBootstrapInFlight=false;
         }
       }
       $("referralShare")?.addEventListener("click",()=>{
@@ -3468,7 +3472,7 @@ body{
         state.lastAt=Math.max(state.lastAt,now);save();
       }
       function setSaveStatus(saved){const node=$("saveStatus");if(!node)return;node.textContent=saved?(serverGameMode?"Сервер · копия на устройстве":"Сохранено локально"):(serverGameMode?"Ошибка локальной копии":"Ошибка записи");node.classList.toggle("failed",!saved);node.setAttribute("aria-label",saved?(serverGameMode?"Игровой прогресс сохранён на сервере и скопирован на устройство":"Прогресс сохранён на этом устройстве"):(serverGameMode?"Серверный прогресс сохранён, но локальная копия не обновилась":"Не удалось сохранить прогресс на этом устройстве"));}
-      function save(){try{saveStoredState(localStorage,storageKey,state);setSaveStatus(true);saveFailureAnnounced=false;return true;}catch(e){setSaveStatus(false);if(!saveFailureAnnounced){showToast("Не удалось сохранить прогресс. Скачай копию");saveFailureAnnounced=true;}return false;}}
+      function save(){try{saveStoredState(localStorage,storageKey,state);localSaveExists=true;setSaveStatus(true);saveFailureAnnounced=false;return true;}catch(e){setSaveStatus(false);if(!saveFailureAnnounced){showToast("Не удалось сохранить прогресс. Скачай копию");saveFailureAnnounced=true;}return false;}}
       const BACKUP_FORMAT="TYCOON_EMPIRE_SAVE";
       function downloadBackup(){
         try{
@@ -4026,6 +4030,10 @@ body{
           }
           if(now-lastFullRenderAt>=5000){lastFullRenderAt=now;render();}
           return;
+        }
+        if(tg?.initData&&!serverSessionReady&&!serverBootstrapInFlight&&now-lastServerBootstrapAttemptAt>=30000){
+          // A temporary startup outage must not strand this Telegram player in local-only mode.
+          void loadReferralDesk();
         }
         ensureDaily();
         const accrual=calculatePassiveAccrual(incomePerSecond(),now,Number(state.lastAt)||now,offlineCapHours());
