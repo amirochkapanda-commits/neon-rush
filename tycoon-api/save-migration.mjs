@@ -39,6 +39,9 @@ export function isPristineServerSave(state, timestamp = Date.now()) {
 
 export async function migrateLegacySave(pool, identity, rawState, timestamp = Date.now()) {
   const { state, sourceHash } = prepareLegacySaveImport(rawState, timestamp);
+  if (!pool || typeof pool.connect !== "function") {
+    throw new GameError("DATABASE_NOT_READY", "Game storage is not configured yet.", 503);
+  }
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -65,13 +68,16 @@ export async function migrateLegacySave(pool, identity, rawState, timestamp = Da
       await client.query("COMMIT");
       return { state: decoded.state, revision, alreadyImported: true };
     }
-    if (revision !== 0 || !isPristineServerSave(decoded.state, timestamp)) {
+    if (!Number.isSafeInteger(revision) || revision < 0 ||
+        revision >= Number.MAX_SAFE_INTEGER || !isPristineServerSave(decoded.state, timestamp)) {
       throw new GameError("SAVE_MIGRATION_NOT_AVAILABLE", "На сервере уже есть прогресс. Старое сохранение не было загружено.", 409);
     }
+    // Session refreshes increment revision too. Eligibility is based on the
+    // actual server game state, and the locked revision protects the write race.
     const updated = await client.query(
       "UPDATE tycoon_players SET game_state = $2::jsonb, revision = revision + 1, updated_at = NOW(), last_seen_at = NOW() " +
-      "WHERE telegram_user_id = $1 AND revision = 0 RETURNING revision",
-      [identity.id, JSON.stringify(encodePersistedGameState(state))]
+      "WHERE telegram_user_id = $1 AND revision = $3 RETURNING revision",
+      [identity.id, JSON.stringify(encodePersistedGameState(state)), revision]
     );
     if (updated.rowCount !== 1) {
       throw new GameError("SAVE_MIGRATION_CONFLICT", "Серверное сохранение изменилось. Обнови игру и повтори проверку.", 409);
