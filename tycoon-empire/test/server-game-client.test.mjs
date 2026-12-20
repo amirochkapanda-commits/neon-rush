@@ -120,3 +120,38 @@ test("concurrent actions are serialized and use the latest server revision", asy
   assert.equal(second.revision, 12);
   assert.equal(client.getSnapshot().revision, 12);
 });
+
+
+test("session refresh waits for an in-flight action before replacing the revision", async () => {
+  const calls = [];
+  let releaseAction;
+  const actionGate = new Promise(resolve => { releaseAction = resolve; });
+  let sessions = 0;
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    createIdempotencyKey: () => "refresh-session-key-001",
+    fetchImpl: async (url, options) => {
+      calls.push(url.endsWith("/api/v1/session") ? "session" : "action");
+      if (url.endsWith("/api/v1/session")) {
+        sessions += 1;
+        return response({ state: { coins: 100 }, revision: sessions === 1 ? 10 : 30 });
+      }
+      await actionGate;
+      return response({ state: { coins: 101 }, revision: 11, result: { type: "tap" } });
+    }
+  });
+
+  await client.openSession();
+  const action = client.performAction({ type: "tap" });
+  const refresh = client.openSession();
+  await Promise.resolve();
+  assert.deepEqual(calls, ["session", "action"]);
+  releaseAction();
+  await action;
+  const session = await refresh;
+
+  assert.deepEqual(calls, ["session", "action", "session"]);
+  assert.equal(session.revision, 30);
+  assert.equal(client.getSnapshot().revision, 30);
+  assert.equal(client.getSnapshot().state.coins, 100);
+});
