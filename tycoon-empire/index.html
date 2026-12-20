@@ -3409,6 +3409,7 @@ body{
           }else{
             serverGameMode=false;
           }
+          const emptyRanking=$("rankingEmpty");if(emptyRanking)emptyRanking.hidden=true;
           if(activeTab==="rating")void loadLeaderboard(true);
           if(candidateLink){
             referralLink=candidateLink;button.disabled=false;status.textContent="Персональная ссылка готова. Приглашай новых игроков.";
@@ -3417,7 +3418,7 @@ body{
           if(!response.ok)throw new Error("referrals");
           renderReferralRewards(await response.json());
         }catch(error){
-          serverBootstrapPending=false;serverSessionReady=false;
+          serverBootstrapPending=false;
           status.textContent=referralLink?"Ссылка готова; статистика временно недоступна":"Реферальный сервер пока не настроен";
           renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});
         }
