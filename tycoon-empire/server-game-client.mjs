@@ -25,7 +25,7 @@ export function createServerGameClient({
   if (typeof fetchImpl !== "function") throw new TypeError("fetchImpl must be a function");
   if (typeof createIdempotencyKey !== "function") throw new TypeError("createIdempotencyKey must be a function");
 
-  const base = String(apiBase).replace(/\\/+$/, "");
+  const base = String(apiBase).replace(/\/+$/, "");
   let revision = null;
   let state = null;
 
