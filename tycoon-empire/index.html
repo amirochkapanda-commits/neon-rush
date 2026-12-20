@@ -3390,18 +3390,17 @@ body{
         if(!tg||!tg.initData){serverBootstrapPending=false;status.textContent="Открой игру через Telegram, чтобы получить личную ссылку";renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});return;}
         serverBootstrapPending=true;
         try{
-          let config={};
-          // Referral configuration is optional and must not block game startup.
-          try{
-            const configResponse=await fetch(API_BASE+"/api/v1/referral-config",{headers:{Accept:"application/json"},cache:"no-store"});
-            if(configResponse.ok)config=await configResponse.json();
-          }catch(error){}
+          // Fetch optional referral settings in parallel. A slow or unavailable
+          // config endpoint must never delay opening the player's game session.
+          const configPromise=(async()=>{
+            try{
+              const configResponse=await fetch(API_BASE+"/api/v1/referral-config",{headers:{Accept:"application/json"},cache:"no-store"});
+              if(!configResponse.ok)return {};
+              const payload=await configResponse.json();
+              return payload&&typeof payload==="object"?payload:{};
+            }catch(error){return {};}
+          })();
           const user=tg.initDataUnsafe?.user;
-          let candidateLink="";
-          if(config?.botUsername&&user?.id){
-            const base=config.appShortName?"https://t.me/"+config.botUsername+"/"+config.appShortName:"https://t.me/"+config.botUsername;
-            candidateLink=base+"?startapp=ref_"+encodeURIComponent(String(user.id));
-          }
           const authHeaders={Authorization:"tma "+tg.initData,Accept:"application/json"};
           const session=await serverGameClient.openSession();
           serverSessionReady=true;
@@ -3415,6 +3414,12 @@ body{
           }
           const emptyRanking=$("rankingEmpty");if(emptyRanking)emptyRanking.hidden=true;
           if(activeTab==="rating")void loadLeaderboard(true);
+          const config=await configPromise;
+          let candidateLink="";
+          if(config?.botUsername&&user?.id){
+            const base=config.appShortName?"https://t.me/"+config.botUsername+"/"+config.appShortName:"https://t.me/"+config.botUsername;
+            candidateLink=base+"?startapp=ref_"+encodeURIComponent(String(user.id));
+          }
           if(candidateLink){
             referralLink=candidateLink;button.disabled=false;status.textContent="Персональная ссылка готова. Приглашай новых игроков.";
           }else{status.textContent="Ссылка появится после настройки Telegram Mini App";}
