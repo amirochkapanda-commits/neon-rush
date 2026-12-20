@@ -32,3 +32,27 @@ export function referralProgress(count) {
     }))
   };
 }
+
+
+/**
+ * Attribute a referral only when the referred Telegram player was inserted
+ * for the first time in the caller's current database transaction.
+ */
+export async function recordReferralForNewPlayer(client, { playerCreated, playerId, referrerId } = {}) {
+  if (playerCreated !== true || typeof playerId !== "string" || !/^[1-9][0-9]{0,18}$/.test(playerId)) {
+    return false;
+  }
+  const verifiedReferrerId = parseReferralStartParam(
+    typeof referrerId === "string" ? `ref_${referrerId}` : null,
+    playerId
+  );
+  if (!verifiedReferrerId) return false;
+
+  await client.query(
+    "INSERT INTO tycoon_referrals (referrer_user_id, referred_user_id) " +
+    "SELECT $1, $2 WHERE EXISTS (SELECT 1 FROM tycoon_players WHERE telegram_user_id = $1) " +
+    "ON CONFLICT (referred_user_id) DO NOTHING",
+    [verifiedReferrerId, playerId]
+  );
+  return true;
+}

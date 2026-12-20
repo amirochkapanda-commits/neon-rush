@@ -779,6 +779,8 @@ test("0.9.30 adds a Telegram referral desk with signed referral count and privat
   assert.match(source,/const API_BASE="https:\/\/tycoon-empire-api\.onrender\.com"/);
   assert.match(source,/Authorization:"tma "\+tg\.initData/);
   assert.ok(source.includes("buildTelegramReferralLink({"), "referral link must be built by the tested Telegram deep-link helper");
+  assert.ok(source.includes("playerId:session.player?.id"), "referral identity must come from the authenticated server session");
+  assert.ok(!source.includes("playerId:user?.id"), "unsigned Telegram profile data must not supply the referral identity");
   assert.match(source,/button\.disabled=true;referralLink=""/);
   const sessionReady=source.indexOf('const session=await serverGameClient.openSession()');
   const enableInvite=source.indexOf("button.disabled=false",sessionReady);

@@ -41,16 +41,15 @@ Mobile-first Russian incremental business tycoon. Current frontend version: **0.
 - Business payback estimates are available inside each compact business card instead of taking up permanent space.
 - The home screen's next-step action recommends an affordable business, a business purchase to save toward, or an available upgrade. It reuses existing purchase, upgrade and tap actions.
 
-## Known limitations — not ready for public competitive launch
-- Progress is stored only in this browser. It is not a secure multi-device account system.
-- Save backup transfer is manual; it does not sync devices automatically.
-- Telegram user data is read from the WebApp client but is **not server-verified**.
-- The economy runs on the client and can be modified by a user; there is no authoritative backend or anti-cheat validation.
-- The global leaderboard is a placeholder.
-- There is no Telegram bot setup, server-side save, analytics pipeline, or load-tested infrastructure.
-- There is no token, wallet, exchange listing, cash-out, or real-money reward. In-game coins have no cash value.
+## Current production boundaries — real Telegram launch checks remain
+- Telegram Web App sessions are verified server-side against the bot token; game sessions and actions use PostgreSQL-backed server state when launched with valid Telegram `initData`.
+- Browser preview mode remains local-only. Existing divergent legacy browser saves are not silently imported into the server economy.
+- Weekly and all-time leaderboards are backed by server records; real-account gameplay, referral attribution and leaderboard behavior still require end-to-end testing inside Telegram.
+- Personal invite links use Telegram Mini App `startapp` deep links. BotFather must have the Main Mini App configured to the published frontend URL; that account-level BotFather setting cannot be verified or changed from the repository.
+- No separate long-polling bot worker is required for the Mini App launch flow. The bot is the Telegram entry point; the Mini App authenticates and communicates with the API.
+- No token, wallet, exchange listing, cash-out, or real-money reward. In-game coins have no cash value.
 
-These limitations must be resolved and tested before any public competitive launch.
+Do not describe the game as publicly launch-ready until the BotFather Main Mini App setting and real Telegram account flows have been verified.
 
 ## Automated checks completed in an isolated DOM test harness
 - JavaScript syntax parsing.

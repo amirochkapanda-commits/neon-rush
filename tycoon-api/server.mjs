@@ -14,7 +14,7 @@ import { createDatabaseReadiness } from "./database-ready.mjs";
 import { readJsonRequest, RequestBodyError } from "./request-body.mjs";
 import { RevisionHeaderError, assertExpectedRevision, incrementRevision, RevisionConflictError, RevisionStateError } from "./revision.mjs";
 import { prepareActionRequest } from "./prepare-action-request.mjs";
-import { referralProgress } from "./referrals.mjs";
+import { referralProgress, recordReferralForNewPlayer } from "./referrals.mjs";
 import { getGameSnapshot } from "./server-snapshot.mjs";
 
 const PORT = Number(process.env.PORT) || 10000;
@@ -125,14 +125,11 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
       "VALUES ($1, $2, $3, $4::jsonb) ON CONFLICT (telegram_user_id) DO NOTHING RETURNING telegram_user_id",
       [identity.id, identity.firstName, identity.username, JSON.stringify(encodePersistedGameState(createInitialState()))]
     );
-    if (createdPlayer.rowCount === 1 && identity.referrerId && identity.referrerId !== identity.id) {
-      await client.query(
-        "INSERT INTO tycoon_referrals (referrer_user_id, referred_user_id) " +
-        "SELECT $1, $2 WHERE EXISTS (SELECT 1 FROM tycoon_players WHERE telegram_user_id = $1) " +
-        "ON CONFLICT (referred_user_id) DO NOTHING",
-        [identity.referrerId, identity.id]
-      );
-    }
+    await recordReferralForNewPlayer(client, {
+      playerCreated: createdPlayer.rowCount === 1,
+      playerId: identity.id,
+      referrerId: identity.referrerId
+    });
     const selected = await client.query(
       "SELECT game_state, revision, created_at FROM tycoon_players WHERE telegram_user_id = $1 FOR UPDATE",
       [identity.id]

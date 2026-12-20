@@ -3457,7 +3457,9 @@ body{
           const candidateLink=buildTelegramReferralLink({
             botUsername:config?.botUsername,
             appShortName:config?.appShortName,
-            playerId:user?.id
+            // Use the player ID returned by the authenticated server session,
+            // never the unsigned initDataUnsafe profile as an attribution identity.
+            playerId:session.player?.id
           })||"";
           if(candidateLink){
             referralLink=candidateLink;button.disabled=false;status.textContent="Персональная ссылка готова. Приглашай новых игроков.";
