@@ -4003,8 +4003,9 @@ body{
         $("migrateSave").hidden=true;
         $("migrationNote").hidden=true;
         $("importSave").disabled=serverGameMode||serverBootstrapPending;
-        $("migrateSave").hidden=!(serverSaveConflict&&!serverGameMode&&localSaveExists&&serverSessionReady);
-        $("migrationNote").hidden=$("migrateSave").hidden;
+        // Local-save migration is intentionally unavailable in the player UI.
+        $("migrateSave").hidden=true;
+        $("migrationNote").hidden=true;
         $("importSave").title=serverGameMode?"Импорт в серверный аккаунт пока отключён":serverBootstrapPending?"Дождись завершения синхронизации":"Восстановить локальную копию";
         $("resetButton").disabled=serverGameMode||serverBootstrapPending||serverSaveConflict;$("resetButton").title=serverSaveConflict?"Сброс временно заблокирован, пока локальное и серверное сохранения различаются.":"Сбросить прогресс на этом устройстве";
         renderDistrictAtlas();renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderResourceMarket();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
