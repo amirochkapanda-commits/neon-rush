@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   getWeekStart, getLeaderboardLeague, leaderboardPointsForAction,
-  recordLeaderboardAction, getLeaderboard, LEADERBOARD_CATEGORY_CAPS
+  recordLeaderboardAction, recordEligibleLeaderboardAction, getLeaderboard, LEADERBOARD_CATEGORY_CAPS
 } from "../leaderboard.mjs";
 import { GameError } from "../game.mjs";
 
@@ -110,4 +110,38 @@ test("leaderboard rejects invalid input and requires an existing player", async 
   await assert.rejects(getLeaderboard(pool, { playerId: "1" }), error =>
     error instanceof GameError && error.code === "PLAYER_NOT_FOUND" && error.status === 404);
   await assert.rejects(getLeaderboard(pool, { playerId: "1", period: "daily" }), TypeError);
+});
+
+
+test("unverified imported saves never earn leaderboard TP", async () => {
+  let writes = 0;
+  const client = { async query() { writes++; return { rowCount: 1, rows: [{}] }; } };
+  const skipped = await recordEligibleLeaderboardAction(client, {
+    eligible: false, playerId: "7", createdAt: "2026-12-01", actionType: "buy"
+  });
+  assert.equal(skipped, null);
+  assert.equal(writes, 0);
+  const recorded = await recordEligibleLeaderboardAction(client, {
+    eligible: true, playerId: "7", createdAt: "2026-12-01", actionType: "buy"
+  });
+  assert.ok(recorded);
+  assert.equal(writes, 1);
+});
+
+test("ineligible migrated players are excluded from both leaderboard periods", async () => {
+  const pool = { calls: [], async query(sql) {
+    this.calls.push(sql);
+    return { rowCount: 1, rows: [{ created_at: "2026-12-01T00:00:00Z", leaderboard_eligible: false }] };
+  }};
+  const weekly = await getLeaderboard(pool, {
+    playerId: "7", period: "weekly", timestamp: Date.parse("2026-12-14T12:00:00Z")
+  });
+  const allTime = await getLeaderboard(pool, { playerId: "7", period: "all-time" });
+  for (const result of [weekly, allTime]) {
+    assert.equal(result.eligible, false);
+    assert.deepEqual(result.entries, []);
+    assert.equal(result.playerRank, null);
+    assert.equal(result.playerTp, 0);
+  }
+  assert.equal(pool.calls.length, 2, "ineligible players must not trigger ranking queries");
 });
