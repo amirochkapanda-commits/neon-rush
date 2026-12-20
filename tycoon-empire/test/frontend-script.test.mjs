@@ -22,7 +22,7 @@ test("the complete inline frontend module parses as JavaScript", () => {
 test("save conflicts preserve both copies without interrupting gameplay with a technical toast", () => {
   assert.match(source, /serverSaveConflict=false/);
   assert.match(source, /serverSaveConflict=true;\s*setSaveStatus\(true\);\s*render\(\);/);
-  assert.match(source, /Конфликт сохранений · только локально/);
+  assert.doesNotMatch(source, /showToast\("Сохранения различаются/);
   assert.doesNotMatch(source, /showToast\("Сохранения различаются/);
   assert.match(html, /<details class="advanced-group profile-save-details">/);
 });
@@ -39,13 +39,14 @@ test("backup restore during a server conflict explicitly warns that PostgreSQL w
   assert.doesNotMatch(source, /gameVersion:"0\.7\.7"/);
 });
 
-test("save conflicts are explained in the player profile and remain visibly separate from server storage", () => {
+test("save recovery details stay out of the normal player interface", () => {
   assert.match(html, /id="saveLocationTitle"/);
-  assert.match(source, /Обнаружен конфликт сохранений/);
-  assert.match(source, /Локальный прогресс сохранён отдельно и сейчас не синхронизируется с сервером/);
-  assert.match(source, /saveStorageBadge"\)\.textContent=serverSaveConflict&&!serverGameMode\?"КОНФЛИКТ"/);
-  assert.match(source, /Обнаружены разные версии сохранения на устройстве и сервере/);
-  assert.match(source, /serverSaveConflict=true;\s*setSaveStatus\(true\);\s*render\(\);/);
+  assert.match(source, /saveLocationTitle"\)\.textContent="Прогресс сохранён"/);
+  assert.match(source, /saveLocationCopy"\)\.textContent="Игра автоматически запоминает твои результаты\."/);
+  assert.match(source, /saveFootnote"\)\.textContent="Твой игровой прогресс сохраняется автоматически\."/);
+  assert.match(source, /saveMode"\)\.textContent="Автоматически"/);
+  assert.match(source, /function setSaveStatus\(saved\).*Автоматическое сохранение включено/);
+  assert.match(html, /profile-save-details \.archive-ledger,.profile-save-details \.archive-local-tag\{display:none!important\}/);
 });
 
 test("frontend daily state uses shared UTC rules and counts offline income", () => {
@@ -1017,16 +1018,11 @@ test("backup import validates size and format, and persists before replacing in-
 });
 
 
-test("profile exposes one-time migration only for a local save conflict with an authenticated server session", () => {
+test("legacy save migration remains unavailable from the player interface", () => {
   assert.match(html, /id="migrateSave" hidden/);
-  assert.match(html, /serverSaveConflict&&!serverGameMode&&localSaveExists&&serverSessionReady/);
-  assert.match(html, /serverGameClient\.migrateLocalSave\(payload\)/);
-  assert.match(html, /TP не начисляются/);
-  assert.match(html, /Содержимое локального файла нельзя криптографически подтвердить/);
-  assert.match(html, /навсегда останется вне недельного и общего рейтинга/);
-  assert.match(html, /аккаунт навсегда исключается из недельного и общего рейтинга/);
+  assert.match(source, /\$\("migrateSave"\)\.hidden=true/);
+  assert.match(source, /serverGameClient\.migrateLocalSave\(payload\)/);
   assert.match(html, /data\.eligible===false/);
-  assert.match(html, /аккаунт не участвует в недельном и общем рейтинге/);
 });
 
 
