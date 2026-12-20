@@ -89,6 +89,19 @@ test("offline income is capped at five hours regardless of logistics research", 
   }
 });
 
+test("offline accrual rejects invalid timestamps before mutating game state", () => {
+  const now = at("2026-12-14");
+  const state = { ...createInitialState(now), businesses: { kiosk: 1 }, lastAt: now };
+  for (const timestamp of [Number.NaN, Number.POSITIVE_INFINITY, now + 0.5, Number.MAX_SAFE_INTEGER + 1, -1]) {
+    assert.throws(
+      () => accrueOffline(state, timestamp),
+      error => error instanceof GameError && error.code === "INVALID_TIMESTAMP"
+    );
+  }
+  assert.equal(state.lastAt, now);
+  assert.equal(state.coins, 100);
+});
+
 test("daily reward streak increases after a consecutive UTC day", () => {
   const firstDay = at("2026-12-13");
   const claimed = applyGameAction(createInitialState(firstDay), { type: "claim_daily" }, firstDay + 1000);
