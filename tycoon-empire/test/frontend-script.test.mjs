@@ -10,7 +10,7 @@ const source = match[1].replace(/^\s*import\s+.*?;\s*$/gm, "");
 
 test("Telegram referral links use signed Mini App startapp deep links", () => {
   assert.match(match[1], /telegram-links\\.mjs\\?v=0\\.1\\.0/);
-  assert.match(source, /buildTelegramReferralLink\\(\\{/);
+  assert.ok(source.includes("buildTelegramReferralLink({"));
   assert.doesNotMatch(source, /\\?start=ref_/);
 });
 
