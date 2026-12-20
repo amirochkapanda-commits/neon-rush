@@ -15,7 +15,7 @@ import { createDatabaseReadiness } from "./database-ready.mjs";
 import { readJsonRequest, RequestBodyError } from "./request-body.mjs";
 import { RevisionHeaderError, assertExpectedRevision, incrementRevision, RevisionConflictError, RevisionStateError } from "./revision.mjs";
 import { prepareActionRequest } from "./prepare-action-request.mjs";
-import { referralProgress, recordReferralForNewPlayer } from "./referrals.mjs";
+import { referralProgress, recordReferralForAuthenticatedPlayer } from "./referrals.mjs";
 import { getGameSnapshot } from "./server-snapshot.mjs";
 import { applyApiSecurityHeaders } from "./response-security.mjs";
 
@@ -127,8 +127,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
       "VALUES ($1, $2, $3, $4::jsonb) ON CONFLICT (telegram_user_id) DO NOTHING RETURNING telegram_user_id",
       [identity.id, identity.firstName, identity.username, JSON.stringify(encodePersistedGameState(createInitialState()))]
     );
-    await recordReferralForNewPlayer(client, {
-      playerCreated: createdPlayer.rowCount === 1,
+    await recordReferralForAuthenticatedPlayer(client, {
       playerId: identity.id,
       referrerId: identity.referrerId
     });
