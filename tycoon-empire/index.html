@@ -3544,7 +3544,7 @@ body{
       function downloadBackup(){
         try{
           const saved=save();
-          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.7.7",exportedAt:new Date().toISOString(),state:state};
+          const payload={format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0.9.30",exportedAt:new Date().toISOString(),state:state};
           const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
           const url=URL.createObjectURL(blob);
           const link=document.createElement("a");
@@ -3560,13 +3560,13 @@ body{
           if(typeof rawText!=="string"||rawText.length>65536)throw new Error("invalid size");
           const payload=JSON.parse(rawText);
           if(!payload||payload.format!==BACKUP_FORMAT||payload.schemaVersion!==1||!payload.state||typeof payload.state!=="object"||!payload.state.businesses)throw new Error("invalid backup");
-          if(!window.confirm("Восстановить этот файл? Текущий прогресс на этом устройстве будет заменён."))return;
+          const restorePrompt=serverSaveConflict?"Восстановить локальную копию? Она заменит прогресс на этом устройстве, но серверное сохранение не изменится и конфликт останется.":"Восстановить этот файл? Текущий прогресс на этом устройстве будет заменён.";if(!window.confirm(restorePrompt))return;
           const restored=sanitizeState(payload.state);
           if(!restored.daily||restored.daily.date!==today())restored.daily=emptyDaily();
           restored.lastAt=Date.now();
           try{saveStoredState(localStorage,storageKey,restored);}catch(e){setSaveStatus(false);showToast("Не удалось сохранить копию — текущий прогресс не изменён");return;}
           clearLocalServerRevision();localSaveExists=true;
-          state=restored;setSaveStatus(true);saveFailureAnnounced=false;render();showToast("Прогресс успешно восстановлен");
+          state=restored;setSaveStatus(true);saveFailureAnnounced=false;render();showToast(serverSaveConflict?"Локальная копия восстановлена. Серверное сохранение не изменено.":"Прогресс успешно восстановлен");
         }catch(e){showToast("Файл повреждён или не является копией TYCOON EMPIRE");}
       }
       function addMoney(amount, daily=true){
