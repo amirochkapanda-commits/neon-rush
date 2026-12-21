@@ -370,3 +370,15 @@ test("primary static fallback labels are wired to locale keys in the shipped HTM
   ];
   for (const marker of requiredMarkup) assert.ok(html.includes(marker), `missing localized markup: ${marker}`);
 });
+
+ 
+test("localizes the five-hour offline cap and language selector accessible name", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  assert.equal(controller.t("mine.offlineCap"), "5 часов");
+  controller.setLanguage("en");
+  assert.equal(controller.t("mine.offlineCap"), "5 hours");
+  assert.equal(controller.t("profile.language"), "Game language");
+  const html = readFileSync(new URL("../../tycoon-empire/index.html", import.meta.url), "utf8");
+  assert.match(html, /data-i18n="mine\.offlineCap"/);
+  assert.match(html, /data-i18n-aria-label="profile\.language"/);
+});

@@ -461,3 +461,12 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 - Both existing Render services deployed this application commit and reached `live`: frontend `dep-dckigiu0tbcc739q5qig`; API `dep-dckigiu0tbcc739q5qeg`.
 - API startup logs confirm PostgreSQL reported ready, the API listener started on port 10000, Telegram bot commands/webhook setup completed, and Render emitted `Your service is live`.
 - Latest tested application commit: `672b3a674292e718b752a0ef581169a2b380bb8b`. Public HTTP probing of the hosted domains remained unavailable in the inspection environment; no direct health endpoint response or rendered screenshot is claimed. Physical Telegram WebView QA remains outstanding.
+
+
+## Continuation cycle — offline cap and language-selector localization (2026-12-21)
+
+- Fixed a mixed-language label on the Mine screen: the offline-income cap now uses the locale dictionary (`5 часов` / `5 hours`) instead of hardcoded Russian markup.
+- Localized the language selector's accessible name by wiring its `aria-label` to the existing `profile.language` key, so screen readers receive the correct language after switching.
+- Expanded the localization tests to verify both translations and assert that the shipped markup uses the locale hooks.
+- No gameplay values changed: the offline accrual cap remains exactly five hours on the server. No player data, save data, API behavior, DB schema, secrets, or Render settings changed.
+- Awaiting CI and automatic Render deployment verification. No physical iOS/Android WebView QA is claimed.
