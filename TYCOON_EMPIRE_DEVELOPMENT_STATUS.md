@@ -1,19 +1,19 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest localization foundation commit: `b3069d50a5450cfa0e8ece803996e60276d769df`.
-- GitHub Actions run `50754792613` (run 638) completed successfully; all 17 CI steps passed, including API tests, locale tests, frontend regression tests, and the newly added locale-module syntax checks.
-- Render frontend deployment `dep-dckdkvtbedkc73c5h400` is `live`; API deployment `dep-dckdkvtbedkc73c5h3s0` is `live` on the same commit.
-Latest verified code commit: `3196af7b9860ea509a9145eaa226ec6c16724948`
+Latest navigation and localization code commit: `3729e9bb9d95516f6edd92f899880a35e510a718`.
+- GitHub Actions run `50755563443` (run 640) completed successfully; all 17 CI steps passed, including API, locale, frontend syntax, and navigation/referral regression tests.
+- Render frontend deployment `dep-dckdnic9v7es73bhb970` is `live`; API deployment `dep-dckdnic9v7es73bhb91g` is `live` on the same code commit.
+Latest verified code commit: `3729e9bb9d95516f6edd92f899880a35e510a718`
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
 
 ## Current release baseline
 
 - Latest verified code commit: `3196af7b9860ea509a9145eaa226ec6c16724948`.
-- GitHub Actions run `50753661725` completed successfully on that exact commit; API tests, shared-rule suites, frontend module parsing, and frontend regression tests passed.
-- Render frontend deployment: `dep-dckdh8st0k6s73egku10`, status `live`.
-- Render API deployment: `dep-dckdh7tflo6c73bc31a0`, build succeeded and startup logs confirmed PostgreSQL ready, API listening, and Telegram bot setup. Final Render deploy status was checked separately before this document update.
+- GitHub Actions run `50755563443` completed successfully on the latest code commit; API tests, shared-rule suites, locale tests, frontend module parsing, and frontend navigation/referral regression tests passed.
+- Render frontend deployment: `dep-dckdnic9v7es73bhb970`, status `live`.
+- Render API deployment: `dep-dckdnic9v7es73bhb91g`, status `live`; startup logs confirmed PostgreSQL ready, API listening, and Telegram bot setup.
 - API startup logs after deployment confirmed PostgreSQL ready, server listening, and Telegram bot commands/webhook configured. No warning/error-level application logs were returned for the deployment window.
 - The API readiness URL could not be opened through the browser inspection tool in this cycle; Render deployment state and startup logs were verified.
 
@@ -86,6 +86,16 @@ Working branch: `tycoon-empire`
 - Added `tycoon-api/test/i18n.test.mjs` covering language normalization, preference precedence, Telegram/browser fallback, DOM translation, persistence, and storage failures.
 - Updated the frontend regression expectation for the now-localizable settings summary and added syntax checks for the locale module and its tests.
 - Scope note: this is the tested RU/EN foundation and first translated interface slice, not yet full localization of every dynamic business, task, referral, and leaderboard string. Those remain to be converted systematically.
+
+## Navigation and Friends tab update (2026-12-21)
+
+- Promoted Friends to a dedicated primary tab, yielding the required five-tab order: Mine, Business, Tasks, Friends, Leaders.
+- Moved the existing authenticated referral desk out of Profile into the Friends screen without changing referral token issuance, attribution, reward thresholds, or server validation.
+- Kept Profile accessible from the top-right identity chip; the chip is now a semantic button that opens the existing profile screen.
+- Added RU/EN translations for the Friends navigation label and Friends screen heading/subtitle.
+- Updated frontend regression tests to assert the exact five-tab order, profile shortcut, and referral desk placement. Removed a leftover literal escaped-newline sequence from the Profile markup.
+- The first CI attempt on the initial navigation commit exposed two stale assertions that expected the former Profile navigation and referral-desk location. Updated the tests to match the intended new navigation; final run `50755563443` passed.
+- Render frontend and API are both live on code commit `3729e9bb9d95516f6edd92f899880a35e510a718`.
 
 ## Gaps confirmed by source inspection
 
