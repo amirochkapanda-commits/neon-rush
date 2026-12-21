@@ -97,7 +97,7 @@ test("passive business dashboards do not announce their full contents after ever
     assert.ok(element, `${id} container must exist`);
     assert.doesNotMatch(element[0], /\baria-live=/, `${id} must remain navigable content, not a repeatedly announced live region`);
   }
-  assert.match(html, /<div class="toast" id="toast" role="status" aria-live="polite">/);
+  assert.match(html, /<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">/);
 });
 
 
