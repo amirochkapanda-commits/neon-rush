@@ -1,13 +1,15 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest implementation commit: `4c63b2ca55fa2645478e9ae38b2537143811261c`.
-- Continued RU/EN localization across live gameplay: tap feedback, energy recovery, business purchase/upgrade, research completion, quest and achievement rewards, daily reward, and the Mine screen's recommended next-step flow.
-- Added matching RU/EN message keys and interpolation tests in `tycoon-api/test/i18n.test.mjs`; added frontend regression coverage for runtime locale lookups.
-- Guest/local mode and authenticated Telegram mode now use the same localized feedback for these actions.
-- Render auto-deploys were triggered for both existing services by GitHub pushes. API logs confirm PostgreSQL ready, listener active on port 10000, Telegram bot commands/webhook configured, and Render reported the API service live. Frontend deployment for the latest commit was still building at the last metadata check.
-- GitHub Actions / combined commit status did not return a run/check attached to the latest commit at the time of this update. Do not treat automated test execution as confirmed yet.
-- No database schema, player save, infrastructure plan, environment variable, or secret was changed.
+Latest application-code commits: `5f73b7e83869be3aa7d22af63501a8c7b99c3f72` (frontend runtime localization) and `030844bf8065b3c9b18b4535df462090989cf197` (RU/EN dictionary completion).
+Latest branch HEAD: `49982d962b9138e31e5f86ccc551145f9da992f1`.
+- Completed a further RU/EN localization pass for player-facing runtime messages, save status and transfer confirmation, business/upgrade labels, city-atlas states and accessibility labels, strategy confirmation, warehouse capacity, Mine income/level/tap captions, profile rank/save summary, import/reset tooltips, and pending leaderboard status.
+- City-atlas business names and research progress accessibility labels now use the selected locale. Existing gameplay IDs, economy, progression and saved-state formats are unchanged.
+- Expanded the shared RU/EN dictionary with matching entries and interpolation tests; dictionary key counts were checked for parity.
+- GitHub Actions run 708 (`50782424940`) completed successfully. API tests: 187/187; frontend module and regression tests: 88/88; all other CI test stages also passed.
+- Render frontend deployment `dep-dckg3v0473hc73e2e540` and API deployment `dep-dckg3v0473hc73e2e500` for branch HEAD `49982d962b9138e31e5f86ccc551145f9da992f1` both reached `live`.
+- Public URL inspection through the browser tool was unavailable, so no visual/browser QA is claimed. Physical iOS/Android Telegram WebView checks and real two-account referral E2E remain outstanding.
+- No database schema, player save, game economy, secret, environment variable, Render plan, or service configuration was changed.
 
 ## Current release baseline
 
@@ -274,5 +276,6 @@ Latest implementation commit: `4c63b2ca55fa2645478e9ae38b2537143811261c`.
 - The city atlas now uses the selected locale for business names and district accessibility descriptions; research progress labels use the translated research title.
 - Added matching RU/EN dictionary entries and interpolation coverage for these runtime messages.
 - Added frontend regression assertions to guard against reintroducing literal Cyrillic in runtime textContent and aria-label assignments.
+- Final CI run 708 passed all stages, including 187 API tests and 88 frontend regression tests.
+- Both existing Render services reached `live` on the latest branch HEAD. Public URL browser inspection remains unavailable; physical Telegram WebView QA is still required.
 - No game rules, balances, saved-state formats, database schema, API contracts, secrets, or Render configuration were changed.
-- CI and deployment results for this pass are pending; verify before treating this change as released.
