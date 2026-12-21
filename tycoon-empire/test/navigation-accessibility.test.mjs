@@ -53,3 +53,14 @@ test("screen navigation moves focus after restoring that screen's scroll positio
   assert.ok(scrollRestore >= 0 && focusHeading > scrollRestore, "focus follows scroll restoration");
   assert.ok(go.includes("preventScroll:true"), "focus must not discard the restored scroll position");
 });
+
+test("energy, level and recommended-goal meters expose named accessible progress values", () => {
+  assert.match(html, /<span id="energyLabel" data-i18n="mine\\.energy">/);
+  assert.match(html, /class="energy-track" role="progressbar" aria-labelledby="energyLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"/);
+  assert.match(html, /class="level-progress-track" role="progressbar" aria-labelledby="levelProgressLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"/);
+  assert.match(html, /class="goal-progress-track" role="progressbar" aria-labelledby="goalTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"/);
+  assert.ok(source.includes('bar.parentElement?.setAttribute("aria-valuenow",String(percent))'));
+  assert.ok(source.includes('$("levelProgressBar").parentElement.setAttribute("aria-valuenow",progress.percent.toFixed(2))'));
+  assert.equal((source.match(/bar\\.parentElement\\.setAttribute\\("aria-valuenow",goalPercent\\.toFixed\\(1\\)\\)/g) || []).length, 2);
+  assert.ok(source.includes('bar.parentElement.setAttribute("aria-valuenow","100")'));
+});
