@@ -247,3 +247,31 @@ test("localizes save restore prompts and doctrine names, descriptions and action
   assert.equal(controller.t("doctrine.industrial.name"), "Industrial group");
   assert.equal(controller.t("strategy.industryList", { names: "Factory", owned: 1, total: 2 }), "Industries: Factory. Owned: 1/2.");
 });
+
+
+test("localizes resource inventory, market, production chains and synergies in both languages", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  const keys = [
+    "market.resource.food", "market.resource.components", "market.resource.data", "market.resource.alloys",
+    "market.inventory", "market.flow", "market.coverage", "market.stockPrice",
+    "market.buy10", "market.buy50", "market.sell10", "market.sellAll",
+    "market.warehouseFull", "market.insufficientFunds", "market.insufficientStock",
+    "chain.total", "chain.bonus", "chain.waiting", "chain.supplied", "chain.supplierExists", "chain.needBoth",
+    "chain.food.name", "chain.food.desc", "chain.manufacturing.name", "chain.manufacturing.desc",
+    "chain.smart-city.name", "chain.smart-city.desc", "chain.aerospace.name", "chain.aerospace.desc",
+    "synergy.total", "synergy.progress", "synergy.active", "synergy.inactive",
+    "synergy.commerce.name", "synergy.commerce.desc", "synergy.production.name", "synergy.production.desc",
+    "synergy.innovation.name", "synergy.innovation.desc"
+  ];
+  for (const key of keys) {
+    const ru = controller.t(key);
+    assert.ok(ru && ru !== key, `missing Russian translation: ${key}`);
+    controller.setLanguage("en");
+    const en = controller.t(key);
+    assert.ok(en && en !== key && en !== ru, `missing English translation: ${key}`);
+    controller.setLanguage("ru");
+  }
+  assert.equal(controller.t("chain.supplied", { supplied: 2, target: 3, capacity: 4 }), "Обеспечено 2 из 3 · мощность 4");
+  controller.setLanguage("en");
+  assert.equal(controller.t("market.stockPrice", { stock: 12, capacity: 500, buyPrice: 4, sellPrice: 2 }), "Stock 12 / 500 · buy 4 ◈ · sell 2 ◈ per unit");
+});
