@@ -167,6 +167,10 @@ test("server action failures use localized, player-safe messages instead of raw 
   for (const code of ["AUTH_REQUIRED", "SESSION_REQUIRED", "INVALID_SESSION", "REQUEST_TIMEOUT", "NETWORK_ERROR", "DATABASE_NOT_READY", "INTERNAL_ERROR", "RATE_LIMITED"]) {
     assert.ok(mapper.includes(code), code + " must have a safe infrastructure/recovery path");
   }
+  const applyStart = source.indexOf("async function applyServerAction(action,onSuccess)");
+  const apply = source.slice(applyStart, start);
+  assert.match(apply, /\["REVISION_CONFLICT","NETWORK_ERROR","REQUEST_TIMEOUT","INVALID_SERVER_RESPONSE","INVALID_ACTION_RESPONSE"\]\.includes\(error\?\.code\)/,
+    "ambiguous action outcomes must reconcile the authoritative server snapshot before reporting failure");
   assert.doesNotMatch(source.slice(source.indexOf("async function applyServerAction"), start), /error\?\.message/, "raw server messages must not leak into player-facing toasts");
   for (const key of ["save.requestTimeout", "save.tapTooFast", "save.rateLimited", "save.telegramSession", "save.actionFailed", "save.questNotComplete", "save.rewardAlreadyClaimed", "save.requirementNotMet", "market.warehouseFull", "market.insufficientStock", "market.failed", "strategy.already"]) {
     assert.equal((i18n.match(new RegExp('"' + key.replaceAll(".", "\\.") + '"', "g")) || []).length, 2, key + " must exist in Russian and English");

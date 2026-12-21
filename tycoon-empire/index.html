@@ -3739,7 +3739,7 @@ body{
           return true;
         }catch(error){
           let refreshed=false;
-          if(error?.code==="REVISION_CONFLICT"||error?.code==="NETWORK_ERROR"){
+          if(["REVISION_CONFLICT","NETWORK_ERROR","REQUEST_TIMEOUT","INVALID_SERVER_RESPONSE","INVALID_ACTION_RESPONSE"].includes(error?.code)){
             try{
               const session=await serverGameClient.openSession();
               state=sanitizeState(session.state);lastServerRefreshAt=Date.now();serverRefreshFailureCount=0;nextServerRefreshAt=0;leaderboardDirty=true;leaderboardChangeVersion++;
