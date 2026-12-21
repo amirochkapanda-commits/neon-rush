@@ -37,6 +37,33 @@ test("business purchase charges the correct price", () => {
   assert.equal(output.state.buys, 1);
 });
 
+test("referral businesses are gated by verified referral counts and produce passive income", () => {
+  const now = at("2026-12-14");
+  const referralBusinesses = BUSINESS_CATALOG.filter(item => item.referralRequired);
+  assert.deepEqual(referralBusinesses.map(item => item.referralRequired), [1, 2, 3, 5, 10]);
+
+  for (const item of referralBusinesses) {
+    const state = { ...createInitialState(now), coins: 1_000_000 };
+    assert.throws(
+      () => applyGameAction(state, { type: "buy", id: item.id }, now + 1000, {
+        referralCount: item.referralRequired - 1
+      }),
+      error => error instanceof GameError && error.code === "REFERRAL_REQUIRED"
+    );
+
+    const purchased = applyGameAction(
+      state,
+      { type: "buy", id: item.id },
+      now + 1000,
+      { referralCount: item.referralRequired }
+    );
+    assert.equal(purchased.state.businesses[item.id], 1);
+    assert.equal(purchased.state.coins, 1_000_000 - item.base);
+    assert.ok(passiveIncomePerSecond(purchased.state) > 0);
+    assert.ok(Math.abs(businessRate(purchased.state, item) - item.rate) < 1e-10);
+  }
+});
+
 test("business upgrade increases effective income by 45 percent", () => {
   const now = at("2026-12-14");
   const state = { ...createInitialState(now), coins: 10000, businesses: { kiosk: 1 } };
