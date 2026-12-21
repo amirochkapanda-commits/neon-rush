@@ -1,6 +1,22 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
+
+## Continuation cycle — API response security hardening
+
+- Rechecked the existing Render services and confirmed both are still attached to branch `tycoon-empire` with automatic deploy on commit. No service, database, plan, environment variable, secret, or player data was changed.
+- Extended API response security headers with a restrictive `Permissions-Policy` (camera, microphone, geolocation, payment, USB disabled), `X-Permitted-Cross-Domain-Policies: none`, and `X-DNS-Prefetch-Control: off`.
+- Corrected the CORS preflight path so successful `OPTIONS` responses receive the same API security headers as JSON responses. Previously the preflight branch returned 204 before the shared header helper ran.
+- Extended `tycoon-api/test/response-security.test.mjs` to assert the new headers.
+- Application changes are committed on `tycoon-empire`; latest application commit: `f2eefdea5db03ed1cdd8f0a400894a28f0a87031`.
+- Render frontend deploy for the application commit: `dep-dckge9mo40vs738dkqgg` — LIVE.
+- Render API deploy for the application commit: `dep-dckge9lt4t2c73949g7g` — LIVE. Startup logs confirm PostgreSQL ready, API listening on port 10000, and Telegram bot commands/webhook configured.
+- The connected GitHub workflow/status lookup returned no workflow runs or commit statuses for this commit; the API unit test suite was therefore not executed in this cycle. The test assertion was added, but do not describe it as run/passing. The public URL could not be reached from the browser/container inspection environment, so direct HTTP header verification and visual QA remain outstanding.
+- Next: obtain an executable CI/test path for this branch and validate the API headers/preflight in a real HTTP request; continue the staged Modern Light work only with meaningful visual regression coverage.
+
+---
+
+Last updated: 2026-12-21 (UTC)
 Latest application/test commit after static localization audit: `f339acb145f55dc6bc889c67078aedef11a24160`. Latest status-document follow-up commit before this update: `3a482f04f6fe205afa7ee8a246c72b29b1bb6b6e`.
 
 ## Continuation audit — 2026-12-21 (current branch/deploy verification)
