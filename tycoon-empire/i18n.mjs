@@ -774,7 +774,7 @@ const MESSAGES = Object.freeze({
     "chain.aerospace.desc": "The industrial base supplies space projects.",
     "synergy.total": "+{percent}% income",
     "synergy.progress": "Industries unlocked: {owned} / {total}",
-    "synergy.active": "+{percent}%",
+    "synergy.active": "+{percent}% bonus",
     "synergy.inactive": "Inactive",
     "synergy.commerce.name": "Unified retail network",
     "synergy.commerce.desc": "Coffee shops, stores and restaurants share a customer network.",
