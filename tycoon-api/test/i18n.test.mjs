@@ -115,3 +115,27 @@ test("updates translated accessibility labels when the language changes", () => 
   controller.apply(root);
   assert.equal(attributes.get("aria-label"), "Tap to earn capital");
 });
+
+
+test("localizes every base and referral business name and description in Russian and English", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  const businessIds = [
+    "kiosk", "market", "workshop", "restaurant", "factory", "tech", "tower", "space",
+    "partner_pavilion", "logistics_center", "commerce_tower", "global_hub", "empire_headquarters"
+  ];
+  for (const id of businessIds) {
+    for (const field of ["name", "desc"]) {
+      const key = `business.${id}.${field}`;
+      const russian = controller.t(key);
+      assert.ok(russian && russian !== key, `missing Russian translation: ${key}`);
+      controller.setLanguage("en");
+      const english = controller.t(key);
+      assert.ok(english && english !== key && english !== russian, `missing English translation: ${key}`);
+      controller.setLanguage("ru");
+    }
+  }
+  controller.setLanguage("en");
+  assert.equal(controller.t("business.status.referrals", { count: 3 }), "Invites required: 3");
+  assert.equal(controller.t("business.status.level", { level: 5 }), "Unlocks at level 5");
+  assert.equal(controller.t("business.payback"), "Income and payback");
+});
