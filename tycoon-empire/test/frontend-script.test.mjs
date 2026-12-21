@@ -503,7 +503,9 @@ test("0.9.7 rebuilds the Leaders tab as two clear competition formats without fa
   assert.ok(html.includes('@layer leaderboard {'));
   assert.ok(html.includes('#ratingScreen .ranking-weekly{border-left-color:#c9f36b'));
   assert.ok(html.includes('#ratingScreen .ranking-empty .big svg'));
-  assert.equal((rating.match(/ranking-sheet/g)||[]).length,2);
+  assert.equal((rating.match(/ranking-sheet/g)||[]).length,3);
+  assert.ok(rating.includes('id="listingPointsBalance"'));
+  assert.ok(rating.includes('id="listingPointsHistory"'));
   assert.equal((rating.match(/ranking-empty/g)||[]).length,1);
 });
 
