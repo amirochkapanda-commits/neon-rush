@@ -435,6 +435,29 @@ const MESSAGES = Object.freeze({
     "synergy.production.desc": "Мастерская обеспечивает фабрику разработками и комплектующими.",
     "synergy.innovation.name": "Технологическая экосистема",
     "synergy.innovation.desc": "IT, недвижимость и космические проекты развивают общую инфраструктуру.",
+
+    "mine.goalAria": "Рекомендованная цель развития",
+    "mine.atlasAria": "План восьми районов империи",
+    "mine.atlasSummary": "{businesses} предприятий · {districts} районов освоено",
+    "business.citySeal": "ГОРОД",
+    "business.progressAria": "Твой прогресс",
+    "business.researchSteps": "ТРИ УЛУЧШЕНИЯ",
+    "business.advancedSummary": "Складские запасы",
+    "business.advancedHint": "Управление ресурсами",
+    "leaders.allTimeRank": "Твоё место",
+    "friends.loading": "Проверяем партнёрскую сеть…",
+    "profile.defaultLevel": "Уровень 1 · Начинающий",
+    "profile.statsAria": "Статистика профиля",
+    "profile.saveModeLabel": "Режим хранения",
+    "profile.saveStatusLabel": "Автосохранение",
+    "profile.clientVersion": "Версия клиента",
+    "profile.progressLabel": "ТВОЙ ПРОГРЕСС",
+    "profile.migrationButton": "Перенести старый прогресс в Telegram",
+    "profile.migrationNote": "Перенос доступен только в пустой серверный аккаунт. Старое сохранение нельзя подтвердить как честно заработанное. После переноса аккаунт навсегда исключается из недельного и общего рейтинга; TP не начисляются.",
+    "profile.resetLabel": "Начать заново",
+    "profile.resetButton": "Сбросить прогресс",
+    "nav.aria": "Главная навигация"
+
   }),
   en: Object.freeze({
     "nav.mine": "Mine",
@@ -868,6 +891,29 @@ const MESSAGES = Object.freeze({
     "synergy.production.desc": "The workshop supplies the factory with designs and components.",
     "synergy.innovation.name": "Technology ecosystem",
     "synergy.innovation.desc": "IT, real estate and space projects share infrastructure.",
+
+    "mine.goalAria": "Recommended progression goal",
+    "mine.atlasAria": "Plan of the empire's eight districts",
+    "mine.atlasSummary": "{businesses} businesses · {districts} districts developed",
+    "business.citySeal": "CITY",
+    "business.progressAria": "Your progress",
+    "business.researchSteps": "THREE UPGRADES",
+    "business.advancedSummary": "Warehouse stock",
+    "business.advancedHint": "Resource management",
+    "leaders.allTimeRank": "Your rank",
+    "friends.loading": "Checking your partner network…",
+    "profile.defaultLevel": "Level 1 · Beginner",
+    "profile.statsAria": "Profile statistics",
+    "profile.saveModeLabel": "Storage mode",
+    "profile.saveStatusLabel": "Autosave",
+    "profile.clientVersion": "Client version",
+    "profile.progressLabel": "YOUR PROGRESS",
+    "profile.migrationButton": "Move old progress to Telegram",
+    "profile.migrationNote": "Migration is available only for an empty server account. Legacy progress cannot be verified as legitimately earned. After migration, the account is permanently excluded from weekly and all-time leaderboards and earns no TP.",
+    "profile.resetLabel": "Start over",
+    "profile.resetButton": "Reset progress",
+    "nav.aria": "Main navigation"
+
   })
 });
 
