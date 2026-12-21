@@ -50,10 +50,10 @@ test("Listing Points history is stored in a separate indexed ledger", () => {
 test("existing weekly TP is backfilled into the ledger idempotently", () => {
   assert.match(schema, /tycoon_listing_points_legacy_backfill_idx/);
   assert.match(schema, /WHERE action_type = 'legacy_backfill'/);
-  assert.match(schema, /INSERT INTO tycoon_listing_points_ledger[\\s\\S]*FROM tycoon_weekly_scores WHERE activity_tp > 0/);
-  assert.match(schema, /FROM tycoon_weekly_scores WHERE empire_tp > 0/);
-  assert.match(schema, /FROM tycoon_weekly_scores WHERE strategy_tp > 0/);
-  assert.match(schema, /FROM tycoon_weekly_scores WHERE event_tp > 0/);
+  assert.match(schema, /INSERT INTO tycoon_listing_points_ledger[\\s\\S]*FROM tycoon_weekly_scores s JOIN tycoon_players p[\\s\\S]*WHERE p\\.leaderboard_eligible = TRUE AND s\\.activity_tp > 0/);
+  assert.match(schema, /WHERE p\\.leaderboard_eligible = TRUE AND s\\.empire_tp > 0/);
+  assert.match(schema, /WHERE p\\.leaderboard_eligible = TRUE AND s\\.strategy_tp > 0/);
+  assert.match(schema, /WHERE p\\.leaderboard_eligible = TRUE AND s\\.event_tp > 0/);
   assert.match(schema, /ON CONFLICT DO NOTHING/);
 });
 
