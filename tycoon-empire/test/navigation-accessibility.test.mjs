@@ -36,8 +36,8 @@ test("every screen is a named region with a focusable localized heading", () => 
     ["profileScreen", "profileScreenTitle"]
   ];
   for (const [screenId, headingId] of screens) {
-    const section = new RegExp(`<section id="\\${screenId}" class="tab-screen(?: active)?" aria-labelledby="\\${headingId}">`);
-    const heading = new RegExp(`<h[1-6] id="\\${headingId}"[^>]*data-screen-heading tabindex="-1"`);
+    const section = new RegExp(`<section id="${screenId}" class="tab-screen(?: active)?" aria-labelledby="${headingId}">`);
+    const heading = new RegExp(`<h[1-6] id="${headingId}"[^>]*data-screen-heading tabindex="-1"`);
     assert.match(html, section, `${screenId} must expose a named region`);
     assert.match(html, heading, `${screenId} must have a programmatically focusable heading`);
   }
