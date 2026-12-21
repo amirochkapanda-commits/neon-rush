@@ -1097,11 +1097,11 @@ test("leaderboard and Listing Points history render all dynamic copy through the
 
 test("gameplay toasts and recommended next-step copy use the shared locale dictionary", () => {
   for (const key of [
-    "toast.firstTap", "toast.buySuccess", "toast.upgradeSuccess", "toast.researchDone",
+    "toast.energyRecover", "toast.firstTap", "toast.buySuccess", "toast.upgradeSuccess", "toast.researchDone",
     "toast.questReward", "toast.achievementReward", "toast.dailyReward",
     "goal.openBusiness", "goal.businessReady", "goal.businessWait",
     "goal.upgradeBusiness", "goal.upgradeReady", "goal.upgradeWait",
     "goal.empireGrowing", "goal.allUpgradesDone"
   ]) assert.ok(source.includes('localeController.t("'+key+'"'), "missing runtime translation: "+key);
-  assert.match(source, /business\.\"\+id\+\"\.name/);
+  assert.ok(source.includes('localeController.t("business."+id+".name")'));
 });
