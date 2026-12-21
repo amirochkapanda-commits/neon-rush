@@ -1,5 +1,13 @@
 # TYCOON EMPIRE — Development Status
 
+## Continuation cycle — reduce repetitive screen-reader announcements (2026-12-21)
+
+- Removed live-region behavior from five passive Business dashboards (resource inventory, resource market, production chains, doctrines, and synergies). These lists are rebuilt during normal game renders, including taps and purchases; announcing each entire list on every refresh could overwhelm screen-reader users.
+- Kept the existing concise toast and save-status announcements intact. The lists remain available through normal screen-reader navigation; only unsolicited full-list announcements were removed.
+- Added a regression test that checks all five containers and confirms the action toast remains a polite status region.
+- No game calculations, economy, rewards, player saves, PostgreSQL, Listing Points, auth, secrets, or Render settings changed.
+- Verification and deployment for this cycle are pending CI and both Render deployments.
+ 
 Last updated: 2026-12-21 (UTC)
 
 ## Continuation cycle — business and quest accessibility (2026-12-21)
