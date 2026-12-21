@@ -773,7 +773,7 @@ test("0.9.30 matches the factory tap target to the factory illustration proporti
   assert.match(html, /aspect-ratio:15 \/ 16/);
   assert.match(html, /width:clamp\(196px,58vw,230px\)/);
   assert.match(html, /imperial-founder-impact-0928/);
-  assert.match(html, /src="\.\/assets\/empire-founder\.webp"/);
+  assert.match(html, /src="\.\/assets\/empire-factory\.svg"/);
   assert.match(source, /\$\("tapButton"\)\.addEventListener\("click",tap\)/);
   assert.match(source, /function tap\(\)/);
   assert.ok(html.includes("<strong>0.9.30</strong>"));
