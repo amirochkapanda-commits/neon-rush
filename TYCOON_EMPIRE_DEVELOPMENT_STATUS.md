@@ -4,7 +4,7 @@
 - Kept the concise weekly, all-time, and Listing Points status paragraphs as polite live regions; they already report loading, result summaries, and errors. The referral-link status remains available separately.
 - Added regression coverage for all four collections and the three concise status announcements.
 - No game logic, ranking calculations, Listing Points, referral eligibility, player data, PostgreSQL, authentication, secrets, or Render configuration changed.
-- The first CI run exposed an incorrectly escaped test regex (the status assertion did not match the existing `aria-live` attribute). Corrected the assertion and tightened the earlier passive-dashboard regression check so it genuinely detects `aria-live` attributes. The failed run prevented a passing CI result; corrected verification is pending.
+- The first CI run exposed an incorrectly escaped test regex (the status assertion did not match the existing `aria-live` attribute). Corrected the assertion and tightened the earlier passive-dashboard regression check so it genuinely detects `aria-live` attributes. The initial run failed only because of the test assertion's escaping; the assertion was corrected and the previous passive-dashboard test was tightened. GitHub Actions run 754 (`50823019851`) then passed on commit `fe2832b2aad9cea82ec1f195651bb3fc1a1d1ad1`; all workflow stages succeeded, including the expanded navigation/accessibility suite (9/9). Both existing Render services deployed that commit and reached `live`: frontend `dep-dckjgivrm9kc73a10770`, API `dep-dckjgivgffes739vud8g`. API startup logs confirm PostgreSQL ready, listener active on port 10000, and Telegram bot commands/webhook configured. Direct public HTTP probing and physical Telegram/VoiceOver/TalkBack QA remain unavailable here.
 
 # TYCOON EMPIRE — Development Status
 
@@ -16,6 +16,8 @@
 - No game calculations, economy, rewards, player saves, PostgreSQL, Listing Points, auth, secrets, or Render settings changed.
 - Verification and deployment for this cycle are pending CI and both Render deployments.
  
+Last verified application commit: `fe2832b2aad9cea82ec1f195651bb3fc1a1d1ad1` (2026-12-21 UTC)
+
 Last updated: 2026-12-21 (UTC)
 
 ## Continuation cycle — business and quest accessibility (2026-12-21)
