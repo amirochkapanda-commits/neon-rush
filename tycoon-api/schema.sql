@@ -79,6 +79,22 @@ CREATE INDEX IF NOT EXISTS tycoon_weekly_scores_rank_idx
 CREATE INDEX IF NOT EXISTS tycoon_weekly_scores_player_idx
   ON tycoon_weekly_scores (telegram_user_id, week_start DESC);
 
+-- Append-only history of the exact Listing Points credited to each player.
+-- Weekly score aggregates remain the ranking source; this ledger provides an auditable balance/history.
+CREATE TABLE IF NOT EXISTS tycoon_listing_points_ledger (
+  ledger_id BIGSERIAL PRIMARY KEY,
+  telegram_user_id BIGINT NOT NULL REFERENCES tycoon_players(telegram_user_id) ON DELETE CASCADE,
+  week_start DATE NOT NULL,
+  action_type VARCHAR(32) NOT NULL,
+  category VARCHAR(16) NOT NULL CHECK (category IN ('activity', 'empire', 'strategy', 'events')),
+  points NUMERIC(8,2) NOT NULL CHECK (points > 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS tycoon_listing_points_player_history_idx
+  ON tycoon_listing_points_ledger (telegram_user_id, ledger_id DESC);
+CREATE INDEX IF NOT EXISTS tycoon_listing_points_player_week_idx
+  ON tycoon_listing_points_ledger (telegram_user_id, week_start DESC);
+
 
 -- A Telegram account can be attributed to one inviter only, on its first authenticated referral launch.
 -- Existing player rows may be attributed if they have no prior inviter; only signed Telegram start parameters are accepted.
