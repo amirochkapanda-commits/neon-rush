@@ -3,7 +3,7 @@
 Last updated: 2026-12-21 (UTC)
 Latest localization code commit: `5c00d2a1ed8f042b8467fb71fc7477823f0113e7`.
 - GitHub Actions run `50762654710` (run 651) completed successfully; dynamic task/achievement localization tests and frontend regression tests passed.
-- Render frontend deployment for `5c00d2a1ed8f042b8467fb71fc7477823f0113e7` is `live`; API deployment was still updating when this note was prepared and must be rechecked after the documentation commit.
+- Render frontend deployment `dep-dckedg60tbcc739k5s80` and API deployment `dep-dckedg60tbcc739k5s40` are both `live` on the status-document commit; API status was rechecked after deployment completed.
 Latest verified code commit: `5c00d2a1ed8f042b8467fb71fc7477823f0113e7`
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
