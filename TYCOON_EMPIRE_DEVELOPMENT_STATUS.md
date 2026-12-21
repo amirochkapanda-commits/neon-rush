@@ -10,7 +10,7 @@ Working branch: `tycoon-empire`
 
 ## Current release baseline
 
-- Latest verified code commit: `3196af7b9860ea509a9145eaa226ec6c16724948`.
+- Latest verified code commit: `3729e9bb9d95516f6edd92f899880a35e510a718`.
 - GitHub Actions run `50755563443` completed successfully on the latest code commit; API tests, shared-rule suites, locale tests, frontend module parsing, and frontend navigation/referral regression tests passed.
 - Render frontend deployment: `dep-dckdnic9v7es73bhb970`, status `live`.
 - Render API deployment: `dep-dckdnic9v7es73bhb91g`, status `live`; startup logs confirmed PostgreSQL ready, API listening, and Telegram bot setup.
