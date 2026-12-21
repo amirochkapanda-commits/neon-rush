@@ -9,7 +9,8 @@ Last updated: 2026-12-21 (UTC)
 - Kept the visible UI and game calculations unchanged. No gameplay rules, economy, player saves, PostgreSQL schema/data, Listing Points, auth, secrets, environment variables, Render settings, or paid infrastructure were changed.
 - Added regression assertions to the existing navigation accessibility suite. The existing CI workflow already syntax-checks and runs that suite.
 - The first CI attempt exposed a tree-construction mistake that dropped the frontend markup from the follow-up commit. Restored the intended frontend change on top of the actual current branch tree; the failing test prevented release of the incomplete tree.
-- CI and Render verification are pending for the corrected commit. Do not treat it as released until the updated CI run passes and both existing services deploy the corrected commit.
+- GitHub Actions run 749 (`50820087032`) completed successfully on commit `a070a7f52b263c28178e068049cec64af565df21`; all workflow stages passed, including syntax checks, API tests, frontend/save/gameplay suites, Telegram navigation, the expanded accessibility suite (5/5), and Modern Light checks.
+- Both existing Render services deployed `a070a7f52b263c28178e068049cec64af565df21` and reached `live`: frontend `dep-dckj9g0u01pc73feh7h0`, API `dep-dckj9g0u01pc73feh7d0`. API startup logs confirm PostgreSQL ready, listener active on port 10000, bot commands/webhook configured, and service live.
 - Physical VoiceOver/TalkBack and Telegram WebView verification remain outstanding.
 
 ## Previous verified application baseline
