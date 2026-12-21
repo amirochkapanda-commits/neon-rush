@@ -128,7 +128,7 @@ test("offline income is strictly capped at five hours and logistics only improve
 
 test("advanced business systems are collapsed by default to keep the main view clear", () => {
   assert.match(html, /<details class="advanced-group">/);
-  assert.ok(html.includes("<summary><span>Складские запасы</span>"));
+  assert.ok(html.includes('<summary><span data-i18n="business.advancedSummary">Складские запасы</span>'));
   assert.match(html, /id="resourceList"/);
   assert.match(html, /id="resourceMarketList"/);
   assert.match(html, /id="productionList"/);
@@ -1001,7 +1001,7 @@ test("periodic snapshot failures use bounded exponential backoff", () => {
 
 
 test("backup controls stay secondary and use simple player-facing wording", () => {
-  assert.match(html, /<p class="backup-desc" id="backupDesc">/);
+  assert.match(html, /<p class="backup-desc" id="backupDesc" data-i18n="profile.backupCopy">/);
   assert.ok(source.includes('localeController.t("profile.backupCopy")'));
   assert.match(source, /\$\("importSave"\)\.disabled=serverGameMode\|\|serverBootstrapPending/);
   assert.ok(source.includes('localeController.t("profile.saveTitle")'));
