@@ -4,7 +4,8 @@
 - Kept the existing concise `role="status"`, polite live-region and `aria-atomic="true"` semantics. Visual toast timing and game behavior are unchanged.
 - Added an executable regression test with mocked animation-frame scheduling. It verifies repeated identical messages clear/reinsert, stale announcements are cancelled, the newest message wins, and the visual timeout is reset.
 - No gameplay calculations, balances, player saves, PostgreSQL, Listing Points, referrals, authentication, secrets, or Render settings changed.
-- The first CI run (#763) caught two stale test expectations (the old toast implementation matcher and an over-escaped extraction boundary in the new runtime test). Updated both assertions without weakening the behavior checks; the follow-up CI and Render verification are pending.
+- The first CI run (#763) caught two stale test expectations (the old toast implementation matcher and an over-escaped extraction boundary in the new runtime test). Updated both assertions without weakening the behavior checks. Follow-up GitHub Actions run #764 (`50830963237`) passed: all 20 workflow steps completed, including the executable repeated-toast regression test and the full navigation/accessibility suite.
+- Both existing Render services reached LIVE on the final code/test commit `5378403f30dbddef3c967e332bb5a933170c722b`: frontend `dep-dckk3iff3r2c739tgfvg`, API `dep-dckk3iff3r2c739tgfrg`. API startup logs confirm PostgreSQL ready, listener active on port 10000, and Telegram bot commands/webhook configured. Direct public HTTP probing and physical Telegram/VoiceOver/TalkBack QA remain unavailable; no such tests are claimed.
 
 ## Continuation cycle — atomic gameplay toast announcements (2026-12-21)
 
