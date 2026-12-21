@@ -217,6 +217,39 @@ test("a timed-out action refreshes and retries with the same key to recover a co
   assert.equal(client.getSnapshot().revision, 6);
 });
 
+test("a second ambiguous action response reconciles state without a third write", async () => {
+  const calls = [];
+  let actionAttempts = 0;
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    createIdempotencyKey: () => "double-timeout-recovery-001",
+    fetchImpl: async (url, options) => {
+      if (url.endsWith("/api/v1/session")) {
+        calls.push("session");
+        return response({ state: { coins: 100 }, revision: 1 });
+      }
+      if (url.endsWith("/api/v1/snapshot")) {
+        calls.push("snapshot");
+        return actionAttempts === 1
+          ? response({ state: { coins: 101 }, revision: 2 })
+          : response({ state: { coins: 102 }, revision: 3 });
+      }
+      calls.push("action");
+      actionAttempts += 1;
+      if (actionAttempts === 1) throw new Error("connection lost after first attempt");
+      throw new Error("connection lost after retry may have committed");
+    }
+  });
+
+  await client.openSession();
+  await assert.rejects(client.performAction({ type: "tap" }), error =>
+    error instanceof ServerGameClientError && error.code === "NETWORK_ERROR");
+  assert.deepEqual(calls, ["session", "action", "snapshot", "action", "snapshot"]);
+  assert.equal(actionAttempts, 2, "the client must not send a third write");
+  assert.equal(client.getSnapshot().revision, 3);
+  assert.equal(client.getSnapshot().state.coins, 102);
+});
+
 test("missing Telegram auth data fails before making a network request", async () => {
   let calls = 0;
   const client = createServerGameClient({ getInitData: () => "", fetchImpl: async () => { calls++; return response({}); } });

@@ -227,7 +227,20 @@ export function createServerGameClient({
       const recoverable = ["NETWORK_ERROR", "REQUEST_TIMEOUT", "REVISION_CONFLICT"].includes(error?.code);
       if (!recoverable) throw error;
       await refreshSnapshotNow();
-      payload = await sendAction();
+      try {
+        payload = await sendAction();
+      } catch (retryError) {
+        // The retry can also commit and then lose its response. Reconcile once
+        // more, but never issue a third write or replace the original error.
+        if (["NETWORK_ERROR", "REQUEST_TIMEOUT", "REVISION_CONFLICT"].includes(retryError?.code)) {
+          try {
+            await refreshSnapshotNow();
+          } catch {
+            // Keep the retry error; the next normal session recovery can retry.
+          }
+        }
+        throw retryError;
+      }
     }
     if (!validSessionPayload(payload)) {
       // A successful HTTP response can still be malformed after the server has
