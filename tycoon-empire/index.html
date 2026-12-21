@@ -3663,7 +3663,7 @@ body{
           if(typeof rawText!=="string"||rawText.length>65536)throw new Error("invalid size");
           const payload=JSON.parse(rawText);
           if(!payload||payload.format!==BACKUP_FORMAT||payload.schemaVersion!==1||!payload.state||typeof payload.state!=="object"||!payload.state.businesses)throw new Error("invalid backup");
-          const restorePrompt=serverSaveConflict?"Восстановить локальную копию? Она заменит прогресс на этом устройстве, но серверное сохранение не изменится и конфликт останется.":"Восстановить этот файл? Текущий прогресс на этом устройстве будет заменён.";if(!window.confirm(restorePrompt))return;
+          const restorePrompt=localeController.t(serverSaveConflict?"save.restorePromptConflict":"save.restorePromptNormal");if(!window.confirm(restorePrompt))return;
           const restored=sanitizeState(payload.state);
           if(!restored.daily||restored.daily.date!==today())restored.daily=emptyDaily();
           restored.lastAt=Date.now();
@@ -3884,8 +3884,8 @@ body{
         const item=BUSINESS_DOCTRINES.find(x=>x.id===id);
         if(!item||!canChooseBusinessDoctrine(id,state.businesses,level())){showToast(localeController.t("strategy.requirement"));return;}
         if(!window.confirm("Выбрать стратегию «"+item.name+"» навсегда? Бонус будет действовать только на её отрасль."))return;
-        if(serverGameMode){void applyServerAction({type:"choose_doctrine",id},()=>showToast(localeController.t("strategy.selected",{name:localeController.t("business."+id+".name")})));return;}
-        state.doctrine=id;save();render();showToast(localeController.t("strategy.selected",{name:localeController.t("business."+id+".name")}));
+        if(serverGameMode){void applyServerAction({type:"choose_doctrine",id},()=>showToast(localeController.t("strategy.selected",{name:localeController.t("doctrine."+id+".name")})));return;}
+        state.doctrine=id;save();render();showToast(localeController.t("strategy.selected",{name:localeController.t("doctrine."+id+".name")}));
       }
       function renderResourceInventory(){
         const node=$("resourceList");if(!node)return;
@@ -3942,8 +3942,11 @@ body{
         node.innerHTML=BUSINESS_DOCTRINES.map(item=>{
           const selected=state.doctrine===item.id,eligible=canChooseBusinessDoctrine(item.id,state.businesses,level());
           const ownedTypes=item.businessIds.filter(id=>owned(id)>0).length;
-          const names=item.businessIds.map(id=>catalog.find(x=>x.id===id)?.name||id).join(", ");
-          return '<article class="doctrine-card '+(selected?'selected':'')+'"><div class="doctrine-icon">'+item.icon+'</div><div><div class="doctrine-name">'+item.name+(selected?' · ВЫБРАНА':'')+'</div><div class="doctrine-desc">'+item.description+' Отрасли: '+names+'. Владение: '+ownedTypes+'/'+item.businessIds.length+'</div><div class="doctrine-effect">+'+item.bonusPercent+'% к доходу этой отрасли</div></div><button class="doctrine-btn" data-doctrine="'+item.id+'" '+((state.doctrine||!eligible)?'disabled':'')+'>'+(selected?'Активна':state.doctrine?'Недоступно':level()<5?'С 5 уровня':eligible?'Выбрать':'Нужен бизнес')+'</button></article>';
+          const names=item.businessIds.map(id=>localeController.t("business."+id+".name")).join(", ");
+          const doctrineName=localeController.t("doctrine."+item.id+".name");
+          const doctrineDescription=localeController.t("doctrine."+item.id+".desc");
+          const buttonLabel=selected?localeController.t("strategy.active"):state.doctrine?localeController.t("strategy.unavailable"):level()<5?localeController.t("strategy.fromLevel"):eligible?localeController.t("strategy.choose"):localeController.t("strategy.needBusiness");
+          return '<article class="doctrine-card '+(selected?'selected':'')+'"><div class="doctrine-icon">'+item.icon+'</div><div><div class="doctrine-name">'+doctrineName+(selected?' · '+localeController.t("strategy.selectedTag"):'')+'</div><div class="doctrine-desc">'+doctrineDescription+' '+localeController.t("strategy.industryList",{names,owned:ownedTypes,total:item.businessIds.length})+'</div><div class="doctrine-effect">'+localeController.t("strategy.effect",{percent:item.bonusPercent})+'</div></div><button class="doctrine-btn" data-doctrine="'+item.id+'" '+((state.doctrine||!eligible)?'disabled':'')+'>'+buttonLabel+'</button></article>';
         }).join("");
       }
       function renderSynergies(){
