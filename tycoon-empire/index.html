@@ -4091,7 +4091,7 @@ body{
         renderDistrictAtlas();renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderResourceMarket();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
       }
       function formatTp(value){
-        return Math.max(0,Number(value)||0).toLocaleString("ru-RU",{maximumFractionDigits:2});
+        return Math.max(0,Number(value)||0).toLocaleString(localeController.locale,{maximumFractionDigits:2});
       }
       function renderLeaderboardPeriod(period,data,error){
         const weekly=period==="weekly";
@@ -4100,29 +4100,29 @@ body{
         const own=$(weekly?"weeklyPlayerRank":"allTimePlayerRank");
         if(!status||!list||!own)return;
         if(error){
-          status.textContent="Не удалось загрузить таблицу. Попробуй открыть вкладку ещё раз.";
-          list.replaceChildren();own.textContent="Недоступно";return;
+          status.textContent=localeController.t("leaders.error");
+          list.replaceChildren();own.textContent=localeController.t("leaders.unavailable");return;
         }
-        const leagueNames={rookie:"Новая империя",rising:"Растущая империя",veteran:"Опытные предприниматели"};
+        const leagueNames={rookie:localeController.t("leaders.league.rookie"),rising:localeController.t("leaders.league.rising"),veteran:localeController.t("leaders.league.veteran")};
         if(data.eligible===false){
-          status.textContent="Старое сохранение перенесено · аккаунт вне рейтинга";
+          status.textContent=localeController.t("leaders.legacyStatus");
           list.replaceChildren();
           const note=document.createElement("p");note.className="setting-note";
-          note.textContent="Чтобы импортированный прогресс не давал нечестного преимущества, TP не начисляются, а аккаунт не участвует в недельном и общем рейтинге.";
-          list.appendChild(note);own.textContent="Вне рейтинга";
-          if(weekly){$("leaderboardOwnRank").textContent="Аккаунт вне рейтинга";$("leaderboardOwnLabel").textContent="TP не начисляются";}
+          note.textContent=localeController.t("leaders.legacyNote");
+          list.appendChild(note);own.textContent=localeController.t("leaders.excluded");
+          if(weekly){$("leaderboardOwnRank").textContent=localeController.t("leaders.accountExcluded");$("leaderboardOwnLabel").textContent=localeController.t("leaders.noPoints");}
           return;
         }
         if(weekly){
-          const weekText=data.weekStart?new Date(data.weekStart+"T00:00:00Z").toLocaleDateString("ru-RU",{day:"numeric",month:"short"}):"текущая неделя";
-          status.textContent="Неделя с "+weekText+" · "+(leagueNames[data.league]||"общий зачёт");
-        }else status.textContent="Сумма TP за все завершённые и текущие недели.";
-        if(!serverGameMode)status.textContent+=" · Твоё старое сохранение пока не синхронизировано";
+          const weekText=data.weekStart?new Date(data.weekStart+"T00:00:00Z").toLocaleDateString(localeController.locale,{day:"numeric",month:"short"}):localeController.t("leaders.currentWeek");
+          status.textContent=localeController.t("leaders.weekPrefix",{date:weekText})+" · "+(leagueNames[data.league]||localeController.t("leaders.league.default"));
+        }else status.textContent=localeController.t("leaders.allTimeSummary");
+        if(!serverGameMode)status.textContent+=" · "+localeController.t("leaders.unsynced");
         list.replaceChildren();
         const top=data.entries.slice(0,10);
         if(!top.length){
           const empty=document.createElement("p");empty.className="setting-note";
-          empty.textContent="Пока нет участников с набранными TP. Первые действия появятся в рейтинге.";
+          empty.textContent=localeController.t("leaders.empty");
           list.appendChild(empty);
         }else{
           for(const entry of top){
@@ -4132,10 +4132,10 @@ body{
             row.append(name,score);list.appendChild(row);
           }
         }
-        own.textContent=!serverGameMode?"Перенос сохранения не выполнен":data.playerRank?("№"+data.playerRank+" · "+formatTp(data.playerTp)+" TP"):("Пока без места · "+formatTp(data.playerTp)+" TP");
+        own.textContent=!serverGameMode?localeController.t("leaders.saveNotMigrated"):data.playerRank?("№"+data.playerRank+" · "+formatTp(data.playerTp)+" TP"):(localeController.t("leaders.noRank")+" · "+formatTp(data.playerTp)+" TP");
         if(weekly){
-          $("leaderboardOwnRank").textContent=!serverGameMode?"Сначала синхронизируй сохранение":data.playerRank?("Твоё место: №"+data.playerRank):"Заработай первые TP";
-          $("leaderboardOwnLabel").textContent=formatTp(data.playerTp)+" TP · "+(leagueNames[data.league]||"недельный зачёт");
+          $("leaderboardOwnRank").textContent=!serverGameMode?localeController.t("leaders.syncFirst"):data.playerRank?(localeController.t("leaders.yourRank")+": №"+data.playerRank):localeController.t("leaders.earnFirst");
+          $("leaderboardOwnLabel").textContent=formatTp(data.playerTp)+" TP · "+(leagueNames[data.league]||localeController.t("leaders.weeklyRanking"));
         }
       }
       function renderListingPoints(data,failed=false){
@@ -4143,32 +4143,32 @@ body{
         if(!balanceNode||!statusNode||!historyNode)return;
         if(failed||!data||!Number.isFinite(Number(data.balance))||Number(data.balance)<0){
           balanceNode.textContent="—";
-          statusNode.textContent="История Listing Points временно недоступна.";
+          statusNode.textContent=localeController.t("points.error");
           historyNode.replaceChildren();
           return;
         }
         const balance=Number(data.balance);
-        balanceNode.textContent=balance.toLocaleString("ru-RU",{minimumFractionDigits:0,maximumFractionDigits:2})+" TP";
-        const actionNames={tap:"Нажатия",claim_daily:"Ежедневная награда",claim_quest:"Задание",buy:"Покупка бизнеса",upgrade:"Улучшение бизнеса",research:"Исследование",choose_doctrine:"Стратегия",trade_resource:"Операция рынка",claim_achievement:"Достижение"};
-        const categoryNames={activity:"Активность",empire:"Империя",strategy:"Развитие",events:"Достижения"};
+        balanceNode.textContent=balance.toLocaleString(localeController.locale,{minimumFractionDigits:0,maximumFractionDigits:2})+" TP";
+        const actionNames=Object.fromEntries(["tap","claim_daily","claim_quest","buy","upgrade","research","choose_doctrine","trade_resource","claim_achievement"].map(key=>[key,localeController.t("points.action."+key)]));
+        const categoryNames=Object.fromEntries(["activity","empire","strategy","events"].map(key=>[key,localeController.t("points.category."+key)]));
         const entries=Array.isArray(data.entries)?data.entries:[];
         const fragment=document.createDocumentFragment();
         if(!entries.length){
-          const empty=document.createElement("p");empty.className="setting-note";empty.textContent="Пока нет начислений. Выполняй игровые действия, чтобы получать очки рейтинга.";fragment.append(empty);
+          const empty=document.createElement("p");empty.className="setting-note";empty.textContent=localeController.t("points.empty");fragment.append(empty);
         }else{
           for(const entry of entries){
             const row=document.createElement("div");row.className="setting-row";
             const copy=document.createElement("span");
             const date=new Date(entry.createdAt);
-            const dateLabel=Number.isFinite(date.getTime())?date.toLocaleDateString("ru-RU",{day:"2-digit",month:"short"}):"";
-            copy.textContent=(actionNames[entry.actionType]||"Игровое действие")+" · "+(categoryNames[entry.category]||"Рейтинг")+(dateLabel?" · "+dateLabel:"");
+            const dateLabel=Number.isFinite(date.getTime())?date.toLocaleDateString(localeController.locale,{day:"2-digit",month:"short"}):"";
+            copy.textContent=(actionNames[entry.actionType]||localeController.t("points.action.unknown"))+" · "+(categoryNames[entry.category]||localeController.t("points.category.unknown"))+(dateLabel?" · "+dateLabel:"");
             const amount=document.createElement("strong");
-            amount.textContent="+"+Number(entry.points).toLocaleString("ru-RU",{maximumFractionDigits:2})+" TP";
+            amount.textContent="+"+Number(entry.points).toLocaleString(localeController.locale,{maximumFractionDigits:2})+" TP";
             row.append(copy,amount);fragment.append(row);
           }
         }
         historyNode.replaceChildren(fragment);
-        statusNode.textContent="Показаны последние "+entries.length+" начислений.";
+        statusNode.textContent=localeController.t("points.historyCount",{count:entries.length});
       }
       async function loadLeaderboard(force=false){
         if(!serverSessionReady||!tg?.initData)return;
@@ -4177,7 +4177,7 @@ body{
         if(!force&&leaderboardDirty&&sinceLastLoad<10000)return;
         if(!force&&!leaderboardDirty&&sinceLastLoad<30000)return;
         const requestedVersion=leaderboardChangeVersion;
-        const loading="Загружаем официальный рейтинг…";
+        const loading=localeController.t("leaders.loading");
         $("weeklyLeaderStatus").textContent=loading;
         $("allTimeLeaderStatus").textContent=loading;
         $("listingPointsStatus").textContent=loading;
