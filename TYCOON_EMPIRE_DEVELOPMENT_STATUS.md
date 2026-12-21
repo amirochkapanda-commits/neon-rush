@@ -355,3 +355,16 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 - Final CI run 708 passed all stages, including 187 API tests and 88 frontend regression tests.
 - Both existing Render services reached `live` on the latest branch HEAD. Public URL browser inspection remains unavailable; physical Telegram WebView QA is still required.
 - No game rules, balances, saved-state formats, database schema, API contracts, secrets, or Render configuration were changed.
+
+## Continuation cycle — isolated CORS policy tests and deploy verification (2026-12-21)
+
+- Continued from the existing CORS preflight security-header work; no player data, schema, secrets, environment variables, Render settings, plans, or services were changed.
+- Extracted the existing CORS response-header policy into `tycoon-api/cors-response.mjs`, keeping the exact allowed-origin policy and existing response headers.
+- Added focused tests for the deployed game origin, complete CORS headers plus API security headers on 204 preflight responses, rejection of untrusted origins without permissive CORS headers, and originless server-to-server requests.
+- Kept the API preflight route wired to the shared security-header helper. A follow-up commit restored the original full operation-result spread in `withPlayer`; no gameplay response semantics were intentionally changed.
+- GitHub Actions run 723 (`50790444671`) completed successfully on commit `17c4105084d2c90e9314a37d15f27b29edefa667`; all workflow steps passed, including JavaScript syntax, API tests, revision-aware client tests, save recovery, shared mechanics, resource economy/market, and frontend regressions.
+- Follow-up commit `72f4208a1ae40edbaafb772a55d4d9357508ac03` preserves the prior `withPlayer` result shape. Both existing Render services deployed this final code commit and reached `live`: API `dep-dckgqdv8etvc739sejdg`; frontend `dep-dckgqds9v7es73blfhn0`.
+- API startup logs from the preceding deployment confirmed PostgreSQL ready, listener active on port 10000, and Telegram bot commands/webhook configured. The final API deployment reached `live`; a fresh startup-log sample for that final deployment was not separately captured.
+- Direct HTTP checks of `/health/live`, `/health/ready`, and an actual OPTIONS preflight could not be completed because the inspection environment could not resolve/reach the public Render hostname. Do not treat deployment status as proof of response headers. Physical Telegram WebView QA remains outstanding.
+- Latest application-code commit: `72f4208a1ae40edbaafb772a55d4d9357508ac03`.
+- Next: use an environment with network access to verify live health and OPTIONS headers; then continue the staged Modern Light refactor only with meaningful visual checks. Do not repeat the already completed CORS extraction/tests.
