@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-21 (UTC)
 
-## Continuation cycle — tested CORS preflight response path
+## Continuation cycle — CORS preflight response path hardening
 
 - Continued from the live API response-security hardening. Kept the existing GitHub branch, Render services, PostgreSQL, plans, environment variables, secrets, and player data unchanged.
 - Added `sendApiPreflightResponse` to `tycoon-api/response-security.mjs`. It validates the response interface, applies the full shared API security-header policy, then sends HTTP 204 and ends the response.
@@ -10,8 +10,10 @@ Last updated: 2026-12-21 (UTC)
 - Expanded `tycoon-api/test/response-security.test.mjs` with assertions for the full header set, 204 status, response termination, and invalid response objects.
 - Code commits: `28dc7d57d429ee0770fe2bc30a8f3b44e52679ad` (helper), `612bc68422596ffa1c816b57b42dbc37309bf392` (API route), and `1621696d8b562c37a8b2a102932dddb9b94353fb` (tests).
 - Automated tests have not yet been observed for this latest change; do not treat the new assertions as passing until a workflow or executable test run confirms them.
-- Render auto-deploy is enabled on commit for both existing services. Deployment state for the new commits is pending verification in the current cycle.
-- Next: verify CI/workflow status and both Render deployments, then perform an actual HTTP OPTIONS request against the live API if reachable. Browser/device QA remains separate and outstanding.
+- Both existing services auto-deployed the latest branch HEAD `32788da044e19b9dc3b0d379906d502748b278cb` and reached `live`: frontend `dep-dckgoa5hr0bc7381t20g`, API `dep-dckgo6n8etvc739sd7og`. API startup logs confirm PostgreSQL ready, listener active on port 10000, and Telegram bot commands/webhook configured.
+- GitHub workflow lookup returned no runs for the latest commit, so the new Node tests have not been executed in this cycle. Render's successful build/deploy is not a substitute for running the test suite.
+- Direct HTTP verification of `/health/live` and an actual CORS `OPTIONS` request could not be completed: the public API URL was inaccessible from the available browser inspection tool. Physical Telegram WebView QA remains outstanding.
+- Next: establish a repeatable executable test/CI path for this branch and verify the live preflight response with an HTTP client; then continue the staged Modern Light implementation with meaningful visual regression coverage.
 
 ---
 
