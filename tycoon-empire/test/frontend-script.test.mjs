@@ -122,7 +122,7 @@ test("offline income is strictly capped at five hours and logistics only improve
   assert.match(match[1], /offline-rules\.mjs\?v=0\.7\.6/);
   assert.ok(source.includes('effect:"+1 поставка на поставщика за уровень"'));
   assert.doesNotMatch(source, /офлайн-дохода за уровень/);
-  assert.ok(html.includes("Пока тебя нет — до <strong>5 часов</strong>"));
+  assert.ok(html.includes("<span data-i18n="mine.offline">Пока тебя нет — до</span> <strong>5 часов</strong>"));
 });
 
 test("advanced business systems are collapsed by default to keep the main view clear", () => {
@@ -377,7 +377,7 @@ test("0.9.7 gives the Home screen a bespoke city centerpiece and clearer game-fi
   assert.match(html, /#homeScreen \.home-stats \.stat\+\.stat/);
   assert.match(html, /#homeScreen \.tap-button:active/);
   assert.match(html, /@media\(prefers-reduced-motion:reduce\)\{#homeScreen \.city-beacon/);
-  assert.ok(home.includes('Пока тебя нет — до <strong>5 часов</strong>'));
+  assert.ok(home.includes('<span data-i18n="mine.offline">Пока тебя нет — до</span> <strong>5 часов</strong>'));
   assert.match(html, /Осталось "\+fmt\(remaining\)/);
 });
 
