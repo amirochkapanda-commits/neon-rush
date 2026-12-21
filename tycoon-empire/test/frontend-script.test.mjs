@@ -424,6 +424,15 @@ test("0.9.7 upgrades the eight business illustrations into distinct miniature pl
 });
 
 
+
+test("research cards render all dynamic copy through the shared locale controller", () => {
+  assert.match(source, /localeController\.t\('research\.'\+item\.id\+'\.name'\)/);
+  assert.match(source, /localeController\.t\('research\.'\+item\.id\+'\.desc'\)/);
+  assert.match(source, /localeController\.t\('research\.'\+item\.id\+'\.effect'\)/);
+  assert.match(source, /localeController\.t\('research\.state\.unlock'/);
+  assert.match(source, /localeController\.t\('research\.step'/);
+});
+
 test("0.9.7 turns the business catalogue into a city district list with clear affordability states", () => {
   assert.ok(html.includes("@layer venturepolish {"));
   assert.ok(html.includes("#businessScreen .business-list{display:grid;gap:0"));
