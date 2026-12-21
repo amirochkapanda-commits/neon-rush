@@ -87,9 +87,10 @@ test("business cards show purchase and upgrade payback estimates", () => {
   assert.match(source, /const chainData=calculateProductionChains\(businesses,state\.research\)/);
   assert.match(source, /coverage\[network\.id\]\?\?0/);
   assert.match(source, /calculateInvestmentPayback\(cost\(item\),before,totalIncomeFor\(nextBusinesses\)\)/);
-  assert.ok(source.includes('<details class="biz-insights"><summary>Доход и окупаемость</summary>'));
-  assert.ok(source.includes("Покупка"));
-  assert.ok(source.includes("Улучшение"));
+  assert.match(source, /localeController\.t\('business\.payback'\)/);
+  assert.match(source, /localeController\.t\('business\.purchase'\)/);
+  assert.match(source, /localeController\.t\('business\.upgradeCost'\)/);
+  assert.match(source, /localeController\.t\('business\.kiosk\.name'\)/);
   assert.match(match[1], /investment-analysis\.mjs\?v=0\.5\.4/);
   assert.match(html, /0\.5\.4/);
 });
