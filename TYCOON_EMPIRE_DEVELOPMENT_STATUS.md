@@ -3,7 +3,7 @@
 - Extended client-side validation beyond rank numbering: returned scores must be non-increasing in rank order, and a ranked player's own row must be present with a score matching `playerTp`.
 - Ineligible responses must contain no ranking rows and report a zero score; an eligible player without a rank must also report zero points. Tied scores remain valid because the API uses deterministic tie-breakers for sequential ranks.
 - Added regression tests for ascending score anomalies, missing/mismatched player rows, inconsistent ineligible payloads, and valid ties/unranked states.
-- This is defensive validation only: no server ranking formula, Listing Points award, eligibility, player data, PostgreSQL schema, economy, auth, secrets, or infrastructure settings changed. CI and Render verification are pending.
+- This is defensive validation only: no server ranking formula, Listing Points award, eligibility, player data, PostgreSQL schema, economy, auth, secrets, or infrastructure settings changed. GitHub Actions run #772 (`50851648901`) passed successfully; all test steps completed. Frontend deployment `dep-dcklk0c9v7es73c5i8g0` and API deployment `dep-dcklk049v7es73c5i8c0` both reached LIVE on code commit `56c78783b7cb09e09da5494da34be4bb0d122739`. Direct public HTTP checks remain inaccessible from this environment; Telegram WebView/device QA remains outstanding.
 
 ## Continuation cycle — strict leaderboard payload consistency (2026-12-21)
 
