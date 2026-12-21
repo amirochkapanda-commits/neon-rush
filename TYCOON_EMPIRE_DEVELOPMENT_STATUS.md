@@ -1,3 +1,13 @@
+## Continuation cycle — WebView-compatible idempotency key generation (2026-12-21)
+
+- Reliability audit found that the browser client depended exclusively on `crypto.randomUUID()` for action idempotency keys. Older Telegram WebViews may expose Web Crypto without implementing `randomUUID`, causing every server-authoritative game action to fail before the request was sent.
+- Added a compatibility generator: prefer `crypto.randomUUID()`; otherwise generate a UUID-shaped key with `crypto.getRandomValues()`; use a process-local monotonic/time/random fallback only when Web Crypto is unavailable. Idempotency keys are request identifiers, not authentication credentials; Telegram `initData` remains the authentication boundary.
+- Preserved explicit custom key injection for tests/integrations and left server-side key validation and receipt handling unchanged.
+- Added two executable regression tests: Web Crypto `getRandomValues` fallback and uniqueness of fallback identifiers in a WebView without Web Crypto.
+- GitHub application/test commit: `48fbb32e652b6beff8d893d1b3f5c528bd3bbb94`. GitHub Actions run #768 (`50838617504`) passed; all 23 workflow steps succeeded, including API, revision-aware client, save recovery, frontend, accessibility and visual regression suites.
+- Existing Render frontend deployment `dep-dckkle5bedkc73cg89m0` and API deployment `dep-dckkle5bedkc73cg89i0` both reached LIVE on the application commit. No database schema/data, player saves, balances, Listing Points, referrals, authentication rules, secrets, or infrastructure settings changed.
+- Direct public HTTP checks and physical Telegram WebView testing remain unavailable from this inspection environment; no direct HTTP or device-level verification is claimed.
+
 ## Continuation cycle — scoped factory pinch-zoom protection (2026-12-21)
 
 - Mobile interaction audit found that `touch-action: manipulation` suppresses double-tap zoom but still permits pinch gestures that begin on the factory control. This left the requested protection incomplete.
@@ -70,7 +80,7 @@
 - No game calculations, economy, rewards, player saves, PostgreSQL, Listing Points, auth, secrets, or Render settings changed.
 - Verification and deployment for this cycle are pending CI and both Render deployments.
  
-Last verified application commit: `3051d5edd5c7928bfbdbb016e4ae5b2f1af4cd00` (2026-12-21 UTC)
+Last verified application commit: `48fbb32e652b6beff8d893d1b3f5c528bd3bbb94` (2026-12-21 UTC)
 
 Last updated: 2026-12-21 (UTC)
 
