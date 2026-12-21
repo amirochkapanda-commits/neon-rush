@@ -6,7 +6,7 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const css = readFileSync(new URL("../modern-light.css", import.meta.url), "utf8");
 
 test("Modern Light stylesheet is loaded as a versioned layer without changing gameplay modules", () => {
-  assert.match(html, /<link rel="stylesheet" href="\.\/modern-light\.css\?v=0\.1\.1">/);
+  assert.match(html, /<link rel="stylesheet" href="\.\/modern-light\.css\?v=0\.1\.2">/);
   assert.match(html, /name="theme-color" content="#f5f7f2"/);
   assert.match(html, /setHeaderColor\("#f5f7f2"\)/);
   assert.match(html, /setBackgroundColor\("#f4f7f2"\)/);
@@ -45,6 +45,28 @@ test("Modern Light muted and inactive text meets AA contrast on its light surfac
   }
   assert.doesNotMatch(css, /#647568|#718174|#879287/i);
   assert.match(css, /--muted:\s*#586a5b/i);
+});
+
+
+test("Modern Light reward, tertiary and footer text keeps AA contrast on light panels", () => {
+  const luminance = (hex) => {
+    const values = hex.slice(1).match(/.{2}/g).map((part) => parseInt(part, 16) / 255);
+    const [r, g, b] = values.map((value) => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (foreground, background) => {
+    const a = luminance(foreground), b = luminance(background);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  };
+  for (const surface of ["#ffffff", "#e0efdf", "#edf5e9", "#edf1eb", "#f4f7f2"]) {
+    assert.ok(contrast("#845315", surface) >= 4.5, `reward/accent contrast is too low on ${surface}`);
+  }
+  for (const surface of ["#ffffff", "#edf5e9", "#f4f7f2"]) {
+    assert.ok(contrast("#805149", surface) >= 4.5, `status contrast is too low on ${surface}`);
+  }
+  assert.doesNotMatch(css, /#657568|#607365|#667568|#758477|#98601b|#94645c/i);
+  assert.match(css, /--gold:\s*#845315/i);
+  assert.match(css, /\.footer-note\s*\{\s*color:\s*#586a5b/i);
 });
 
 test("Modern Light restyles all five game tabs and their core interactive surfaces", () => {

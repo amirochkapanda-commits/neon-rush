@@ -447,3 +447,12 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 - Final verification: GitHub Actions run 734 (`50809694996`) completed successfully on commit `133a97b52e004550feb5755a0450113802c46f03`. All 18 workflow stages passed, including 194 API tests, shared gameplay/economy rules, 88 frontend regression tests, and all Modern Light tests including the new contrast calculation.
 - Both existing Render services deployed the tested application commit and reached `live`: frontend `dep-dckiem5bedkc73cc9hhg`; API `dep-dckiem5bedkc73cc9hbg` (final service-state check recorded separately below).
 - Latest tested application commit: `9f4c59edb32a6a20185395e0d7c1f3f5789bba06`; test-fix/status commit: `133a97b52e004550feb5755a0450113802c46f03`.
+
+
+## Continuation cycle — complete secondary-text contrast audit (2026-12-21)
+
+- Extended the text-color audit beyond the main muted token. Corrected the remaining low-contrast statistics labels, goal/status hints, disabled claim label, referral and profile accent text, and footer note.
+- Standardized tertiary and muted text on `#586a5b`; darkened gold text accents to `#845315` and the reset-status accent to `#805149`. These combinations maintain at least 4.5:1 contrast across the tested white, neutral, and pale-green surfaces.
+- Added another automated contrast test for reward/gold accents, reset status, and footer text, and added regression guards against the previously identified low-contrast values.
+- Bumped the Modern Light stylesheet URL from `v=0.1.1` to `v=0.1.2` for client cache invalidation.
+- No game mechanics, player progress, API, database, save format, secrets, or Render settings changed. Awaiting CI and deployment checks for this refinement.

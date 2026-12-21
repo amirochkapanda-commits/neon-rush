@@ -10,7 +10,7 @@
   --muted: #586a5b;
   --cyan: #267848;
   --cyan2: #1f6b3f;
-  --gold: #98601b;
+  --gold: #845315;
   --green: #28794a;
   --danger: #b43e48;
   --surface-shadow: 0 8px 24px rgba(28, 54, 35, .07);
@@ -92,7 +92,7 @@ input:focus-visible {
 .eyebrow { color: #267848; }
 .balance-label { color: #586a5b; }
 .balance { color: #1b2b20; text-shadow: none; }
-.coin { color: #98601b; }
+.coin { color: #845315; }
 .income-line { color: #536758; }
 .income-line b { color: #28794a; }
 .offline-note { color: #586a5b; }
@@ -126,7 +126,7 @@ input:focus-visible {
 #homeScreen .energy-meter-caption strong,
 #homeScreen .level-progress-caption strong { color: #27392b; }
 #homeScreen .home-stats { border-color: #dce7dc; }
-#homeScreen .home-stats .stat-label { color: #657568; }
+#homeScreen .home-stats .stat-label { color: #586a5b; }
 #homeScreen .home-stats .stat-value { color: #1d3022; }
 #homeScreen .goal-card {
   color: #203125;
@@ -137,7 +137,7 @@ input:focus-visible {
 #homeScreen .goal-eyebrow { color: #267848; }
 #homeScreen .goal-title { color: #1d3022; }
 #homeScreen .goal-copy,
-#homeScreen .goal-progress-text { color: #607365; }
+#homeScreen .goal-progress-text { color: #586a5b; }
 #homeScreen .goal-action {
   color: #fff;
   background: #267848;
@@ -183,7 +183,7 @@ input:focus-visible {
   box-shadow: none;
 }
 #businessScreen .business .biz-icon:before { border-color: rgba(38, 120, 72, .12); }
-#businessScreen .business .biz-state { color: #607365; }
+#businessScreen .business .biz-state { color: #586a5b; }
 #businessScreen .business .biz-owned { color: #55705b; }
 #businessScreen .business .biz-name { color: #1d3022; }
 #businessScreen .business .biz-meta { color: #586a5b; }
@@ -195,7 +195,7 @@ input:focus-visible {
 #businessScreen .business .biz-insights { border-color: #e2eae0; }
 #businessScreen .business .biz-insights summary { color: #5d7161; }
 #businessScreen .business .biz-insight-grid>div {
-  color: #607365;
+  color: #586a5b;
   border-color: #e0e9dd;
   background: #f5f8f3;
 }
@@ -256,8 +256,8 @@ input:focus-visible {
 #tasksScreen .quest-icon { color: #39744b; background: #edf4e9; }
 #tasksScreen .quest-title { color: #1d3022; }
 #tasksScreen .quest-progress { color: #586a5b; }
-#tasksScreen .reward { color: #98601b; }
-#tasksScreen .claim-btn { color: #667568; background: #edf1eb; }
+#tasksScreen .reward { color: #845315; }
+#tasksScreen .claim-btn { color: #586a5b; background: #edf1eb; }
 #tasksScreen .claim-btn.ready { color: #fff; background: #267848; }
 #tasksScreen .claim-btn.done { color: #28794a; background: #e5f1e3; }
 #tasksScreen .achievement { border-color: #e2e9df; }
@@ -279,7 +279,7 @@ input:focus-visible {
 #friendsScreen .referral-share span { color: #586a5b; }
 #friendsScreen .referral-countline { border-color: #d6e3d2; }
 #friendsScreen .referral-countline strong { color: #267848; }
-#friendsScreen .referral-seal { color: #98601b; border-color: #d8c49e; }
+#friendsScreen .referral-seal { color: #845315; border-color: #d8c49e; }
 #friendsScreen .referral-reward {
   border-color: #dce7d8;
   background: rgba(255,255,255,.72);
@@ -348,7 +348,7 @@ input:focus-visible {
 #profileScreen .dossier-ledger-row>span b { color: #55705b; }
 #profileScreen .dossier-ledger-row>strong { color: #26382a; }
 #profileScreen .dossier-ledger-feature>span { color: #26382a; }
-#profileScreen .dossier-ledger-feature>strong { color: #98601b; }
+#profileScreen .dossier-ledger-feature>strong { color: #845315; }
 #profileScreen .archive-status-copy strong { color: #26382a; }
 #profileScreen .archive-status-copy span { color: #586a5b; }
 #profileScreen .backup-register { color: #1b2b20; border-color: #d6e3d2; background: #edf5e9; }
@@ -362,7 +362,7 @@ input:focus-visible {
 }
 #profileScreen .archive-footnote { color: #586a5b; border-color: #d6e3d2; }
 #profileScreen .reset-register { border-color: #ead9d7; }
-#profileScreen .reset-register>span { color: #94645c; }
+#profileScreen .reset-register>span { color: #805149; }
 #profileScreen .reset-record-btn { color: #a63c46; border-color: #e7c7c8; }
 .nav {
   color: #26382a;
@@ -412,7 +412,7 @@ input:focus-visible {
   background: #267848;
   box-shadow: 0 8px 22px rgba(25, 75, 42, .2);
 }
-.footer-note { color: #758477; }
+.footer-note { color: #586a5b; }
 @media (max-width: 390px) {
   #businessScreen .business { gap: 8px; }
   #businessScreen .business .biz-name { overflow-wrap: anywhere; }
