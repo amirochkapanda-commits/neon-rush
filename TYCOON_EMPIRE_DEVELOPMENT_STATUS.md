@@ -1,6 +1,31 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
+Latest branch commit after static localization audit: `f339acb145f55dc6bc889c67078aedef11a24160`.
+
+## Latest continuation cycle — remaining static localization
+
+- Audited the shipped `tycoon-empire/index.html` for Russian static text and accessibility labels that were not connected to the locale controller.
+- Added matching RU/EN dictionary entries for the remaining static fallback labels, profile/save controls, referral loading state, business summary and navigation/accessibility labels. RU and EN dictionaries now contain 448 keys each with no key mismatch.
+- Wired the remaining visible and accessibility copy to `data-i18n` / `data-i18n-aria-label`, including profile identity/save copy, advanced business disclosure, district map labels and navigation.
+- A source audit after the changes found zero Russian static text matches in the audited HTML patterns without localization markers.
+- Added locale dictionary/interpolation tests and an API CI regression test that reads the shipped HTML and checks the localization markers are present.
+- The first CI run after the markup changes passed API tests but failed two frontend assertions that still expected the old unmarked HTML. Updated those assertions in commit `8469d962f9cc9428410f7a7670e3ca007c8e409b`. A full CI rerun after the assertion fix has not yet been observed; do not mark the test cycle fully green until it runs.
+- Render frontend deployment for `8469d962f9cc9428410f7a7670e3ca007c8e409b` reached `live`.
+- Render API deployment for `f339acb145f55dc6bc889c67078aedef11a24160` was initiated by auto-deploy; verify its final deploy state on the next cycle. The preceding API deployment on `8469d962f9cc9428410f7a7670e3ca007c8e409b` built successfully and logs confirmed PostgreSQL ready, API listening on port 10000, and Telegram bot commands/webhook configured.
+- No game economy, player data, schema, environment variables, secrets, Render plan or service configuration was changed.
+- The requested Modern Light palette is still not implemented: current `index.html` root tokens remain dark. Treat the theme conversion as a dedicated, visually validated task rather than a global color replacement.
+- Real-device iOS/Android Telegram WebView checks, browser visual QA, and real two-account referral E2E remain outstanding.
+
+## Next priorities
+1. Observe and resolve the complete CI result after the frontend test assertion updates.
+2. Finish Modern Light design through a controlled CSS token/component audit and verify contrast, focus states, and mobile layouts.
+3. Continue the gameplay complexity audit: preserve the simple Mine → tap → buy loop while keeping advanced systems out of the default player path.
+4. Complete physical Telegram WebView QA and two-account referral attribution E2E.
+
+---
+
+Last updated: 2026-12-21 (UTC)
 Latest application-code commits: `5f73b7e83869be3aa7d22af63501a8c7b99c3f72` (frontend runtime localization) and `030844bf8065b3c9b18b4535df462090989cf197` (RU/EN dictionary completion).
 Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da992f1` (the subsequent commit `ebbbd82e91a03f1fe5735ea8106637631d4c55f9` only records verification results).
 - Completed a further RU/EN localization pass for player-facing runtime messages, save status and transfer confirmation, business/upgrade labels, city-atlas states and accessibility labels, strategy confirmation, warehouse capacity, Mine income/level/tap captions, profile rank/save summary, import/reset tooltips, and pending leaderboard status.
