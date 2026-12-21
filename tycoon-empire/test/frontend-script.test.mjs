@@ -237,7 +237,7 @@ test("0.8.1 gives business, research, daily tasks and achievements distinct ledg
 
 
 test("0.9.7 applies the new game palette to the native shell and brand", () => {
-  assert.match(html, /name="theme-color" content="#171914"/);
+  assert.match(html, /name="theme-color" content="#f5f7f2"/);
   assert.match(html, /--bg:#11130f/);
   assert.match(html, /--cyan:#c9f36b/);
   assert.match(html, /\.brand-mark:after/);
