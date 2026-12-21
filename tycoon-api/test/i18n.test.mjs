@@ -49,6 +49,19 @@ test("persists language changes and translates marked DOM nodes", () => {
   assert.equal(nodes[1].textContent, "My journey");
 });
 
+test("localizes dynamic daily quests, achievement copy, and interpolation in both languages", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  assert.equal(controller.t("quest.tap10.title"), "Активный предприниматель");
+  assert.equal(controller.t("achievement.first.title"), "Первые шаги");
+  assert.equal(controller.t("tasks.streakDays", { count: 4 }), "🔥 Серия: 4 дней");
+  controller.setLanguage("en");
+  assert.equal(controller.t("quest.tap10.title"), "Active entrepreneur");
+  assert.equal(controller.t("quest.earn500.description"), "Earn 500 coins today");
+  assert.equal(controller.t("achievement.first.title"), "First steps");
+  assert.equal(controller.t("tasks.streakDays", { count: 4 }), "🔥 Streak: 4 days");
+  assert.equal(controller.t("tasks.dailyNextReward", { reward: 125 }), "Your next login reward: 125 ◈.");
+});
+
 test("keeps the session usable when browser storage throws", () => {
   const storage = { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } };
   const locale = createLocaleController({ browserLanguage: "en", storage });
