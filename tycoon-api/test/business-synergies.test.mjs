@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInitialState, passiveIncomePerSecond, BUSINESS_CATALOG } from "../game.mjs";
+import { createInitialState, passiveIncomePerSecond, businessRate, BUSINESS_CATALOG } from "../game.mjs";
 import { productionChainMultiplier } from "../../tycoon-empire/production-chains.mjs";
 
 test("server passive income applies the same business synergy rules", () => {
@@ -26,6 +26,12 @@ test("server combines capped sector synergies with downstream production bonuses
     tech: 1, tower: 1, space: 1
   });
   const expected = BUSINESS_CATALOG.reduce((total, item) =>
-    total + (state.businesses[item.id] || 0) * item.rate * 1.22 * productionChainMultiplier(state.businesses, item.id), 0);
+    total + (state.businesses[item.id] || 0) * businessRate(state, item), 0);
   assert.ok(Math.abs(passiveIncomePerSecond(state) - expected) < 1e-7);
+  assert.ok(Math.abs(businessRate(state, BUSINESS_CATALOG.find(item => item.id === "kiosk")) - 0.35 * 1.22) < 1e-10);
+  for (const id of ["restaurant", "factory", "tower", "space"]) {
+    const item = BUSINESS_CATALOG.find(entry => entry.id === id);
+    assert.ok(businessRate(state, item) > item.rate * 1.22);
+    assert.ok(businessRate(state, item) <= item.rate * 1.22 * productionChainMultiplier(state.businesses, id) + 1e-10);
+  }
 });
