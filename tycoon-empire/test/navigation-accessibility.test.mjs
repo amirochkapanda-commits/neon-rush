@@ -98,3 +98,17 @@ test("passive business dashboards do not announce their full contents after ever
   }
   assert.match(html, /<div class="toast" id="toast" role="status" aria-live="polite">/);
 });
+
+
+test("large leaderboard, points-history and referral collections do not announce every rendered row", () => {
+  for (const id of ["weeklyLeaderboard", "allTimeLeaderboard", "listingPointsHistory", "referralRewards"]) {
+    const element = html.match(new RegExp(`<div\\b(?=[^>]*\\bid="${id}")[^>]*>`, "i"));
+    assert.ok(element, `${id} container must exist`);
+    assert.doesNotMatch(element[0], /\\baria-live=/, `${id} must be navigable content rather than a full-list live announcement`);
+  }
+  for (const id of ["weeklyLeaderStatus", "allTimeLeaderStatus", "listingPointsStatus"]) {
+    const element = html.match(new RegExp(`<p\\b(?=[^>]*\\bid="${id}")[^>]*>`, "i"));
+    assert.ok(element, `${id} concise status must exist`);
+    assert.match(element[0], /\\baria-live="polite"/, `${id} must announce concise loading and result status`);
+  }
+});

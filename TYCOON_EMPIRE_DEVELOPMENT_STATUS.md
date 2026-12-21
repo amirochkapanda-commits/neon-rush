@@ -1,3 +1,11 @@
+## Continuation cycle — concise leaderboard and referral announcements (2026-12-21)
+
+- Removed polite live-region behavior from the full weekly/all-time leaderboard rows, Listing Points history, and referral milestone collection. These can contain multiple entries and should remain navigable content rather than being read in full whenever refreshed.
+- Kept the concise weekly, all-time, and Listing Points status paragraphs as polite live regions; they already report loading, result summaries, and errors. The referral-link status remains available separately.
+- Added regression coverage for all four collections and the three concise status announcements.
+- No game logic, ranking calculations, Listing Points, referral eligibility, player data, PostgreSQL, authentication, secrets, or Render configuration changed.
+- CI and deployment verification for this cycle are pending.
+
 # TYCOON EMPIRE — Development Status
 
 ## Continuation cycle — reduce repetitive screen-reader announcements (2026-12-21)
