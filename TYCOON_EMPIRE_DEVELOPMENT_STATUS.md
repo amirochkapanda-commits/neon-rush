@@ -470,3 +470,5 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 - Expanded the localization tests to verify both translations and assert that the shipped markup uses the locale hooks.
 - No gameplay values changed: the offline accrual cap remains exactly five hours on the server. No player data, save data, API behavior, DB schema, secrets, or Render settings changed.
 - Awaiting CI and automatic Render deployment verification. No physical iOS/Android WebView QA is claimed.
+
+- CI run 736 caught two stale frontend-script assertions that still expected a hardcoded `5 часов` node. The interface change correctly added `data-i18n="mine.offlineCap"`; updated both source-contract assertions to the new localized markup. All API tests, shared gameplay/economy rules, and other frontend regression tests passed in run 736. Follow-up CI is required to verify the corrected expectations.
