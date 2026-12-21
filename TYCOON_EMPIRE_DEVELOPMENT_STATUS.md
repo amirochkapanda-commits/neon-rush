@@ -1,3 +1,13 @@
+## Continuation cycle — scoped factory pinch-zoom protection (2026-12-21)
+
+- Mobile interaction audit found that `touch-action: manipulation` suppresses double-tap zoom but still permits pinch gestures that begin on the factory control. This left the requested protection incomplete.
+- Added a narrowly scoped `touch-action: pan-x pan-y` rule to the factory tap target only. Pinch zoom remains available elsewhere on the page; no global `touch-action`, `user-scalable=no`, or viewport scale restriction was introduced.
+- Bumped the Modern Light stylesheet cache version to `0.1.4`.
+- Added a regression test that checks the factory-only rule and verifies that the page remains zoomable outside that control. Existing tap, reduced-motion, contrast, and layout tests remain intact.
+- GitHub application/test commit: `01f8eb8b8c12af78b6723a883b2f174adf297a4f`. GitHub Actions run #767 (`50837154012`) passed; all 23 workflow steps succeeded, including the Modern Light regression suite.
+- Existing Render frontend deployment `dep-dckki0ou01pc73fgqtv0` and API deployment `dep-dckki0ou01pc73fgqtmg` both reached LIVE on the application commit. API startup logs confirm PostgreSQL ready, listener active on port 10000, and Telegram bot commands/webhook configured.
+- No game mechanics, player saves, balances, Listing Points, referrals, PostgreSQL schema/data, authentication, secrets, or infrastructure settings changed. Physical iPhone/Android Telegram WebView gesture testing is still required to confirm device-specific behavior.
+
 ## Continuation cycle — reliable repeated toast announcements (2026-12-21)
 
 - Fixed an accessibility edge case in the shared gameplay toast: consecutive identical messages could be ignored by some assistive technologies because the live-region text never changed. The toast now clears its text and inserts the latest message on the next animation frame; a pending stale frame is cancelled when a newer toast replaces it.
