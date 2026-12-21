@@ -431,3 +431,13 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 - The earlier CI failures were stale test expectations for the deliberately scoped tap handling and the new light Telegram background. Both were updated; the final run is green.
 - Public HTTP response and rendered visual checks remain unavailable from this inspection environment. Render deploy state is verified, but no live health/OPTIONS response, screenshot, or physical Telegram WebView test is claimed.
 - Latest verified code/documentation commit at this point: `080c50cf1d52da2269e4fcfcfa86d061d36a0403`.
+
+
+## Continuation cycle — Modern Light contrast refinement (2026-12-21)
+
+- Audited the Modern Light secondary-text palette against the actual light surfaces. The previous muted/tertiary shades did not consistently reach the 4.5:1 AA contrast target for normal-sized text.
+- Darkened muted, tertiary, inactive-navigation, footer, and disabled-control copy to `#586a5b`. This remains visually secondary while improving readability on white, neutral, and pale-green surfaces.
+- Added a contrast regression test that calculates relative luminance and verifies at least 4.5:1 contrast on all five core light surfaces. The test also prevents the three lower-contrast legacy shades from returning to the Modern Light stylesheet.
+- Bumped the Modern Light stylesheet URL from `v=0.1.0` to `v=0.1.1` to invalidate cached CSS on mobile clients.
+- Only presentation styles, their versioned URL, tests, and this status document were changed. No game mechanics, player saves, backend, database, API contract, secret, or Render configuration was touched.
+- Awaiting CI and automatic deployment verification for this cycle. No rendered-device QA is claimed.
