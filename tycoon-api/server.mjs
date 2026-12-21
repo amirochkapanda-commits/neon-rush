@@ -208,7 +208,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
       );
     }
     await client.query("COMMIT");
-    return { state: output.state, result: output.result, replayed: false, revision: nextRevision, referralRecorded };
+    return { ...output, revision: nextRevision, replayed: false, referralRecorded };
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     throw error;
