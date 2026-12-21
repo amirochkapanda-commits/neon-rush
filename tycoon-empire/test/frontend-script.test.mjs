@@ -691,19 +691,21 @@ test("0.9.18 keeps the clicker first and routes the Next Step action to Business
 });
 
 
-test("0.9.26 restores the transparent founder portrait as the sole animated tap target", () => {
+test("0.9.26 restores the factory illustration as the sole animated tap target", () => {
   const start = html.indexOf('<section id="homeScreen"');
   const end = html.indexOf('<section id="businessScreen"', start);
   const home = html.slice(start, end);
   assert.match(home, /<button class="tap-button mascot-button" id="tapButton"/);
-  assert.ok(home.includes('<img class="tap-mascot" src="./assets/empire-founder.webp"'));
+  assert.ok(home.includes('<img class="tap-mascot" src="./assets/empire-factory.svg"'));
   assert.doesNotMatch(home, /capital-sigil/);
   assert.match(html, /@layer founderportrait0926/);
   assert.ok(html.includes("#homeScreen .tap-button.mascot-button.is-hit .tap-mascot{animation:founder-impact-0926"));
   assert.match(html, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?\.tap-mascot\{animation:none\}/);
   assert.match(source, /\$\("tapButton"\)\.addEventListener\("click",tap\)/);
   assert.match(source, /function tap\(\)[\s\S]*?playTapFeedback\(reward\)/);
-  assert.ok(home.includes("Нажимай на печать империи, чтобы пополнять капитал."));
+  assert.ok(home.includes("Нажимай на фабрику, чтобы пополнять капитал."));
+  assert.ok(home.includes('aria-label="Фабрика империи — главный кликер"'));
+  assert.ok(home.includes('aria-label="Нажать на фабрику и получить капитал"'));
 });
 
 
@@ -744,20 +746,20 @@ test("0.9.22 enlarges the founder clicker and provides repeatable animated tap f
 });
 
 
-test("0.9.26 presents achievements as stateful empire milestones and keeps the founder tap copy accurate", () => {
+test("0.9.26 presents achievements as stateful empire milestones and keeps the factory tap copy accurate", () => {
   assert.ok(html.includes("@layer milestoneart0924 {"));
   assert.ok(html.includes("class=\"achievement '+(a.claimed?'is-claimed':a.unlocked?'is-ready':'is-locked')+'\">"));
   assert.match(html, /#tasksScreen #achievementList\{[\s\S]*?border-left:1px solid/);
   assert.match(html, /\.achievement\.is-claimed:before/);
   assert.match(html, /\.achievement\.is-ready:before/);
-  assert.ok(html.includes("Нажимай на печать империи, чтобы пополнять капитал."));
+  assert.ok(html.includes("Нажимай на фабрику, чтобы пополнять капитал."));
   assert.ok(html.includes("<strong>0.9.30</strong>"));
 });
 
 
 
-test("0.9.26 restores the transparent founder portrait as the actual animated click target", () => {
-  assert.ok(html.includes('src="./assets/empire-founder.webp"'));
+test("0.9.26 restores the factory illustration as the actual animated click target", () => {
+  assert.ok(html.includes('src="./assets/empire-factory.svg"'));
   assert.ok(html.includes('class="tap-mascot"'));
   assert.ok(html.includes("@layer founderportrait0926"));
   assert.ok(html.includes("#homeScreen .tap-button.mascot-button.is-hit .tap-mascot{animation:founder-impact-0926"));
@@ -767,8 +769,8 @@ test("0.9.26 restores the transparent founder portrait as the actual animated cl
 });
 
 
-test("0.9.30 matches the founder tap target to the original portrait proportions and keeps gameplay logic untouched", () => {
-  assert.match(html, /aspect-ratio:832 \/ 1216/);
+test("0.9.30 matches the factory tap target to the factory illustration proportions and keeps gameplay logic untouched", () => {
+  assert.match(html, /aspect-ratio:15 \/ 16/);
   assert.match(html, /width:clamp\(196px,58vw,230px\)/);
   assert.match(html, /imperial-founder-impact-0928/);
   assert.match(html, /src="\.\/assets\/empire-founder\.webp"/);
