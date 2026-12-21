@@ -127,7 +127,7 @@ const MESSAGES = Object.freeze({
     "profile.businessesOpened": "Открыто предприятий",
     "profile.upgrades": "Улучшения",
     "profile.currentIncome": "Доход сейчас",
-    "profile.autosave": "Прогресс сохраняется автоматически."
+    "profile.autosave": "Прогресс сохраняется автоматически.",
     "tasks.streakDays": "🔥 Серия: {count} дней",
     "tasks.claimed": "Получено",
     "tasks.dailyClaimedCopy": "Бонус получен. Завтра начнётся следующий день серии.",
@@ -297,7 +297,7 @@ const MESSAGES = Object.freeze({
     "profile.businessesOpened": "Businesses opened",
     "profile.upgrades": "Upgrades",
     "profile.currentIncome": "Current income",
-    "profile.autosave": "Your progress is saved automatically."
+    "profile.autosave": "Your progress is saved automatically.",
     "tasks.streakDays": "🔥 Streak: {count} days",
     "tasks.claimed": "Claimed",
     "tasks.dailyClaimedCopy": "Bonus claimed. The next day in your streak starts tomorrow.",
