@@ -421,3 +421,11 @@ input:focus-visible {
   .primary-btn, .buy-btn, .secondary-btn, .claim-btn.ready,
   .research-btn, .doctrine-btn, .referral-share-btn { transition: none; }
 }
+
+/* Keep the profile shortcut visibly and semantically current while its screen is open. */
+#profileShortcut[aria-current="page"] {
+  color: #216b3f;
+  border-color: #b9d4b8;
+  background: #e8f3e5;
+  box-shadow: 0 2px 8px rgba(28, 54, 35, .08);
+}

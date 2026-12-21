@@ -2,6 +2,17 @@
 
 Last updated: 2026-12-21 (UTC)
 
+## Continuation cycle — profile navigation accessibility (2026-12-21)
+
+- Audited the five primary tabs and the separate Profile shortcut. The five nav buttons already update `aria-current="page"`, but opening Profile left the header shortcut without a current-page state.
+- Updated the Profile shortcut to receive `aria-current="page"` only while the Profile screen is active, and clear it when navigating elsewhere (including Telegram BackButton history navigation).
+- Added a visible selected treatment for the current Profile shortcut in the Modern Light stylesheet and bumped its cache version to `0.1.3`.
+- Added an automated regression test and wired it into the existing GitHub Actions workflow.
+- No game mechanics, player saves, PostgreSQL schema/data, Listing Points, auth, secrets, environment variables, Render settings, or paid infrastructure were changed.
+- CI and Render verification for this cycle are pending; do not treat the feature as released until both existing services deploy the tested commit.
+- Physical iOS/Android Telegram WebView verification and direct public HTTP inspection remain outstanding.
+
+
 ## Final verification — Telegram BackButton release
 
 - Latest application-code commit: `74d7fbc25b0f7417e259bb907bd17fec6bb665b7`.
