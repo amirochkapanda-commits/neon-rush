@@ -556,3 +556,14 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 - Run 736 had caught two old UI contract assertions expecting the former hardcoded Russian five-hour label; both assertions were updated to require the localized `mine.offlineCap` markup. Run 737 passed after that correction.
 - The application changes were deployed to both existing Render services with the prior code commit `5d50441355d555abebc61e409646b08db6b6530d`; the follow-up commit only changed tests and this status record. Render auto-deployment is also triggered for the documentation commit that records this outcome.
 - This cycle did not change offline accrual logic: the cap remains five hours. No database or player data was modified.
+
+
+## Continuation cycle — screen-reader navigation and focus management (2026-12-21)
+
+- Continued from verified branch HEAD `ac0243e931a4709c6f38a6323f83cde23e1b7cee`; rechecked the branch, latest CI run 743, and both existing Render services before editing.
+- Found that changing tabs updated the visual screen and active navigation state, but keyboard/screen-reader focus remained on the old navigation control. This could leave assistive-technology users without a clear announcement of the newly opened screen.
+- Added a programmatic heading target to each of the six existing screens (the five main tabs plus Profile), and named each screen section with `aria-labelledby`. The Mine screen's existing factory heading is exposed as the screen's level-one heading without changing its visual styling.
+- Navigation now restores the destination's prior scroll position and then focuses that screen's heading with `preventScroll`, so focus changes do not unexpectedly reset the user's scroll position. This also applies when navigating with Telegram BackButton.
+- Added regression coverage for all six named screen regions, matching focusable headings, and the ordering of scroll restoration before focus movement. Added the checks to the existing GitHub Actions workflow.
+- No game mechanics, player balances, saves, Listing Points, referral records, API contracts, database schema, secrets, Render configuration, or paid infrastructure were changed.
+- CI and deployment verification are pending for this commit. Real VoiceOver/TalkBack testing on physical devices remains necessary; automated source tests do not replace it.

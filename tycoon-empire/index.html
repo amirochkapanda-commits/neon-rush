@@ -3097,11 +3097,11 @@ body{
     </header>
 
     <main>
-      <section id="homeScreen" class="tab-screen active">
+      <section id="homeScreen" class="tab-screen active" aria-labelledby="mineScreenTitle">
         <section class="panel tap-panel" aria-label="Фабрика империи — главный кликер" data-i18n-aria-label="mine.aria">
           <div class="tap-copy">
             <div class="tap-kicker" data-i18n="mine.production">ПРОИЗВОДСТВО ТВОЕЙ ИМПЕРИИ</div>
-            <h3 data-i18n="mine.factory">Центральная фабрика</h3>
+            <h3 id="mineScreenTitle" role="heading" aria-level="1" data-screen-heading tabindex="-1" data-i18n="mine.factory">Центральная фабрика</h3>
             <p data-i18n="mine.tapDescription">Нажимай на фабрику, чтобы пополнять капитал. Предприятия продолжают приносить доход, пока ты развиваешь империю.</p>
           </div>
           <button class="tap-button mascot-button" id="tapButton" type="button" aria-label="Нажать на фабрику и получить капитал" data-i18n-aria-label="mine.tap">
@@ -3186,12 +3186,12 @@ body{
          <div class="footer-note" data-i18n="mine.footer">Игровая валюта действует только внутри игры и не имеет денежной стоимости.</div>
       </section>
 
-      <section id="businessScreen" class="tab-screen">
+      <section id="businessScreen" class="tab-screen" aria-labelledby="portfolioRegisterTitle">
         <section class="portfolio-register" aria-labelledby="portfolioRegisterTitle">
           <header class="portfolio-register-head">
             <div class="portfolio-register-kicker"><span data-i18n="business.yourCity">ТВОЙ ГОРОД</span><span data-i18n="business.slots">08 МЕСТ ДЛЯ РОСТА</span></div>
             <div class="portfolio-register-title-row">
-              <div><h1 id="portfolioRegisterTitle" data-i18n="business.title">Город растёт</h1><p data-i18n="business.subtitle">Открывай новые места. Каждое приносит монеты, даже когда ты не играешь.</p></div>
+              <div><h1 id="portfolioRegisterTitle" data-screen-heading tabindex="-1" data-i18n="business.title">Город растёт</h1><p data-i18n="business.subtitle">Открывай новые места. Каждое приносит монеты, даже когда ты не играешь.</p></div>
               <div class="portfolio-register-seal" aria-hidden="true"><span>✦</span><small data-i18n="business.citySeal">ГОРОД</small></div>
             </div>
             <div class="portfolio-register-ledger" aria-label="Твой прогресс" data-i18n-aria-label="business.progressAria">
@@ -3225,15 +3225,15 @@ body{
         <div class="notice"><strong data-i18n="business.advice">Совет:</strong> <span data-i18n="business.adviceCopy">небольшие бизнесы часто окупаются быстрее. Смотри доход и стоимость улучшений внутри каждого бизнеса.</span></div>
       </section>
 
-      <section id="tasksScreen" class="tab-screen">
-        <h1 class="page-title" data-i18n="tasks.title">Каждый день — шаг вперёд</h1><p class="page-sub" data-i18n="tasks.subtitle">Забирай награду, выполняй небольшие задания и открывай новые достижения.</p>
+      <section id="tasksScreen" class="tab-screen" aria-labelledby="tasksScreenTitle">
+        <h1 id="tasksScreenTitle" class="page-title" data-screen-heading tabindex="-1" data-i18n="tasks.title">Каждый день — шаг вперёд</h1><p class="page-sub" data-i18n="tasks.subtitle">Забирай награду, выполняй небольшие задания и открывай новые достижения.</p>
         <div class="daily-card"><div><div class="daily-eyebrow" data-i18n="tasks.daily">ЕЖЕДНЕВНАЯ НАГРАДА</div><h3 data-i18n="tasks.dailyTitle">Монеты за возвращение</h3><p id="dailyText" data-i18n="tasks.dailyFresh">Новая награда каждый день.</p></div><div style="text-align:right"><div class="streak-pill" id="streakInfo">🔥 Серия: 0 дней</div><div class="daily-big" aria-hidden="true">◈</div><button id="dailyClaim" class="primary-btn">Забрать +75</button></div></div>
         <div class="section-head"><div class="section-title" data-i18n="tasks.today">Задания на сегодня</div><div class="section-note" id="questProgress">0 / 5</div></div><div class="quest-list" id="questList"></div>
         <div class="section-head"><div class="section-title" data-i18n="tasks.achievements">Твои достижения</div><div class="section-note" data-i18n="tasks.longRoad">Долгий путь</div></div><div class="panel" id="achievementList"></div>
       </section>
 
-      <section id="ratingScreen" class="tab-screen">
-        <h1 class="page-title" data-i18n="leaders.title">Лидеры империи</h1>
+      <section id="ratingScreen" class="tab-screen" aria-labelledby="ratingScreenTitle">
+        <h1 id="ratingScreenTitle" class="page-title" data-screen-heading tabindex="-1" data-i18n="leaders.title">Лидеры империи</h1>
         <p class="page-sub" data-i18n="leaders.subtitle">Два зачёта. Один путь к вершине. TP — очки рейтинга, а не игровые монеты.</p>
         <div class="ranking-register" aria-label="Таблица лидеров" data-i18n-aria-label="leaders.aria">
           <div class="register-kicker"><span data-i18n="leaders.growing">ГОРОД РАСТЁТ</span> <span data-i18n="leaders.table">ТАБЛИЦА ЛИДЕРОВ</span></div>
@@ -3279,8 +3279,8 @@ body{
         </div>
       </section>
 
-      <section id="friendsScreen" class="tab-screen">
-        <h1 class="page-title" data-i18n="friends.title">Друзья империи</h1>
+      <section id="friendsScreen" class="tab-screen" aria-labelledby="friendsScreenTitle">
+        <h1 id="friendsScreenTitle" class="page-title" data-screen-heading tabindex="-1" data-i18n="friends.title">Друзья империи</h1>
         <p class="page-sub" data-i18n="friends.subtitle">Приглашай друзей, открывай особые предприятия и развивай империю вместе.</p>
         <div class="referral-desk" aria-labelledby="referralDeskTitle">
           <div class="referral-desk-head"><div><span class="referral-kicker" data-i18n="friends.network">РАСШИРЯЙ КРУГ ИМПЕРИИ</span><h2 id="referralDeskTitle" data-i18n="friends.networkTitle">Партнёрская сеть</h2><p data-i18n="friends.networkCopy">Приглашай новых игроков и открывай особые предприятия.</p></div><div class="referral-seal" aria-hidden="true">✦</div></div>
@@ -3290,12 +3290,12 @@ body{
         </div>
       </section>
 
-      <section id="profileScreen" class="tab-screen">
+      <section id="profileScreen" class="tab-screen" aria-labelledby="profileScreenTitle">
         <div class="dossier-masthead">
           <div class="dossier-kicker"><span data-i18n="profile.story">ТВОЯ ИСТОРИЯ</span><span>TYCOON EMPIRE</span></div>
           <div class="dossier-title-row">
             <div>
-              <h1 class="dossier-title" data-i18n="profile.title">Мой путь</h1>
+              <h1 id="profileScreenTitle" class="dossier-title" data-screen-heading tabindex="-1" data-i18n="profile.title">Мой путь</h1>
               <p class="dossier-subtitle" data-i18n="profile.subtitle">Как растёт твоя империя</p>
             </div>
             <div class="dossier-seal" aria-hidden="true"><span>TE</span><small>EMPIRE</small></div>
@@ -4239,6 +4239,7 @@ body{
           else if(serverBootstrapPending){$("weeklyLeaderStatus").textContent=localeController.t("leaders.connectingProfile");$("allTimeLeaderStatus").textContent=localeController.t("leaders.connectingProfile");}
         }
         window.scrollTo(0,tabScrollPositions[tab]||0);
+        target.querySelector("[data-screen-heading]")?.focus({preventScroll:true});
         updateTelegramBackButton();
       }
       function handleTelegramBackButton(){
