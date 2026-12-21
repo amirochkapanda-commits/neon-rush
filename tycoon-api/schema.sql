@@ -103,17 +103,21 @@ CREATE UNIQUE INDEX IF NOT EXISTS tycoon_listing_points_legacy_backfill_idx
 
 INSERT INTO tycoon_listing_points_ledger
   (telegram_user_id, week_start, action_type, category, points, created_at)
-SELECT telegram_user_id, week_start, 'legacy_backfill', 'activity', activity_tp, updated_at
-FROM tycoon_weekly_scores WHERE activity_tp > 0
+SELECT s.telegram_user_id, s.week_start, 'legacy_backfill', 'activity', s.activity_tp, s.updated_at
+FROM tycoon_weekly_scores s JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id
+WHERE p.leaderboard_eligible = TRUE AND s.activity_tp > 0
 UNION ALL
-SELECT telegram_user_id, week_start, 'legacy_backfill', 'empire', empire_tp, updated_at
-FROM tycoon_weekly_scores WHERE empire_tp > 0
+SELECT s.telegram_user_id, s.week_start, 'legacy_backfill', 'empire', s.empire_tp, s.updated_at
+FROM tycoon_weekly_scores s JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id
+WHERE p.leaderboard_eligible = TRUE AND s.empire_tp > 0
 UNION ALL
-SELECT telegram_user_id, week_start, 'legacy_backfill', 'strategy', strategy_tp, updated_at
-FROM tycoon_weekly_scores WHERE strategy_tp > 0
+SELECT s.telegram_user_id, s.week_start, 'legacy_backfill', 'strategy', s.strategy_tp, s.updated_at
+FROM tycoon_weekly_scores s JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id
+WHERE p.leaderboard_eligible = TRUE AND s.strategy_tp > 0
 UNION ALL
-SELECT telegram_user_id, week_start, 'legacy_backfill', 'events', event_tp, updated_at
-FROM tycoon_weekly_scores WHERE event_tp > 0
+SELECT s.telegram_user_id, s.week_start, 'legacy_backfill', 'events', s.event_tp, s.updated_at
+FROM tycoon_weekly_scores s JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id
+WHERE p.leaderboard_eligible = TRUE AND s.event_tp > 0
 ON CONFLICT DO NOTHING;
 
 
