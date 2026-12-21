@@ -22,7 +22,8 @@ export const BUSINESS_CATALOG = Object.freeze([
 export const RESEARCH_CATALOG = Object.freeze([
   { id: "automation", name: "Автоматизация", base: 500, max: 3, unlock: 3 },
   { id: "marketing", name: "Маркетинг", base: 350, max: 3, unlock: 2 },
-  { id: "logistics", name: "Логистика", base: 700, max: 3, unlock: 4 }
+  { id: "logistics", name: "Логистика", base: 700, max: 3, unlock: 4 },
+  { id: "power", name: "Энергосистема", base: 600, max: 3, unlock: 2 }
 ]);
 
 export const DAILY_QUESTS = Object.freeze([
@@ -39,6 +40,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // Energy is server-owned. A generous reserve keeps short sessions uninterrupted.
 export const ENERGY_CAPACITY = 1000;
 export const ENERGY_REGEN_PER_SECOND = 3;
+export const ENERGY_CAPACITY_PER_POWER_LEVEL = 200;
 export const TAP_ENERGY_COST = 1;
 
 export class GameError extends Error {
@@ -121,7 +123,7 @@ export function sanitizeGameState(raw, timestamp = Date.now()) {
 
   state.lastAt = sanitizeSavedTimestamp(raw.lastAt, timestamp);
   state.lastTapAt = sanitizeSavedTimestamp(raw.lastTapAt, 0);
-  state.energy = Math.min(ENERGY_CAPACITY, safeNumber(raw.energy ?? ENERGY_CAPACITY));
+  state.energy = Math.min(energyCapacity(state), safeNumber(raw.energy ?? energyCapacity(state)));
   state.energyAt = sanitizeSavedTimestamp(raw.energyAt, timestamp);
   return state;
 }
@@ -177,6 +179,9 @@ export function researchLevel(state, id) {
   const item = RESEARCH_CATALOG.find(entry => entry.id === id);
   return Math.min(item?.max ?? 0, Math.max(0, Math.floor(safeNumber(state.research[id]))));
 }
+export function energyCapacity(state) {
+  return ENERGY_CAPACITY + researchLevel(state, "power") * ENERGY_CAPACITY_PER_POWER_LEVEL;
+}
 export function businessCost(state, item) {
   return Math.ceil(item.base * Math.pow(1.16, ownedCount(state, item.id)));
 }
@@ -228,7 +233,7 @@ function refreshDaily(state, timestamp) {
 function refreshEnergy(state, timestamp) {
   const elapsedMs = Math.max(0, timestamp - state.energyAt);
   if (elapsedMs > 0) {
-    state.energy = Math.min(ENERGY_CAPACITY, state.energy + elapsedMs * ENERGY_REGEN_PER_SECOND / 1000);
+    state.energy = Math.min(energyCapacity(state), state.energy + elapsedMs * ENERGY_REGEN_PER_SECOND / 1000);
   }
   // A clock rollback never moves the server-owned regeneration watermark backwards.
   state.energyAt = Math.max(state.energyAt, timestamp);
