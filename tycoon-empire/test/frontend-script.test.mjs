@@ -1041,3 +1041,13 @@ test("profile keeps technical save controls out of the normal player flow", () =
   assert.match(profile,/id="resetButton"/);
   assert.doesNotMatch(source,/showToast\("Сохранения различаются/);
 });
+
+
+test("factory gains lightweight visual expansions at established player-level milestones", () => {
+  assert.match(html, /class="factory-extension" aria-hidden="true"/);
+  assert.match(html, /class="factory-stack" aria-hidden="true"/);
+  assert.match(source, /factory\.dataset\.factoryStage=lvl>=7\?"3":lvl>=3\?"2":"1"/);
+  assert.match(html, /data-factory-stage="2"/);
+  assert.match(html, /data-factory-stage="3"/);
+  assert.match(html, /prefers-reduced-motion:reduce\)[\s\S]*?factory-extension[\s\S]*?transition:none/);
+});
