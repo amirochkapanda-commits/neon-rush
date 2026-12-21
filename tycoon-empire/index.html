@@ -3091,26 +3091,26 @@ body{
 <body>
   <div class="app">
     <header class="top">
-      <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 20.5h17M4.5 20V12l4-2.2V20M10 20V7.5l4-2.2V20M15.5 20V3.5l4 2.2V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 14.5h.1m5.5-4h.1m5.5-4h.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div><div><div class="brand-name">TYCOON EMPIRE</div><div class="brand-sub">ИДЕЯ · ДЕЛО · РОСТ</div></div></div>
-      <button class="profile-chip" id="profileShortcut" type="button" aria-controls="profileScreen" aria-label="Открыть профиль"><div class="avatar" id="avatar">T</div><div class="profile-name" id="playerName">Предприниматель</div></button>
+      <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 20.5h17M4.5 20V12l4-2.2V20M10 20V7.5l4-2.2V20M15.5 20V3.5l4 2.2V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 14.5h.1m5.5-4h.1m5.5-4h.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div><div><div class="brand-name">TYCOON EMPIRE</div><div class="brand-sub" data-i18n="brand.tagline">ИДЕЯ · ДЕЛО · РОСТ</div></div></div>
+      <button class="profile-chip" id="profileShortcut" type="button" aria-controls="profileScreen" aria-label="Открыть профиль" data-i18n-aria-label="profile.open"><div class="avatar" id="avatar">T</div><div class="profile-name" id="playerName">Предприниматель</div></button>
     </header>
 
     <main>
       <section id="homeScreen" class="tab-screen active">
-        <section class="panel tap-panel" aria-label="Фабрика империи — главный кликер">
+        <section class="panel tap-panel" aria-label="Фабрика империи — главный кликер" data-i18n-aria-label="mine.aria">
           <div class="tap-copy">
-            <div class="tap-kicker">ПРОИЗВОДСТВО ТВОЕЙ ИМПЕРИИ</div>
-            <h3>Центральная фабрика</h3>
-            <p>Нажимай на фабрику, чтобы пополнять капитал. Предприятия продолжают приносить доход, пока ты развиваешь империю.</p>
+            <div class="tap-kicker" data-i18n="mine.production">ПРОИЗВОДСТВО ТВОЕЙ ИМПЕРИИ</div>
+            <h3 data-i18n="mine.factory">Центральная фабрика</h3>
+            <p data-i18n="mine.tapDescription">Нажимай на фабрику, чтобы пополнять капитал. Предприятия продолжают приносить доход, пока ты развиваешь империю.</p>
           </div>
-          <button class="tap-button mascot-button" id="tapButton" type="button" aria-label="Нажать на фабрику и получить капитал">
+          <button class="tap-button mascot-button" id="tapButton" type="button" aria-label="Нажать на фабрику и получить капитал" data-i18n-aria-label="mine.tap">
             <img class="tap-mascot" src="./assets/empire-factory.svg" alt="" draggable="false" fetchpriority="high">
             <span class="factory-extension" aria-hidden="true"></span>
             <span class="factory-stack" aria-hidden="true"></span>
-            <span class="tap-button-label">Нажать и получить капитал</span>
+            <span class="tap-button-label" data-i18n="mine.tap">Нажать и получить капитал</span>
           </button>
-          <div class="tap-hint" id="tapHint">За нажатие: +1 ◈</div>
-          <div class="energy-meter" aria-label="Запас энергии"><div class="energy-meter-caption"><span>Энергия</span><strong id="energyValue">1 000 / 1 000</strong></div><div class="energy-track"><div class="energy-fill" id="energyBar" style="width:100%"></div></div><div class="energy-note">Восстанавливается автоматически</div></div>
+          <div class="tap-hint" id="tapHint" data-i18n="mine.tapHint">За нажатие: +1 ◈</div>
+          <div class="energy-meter" aria-label="Запас энергии" data-i18n-aria-label="mine.energy"><div class="energy-meter-caption"><span data-i18n="mine.energy">Энергия</span><strong id="energyValue">1 000 / 1 000</strong></div><div class="energy-track"><div class="energy-fill" id="energyBar" style="width:100%"></div></div><div class="energy-note" data-i18n="mine.energyAuto">Восстанавливается автоматически</div></div>
         </section>
         <div class="hero">
           <div class="hero-art" aria-hidden="true">
@@ -3143,101 +3143,101 @@ body{
               <circle class="city-beacon" cx="295" cy="19" r="3" fill="#c9f36b"/>
             </svg>
           </div>
-          <div class="eyebrow">МОЯ ИМПЕРИЯ</div>
-          <div class="balance-label">Твой капитал</div>
+          <div class="eyebrow" data-i18n="mine.empire">МОЯ ИМПЕРИЯ</div>
+          <div class="balance-label" data-i18n="mine.capital">Твой капитал</div>
           <div class="balance"><span class="coin">◈</span><span id="balance">0</span></div>
-          <div class="hero-foot"><div><div class="income-line">Доход в секунду <b id="income">+0 / сек</b></div><div class="offline-note">Пока тебя нет — до <strong>5 часов</strong></div></div><div class="level-pill" id="level">УРОВЕНЬ 1</div></div>
+          <div class="hero-foot"><div><div class="income-line"><span data-i18n="mine.income">Доход в секунду</span> <b id="income">+0 / сек</b></div><div class="offline-note"><span data-i18n="mine.offline">Пока тебя нет — до</span> <strong>5 часов</strong></div></div><div class="level-pill" id="level">УРОВЕНЬ 1</div></div>
         </div>
         <div class="level-progress">
-          <div class="level-progress-caption"><span id="levelProgressLabel">До следующего уровня</span><strong id="levelProgressText">0 / 0 ◈</strong></div>
+          <div class="level-progress-caption"><span id="levelProgressLabel" data-i18n="mine.nextLevel">До следующего уровня</span><strong id="levelProgressText">0 / 0 ◈</strong></div>
           <div class="level-progress-track"><div class="level-progress-fill" id="levelProgressBar"></div></div>
         </div>
         <div class="stats home-stats">
-          <div class="stat"><div class="stat-icon" aria-hidden="true">01</div><div class="stat-label">Предприятий</div><div class="stat-value" id="businessCount">0</div></div>
-          <div class="stat"><div class="stat-icon" aria-hidden="true">＋</div><div class="stat-label">За нажатие</div><div class="stat-value" id="tapRewardValue">+1 ◈</div></div>
+          <div class="stat"><div class="stat-icon" aria-hidden="true">01</div><div class="stat-label" data-i18n="mine.businessCount">Предприятий</div><div class="stat-value" id="businessCount">0</div></div>
+          <div class="stat"><div class="stat-icon" aria-hidden="true">＋</div><div class="stat-label" data-i18n="mine.tapReward">За нажатие</div><div class="stat-value" id="tapRewardValue">+1 ◈</div></div>
         </div>
         <section class="goal-card" aria-label="Рекомендованная цель развития">
           <div class="goal-main">
-            <div class="goal-eyebrow">СЛЕДУЮЩИЙ ШАГ</div>
-            <div class="goal-title" id="goalTitle">Открой первое предприятие</div>
-            <div class="goal-copy" id="goalCopy">Накопи капитал, чтобы расширить империю.</div>
+            <div class="goal-eyebrow" data-i18n="mine.nextStep">СЛЕДУЮЩИЙ ШАГ</div>
+            <div class="goal-title" id="goalTitle" data-i18n="mine.firstBusiness">Открой первое предприятие</div>
+            <div class="goal-copy" id="goalCopy" data-i18n="mine.goalCopy">Накопи капитал, чтобы расширить империю.</div>
             <div class="goal-progress-track"><div class="goal-progress-fill" id="goalProgressBar"></div></div>
             <div class="goal-progress-text" id="goalProgressText">0 / 25 ◈</div>
           </div>
           <div class="goal-cta">
-            <div class="goal-status" id="goalStatus">КОПИ КАПИТАЛ</div>
-            <button class="goal-action" id="goalAction" type="button">К бизнесу</button>
+            <div class="goal-status" id="goalStatus" data-i18n="mine.saveCapital">КОПИ КАПИТАЛ</div>
+            <button class="goal-action" id="goalAction" type="button" data-i18n="mine.toBusiness">К бизнесу</button>
           </div>
         </section>
         <section class="district-atlas" aria-labelledby="districtAtlasTitle">
           <div class="atlas-heading">
-            <div><div class="atlas-kicker">ПЛАН ЗАСТРОЙКИ</div><h2 id="districtAtlasTitle">Город империи</h2></div>
+            <div><div class="atlas-kicker" data-i18n="mine.cityPlan">ПЛАН ЗАСТРОЙКИ</div><h2 id="districtAtlasTitle" data-i18n="mine.empireCity">Город империи</h2></div>
             <div class="atlas-count" id="atlasCount">0 / 8</div>
           </div>
           <div class="atlas-subline" id="atlasSubline">0 предприятий · 0 районов освоено</div>
           <div class="atlas-map" role="group" aria-label="План восьми районов империи">
             <div class="atlas-grid" id="districtAtlas"></div>
-            <div class="atlas-road-label atlas-road-west">СЕВЕРНЫЙ КВАРТАЛ</div>
-            <div class="atlas-road-label atlas-road-east">ДЕЛОВАЯ ОСЬ</div>
+            <div class="atlas-road-label atlas-road-west" data-i18n="mine.northQuarter">СЕВЕРНЫЙ КВАРТАЛ</div>
+            <div class="atlas-road-label atlas-road-east" data-i18n="mine.businessAxis">ДЕЛОВАЯ ОСЬ</div>
           </div>
-          <div class="atlas-legend"><span><i class="atlas-dot built"></i>Застроен</span><span><i class="atlas-dot open"></i>Доступен</span><span><i class="atlas-dot locked"></i>Закрыт</span></div>
+          <div class="atlas-legend"><span><i class="atlas-dot built"></i><span data-i18n="mine.built">Застроен</span></span><span><i class="atlas-dot open"></i><span data-i18n="mine.available">Доступен</span></span><span><i class="atlas-dot locked"></i><span data-i18n="mine.locked">Закрыт</span></span></div>
         </section>
-         <div class="footer-note">Игровая валюта действует только внутри игры и не имеет денежной стоимости.</div>
+         <div class="footer-note" data-i18n="mine.footer">Игровая валюта действует только внутри игры и не имеет денежной стоимости.</div>
       </section>
 
       <section id="businessScreen" class="tab-screen">
         <section class="portfolio-register" aria-labelledby="portfolioRegisterTitle">
           <header class="portfolio-register-head">
-            <div class="portfolio-register-kicker"><span>ТВОЙ ГОРОД</span><span>08 МЕСТ ДЛЯ РОСТА</span></div>
+            <div class="portfolio-register-kicker"><span data-i18n="business.yourCity">ТВОЙ ГОРОД</span><span data-i18n="business.slots">08 МЕСТ ДЛЯ РОСТА</span></div>
             <div class="portfolio-register-title-row">
-              <div><h1 id="portfolioRegisterTitle">Город растёт</h1><p>Открывай новые места. Каждое приносит монеты, даже когда ты не играешь.</p></div>
+              <div><h1 id="portfolioRegisterTitle" data-i18n="business.title">Город растёт</h1><p data-i18n="business.subtitle">Открывай новые места. Каждое приносит монеты, даже когда ты не играешь.</p></div>
               <div class="portfolio-register-seal" aria-hidden="true"><span>✦</span><small>ГОРОД</small></div>
             </div>
             <div class="portfolio-register-ledger" aria-label="Твой прогресс">
-              <div><span>ТВОИ БИЗНЕСЫ</span><strong id="businessCount2">0</strong></div>
-              <div><span>ДОХОД / СЕК</span><strong id="income2">0</strong></div>
-              <div><span>УРОВЕНЬ</span><strong id="level2">1</strong></div>
+              <div><span data-i18n="business.yourBusinesses">ТВОИ БИЗНЕСЫ</span><strong id="businessCount2">0</strong></div>
+              <div><span data-i18n="business.income">ДОХОД / СЕК</span><strong id="income2">0</strong></div>
+              <div><span data-i18n="business.level">УРОВЕНЬ</span><strong id="level2">1</strong></div>
             </div>
           </header>
-          <div class="portfolio-list-caption"><span>КУДА ВЛОЖИТЬ МОНЕТЫ?</span><span>8 БИЗНЕСОВ</span></div>
+          <div class="portfolio-list-caption"><span data-i18n="business.invest">КУДА ВЛОЖИТЬ МОНЕТЫ?</span><span data-i18n="business.count">8 БИЗНЕСОВ</span></div>
           <div class="business-list" id="allBusinesses"></div>
         </section>
         <section class="research-register" aria-labelledby="researchRegisterTitle">
           <div class="research-register-head">
-            <div class="research-register-kicker"><span>МАСТЕРСКАЯ ГОРОДА</span><span>ТРИ УЛУЧШЕНИЯ</span></div>
+            <div class="research-register-kicker"><span data-i18n="business.workshop">МАСТЕРСКАЯ ГОРОДА</span><span>ТРИ УЛУЧШЕНИЯ</span></div>
             <div class="research-register-title-row">
-              <div><h2 id="researchRegisterTitle">Новые возможности</h2><p>Небольшие открытия, которые меняют работу всего города.</p></div>
+              <div><h2 id="researchRegisterTitle" data-i18n="business.newOptions">Новые возможности</h2><p data-i18n="business.researchCopy">Небольшие открытия, которые меняют работу всего города.</p></div>
               <div class="research-register-seal" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5v38M5 24h38M10.6 10.6l26.8 26.8m0-26.8L10.6 37.4" /></svg></div>
             </div>
-            <div class="research-register-meta"><span>ВЫБЕРИ НАПРАВЛЕНИЕ</span><span>3 ШАГА В КАЖДОМ</span></div>
+            <div class="research-register-meta"><span data-i18n="business.choose">ВЫБЕРИ НАПРАВЛЕНИЕ</span><span data-i18n="business.threeSteps">3 ШАГА В КАЖДОМ</span></div>
           </div>
           <div class="research-list" id="researchList"></div>
         </section>
-        <details class="advanced-group"><summary><span>Складские запасы</span><small>Управление ресурсами</small></summary><div class="advanced-content"><div class="section-head"><div class="section-title">Складские запасы</div><div class="section-note" id="warehouseCapacity">0 / 500 ед.</div></div><div class="synergy-list" id="resourceList" aria-live="polite"></div>
-        <div class="section-head"><div class="section-title">Рынок ресурсов</div><div class="section-note">Цены обновляются ежедневно</div></div><div class="synergy-list" id="resourceMarketList" aria-live="polite"></div>
-        <div class="section-head"><div class="section-title">Производственные цепочки</div><div class="section-note" id="productionTotal">0 / 4 активно</div></div>
+        <details class="advanced-group"><summary><span>Складские запасы</span><small>Управление ресурсами</small></summary><div class="advanced-content"><div class="section-head"><div class="section-title" data-i18n="business.warehouse">Складские запасы</div><div class="section-note" id="warehouseCapacity">0 / 500 ед.</div></div><div class="synergy-list" id="resourceList" aria-live="polite"></div>
+        <div class="section-head"><div class="section-title" data-i18n="business.market">Рынок ресурсов</div><div class="section-note" data-i18n="business.marketPrices">Цены обновляются ежедневно</div></div><div class="synergy-list" id="resourceMarketList" aria-live="polite"></div>
+        <div class="section-head"><div class="section-title" data-i18n="business.chains">Производственные цепочки</div><div class="section-note" id="productionTotal">0 / 4 активно</div></div>
         <div class="synergy-list" id="productionList" aria-live="polite"></div>
-        <div class="section-head"><div class="section-title">Корпоративная стратегия</div><div class="section-note">Выбор навсегда · с 5 уровня</div></div>
+        <div class="section-head"><div class="section-title" data-i18n="business.strategy">Корпоративная стратегия</div><div class="section-note" data-i18n="business.permanent">Выбор навсегда · с 5 уровня</div></div>
         <div class="doctrine-list" id="doctrineList" aria-live="polite"></div>
-        <div class="section-head"><div class="section-title">Отраслевые синергии</div><div class="section-note" id="synergyTotal">+0% к доходу</div></div>
+        <div class="section-head"><div class="section-title" data-i18n="business.synergies">Отраслевые синергии</div><div class="section-note" id="synergyTotal">+0% к доходу</div></div>
         <div class="synergy-list" id="synergyList" aria-live="polite"></div></div></details>
-        <div class="notice"><strong>Совет:</strong> небольшие бизнесы часто окупаются быстрее. Смотри доход и стоимость улучшений внутри каждого бизнеса.</div>
+        <div class="notice"><strong data-i18n="business.advice">Совет:</strong> <span data-i18n="business.adviceCopy">небольшие бизнесы часто окупаются быстрее. Смотри доход и стоимость улучшений внутри каждого бизнеса.</span></div>
       </section>
 
       <section id="tasksScreen" class="tab-screen">
-        <h1 class="page-title">Каждый день — шаг вперёд</h1><p class="page-sub">Забирай награду, выполняй небольшие задания и открывай новые достижения.</p>
-        <div class="daily-card"><div><div class="daily-eyebrow">ЕЖЕДНЕВНАЯ НАГРАДА</div><h3>Монеты за возвращение</h3><p id="dailyText">Новая награда каждый день.</p></div><div style="text-align:right"><div class="streak-pill" id="streakInfo">🔥 Серия: 0 дней</div><div class="daily-big" aria-hidden="true">◈</div><button id="dailyClaim" class="primary-btn">Забрать +75</button></div></div>
-        <div class="section-head"><div class="section-title">Задания на сегодня</div><div class="section-note" id="questProgress">0 / 5</div></div><div class="quest-list" id="questList"></div>
-        <div class="section-head"><div class="section-title">Твои достижения</div><div class="section-note">Долгий путь</div></div><div class="panel" id="achievementList"></div>
+        <h1 class="page-title" data-i18n="tasks.title">Каждый день — шаг вперёд</h1><p class="page-sub" data-i18n="tasks.subtitle">Забирай награду, выполняй небольшие задания и открывай новые достижения.</p>
+        <div class="daily-card"><div><div class="daily-eyebrow" data-i18n="tasks.daily">ЕЖЕДНЕВНАЯ НАГРАДА</div><h3 data-i18n="tasks.dailyTitle">Монеты за возвращение</h3><p id="dailyText" data-i18n="tasks.dailyFresh">Новая награда каждый день.</p></div><div style="text-align:right"><div class="streak-pill" id="streakInfo">🔥 Серия: 0 дней</div><div class="daily-big" aria-hidden="true">◈</div><button id="dailyClaim" class="primary-btn">Забрать +75</button></div></div>
+        <div class="section-head"><div class="section-title" data-i18n="tasks.today">Задания на сегодня</div><div class="section-note" id="questProgress">0 / 5</div></div><div class="quest-list" id="questList"></div>
+        <div class="section-head"><div class="section-title" data-i18n="tasks.achievements">Твои достижения</div><div class="section-note" data-i18n="tasks.longRoad">Долгий путь</div></div><div class="panel" id="achievementList"></div>
       </section>
 
       <section id="ratingScreen" class="tab-screen">
-        <h1 class="page-title">Лидеры империи</h1>
-        <p class="page-sub">Два зачёта. Один путь к вершине. TP — очки рейтинга, а не игровые монеты.</p>
-        <div class="ranking-register" aria-label="Таблица лидеров">
-          <div class="register-kicker">ГОРОД РАСТЁТ <span>ТАБЛИЦА ЛИДЕРОВ</span></div>
+        <h1 class="page-title" data-i18n="leaders.title">Лидеры империи</h1>
+        <p class="page-sub" data-i18n="leaders.subtitle">Два зачёта. Один путь к вершине. TP — очки рейтинга, а не игровые монеты.</p>
+        <div class="ranking-register" aria-label="Таблица лидеров" data-i18n-aria-label="leaders.aria">
+          <div class="register-kicker"><span data-i18n="leaders.growing">ГОРОД РАСТЁТ</span> <span data-i18n="leaders.table">ТАБЛИЦА ЛИДЕРОВ</span></div>
           <div class="register-main">
-            <div><strong id="leaderboardOwnRank">Подключаем рейтинг</strong><span id="leaderboardOwnLabel">НЕДЕЛЯ И ВСЯ ИСТОРИЯ</span></div>
+            <div><strong id="leaderboardOwnRank" data-i18n="leaders.connecting">Подключаем рейтинг</strong><span id="leaderboardOwnLabel" data-i18n="leaders.period">НЕДЕЛЯ И ВСЯ ИСТОРИЯ</span></div>
             <div class="register-seal" aria-hidden="true">
               <svg viewBox="0 0 48 48"><path d="M15 8h18v8a9 9 0 0 1-18 0V8Zm9 17v8m-8 7h16m-8-7c-6 0-10-3-10-9H8c0 6 3 10 8 11m16-2c5-1 8-5 8-9h-6c0 6-4 9-10 9Z"/></svg>
             </div>
@@ -3245,36 +3245,36 @@ body{
           <div class="register-rule"></div>
         </div>
         <div class="panel ranking-sheet ranking-weekly">
-          <div class="ranking-index"><b>01</b><span>НЕДЕЛЬНЫЙ ЗАЧЁТ</span></div>
-          <div class="section-head"><div class="section-title">Эта неделя</div><span class="badge">Сброс в понедельник · UTC</span></div>
-          <p class="setting-note">Результаты за текущую неделю. Баланс игровых монет не влияет на место.</p>
-          <p class="setting-note" id="weeklyLeaderStatus" aria-live="polite">Открой игру через Telegram, чтобы загрузить рейтинг.</p>
+          <div class="ranking-index"><b>01</b><span data-i18n="leaders.weekly">НЕДЕЛЬНЫЙ ЗАЧЁТ</span></div>
+          <div class="section-head"><div class="section-title" data-i18n="leaders.thisWeek">Эта неделя</div><span class="badge" data-i18n="leaders.reset">Сброс в понедельник · UTC</span></div>
+          <p class="setting-note" data-i18n="leaders.weekCopy">Результаты за текущую неделю. Баланс игровых монет не влияет на место.</p>
+          <p class="setting-note" id="weeklyLeaderStatus" aria-live="polite" data-i18n="leaders.openTelegram">Открой игру через Telegram, чтобы загрузить рейтинг.</p>
           <div class="leaderboard-list" id="weeklyLeaderboard" aria-live="polite"></div>
-          <div class="setting-row"><span>Твоё место</span><strong id="weeklyPlayerRank">—</strong></div>
+          <div class="setting-row"><span data-i18n="leaders.yourRank">Твоё место</span><strong id="weeklyPlayerRank">—</strong></div>
         </div>
         <div class="panel ranking-sheet ranking-alltime">
-          <div class="ranking-index"><b>02</b><span>ОБЩИЙ ЗАЧЁТ</span></div>
-          <div class="section-head"><div class="section-title">За всё время</div><span class="badge">Весь путь</span></div>
-          <p class="setting-note">Сумма заработанных TP за всё время. Очки нельзя потратить, передать или обменять на ◈.</p>
-          <p class="setting-note" id="allTimeLeaderStatus" aria-live="polite">Открой игру через Telegram, чтобы загрузить рейтинг.</p>
+          <div class="ranking-index"><b>02</b><span data-i18n="leaders.allTime">ОБЩИЙ ЗАЧЁТ</span></div>
+          <div class="section-head"><div class="section-title" data-i18n="leaders.allTimeTitle">За всё время</div><span class="badge" data-i18n="leaders.allTimeBadge">Весь путь</span></div>
+          <p class="setting-note" data-i18n="leaders.allTimeCopy">Сумма заработанных TP за всё время. Очки нельзя потратить, передать или обменять на ◈.</p>
+          <p class="setting-note" id="allTimeLeaderStatus" aria-live="polite" data-i18n="leaders.openTelegram">Открой игру через Telegram, чтобы загрузить рейтинг.</p>
           <div class="leaderboard-list" id="allTimeLeaderboard" aria-live="polite"></div>
           <div class="setting-row"><span>Твоё место</span><strong id="allTimePlayerRank">—</strong></div>
         </div>
         <div class="panel ranking-sheet ranking-points">
           <div class="ranking-index"><b>03</b><span>LISTING POINTS</span></div>
-          <div class="section-head"><div class="section-title">Твои очки и история</div></div>
-          <p class="setting-note">Listing Points — отдельные очки рейтинга. Они не являются игровыми монетами и не тратятся.</p>
-          <div class="setting-row"><span>Баланс Listing Points</span><strong id="listingPointsBalance">—</strong></div>
-          <p class="setting-note" id="listingPointsStatus" aria-live="polite">Открой игру через Telegram, чтобы загрузить баланс.</p>
+          <div class="section-head"><div class="section-title" data-i18n="leaders.points">Твои очки и история</div></div>
+          <p class="setting-note" data-i18n="leaders.pointsCopy">Listing Points — отдельные очки рейтинга. Они не являются игровыми монетами и не тратятся.</p>
+          <div class="setting-row"><span data-i18n="leaders.pointsBalance">Баланс Listing Points</span><strong id="listingPointsBalance">—</strong></div>
+          <p class="setting-note" id="listingPointsStatus" aria-live="polite" data-i18n="leaders.openTelegram">Открой игру через Telegram, чтобы загрузить баланс.</p>
           <div class="points-history" id="listingPointsHistory" aria-live="polite"></div>
         </div>
         <div class="panel ranking-empty" id="rankingEmpty">
-          <div class="empty-kicker">ТАБЛИЦЫ ПОКА ЗАКРЫТЫ</div>
+          <div class="empty-kicker" data-i18n="leaders.closed">ТАБЛИЦЫ ПОКА ЗАКРЫТЫ</div>
           <div class="big" aria-hidden="true">
             <svg viewBox="0 0 48 48"><path d="M15 7h18v8a9 9 0 0 1-18 0V7Zm9 17v8m-8 8h16m-8-8c-6 0-10-3-10-9H8c0 6 3 10 8 11m16-2c5-1 8-5 8-9h-6c0 6-4 9-10 9Z"/></svg>
           </div>
-          <h3>Подключи Telegram</h3>
-          <p>Недельный и общий рейтинги загружаются после подтверждённого входа. Игровые монеты не добавляют TP.</p>
+          <h3 data-i18n="leaders.connectTelegram">Подключи Telegram</h3>
+          <p data-i18n="leaders.connectCopy">Недельный и общий рейтинги загружаются после подтверждённого входа. Игровые монеты не добавляют TP.</p>
         </div>
       </section>
 
@@ -3282,16 +3282,16 @@ body{
         <h1 class="page-title" data-i18n="friends.title">Друзья империи</h1>
         <p class="page-sub" data-i18n="friends.subtitle">Приглашай друзей, открывай особые предприятия и развивай империю вместе.</p>
         <div class="referral-desk" aria-labelledby="referralDeskTitle">
-          <div class="referral-desk-head"><div><span class="referral-kicker">РАСШИРЯЙ КРУГ ИМПЕРИИ</span><h2 id="referralDeskTitle">Партнёрская сеть</h2><p>Приглашай новых игроков и открывай особые предприятия.</p></div><div class="referral-seal" aria-hidden="true">✦</div></div>
-          <div class="referral-countline"><strong id="referralCount">—</strong><span>приглашённых предпринимателей</span></div>
+          <div class="referral-desk-head"><div><span class="referral-kicker" data-i18n="friends.network">РАСШИРЯЙ КРУГ ИМПЕРИИ</span><h2 id="referralDeskTitle" data-i18n="friends.networkTitle">Партнёрская сеть</h2><p data-i18n="friends.networkCopy">Приглашай новых игроков и открывай особые предприятия.</p></div><div class="referral-seal" aria-hidden="true">✦</div></div>
+          <div class="referral-countline"><strong id="referralCount">—</strong><span data-i18n="friends.invited">приглашённых предпринимателей</span></div>
           <div class="referral-rewards" id="referralRewards" aria-live="polite"><div class="referral-loading">Проверяем партнёрскую сеть…</div></div>
-          <div class="referral-share"><div><strong>Твоя личная ссылка</strong><span id="referralStatus">Доступна после подключения Telegram</span></div><button class="referral-share-btn" id="referralShare" type="button" disabled>Пригласить</button></div>
+          <div class="referral-share"><div><strong data-i18n="friends.link">Твоя личная ссылка</strong><span id="referralStatus" data-i18n="friends.telegramRequired">Доступна после подключения Telegram</span></div><button class="referral-share-btn" id="referralShare" type="button" disabled data-i18n="friends.invite">Пригласить</button></div>
         </div>
       </section>
 
       <section id="profileScreen" class="tab-screen">
         <div class="dossier-masthead">
-          <div class="dossier-kicker"><span>ТВОЯ ИСТОРИЯ</span><span>TYCOON EMPIRE</span></div>
+          <div class="dossier-kicker"><span data-i18n="profile.story">ТВОЯ ИСТОРИЯ</span><span>TYCOON EMPIRE</span></div>
           <div class="dossier-title-row">
             <div>
               <h1 class="dossier-title" data-i18n="profile.title">Мой путь</h1>
@@ -3305,28 +3305,28 @@ body{
         <div class="owner-plate">
           <div class="owner-monogram" id="profileAvatar">T</div>
           <div class="owner-identity">
-            <div class="owner-label">ТВОЙ ПУТЬ</div>
+            <div class="owner-label" data-i18n="profile.ownerLabel">ТВОЙ ПУТЬ</div>
             <strong id="profileName">Предприниматель</strong>
             <span id="profileLevel">Уровень 1 · Начинающий</span>
           </div>
-          <div class="owner-index">В ИГРЕ</div>
+          <div class="owner-index" data-i18n="profile.inGame">В ИГРЕ</div>
         </div>
 
 
 
-        <div class="dossier-section-head"><span>ТВОИ РЕЗУЛЬТАТЫ</span></div>
+        <div class="dossier-section-head"><span data-i18n="profile.results">ТВОИ РЕЗУЛЬТАТЫ</span></div>
         <div class="dossier-ledger" aria-label="Статистика профиля">
           <div class="dossier-ledger-row dossier-ledger-feature">
-            <span>Всего заработано</span>
+            <span data-i18n="profile.earned">Всего заработано</span>
             <strong id="profileEarned">0 ◈</strong>
           </div>
-          <div class="dossier-ledger-row"><span>Нажатий</span><strong id="profileTaps">0</strong></div>
-          <div class="dossier-ledger-row"><span>Открыто предприятий</span><strong id="profileBuys">0</strong></div>
-          <div class="dossier-ledger-row"><span>Улучшения</span><strong id="profileResearch">0 / 9</strong></div>
-          <div class="dossier-ledger-row dossier-ledger-last"><span>Доход сейчас</span><strong id="profileIncome">0 / сек</strong></div>
+          <div class="dossier-ledger-row"><span data-i18n="profile.taps">Нажатий</span><strong id="profileTaps">0</strong></div>
+          <div class="dossier-ledger-row"><span data-i18n="profile.businessesOpened">Открыто предприятий</span><strong id="profileBuys">0</strong></div>
+          <div class="dossier-ledger-row"><span data-i18n="profile.upgrades">Улучшения</span><strong id="profileResearch">0 / 9</strong></div>
+          <div class="dossier-ledger-row dossier-ledger-last"><span data-i18n="profile.currentIncome">Доход сейчас</span><strong id="profileIncome">0 / сек</strong></div>
         </div>
 
-        <p class="tiny profile-autosave-note">Прогресс сохраняется автоматически.</p>
+        <p class="tiny profile-autosave-note" data-i18n="profile.autosave">Прогресс сохраняется автоматически.</p>
         <details class="advanced-group profile-save-details">
           <summary><span data-i18n="profile.settings">Резервная копия и настройки</span><small data-i18n="profile.settingsHint">Дополнительно</small></summary>
           <div class="advanced-content">
