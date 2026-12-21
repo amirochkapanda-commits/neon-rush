@@ -334,7 +334,7 @@ test("0.9.7 gives the business portfolio an Empire Holdings register and readabl
   for (const token of ['class="portfolio-register"','ТВОЙ ГОРОД','БИЗНЕС','id="portfolioRegisterTitle"','class="portfolio-register-seal"','class="portfolio-register-ledger"','id="businessCount2"','id="income2"','id="level2"','id="allBusinesses"']) {
     assert.ok(business.includes(token), `missing portfolio register element: ${token}`);
   }
-  assert.ok(html.includes("const holdingStatus=locked?"));
+  assert.ok(html.includes("const holdingStatus=referralLocked?"));
   assert.ok(html.includes('class="biz-record"'));
   assert.ok(html.includes('class="biz-state"'));
   assert.ok(html.includes('#businessScreen .business-list{counter-reset:portfolio-entry;display:grid;gap:0'));
@@ -427,7 +427,7 @@ test("0.9.7 turns the business catalogue into a city district list with clear af
   assert.ok(html.includes("@layer venturepolish {"));
   assert.ok(html.includes("#businessScreen .business-list{display:grid;gap:0"));
   assert.ok(html.includes("border-bottom:1px solid rgba(168,185,154,.13)"));
-  assert.ok(source.includes("const purchaseLabel=locked?'Ур. '+item.unlock:(qty?'Ещё':afford?'Открыть':'Копить');"));
+  assert.ok(source.includes("const purchaseLabel=referralLocked?'Пригласи друзей':locked?'Ур. '+item.unlock:(qty?'Ещё':afford?'Открыть':'Копить');"));
   assert.ok(source.includes("Откроется с ур. "));
   assert.ok(source.includes("Доход и окупаемость"));
   assert.ok(html.includes("ТВОЙ ГОРОД"));
@@ -713,7 +713,7 @@ test("0.9.26 gives every business district a bespoke wide architectural scene wi
   assert.match(html,/#businessScreen \.business \.biz-scene\{grid-column:1\/-1/);
   assert.match(html,/#businessScreen \.business\.owned \.biz-scene/);
   assert.match(html,/#businessScreen \.business\.locked \.biz-scene/);
-  assert.match(source,/const qty=owned\(item\.id\),locked=level\(\)<item\.unlock,price=cost\(item\),afford=state\.coins>=price/);
+  assert.match(source,/const qty=owned\(item\.id\),referralLocked=!!item\.referralRequired&&referralCount<item\.referralRequired,locked=level\(\)<item\.unlock\|\|referralLocked,price=cost\(item\),afford=state\.coins>=price/);
   assert.match(source,/data-buy=/);
   assert.match(source,/data-upgrade=/);
 });
