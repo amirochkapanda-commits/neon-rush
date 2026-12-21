@@ -58,9 +58,28 @@ export async function recordLeaderboardAction(client, {
   if (!points) return null;
 
   const weekStart = getWeekStart(timestamp);
+  const weekKey = weekStart.toISOString().slice(0, 10);
   const league = getLeaderboardLeague(createdAt, weekStart);
+  // Read the prior category totals under a row lock so the ledger records only
+  // the points actually credited before each weekly category cap is reached.
+  const priorResult = await client.query(
+    "SELECT activity_tp, empire_tp, strategy_tp, event_tp FROM tycoon_weekly_scores " +
+    "WHERE telegram_user_id = $1 AND week_start = $2 FOR UPDATE",
+    [playerId, weekKey]
+  );
+  const prior = priorResult.rows?.[0] ?? {};
+  const categoryDeltas = [
+    { category: "activity", current: Number(prior.activity_tp ?? 0), award: points.activity ?? 0, cap: CATEGORY_CAPS.activity },
+    { category: "empire", current: Number(prior.empire_tp ?? 0), award: points.empire ?? 0, cap: CATEGORY_CAPS.empire },
+    { category: "strategy", current: Number(prior.strategy_tp ?? 0), award: points.strategy ?? 0, cap: CATEGORY_CAPS.strategy },
+    { category: "events", current: Number(prior.event_tp ?? 0), award: points.events ?? 0, cap: CATEGORY_CAPS.events }
+  ].map(item => {
+    const current = Number.isFinite(item.current) && item.current >= 0 ? Math.min(item.cap, item.current) : 0;
+    const award = Number.isFinite(item.award) && item.award > 0 ? item.award : 0;
+    return { category: item.category, credited: Math.max(0, Math.min(item.cap, current + award) - current) };
+  });
   const values = [
-    playerId, weekStart.toISOString().slice(0, 10), league,
+    playerId, weekKey, league,
     points.activity ?? 0, points.empire ?? 0, points.strategy ?? 0, points.events ?? 0
   ];
   const result = await client.query(
@@ -85,10 +104,53 @@ export async function recordLeaderboardAction(client, {
     values
   );
   if (result.rowCount !== 1) throw new Error("Leaderboard score was not recorded");
+  for (const delta of categoryDeltas) {
+    if (delta.credited <= 0) continue;
+    await client.query(
+      "INSERT INTO tycoon_listing_points_ledger (telegram_user_id, week_start, action_type, category, points) " +
+      "VALUES ($1, $2, $3, $4, $5)",
+      [playerId, weekKey, actionType, delta.category, delta.credited]
+    );
+  }
   return Object.freeze(Object.fromEntries(
     ["weekly_tp", "activity_tp", "empire_tp", "strategy_tp", "event_tp"]
       .map(key => [key, Number(result.rows[0][key])])
   ));
+}
+
+export async function getListingPointsSummary(pool, { playerId, limit = 20 } = {}) {
+  if (!pool || typeof pool.query !== "function") throw new TypeError("database pool is required");
+  if (typeof playerId !== "string" || !/^\\d{1,20}$/.test(playerId)) throw new TypeError("playerId is invalid");
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 50) throw new TypeError("limit must be between 1 and 50");
+
+  const balanceResult = await pool.query(
+    "SELECT COALESCE(SUM(points), 0)::text AS balance FROM tycoon_listing_points_ledger WHERE telegram_user_id = $1",
+    [playerId]
+  );
+  const balance = Number(balanceResult.rows?.[0]?.balance ?? 0);
+  if (!Number.isFinite(balance) || balance < 0) throw new Error("Listing Points balance is invalid");
+
+  const historyResult = await pool.query(
+    "SELECT action_type, category, points, week_start, created_at FROM tycoon_listing_points_ledger " +
+    "WHERE telegram_user_id = $1 ORDER BY ledger_id DESC LIMIT $2",
+    [playerId, limit]
+  );
+  const entries = (historyResult.rows ?? []).map(row => {
+    const points = Number(row.points);
+    const createdAt = new Date(row.created_at);
+    if (!Number.isFinite(points) || points <= 0 || !Number.isFinite(createdAt.getTime()) ||
+        typeof row.action_type !== "string" || typeof row.category !== "string") {
+      throw new Error("Listing Points history contains invalid data");
+    }
+    return Object.freeze({
+      actionType: row.action_type,
+      category: row.category,
+      points,
+      weekStart: String(row.week_start).slice(0, 10),
+      createdAt: createdAt.toISOString()
+    });
+  });
+  return Object.freeze({ balance, entries: Object.freeze(entries) });
 }
 
 export async function getLeaderboard(pool, {
