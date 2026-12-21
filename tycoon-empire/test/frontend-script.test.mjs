@@ -208,7 +208,8 @@ test("frontend preserves future save timestamps across clock rollback", () => {
 
 test("mobile game taps do not trigger double-tap zoom while pinch zoom remains available", () => {
   assert.match(html, /name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/);
-  assert.match(html, /html\{[^}]*touch-action:manipulation/);
+  assert.match(html, /\.tap-button\{[^}]*touch-action:manipulation/);
+  assert.doesNotMatch(html, /html\{[^}]*touch-action:manipulation/);
   assert.doesNotMatch(html, /maximum-scale\s*=\s*1|user-scalable\s*=\s*no/);
 });
 
