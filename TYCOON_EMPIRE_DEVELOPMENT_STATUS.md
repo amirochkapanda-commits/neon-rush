@@ -1,17 +1,17 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest verified code commit: `18c578aaf731cd413d51dbacde0c63e35aa83995`
+Latest verified code commit: `352d049116f9cf776b5bc6f0f04a18a9271ed572`
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
 
 ## Current release baseline
 
-- Latest verified code commit: `18c578aaf731cd413d51dbacde0c63e35aa83995`.
-- GitHub Actions run `50751947046` completed successfully on that exact commit; API tests and all frontend/shared-rule regression suites passed.
-- Render frontend deployment: `dep-dckdbhii4fis7384q5q0`, status `live`.
-- Render API deployment: `dep-dckdbhmo40vs738blve0`, status `live`.
-- API startup logs after deployment confirmed PostgreSQL ready, server listening, and Telegram bot commands/webhook configured.
+- Latest verified code commit: `352d049116f9cf776b5bc6f0f04a18a9271ed572`.
+- GitHub Actions run `50752913197` completed successfully on that exact commit; API tests and all frontend/shared-rule regression suites passed.
+- Render frontend deployment: `dep-dckdeogu01pc73f60iu0`, status `live`.
+- Render API deployment: `dep-dckdeogu01pc73f60iq0`, status `live`.
+- API startup logs after deployment confirmed PostgreSQL ready, server listening, and Telegram bot commands/webhook configured. No warning/error-level application logs were returned for the deployment window.
 - The API readiness URL could not be opened through the browser inspection tool in this cycle; Render deployment state and startup logs were verified.
 
 ## Infrastructure
@@ -58,6 +58,11 @@ Working branch: `tycoon-empire`
 - Server-side purchase validation obtains the authenticated player's referral count directly from PostgreSQL inside the same locked transaction; the client cannot supply or override the count. Locked purchases are rejected with `REFERRAL_REQUIRED`.
 - Referral businesses use the normal purchase, upgrade, save, income, and business-list flows. Their base cost/income ratios provide a modestly faster payback than most ordinary mid/late businesses, without creating another currency.
 - Frontend business cards and district register display referral unlock requirements and refresh after the authenticated referral count loads.
+- Added an append-only `tycoon_listing_points_ledger` with category, action type, weekly period, credited amount, timestamp, and player-history indexes.
+- Existing weekly score aggregates are backfilled idempotently into the ledger as `legacy_backfill` entries. The backfill includes only leaderboard-eligible players, and the eligibility column migration runs before the backfill for fresh databases.
+- Each scoring action now reads the prior weekly category totals under a row lock, computes the exact credited delta after category caps, and inserts only positive deltas into the ledger within the same game transaction. This keeps ledger totals aligned with the weekly aggregates and prevents entries for points rejected by caps.
+- Added authenticated `GET /api/v1/listing-points` for the total balance and the latest 20 history entries.
+- Added a Listing Points balance/history panel inside the Leaders tab; it is separate from spendable game coins and does not create another game currency.
 - Added server-authoritative energy to persisted game state: new accounts start with 1,000 energy, taps consume one energy, and energy regenerates at 3 per second up to the current capacity.
 - Added a small `Энергосистема` research line (three levels, +200 capacity per level) to increase the reserve up to 1,600. Energy regeneration uses server timestamps; client projection is display-only in Telegram mode.
 - Added backward-compatible persisted state schema v2. Older unversioned/v0/v1 saves are normalized through the existing sanitizer and retain their coins, businesses, upgrades, research, and other progress; missing energy fields receive a full initial reserve. No SQL table alteration or player reset was required.
@@ -67,11 +72,11 @@ Working branch: `tycoon-empire`
 
 ## Gaps confirmed by source inspection
 
-1. **Listing Points ledger:** weekly scoring aggregates exist, but a complete append-only transaction history and lifetime balance ledger were not confirmed. Audit the current scoring semantics before introducing a ledger.
-2. **Factory art:** repository assets include the founder and beaver images; a dedicated central factory asset and progressive visual states were not confirmed.
-3. **Localization:** substantial Russian copy remains hard-coded in the main interface; full English/Russian switching is not implemented end-to-end.
-4. **Real-device QA:** automated tests do not establish end-to-end behavior in Telegram WebView on physical iOS and Android devices.
-5. **Referral E2E:** automated signed-link tests cover the bot → Mini App → authenticated attribution chain; real two-account Telegram attribution has not been independently verified.
+1. **Factory art:** repository assets include the founder and beaver images; a dedicated central factory asset and progressive visual states were not confirmed.
+2. **Localization:** substantial Russian copy remains hard-coded in the main interface; full English/Russian switching is not implemented end-to-end.
+3. **Real-device QA:** automated tests do not establish end-to-end behavior in Telegram WebView on physical iOS and Android devices.
+4. **Referral E2E:** automated signed-link tests cover the bot → Mini App → authenticated attribution chain; real two-account Telegram attribution has not been independently verified.
+5. **Ledger reconciliation:** the append-only Listing Points ledger, eligible-player backfill, API, and Leaders UI are implemented and covered by tests. A direct database-level comparison of every existing player's ledger balance against their historical weekly-score totals was not independently queried in this cycle.
 6. **Simplicity:** current source includes resources, resource trading, research, doctrines, and production chains. Map dependencies and simplify player-facing flow carefully without deleting player data or breaking existing saves.
 7. **Energy:** server-authoritative energy and capacity research are implemented; verify the interaction and regeneration experience on physical Telegram WebView devices.
 
@@ -92,9 +97,9 @@ Working branch: `tycoon-empire`
 
 ## Next priorities
 
-1. Audit Listing Points scoring and implement an append-only ledger/history only after reconciling weekly/all-time behavior.
-2. Continue factory-first art direction and progressive factory visuals without disrupting the current clicker or save state.
-3. Implement full English/Russian localization and continue Telegram WebView QA; physical iOS/Android and two-account referral tests remain outstanding.
+1. Continue factory-first art direction and progressive factory visuals without disrupting the current clicker or save state.
+2. Implement full English/Russian localization and continue Telegram WebView QA; physical iOS/Android and two-account referral tests remain outstanding.
+3. Reconcile live Listing Points ledger balances against weekly/all-time aggregates using a safe read-only database check when available.
 4. Revisit the broader game simplicity audit (resources, market, research, doctrines, and production chains) without deleting player data or breaking existing saves.
 
 ## Change-control and data safety
