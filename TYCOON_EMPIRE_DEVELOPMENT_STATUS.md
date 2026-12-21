@@ -223,3 +223,32 @@ Latest implementation commit: `4c63b2ca55fa2645478e9ae38b2537143811261c`.
 - Frontend and API Render deployments for code commit 8ecbb187a4648f7a2f356b6a139ae94d787ea087 both reached live. API logs confirm PostgreSQL readiness and bot webhook/command setup.
 - No database schema, player save, economy rule, environment variable, secret, or infrastructure setting was changed.
 - Remaining dynamic localization gaps include toast/purchase confirmations, profile/save feedback, and advanced business systems (doctrines, synergies, production chains, and resource market).
+
+
+## Save recovery, strategy and gameplay feedback localization (2026-12-21)
+
+- Added Russian and English translations for save corruption/unavailability, backup creation/download/import/restore, migration outcomes, server synchronization feedback, file validation, reset confirmations, and reset outcomes.
+- Replaced player-facing hard-coded Russian save/recovery toasts and confirmation text with the shared locale controller. The local-backup restore warning remains explicit that PostgreSQL is not changed when a local/server conflict exists.
+- Localized resource-market purchase/sale confirmations and the generic trade-failure fallback.
+- Localized all three business-doctrine cards: doctrine names/descriptions, business names, selected status, industry ownership summary, income effect, and action states. The strategy confirmation now names the selected doctrine rather than accidentally displaying a business name.
+- Added RU/EN dictionary regression coverage and frontend assertions for save recovery, doctrine feedback, market messages, and goal/Next Step locale-driven copy.
+- Bumped the imported locale module cache version to `i18n.mjs?v=0.1.2` so clients fetch the expanded dictionary.
+- GitHub Actions run 693 (`50780836060`) completed successfully. JavaScript syntax, API tests, shared-rule tests, save-recovery tests, and frontend regression tests all passed.
+- Frontend Render deployment `dep-dckfvhe7bikc7384fg40` for commit `0340f70a750079fb4550c37f77b2b5fb1b09b7a3` is live. API Render deployment `dep-dckfvhdhr0bc7381csfg` for the same commit is live; its startup logs confirm PostgreSQL ready, API listening on port 10000, and Telegram bot commands/webhook configured.
+- No database schema, player save, game economy, secret, environment variable, infrastructure plan, or service configuration was changed.
+- Browser-based access to both public URLs was unavailable in the inspection environment; visual verification inside Telegram on physical iOS/Android devices and two-account referral E2E remain outstanding.
+
+## Remaining gaps after this pass
+
+- The resource-market, production-chain, and synergy detail renderers still contain Russian-only dynamic labels and descriptions; their business rules are unchanged and need a separate localization pass.
+- The current visual theme remains dark, which does not yet satisfy the requested Modern Light art direction. A broad theme conversion needs a careful component audit and real-device visual QA rather than a blind global color replacement.
+- Factory artwork remains a lightweight staged SVG, not high-detail 4K artwork.
+- Full real-device Telegram WebView QA, including energy/tap behavior and safe areas, remains outstanding.
+- Real two-account referral attribution and database-level Listing Points ledger reconciliation remain outstanding.
+
+## Next priorities
+
+1. Localize the remaining resource-market, production-chain, and synergy UI copy without changing economy calculations or persisted state.
+2. Audit and plan a safe Modern Light conversion, preserving component hierarchy and contrast; verify on narrow and wide mobile viewports before release.
+3. Continue the simplicity audit of secondary resource/research systems without deleting existing player progress.
+4. Complete physical Telegram WebView QA and the two-account referral flow check when device/account access is available.
