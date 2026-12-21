@@ -2,6 +2,31 @@
 
 Last updated: 2026-12-21 (UTC)
 
+## Continuation cycle — staged Modern Light foundation
+
+- Rechecked the actual working branch `tycoon-empire` and continued from the current branch head; no parallel project or infrastructure was created.
+- Added `tycoon-empire/modern-light.css` as a separately versioned stylesheet (`?v=0.1.0`) and linked it from the existing Mini App. The new layer uses a light neutral base, green primary action color, dark readable text, light surfaces, clearer focus rings, and reduced-motion handling.
+- Applied scoped visual overrides to the existing Mine, Business, Tasks, Friends, Leaders, and Profile surfaces. Preserved the existing gameplay DOM, factory tap target, economy calculations, save format, API contracts, player data, and backend.
+- Updated the browser theme-color and Telegram header color to the light shell.
+- Added `tycoon-empire/test/modern-light.test.mjs` to cover stylesheet loading, palette tokens, five-tab coverage, focus states, narrow-screen rules, and reduced-motion handling. Wired it into the existing CI workflow.
+- Updated the existing shell theme regression assertions to expect the new light system color. CI initially caught stale dark-theme expectations and a selector coverage mismatch; both were corrected before the successful run.
+- GitHub application commit: `6f36c8666ebaf222982665ae9d45499aaaeda01a`. Follow-up status documentation is recorded in the next commit.
+- GitHub Actions run 729 (`50792878394`) completed successfully. JavaScript syntax, all API tests, shared gameplay rules, frontend regressions, and the new Modern Light checks passed.
+- Both existing Render services deployed application commit `6f36c8666ebaf222982665ae9d45499aaaeda01a` and reached `live`: frontend `dep-dckh12e7bikc7385vf2g`, API `dep-dckh12e7bikc7385veug`.
+- Direct public URL inspection remained unavailable from the current browser/network environment. Therefore no visual screenshot review, real HTTP CSS response check, or physical iOS/Android Telegram WebView QA is claimed.
+- No database schema, player save, game balance, secrets, environment variables, Render service configuration, paid plan, or infrastructure setting was changed.
+
+### Next priorities
+
+1. Obtain real browser/device visual review of the Modern Light pass and refine contrast, spacing, and secondary-screen details based on rendered results.
+2. Continue the light-theme audit for remaining nested components and interactive states, with regression checks before each change.
+3. Keep the existing server-authoritative gameplay and player data unchanged while completing real Telegram WebView QA and referral E2E verification.
+
+---
+
+
+Last updated: 2026-12-21 (UTC)
+
 ## Continuation cycle — CORS preflight response path hardening
 
 - Continued from the live API response-security hardening. Kept the existing GitHub branch, Render services, PostgreSQL, plans, environment variables, secrets, and player data unchanged.
