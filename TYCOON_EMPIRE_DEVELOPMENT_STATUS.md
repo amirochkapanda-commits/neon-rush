@@ -1,19 +1,19 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest localization code commit: `7a126d4eea26c98b7083225ea86831fbf46e2918`.
-- GitHub Actions run `50756680839` (run 646) completed successfully after fixing the locale DOM test selector and updating existing frontend assertions for the localized offline-income label.
-- Render frontend deployment `dep-dckdr70473hc73dvekag` is `live`; API deployment `dep-dckdr70473hc73dvek6g` is `live` on the same code commit.
-Latest verified code commit: `7a126d4eea26c98b7083225ea86831fbf46e2918`
+Latest localization code commit: `5c00d2a1ed8f042b8467fb71fc7477823f0113e7`.
+- GitHub Actions run `50762654710` (run 651) completed successfully; dynamic task/achievement localization tests and frontend regression tests passed.
+- Render frontend deployment for `5c00d2a1ed8f042b8467fb71fc7477823f0113e7` is `live`; API deployment was still updating when this note was prepared and must be rechecked after the documentation commit.
+Latest verified code commit: `5c00d2a1ed8f042b8467fb71fc7477823f0113e7`
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
 
 ## Current release baseline
 
-- Latest verified code commit: `7a126d4eea26c98b7083225ea86831fbf46e2918`.
-- GitHub Actions run `50756680839` completed successfully on the latest code commit; API tests, shared-rule suites, locale tests, frontend module parsing, and frontend regression tests passed.
-- Render frontend deployment: `dep-dckdr70473hc73dvekag`, status `live`.
-- Render API deployment: `dep-dckdr70473hc73dvek6g`, status `live`.
+- Latest verified code commit: `5c00d2a1ed8f042b8467fb71fc7477823f0113e7`.
+- GitHub Actions run `50762654710` completed successfully; API tests, shared-rule suites, locale tests, frontend module parsing, and frontend regression tests passed.
+- Render frontend deployment for the latest code commit: `dep-dcked77f3r2c739krbu0`, status `live`.
+- Render API deployment for the latest code commit: `dep-dcked77f3r2c739krbpg`, status was `update_in_progress` at the time of this documentation edit; recheck after the status commit.
 - API startup logs after deployment confirmed PostgreSQL ready, server listening, and Telegram bot commands/webhook configured. No warning/error-level application logs were returned for the deployment window.
 - The API readiness URL could not be opened through the browser inspection tool in this cycle; Render deployment state and startup logs were verified.
 
@@ -148,3 +148,15 @@ Working branch: `tycoon-empire`
 - Keep schema changes backward-compatible and test existing-row migration behavior.
 - Do not claim tests, deployments, or live behavior were verified unless the corresponding checks actually passed.
 - Update this document after substantial work with the latest commit, CI run, deploy status, and remaining gaps.
+
+## Dynamic task and achievement localization update (2026-12-21)
+
+- Added English and Russian dictionary entries for all five daily quest titles and descriptions.
+- Added English and Russian dictionary entries for all eleven achievement titles and descriptions.
+- Extended the locale controller translation function to safely interpolate named placeholders such as streak count and next daily reward.
+- Updated the Tasks screen renderer so daily quests, achievement copy, progress labels, reward labels, claim/status labels, empty state, daily streak, and daily reward explanation are rendered from the selected locale.
+- Preserved quest IDs, targets, rewards, claim rules, achievement IDs, thresholds, and all saved state formats; no economy or database changes were made.
+- Added locale-controller tests for dynamic quest/achievement copy and placeholder interpolation in RU and EN.
+- Updated the frontend regression test to assert the localized empty-state key rather than requiring Russian literal text in the renderer.
+- GitHub Actions run `50762654710` (run 651) passed after the regression assertion was aligned with the new translation key.
+- Remaining localization gaps include dynamic business descriptions/statuses, research/doctrine/synergy copy, referral states, profile/save notices, leaderboard responses, and some gameplay toast messages.
