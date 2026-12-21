@@ -36,6 +36,17 @@ test("player rows have a monotonic non-negative revision for optimistic concurre
   assert.doesNotMatch(schema, /DROP TABLE\s+tycoon_players/i);
 });
 
+test("Listing Points history is stored in a separate indexed ledger", () => {
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS tycoon_listing_points_ledger/);
+  assert.match(schema, /telegram_user_id BIGINT NOT NULL REFERENCES tycoon_players/);
+  assert.match(schema, /category VARCHAR\(16\) NOT NULL CHECK \(category IN \('activity', 'empire', 'strategy', 'events'\)\)/);
+  assert.match(schema, /points NUMERIC\(8,2\) NOT NULL CHECK \(points > 0\)/);
+  assert.match(schema, /tycoon_listing_points_player_history_idx/);
+  assert.match(schema, /tycoon_listing_points_player_week_idx/);
+  assert.doesNotMatch(schema, /DROP TABLE\s+tycoon_listing_points_ledger/i);
+  assert.doesNotMatch(schema, /TRUNCATE\s+tycoon_listing_points_ledger/i);
+});
+
 test("referrals are attributed once per newly created Telegram player", () => {
   assert.match(schema, /CREATE TABLE IF NOT EXISTS tycoon_referrals/);
   assert.match(schema, /referred_user_id BIGINT PRIMARY KEY REFERENCES tycoon_players/);
