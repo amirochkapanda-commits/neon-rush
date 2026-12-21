@@ -224,7 +224,7 @@ export function createServerGameClient({
       // Refresh the authoritative revision, then retry once with the SAME key:
       // the server receipt replays a committed action or safely applies an
       // action that never reached the transaction.
-      const recoverable = ["NETWORK_ERROR", "REQUEST_TIMEOUT", "REVISION_CONFLICT"].includes(error?.code);
+      const recoverable = ["NETWORK_ERROR", "REQUEST_TIMEOUT", "INVALID_SERVER_RESPONSE", "REVISION_CONFLICT"].includes(error?.code);
       if (!recoverable) throw error;
       await refreshSnapshotNow();
       try {
@@ -232,7 +232,7 @@ export function createServerGameClient({
       } catch (retryError) {
         // The retry can also commit and then lose its response. Reconcile once
         // more, but never issue a third write or replace the original error.
-        if (["NETWORK_ERROR", "REQUEST_TIMEOUT", "REVISION_CONFLICT"].includes(retryError?.code)) {
+        if (["NETWORK_ERROR", "REQUEST_TIMEOUT", "INVALID_SERVER_RESPONSE", "REVISION_CONFLICT"].includes(retryError?.code)) {
           try {
             await refreshSnapshotNow();
           } catch {

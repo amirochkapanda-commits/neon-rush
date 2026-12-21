@@ -1,3 +1,10 @@
+## Continuation cycle — recover malformed JSON action responses (2026-12-21)
+
+- Extended ambiguous action-response recovery to include `INVALID_SERVER_RESPONSE`, raised when a successful HTTP response body cannot be parsed as JSON.
+- The client now refreshes the authenticated authoritative snapshot and retries at most once using the same idempotency key. A committed first attempt is replayed safely; a request that never committed can be applied once. The existing second-failure reconciliation still prevents stale UI state without issuing a third write.
+- Added a regression test that simulates a committed action followed by a truncated/malformed JSON response, verifies snapshot reconciliation, confirms the retry uses the same idempotency key and updated revision, and asserts exactly two write attempts.
+- No game economy, player data, Listing Points, referral eligibility, PostgreSQL schema, authentication, secrets, or infrastructure settings changed. CI and Render verification for this cycle are pending.
+
 ## Continuation cycle — reconcile repeated ambiguous gameplay responses (2026-12-21)
 
 - Extended the action recovery path for the second attempt: if the first request had an ambiguous network/timeout/revision outcome, the client refreshes the authoritative snapshot and retries once with the same idempotency key; if that retry is also ambiguous, it now refreshes the snapshot one final time before returning the original error.

@@ -783,3 +783,44 @@ test("leaderboard permits tied scores and an explicitly unranked player with zer
   assert.equal(unranked.playerRank, null);
   assert.equal(unranked.playerTp, 0);
 });
+
+
+test("malformed JSON action responses reconcile and retry once with the same idempotency key", async () => {
+  const calls = [];
+  let actionAttempts = 0;
+  let revision = 0;
+  let coins = 100;
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    createIdempotencyKey: () => "malformed-json-recovery-key",
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      if (url.endsWith("/api/v1/session")) {
+        return response({ state: { coins }, revision });
+      }
+      if (url.endsWith("/api/v1/snapshot")) {
+        return response({ state: { coins }, revision, offlineEarned: 0 });
+      }
+      actionAttempts += 1;
+      if (actionAttempts === 1) {
+        revision = 1;
+        coins = 101;
+        return { ok: true, status: 200, json: async () => { throw new SyntaxError("Unexpected end of JSON input"); } };
+      }
+      assert.equal(options.headers["Idempotency-Key"], "malformed-json-recovery-key");
+      assert.equal(options.headers["X-Game-Revision"], "1");
+      return response({ state: { coins: 101 }, revision: 1, result: { type: "tap" }, replayed: true });
+    }
+  });
+
+  await client.openSession();
+  const result = await client.performAction({ type: "tap" });
+
+  assert.equal(actionAttempts, 2);
+  assert.equal(result.state.coins, 101);
+  assert.equal(result.revision, 1);
+  assert.equal(result.replayed, true);
+  assert.deepEqual(calls.map(call => call.url.split("/api/v1/")[1]), [
+    "session", "action", "snapshot", "action"
+  ]);
+});
