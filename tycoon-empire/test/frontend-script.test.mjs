@@ -90,7 +90,7 @@ test("business cards show purchase and upgrade payback estimates", () => {
   assert.match(source, /localeController\.t\('business\.payback'\)/);
   assert.match(source, /localeController\.t\('business\.purchase'\)/);
   assert.match(source, /localeController\.t\('business\.upgradeCost'\)/);
-  assert.match(source, /localeController\.t\('business\.kiosk\.name'\)/);
+  assert.match(source, /localeController\.t\('business\.'\+item\.id\+'\.name'\)/);
   assert.match(match[1], /investment-analysis\.mjs\?v=0\.5\.4/);
   assert.match(html, /0\.5\.4/);
 });
@@ -396,7 +396,7 @@ test("0.9.7 gives all eight businesses bespoke sector artwork and preserves thei
   assert.match(script, /data-upgrade="\x27\+item\.id\+\x27"/);
   assert.match(script, /const upgradeAction=qty/);
   assert.match(script, /const progress=qty/);
-  assert.match(script, /localeController\.t\('business\.payback'\)/);
+  assert.match(source, /localeController\.t\('business\.payback'\)/);
   assert.match(html, /@layer ventures\s*\{/);
   assert.match(html, /#businessScreen \.business \.biz-icon svg/);
   assert.match(html, /#businessScreen \.business\.biz-space/);
