@@ -85,8 +85,10 @@ export function shouldAdoptServerState({
 }
 
 function validSessionPayload(payload) {
+  const state = payload?.state;
   return payload && typeof payload === "object" && !Array.isArray(payload) &&
-    payload.state && typeof payload.state === "object" && !Array.isArray(payload.state) &&
+    state && typeof state === "object" && !Array.isArray(state) &&
+    typeof state.coins === "number" && Number.isFinite(state.coins) && state.coins >= 0 &&
     Number.isSafeInteger(payload.revision) && payload.revision >= 0;
 }
 

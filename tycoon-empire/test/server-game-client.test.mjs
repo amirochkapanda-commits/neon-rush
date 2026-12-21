@@ -58,6 +58,27 @@ test("idempotency keys remain unique in a WebView without Web Crypto", async () 
   assert.match(keys[1], /^te-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+$/);
 });
 
+test("session and action payloads with missing or invalid authoritative balances are rejected", async () => {
+  for (const invalidState of [{}, { coins: -1 }, { coins: NaN }, { coins: "100" }]) {
+    const client = createServerGameClient({
+      getInitData: () => "signed",
+      fetchImpl: async () => response({ state: invalidState, revision: 1 })
+    });
+    await assert.rejects(client.openSession(), error =>
+      error instanceof ServerGameClientError && error.code === "INVALID_SESSION");
+  }
+
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    fetchImpl: async (url) => url.endsWith("/api/v1/session")
+      ? response({ state: { coins: 100 }, revision: 1 })
+      : response({ state: {}, revision: 2, result: { type: "tap" } })
+  });
+  await client.openSession();
+  await assert.rejects(client.performAction({ type: "tap" }), error =>
+    error instanceof ServerGameClientError && error.code === "INVALID_ACTION_RESPONSE");
+});
+
 test("server game client opens an authenticated session and stores its revision", async () => {
   const calls = [];
   const client = createServerGameClient({

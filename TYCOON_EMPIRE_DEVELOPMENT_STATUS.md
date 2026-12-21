@@ -1,3 +1,11 @@
+## Continuation cycle — reject incomplete authoritative balance payloads (2026-12-21)
+
+- Reliability audit found that the browser client accepted any object as a game state. A malformed but HTTP-successful response such as an empty state object could therefore pass the transport layer and then be normalized by the UI into default values, visually replacing the player's real balance with zero.
+- Tightened the shared server-game client contract: session, snapshot and action payloads must contain a finite, non-negative numeric coin balance as well as a valid non-negative revision. Invalid session/action responses are rejected and flow into the existing safe recovery path rather than being adopted.
+- Added regression coverage for missing, negative, non-finite, and string-valued balances in session payloads, plus malformed action responses.
+- No API contract, database schema, game economy, player data, balances, Listing Points, referral logic, authentication, secrets, or infrastructure settings changed.
+- Current branch head before this change: `2d8165728d71448ae9c52889ab98f862c951806d`. CI and Render verification for this cycle are pending.
+
 ## Continuation cycle — reconcile uncertain action responses (2026-12-21)
 
 - Extended the frontend's authoritative-state recovery path to cover request timeouts and malformed/incomplete action responses, in addition to network failures and revision conflicts.
