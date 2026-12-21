@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createLocaleController, normalizeLocale, LANGUAGE_STORAGE_KEY } from "../../tycoon-empire/i18n.mjs";
 
 function memoryStorage(initial = {}) {
@@ -334,4 +335,38 @@ test("localizes remaining static fallback labels and accessibility names in both
   assert.equal(controller.t("mine.atlasSummary", { businesses: 3, districts: 2 }), "3 предприятий · 2 районов освоено");
   controller.setLanguage("en");
   assert.equal(controller.t("mine.atlasSummary", { businesses: 3, districts: 2 }), "3 businesses · 2 districts developed");
+});
+
+
+test("primary static fallback labels are wired to locale keys in the shipped HTML", () => {
+  const html = readFileSync(new URL("../../tycoon-empire/index.html", import.meta.url), "utf8");
+  const requiredMarkup = [
+    'data-i18n-aria-label="mine.goalAria"',
+    'data-i18n="mine.atlasSummary"',
+    'data-i18n-aria-label="mine.atlasAria"',
+    'data-i18n="business.citySeal"',
+    'data-i18n-aria-label="business.progressAria"',
+    'data-i18n="business.researchSteps"',
+    'data-i18n="business.advancedSummary"',
+    'data-i18n="business.advancedHint"',
+    'data-i18n="leaders.allTimeRank"',
+    'data-i18n="friends.loading"',
+    'data-i18n="profile.defaultLevel"',
+    'data-i18n-aria-label="profile.statsAria"',
+    'data-i18n="profile.saveModeLabel"',
+    'data-i18n="profile.saveStatusLabel"',
+    'data-i18n="profile.clientVersion"',
+    'data-i18n="profile.progressLabel"',
+    'data-i18n="profile.migrationButton"',
+    'data-i18n="profile.migrationNote"',
+    'data-i18n="profile.resetLabel"',
+    'data-i18n="profile.resetButton"',
+    'data-i18n-aria-label="nav.aria"',
+    'data-i18n="common.defaultPlayerName"',
+    'data-i18n="profile.saveTitle"',
+    'data-i18n="profile.saveCopy"',
+    'data-i18n="profile.saveBadge"',
+    'data-i18n="profile.saveFootnote"'
+  ];
+  for (const marker of requiredMarkup) assert.ok(html.includes(marker), `missing localized markup: ${marker}`);
 });
