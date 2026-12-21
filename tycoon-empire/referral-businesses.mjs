@@ -4,7 +4,7 @@ export const REFERRAL_BUSINESSES = Object.freeze([
     name: "Партнёрский павильон",
     icon: "⌂",
     base: 650,
-    rate: 6.5,
+    rate: 7.2,
     unlock: 1,
     referralRequired: 1,
     desc: "Небольшой торговый центр партнёрской сети."
