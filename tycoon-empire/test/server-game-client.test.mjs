@@ -463,6 +463,16 @@ test("a stalled server request is classified as a timeout and does not leave the
   assert.equal(aborted, true);
 });
 
+test("request timeout is enforced when AbortController is unavailable", async () => {
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    AbortControllerImpl: null,
+    requestTimeoutMs: 15,
+    fetchImpl: () => new Promise(() => {})
+  });
+  await assert.rejects(client.openSession(), error =>
+    error instanceof ServerGameClientError && error.code === "REQUEST_TIMEOUT");
+});
 test("request timeout accepts only a positive bounded integer", () => {
   assert.throws(() => createServerGameClient({ getInitData: () => "signed", fetchImpl: async () => response({}), requestTimeoutMs: 0 }), /requestTimeoutMs/);
   assert.throws(() => createServerGameClient({ getInitData: () => "signed", fetchImpl: async () => response({}), requestTimeoutMs: 60001 }), /requestTimeoutMs/);

@@ -105,6 +105,7 @@ export function createServerGameClient({
   fetchImpl = globalThis.fetch?.bind(globalThis),
   createIdempotencyKey,
   cryptoImpl = globalThis.crypto,
+  AbortControllerImpl = globalThis.AbortController,
   requestTimeoutMs = 15000
 } = {}) {
   if (typeof getInitData !== "function") throw new TypeError("getInitData must be a function");
@@ -146,49 +147,60 @@ export function createServerGameClient({
       throw new ServerGameClientError("AUTH_REQUIRED", "Telegram session data is unavailable.");
     }
 
-    const controller = typeof AbortController === "function" ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), requestTimeoutMs) : null;
+    const controller = typeof AbortControllerImpl === "function" ? new AbortControllerImpl() : null;
+    let timeoutId = null;
     try {
-      let response;
-      try {
-        response = await fetchImpl(base + path, {
-          method,
-          headers: {
-            Authorization: "tma " + initData,
-            ...(typeof startParam === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(startParam)
-              ? { "X-Telegram-Start-Param": startParam }
-              : {}),
-            ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-            ...headers
-          },
-          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-          ...(controller ? { signal: controller.signal } : {}),
-          cache: "no-store"
-        });
-      } catch (error) {
-        if (controller?.signal.aborted || error?.name === "AbortError") {
-          throw new ServerGameClientError("REQUEST_TIMEOUT", "The game server did not respond in time.");
+      // Enforce the deadline even in older WebViews without AbortController.
+      // Abort is still used when available to stop the underlying fetch/body stream.
+      const timeout = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => {
+          reject(new ServerGameClientError("REQUEST_TIMEOUT", "The game server did not respond in time."));
+          controller?.abort();
+        }, requestTimeoutMs);
+      });
+      const operation = (async () => {
+        let response;
+        try {
+          response = await fetchImpl(base + path, {
+            method,
+            headers: {
+              Authorization: "tma " + initData,
+              ...(typeof startParam === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(startParam)
+                ? { "X-Telegram-Start-Param": startParam }
+                : {}),
+              ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+              ...headers
+            },
+            ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+            ...(controller ? { signal: controller.signal } : {}),
+            cache: "no-store"
+          });
+        } catch (error) {
+          if (controller?.signal.aborted || error?.name === "AbortError") {
+            throw new ServerGameClientError("REQUEST_TIMEOUT", "The game server did not respond in time.");
+          }
+          throw new ServerGameClientError("NETWORK_ERROR", "Could not reach the game server.");
         }
-        throw new ServerGameClientError("NETWORK_ERROR", "Could not reach the game server.");
-      }
 
-      let payload;
-      try {
-        payload = await response.json();
-      } catch (error) {
-        if (controller?.signal.aborted || error?.name === "AbortError") {
-          throw new ServerGameClientError("REQUEST_TIMEOUT", "The game server did not respond in time.");
+        let payload;
+        try {
+          payload = await response.json();
+        } catch (error) {
+          if (controller?.signal.aborted || error?.name === "AbortError") {
+            throw new ServerGameClientError("REQUEST_TIMEOUT", "The game server did not respond in time.");
+          }
+          throw new ServerGameClientError("INVALID_SERVER_RESPONSE", "The game server returned an invalid response.", response.status);
         }
-        throw new ServerGameClientError("INVALID_SERVER_RESPONSE", "The game server returned an invalid response.", response.status);
-      }
-      if (!response.ok) {
-        throw new ServerGameClientError(
-          typeof payload?.error === "string" ? payload.error : "SERVER_ERROR",
-          typeof payload?.message === "string" ? payload.message : "The game server rejected the request.",
-          response.status
-        );
-      }
-      return payload;
+        if (!response.ok) {
+          throw new ServerGameClientError(
+            typeof payload?.error === "string" ? payload.error : "SERVER_ERROR",
+            typeof payload?.message === "string" ? payload.message : "The game server rejected the request.",
+            response.status
+          );
+        }
+        return payload;
+      })();
+      return await Promise.race([operation, timeout]);
     } finally {
       if (timeoutId !== null) clearTimeout(timeoutId);
     }
