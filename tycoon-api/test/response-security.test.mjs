@@ -11,6 +11,9 @@ test("API responses receive cache, MIME, framing, content and transport protecti
   assert.equal(headers.get("X-Frame-Options"), "DENY");
   assert.match(headers.get("Content-Security-Policy"), /frame-ancestors 'none'/);
   assert.match(headers.get("Strict-Transport-Security"), /max-age=31536000/);
+  assert.equal(headers.get("Permissions-Policy"), "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
+  assert.equal(headers.get("X-Permitted-Cross-Domain-Policies"), "none");
+  assert.equal(headers.get("X-DNS-Prefetch-Control"), "off");
 });
 
 test("API security header helper rejects invalid response objects", () => {
