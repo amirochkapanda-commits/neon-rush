@@ -47,6 +47,16 @@ test("Listing Points history is stored in a separate indexed ledger", () => {
   assert.doesNotMatch(schema, /TRUNCATE\s+tycoon_listing_points_ledger/i);
 });
 
+test("existing weekly TP is backfilled into the ledger idempotently", () => {
+  assert.match(schema, /tycoon_listing_points_legacy_backfill_idx/);
+  assert.match(schema, /WHERE action_type = 'legacy_backfill'/);
+  assert.match(schema, /INSERT INTO tycoon_listing_points_ledger[\\s\\S]*FROM tycoon_weekly_scores WHERE activity_tp > 0/);
+  assert.match(schema, /FROM tycoon_weekly_scores WHERE empire_tp > 0/);
+  assert.match(schema, /FROM tycoon_weekly_scores WHERE strategy_tp > 0/);
+  assert.match(schema, /FROM tycoon_weekly_scores WHERE event_tp > 0/);
+  assert.match(schema, /ON CONFLICT DO NOTHING/);
+});
+
 test("referrals are attributed once per newly created Telegram player", () => {
   assert.match(schema, /CREATE TABLE IF NOT EXISTS tycoon_referrals/);
   assert.match(schema, /referred_user_id BIGINT PRIMARY KEY REFERENCES tycoon_players/);
