@@ -3335,6 +3335,7 @@ body{
     import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs?v=0.7.6";
     import { createServerGameClient, shouldAdoptServerState } from "./server-game-client.mjs?v=0.1.7";
     import { buildTelegramReferralLink, readTelegramStartParam } from "./telegram-links.mjs?v=0.1.3";
+    import { REFERRAL_BUSINESSES } from "./referral-businesses.mjs?v=0.1.0";
     (function(){
       "use strict";
       const $ = (id) => document.getElementById(id);
@@ -3349,7 +3350,8 @@ body{
         {id:"factory",name:"Фабрика",icon:"🏭",base:23000,rate:220,unlock:5,desc:"Масштабное производство"},
         {id:"tech",name:"IT-компания",icon:"💻",base:125000,rate:1250,unlock:7,desc:"Технологии и цифровые продукты"},
         {id:"tower",name:"Бизнес-центр",icon:"🏙️",base:680000,rate:6900,unlock:10,desc:"Недвижимость в центре города"},
-        {id:"space",name:"Космическая корпорация",icon:"🚀",base:3800000,rate:42000,unlock:13,desc:"Выход на совершенно новый уровень"}
+        {id:"space",name:"Космическая корпорация",icon:"🚀",base:3800000,rate:42000,unlock:13,desc:"Выход на совершенно новый уровень"},
+        ...REFERRAL_BUSINESSES
       ];
       const researchCatalog = [
         {id:"automation",name:"Автоматизация",icon:"⚙️",desc:"Оптимизируй процессы во всех предприятиях.",effect:"+10% к пассивному доходу за уровень",unlock:3,base:500,max:3},
@@ -3778,10 +3780,10 @@ body{
         const node=$(containerId);if(!node)return;
         const arr=catalog.slice(0,limit||catalog.length);
         node.innerHTML=arr.map(item=>{
-          const qty=owned(item.id),locked=level()<item.unlock,price=cost(item),afford=state.coins>=price,tier=upgradeLevel(item.id),uPrice=upgradeCost(item),rate=effectiveRate(item);
+          const qty=owned(item.id),referralLocked=!!item.referralRequired&&referralCount<item.referralRequired,locked=level()<item.unlock||referralLocked,price=cost(item),afford=state.coins>=price,tier=upgradeLevel(item.id),uPrice=upgradeCost(item),rate=effectiveRate(item);
           const insight=investmentInsights(item);
-          const holdingStatus=locked?'Откроется с ур. '+item.unlock:(qty?'Работает':'Можно открыть');
-          const purchaseLabel=locked?'Ур. '+item.unlock:(qty?'Ещё':afford?'Открыть':'Копить');
+          const holdingStatus=referralLocked?'Нужно приглашённых: '+item.referralRequired:locked?'Откроется с ур. '+item.unlock:(qty?'Работает':'Можно открыть');
+          const purchaseLabel=referralLocked?'Пригласи друзей':locked?'Ур. '+item.unlock:(qty?'Ещё':afford?'Открыть':'Копить');
           const upgradeAction=qty
             ? tier>=5
               ? '<div class="biz-max">Максимум</div>'
@@ -3801,7 +3803,7 @@ body{
         countNode.textContent=built+" / "+catalog.length;
         subline.textContent=fmt(total)+" предприятий · "+built+" из "+catalog.length+" районов освоено";
         node.innerHTML=catalog.map((item,index)=>{
-          const qty=owned(item.id),locked=level()<item.unlock;
+          const qty=owned(item.id),locked=level()<item.unlock||(item.referralRequired&&referralCount<item.referralRequired);
           const status=qty?"is-built":locked?"is-locked":"is-open";
           const stage=qty>=5?"stage-3":qty>=2?"stage-2":qty?"stage-1":"";
           const accent=["#e3bd78","#a8cd87","#d3a773","#dda17d","#a5bd91","#91c8ba","#c8c39c","#b9a8df"][index];
