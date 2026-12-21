@@ -1,16 +1,10 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest localization work commit: 849f945d449ef07858ac9ae04be3e33b4a272b59.
-- GitHub Actions run 50766488621 (run 663) completed successfully, including JavaScript syntax, API, shared-rule, locale and frontend regression tests.
-- Frontend Render deployment dep-dckeogne40os73f7sci0 for this commit is live.
-- GitHub Actions run 50765922014 (run 657) completed successfully after updating regression tests to verify translated business UI keys.
-- Frontend Render deployment dep-dckemsgn74is73a1h4vg for the latest commit is live.
-- API code was not changed in this cycle. Render API logs for the current deploy show a successful build, PostgreSQL ready, the API listening on port 10000, and Telegram bot setup completed. Render's deploy metadata still reports update_in_progress, so the API deployment is not labelled live by the deploy-status endpoint.
-Latest localization code commit: `849f945d449ef07858ac9ae04be3e33b4a272b59`.
-- GitHub Actions run `50762654710` (run 651) completed successfully; dynamic task/achievement localization tests and frontend regression tests passed.
-- Render frontend deployment `dep-dckedg60tbcc739k5s80` and API deployment `dep-dckedg60tbcc739k5s40` are both `live` on the status-document commit; API status was rechecked after deployment completed.
-Latest verified code commit: `849f945d449ef07858ac9ae04be3e33b4a272b59`
+Latest verified code commit: `849f945d449ef07858ac9ae04be3e33b4a272b59`.
+- GitHub Actions run `50766488621` (run 663) passed: JavaScript syntax, API, shared-rule, locale and frontend regression tests.
+- Frontend Render deployment `dep-dckeogne40os73f7sci0` is `live`.
+- No API source changed. Render API logs for the last backend build show PostgreSQL ready, listener active on port 10000, and Telegram bot setup completed; deploy metadata remains `update_in_progress`, so it is not labelled `live`.
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
 
