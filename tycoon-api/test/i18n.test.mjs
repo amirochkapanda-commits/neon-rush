@@ -236,3 +236,14 @@ test("localizes save recovery, reset, strategy and market feedback in Russian an
   controller.setLanguage("en");
   assert.equal(controller.t("market.buy", { quantity: 3, total: "120" }), "Bought 3 units · 120 ◈");
 });
+
+
+test("localizes save restore prompts and doctrine names, descriptions and actions", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  assert.equal(controller.t("save.restorePromptConflict").includes("серверное сохранение не изменится"), true);
+  assert.equal(controller.t("doctrine.industrial.name"), "Промышленный концерн");
+  assert.equal(controller.t("strategy.effect", { percent: 17 }), "+17% к доходу этой отрасли");
+  controller.setLanguage("en");
+  assert.equal(controller.t("doctrine.industrial.name"), "Industrial group");
+  assert.equal(controller.t("strategy.industryList", { names: "Factory", owned: 1, total: 2 }), "Industries: Factory. Owned: 1/2.");
+});
