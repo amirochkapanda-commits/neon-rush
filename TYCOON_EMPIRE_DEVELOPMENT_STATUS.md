@@ -441,3 +441,5 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 - Bumped the Modern Light stylesheet URL from `v=0.1.0` to `v=0.1.1` to invalidate cached CSS on mobile clients.
 - Only presentation styles, their versioned URL, tests, and this status document were changed. No game mechanics, player saves, backend, database, API contract, secret, or Render configuration was touched.
 - Awaiting CI and automatic deployment verification for this cycle. No rendered-device QA is claimed.
+
+- CI run 733 caught one stale palette test expectation that still required the old `#647568` token after the deliberate contrast improvement. Updated the assertion to `#586a5b`. All API, gameplay/economy, save and frontend regression stages passed in run 733; only the Modern Light test stage failed on this outdated expected value. Follow-up CI is required.

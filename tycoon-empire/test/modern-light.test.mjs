@@ -23,7 +23,7 @@ test("Modern Light defines a readable light palette and accessible focus states"
   assert.match(css, /color-scheme:\s*light/);
   assert.match(css, /--bg:\s*#f4f7f2/);
   assert.match(css, /--text:\s*#1b2b20/);
-  assert.match(css, /--muted:\s*#647568/);
+  assert.match(css, /--muted:\s*#586a5b/);
   assert.match(css, /button:focus-visible/);
   assert.match(css, /outline:\s*2px solid #267848/);
 });
