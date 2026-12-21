@@ -1128,3 +1128,18 @@ test("resource market, production chains and synergies render through the active
   assert.match(source, /localeController\.t\("synergy\."\+item\.id\+"\.desc"\)/);
   assert.match(source, /localeController\.t\("market\.stockPrice"/);
 });
+
+
+test("remaining player-facing runtime copy is resolved through the selected locale", () => {
+  for (const key of [
+    "common.defaultPlayerName", "save.status.enabled", "save.importConfirm",
+    "business.max", "business.upgradeAria", "mine.citySummary", "mine.cityState.built",
+    "mine.cityState.locked", "mine.cityState.available", "mine.cityCount.owned",
+    "mine.districtAria", "mine.incomeUnit", "mine.levelPrefix", "mine.levelProgress",
+    "mine.tapHint", "profile.levelLine", "profile.saveTitle", "profile.backupCopy",
+    "save.importTitleDisabled", "save.resetTitleConflict", "goal.aria.buyBusiness",
+    "research.levelAria", "strategy.confirm", "leaders.connectingProfile"
+  ]) assert.ok(source.includes('localeController.t("'+key+'"'), "missing runtime locale lookup: "+key);
+  assert.doesNotMatch(source, /textContent="[^"]*[А-Яа-яЁё]/);
+  assert.doesNotMatch(source, /setAttribute\("aria-label","[^"]*[А-Яа-яЁё]/);
+});
