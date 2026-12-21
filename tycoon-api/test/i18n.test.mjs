@@ -185,3 +185,14 @@ test("localizes leaderboard states, leagues and Listing Points history in Russia
   assert.equal(controller.t("leaders.weekPrefix", { date: "21 Dec" }), "Week of 21 Dec");
   assert.equal(controller.t("points.historyCount", { count: 20 }), "Showing the latest 20 credits.");
 });
+
+
+test("localizes referral milestones, statuses and sharing feedback in Russian and English", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  assert.equal(controller.t("friends.milestone", { count: 2, status: controller.t("friends.unlocked") }), "2 приглашённых · ОТКРЫТО");
+  assert.equal(controller.t("friends.linkReady"), "Персональная ссылка готова. Приглашай новых игроков.");
+  controller.setLanguage("en");
+  assert.equal(controller.t("friends.milestone", { count: 2, status: controller.t("friends.unlocked") }), "2 invited · UNLOCKED");
+  assert.equal(controller.t("friends.linkReady"), "Your personal link is ready. Invite new players.");
+  assert.equal(controller.t("friends.shareText"), "Join me in TYCOON EMPIRE!");
+});
