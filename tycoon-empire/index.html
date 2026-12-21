@@ -3306,7 +3306,7 @@ body{
           <div class="owner-monogram" id="profileAvatar">T</div>
           <div class="owner-identity">
             <div class="owner-label" data-i18n="profile.ownerLabel">ТВОЙ ПУТЬ</div>
-            <strong id="profileName">Предприниматель</strong>
+            <strong id="profileName" data-i18n="common.defaultPlayerName">Предприниматель</strong>
             <span id="profileLevel" data-i18n="profile.defaultLevel">Уровень 1 · Начинающий</span>
           </div>
           <div class="owner-index" data-i18n="profile.inGame">В ИГРЕ</div>
@@ -3335,10 +3335,10 @@ body{
             <div class="archive-status">
               <div class="archive-status-mark" aria-hidden="true">✓</div>
               <div class="archive-status-copy">
-                <strong id="saveLocationTitle">Прогресс сохранён</strong>
-                <span id="saveLocationCopy">Игра запоминает твои результаты на этом устройстве</span>
+                <strong id="saveLocationTitle" data-i18n="profile.saveTitle">Прогресс сохранён</strong>
+                <span id="saveLocationCopy" data-i18n="profile.saveCopy">Игра запоминает твои результаты на этом устройстве</span>
               </div>
-              <span class="archive-local-tag" id="saveStorageBadge">ЛОКАЛЬНО</span>
+              <span class="archive-local-tag" id="saveStorageBadge" data-i18n="profile.saveBadge">ЛОКАЛЬНО</span>
             </div>
             <div class="dossier-ledger archive-ledger">
               <div class="dossier-ledger-row"><span data-i18n="profile.saveModeLabel">Режим хранения</span><strong id="saveMode" data-i18n="profile.saveModeAuto">Автоматически</strong></div>
@@ -3358,7 +3358,7 @@ body{
               <input id="saveImportInput" type="file" accept=".json,application/json" hidden>
             </div>
     
-            <div class="archive-footnote" id="saveFootnote">Данные хранятся в этом браузере в двух локальных слотах. Если последняя запись повредится, предыдущая копия будет восстановлена автоматически. Серверная синхронизация для этого сохранения ещё не включена.</div>
+            <div class="archive-footnote" id="saveFootnote" data-i18n="profile.saveFootnote">Данные хранятся в этом браузере в двух локальных слотах. Если последняя запись повредится, предыдущая копия будет восстановлена автоматически. Серверная синхронизация для этого сохранения ещё не включена.</div>
             <div class="reset-register"><span data-i18n="profile.resetLabel">Начать заново</span><button class="reset-record-btn" id="resetButton" data-i18n="profile.resetButton">Сбросить прогресс</button></div>
           </div>
         </details>
