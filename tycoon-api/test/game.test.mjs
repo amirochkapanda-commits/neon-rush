@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   createInitialState, applyGameAction, passiveIncomePerSecond, accrueOffline,
   businessRate, BUSINESS_CATALOG, GameError, offlineCapHours, sanitizeGameState, levelFromLifetime,
-  ENERGY_CAPACITY, ENERGY_REGEN_PER_SECOND, TAP_ENERGY_COST, decodePersistedGameState, GAME_STATE_SCHEMA_VERSION
+  ENERGY_CAPACITY, ENERGY_REGEN_PER_SECOND, TAP_ENERGY_COST, energyCapacity, decodePersistedGameState, GAME_STATE_SCHEMA_VERSION
 } from "../game.mjs";
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../../tycoon-empire/achievements.mjs";
 
@@ -460,4 +460,18 @@ test("older persisted saves migrate to schema v2 without losing gameplay progres
   assert.equal(decoded.state.businesses.kiosk, 7);
   assert.equal(decoded.state.energy, ENERGY_CAPACITY);
   assert.equal(decoded.state.energyAt, now + 5000);
+});
+
+
+test("energy research increases reserve capacity in small server-validated steps", () => {
+  const now = at("2026-12-14");
+  const state = { ...createInitialState(now), coins: 10_000, lifetime: 3_000 };
+  assert.equal(energyCapacity(state), 1000);
+  const upgraded = applyGameAction(state, { type: "research", id: "power" }, now + 1000);
+  assert.equal(upgraded.state.research.power, 1);
+  assert.equal(energyCapacity(upgraded.state), 1200);
+  assert.equal(upgraded.state.coins, 9400);
+  const regenerated = accrueOffline(upgraded.state, now + 61_000);
+  assert.equal(regenerated.state.energy, 1180);
+  assert.equal(energyCapacity(regenerated.state), 1200);
 });
