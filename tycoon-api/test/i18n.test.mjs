@@ -275,3 +275,37 @@ test("localizes resource inventory, market, production chains and synergies in b
   controller.setLanguage("en");
   assert.equal(controller.t("market.stockPrice", { stock: 12, capacity: 500, buyPrice: 4, sellPrice: 2 }), "Stock 12 / 500 · buy 4 ◈ · sell 2 ◈ per unit");
 });
+
+
+test("localizes remaining player-facing status, profile, city atlas and accessibility copy in both languages", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  const keys = [
+    "common.defaultPlayerName", "save.status.enabled", "save.status.retry",
+    "save.status.ariaEnabled", "save.status.ariaRetry", "save.importConfirm",
+    "business.max", "business.upgradeAria", "business.warehouseCapacity",
+    "mine.citySummary", "mine.cityState.built", "mine.cityState.locked",
+    "mine.cityState.available", "mine.cityCount.owned", "mine.cityCount.level",
+    "mine.cityCount.free", "mine.districtAria", "mine.incomeUnit",
+    "mine.levelPrefix", "mine.levelProgress", "mine.tapHint",
+    "profile.levelLine", "profile.rank.beginner", "profile.rank.entrepreneur",
+    "profile.rank.magnate", "profile.rank.legend", "profile.saveModeAuto",
+    "profile.saveTitle", "profile.saveCopy", "profile.saveBadge",
+    "profile.saveFootnote", "profile.backupCopy", "save.importTitleDisabled",
+    "save.importTitleWait", "save.importTitleRestore", "save.resetTitleConflict",
+    "save.resetTitle", "goal.aria.buyBusiness", "goal.aria.buyUpgrade",
+    "goal.aria.openBusiness", "research.levelAria", "strategy.confirm",
+    "leaders.connectingProfile"
+  ];
+  for (const key of keys) {
+    const ru = controller.t(key);
+    assert.ok(ru && ru !== key, `missing Russian translation: ${key}`);
+    controller.setLanguage("en");
+    const en = controller.t(key);
+    assert.ok(en && en !== key && en !== ru, `missing English translation: ${key}`);
+    controller.setLanguage("ru");
+  }
+  assert.equal(controller.t("mine.districtAria", { index: "02", name: "Фабрика", state: "застроен, 2 шт." }), "Район 02, Фабрика: застроен, 2 шт.");
+  controller.setLanguage("en");
+  assert.equal(controller.t("mine.districtAria", { index: "02", name: "Factory", state: "built, 2 owned" }), "District 02, Factory: built, 2 owned");
+  assert.equal(controller.t("business.warehouseCapacity", { stock: "12", capacity: "500" }), "12 / 500 units");
+});
