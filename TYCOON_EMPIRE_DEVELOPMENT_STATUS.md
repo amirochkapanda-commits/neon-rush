@@ -2,6 +2,23 @@
 
 Last updated: 2026-12-21 (UTC)
 
+
+## Continuation cycle — localization coverage guard (2026-12-21)
+
+- Rechecked the actual branch head `22ac44fcb9a0e8a35663c692869c0d2a01f0de8b`, current Render service configuration, and latest deployment records before editing.
+- Audited every `data-i18n`, `data-i18n-aria-label`, and `data-i18n-title` key in the shipped HTML against the RU and EN dictionaries: 148 distinct HTML references; 448 dictionary keys per locale; no missing referenced keys or RU/EN key mismatch.
+- Added a permanent regression test to `tycoon-api/test/i18n.test.mjs` that extracts all localization keys referenced by the shipped HTML and asserts each exists in both language dictionaries. This prevents a future UI edit from silently falling back to Russian/key names in English.
+- The existing localization baseline commit `fddf5ee8689fe53087dd0d937a0c024a2494fdb7` passed GitHub Actions run `50811350027` (TYCOON API CI). The new guard has not yet run; its result must be confirmed by the new workflow run before considering this cycle's test complete.
+- Before this edit, both existing Render services had deployed branch HEAD `22ac44fcb9a0e8a35663c692869c0d2a01f0de8b` and reached `live`; no gameplay code, player saves, database schema, game balance, secrets, environment variables, Render settings, or paid infrastructure were changed.
+- No browser screenshot or physical Telegram WebView QA is claimed. Public URL inspection remains unavailable in this environment.
+
+### Next priorities
+
+1. Confirm the new localization coverage regression test passes in GitHub Actions.
+2. Continue the Modern Light component-state audit with contrast and responsive checks.
+3. Complete physical Telegram WebView QA and real two-account referral attribution verification when device/account access is available.
+
+
 ## Continuation cycle — staged Modern Light foundation
 
 - Rechecked the actual working branch `tycoon-empire` and continued from the current branch head; no parallel project or infrastructure was created.

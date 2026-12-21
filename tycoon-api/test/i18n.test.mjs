@@ -382,3 +382,22 @@ test("localizes the five-hour offline cap and language selector accessible name"
   assert.match(html, /data-i18n="mine\.offlineCap"/);
   assert.match(html, /data-i18n-aria-label="profile\.language"/);
 });
+
+test("every locale key referenced by shipped HTML exists in both RU and EN dictionaries", () => {
+  const dictionary = readFileSync(new URL("../../tycoon-empire/i18n.mjs", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../../tycoon-empire/index.html", import.meta.url), "utf8");
+  const ruStart = dictionary.indexOf("ru: Object.freeze({");
+  const enStart = dictionary.indexOf("en: Object.freeze({");
+  assert.ok(ruStart >= 0 && enStart > ruStart, "locale dictionary blocks must exist");
+  const enEnd = dictionary.indexOf("\n  })\n});", enStart);
+  assert.ok(enEnd > enStart, "English locale dictionary must close");
+  const extractKeys = (block) => new Set([...block.matchAll(/^\\s*"([^"]+)"\\s*:/gm)].map((match) => match[1]));
+  const ruKeys = extractKeys(dictionary.slice(ruStart, enStart));
+  const enKeys = extractKeys(dictionary.slice(enStart, enEnd));
+  const usedKeys = new Set([...html.matchAll(/data-i18n(?:-aria-label|-title)?="([^"]+)"/g)].map((match) => match[1]));
+  assert.ok(usedKeys.size > 0, "shipped HTML should reference localized strings");
+  for (const key of usedKeys) {
+    assert.ok(ruKeys.has(key), `missing Russian dictionary entry: ${key}`);
+    assert.ok(enKeys.has(key), `missing English dictionary entry: ${key}`);
+  }
+});
