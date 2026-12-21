@@ -137,3 +137,18 @@ test("resource-market, doctrine and research actions have contextual localized a
     assert.equal((i18n.match(new RegExp('"' + key.replaceAll(".", "\\.") + '"', "g")) || []).length, 2, key + " must exist in Russian and English");
   }
 });
+
+
+test("server action failures use localized, player-safe messages instead of raw technical errors", () => {
+  const start = source.indexOf("function serverActionErrorMessage(error)");
+  const end = source.indexOf("function playTapFeedback", start);
+  assert.ok(start >= 0 && end > start, "server action error mapper must exist");
+  const mapper = source.slice(start, end);
+  for (const code of ["AUTH_REQUIRED", "SESSION_REQUIRED", "REQUEST_TIMEOUT", "NETWORK_ERROR", "INSUFFICIENT_FUNDS", "QUEST_NOT_COMPLETE", "QUEST_ALREADY_CLAIMED", "ACHIEVEMENT_ALREADY_CLAIMED", "DAILY_ALREADY_CLAIMED"]) {
+    assert.ok(mapper.includes(code), code + " must have an intentional user-facing error path");
+  }
+  assert.doesNotMatch(source.slice(source.indexOf("async function applyServerAction"), start), /error\?\.message/, "raw server messages must not leak into player-facing toasts");
+  for (const key of ["save.requestTimeout", "save.telegramSession", "save.actionFailed", "save.questNotComplete", "save.rewardAlreadyClaimed", "save.requirementNotMet"]) {
+    assert.equal((i18n.match(new RegExp('"' + key.replaceAll(".", "\\.") + '"', "g")) || []).length, 2, key + " must exist in Russian and English");
+  }
+});

@@ -3751,10 +3751,33 @@ body{
           if(refreshed){
             showToast(localeController.t(error?.code==="REVISION_CONFLICT"?"save.revisionConflict":"save.connectionRestored"));
           }else{
-            showToast(error?.message||localeController.t("save.serverUnavailable"));
+            showToast(serverActionErrorMessage(error));
           }
           return false;
         }
+      }
+      function serverActionErrorMessage(error){
+        const code=String(error?.code||"");
+        const messageKeys={
+          INSUFFICIENT_FUNDS:"toast.needCapital",
+          BUSINESS_NOT_OWNED:"toast.needBusiness",
+          ENERGY_DEPLETED:"toast.energyRecover",
+          UPGRADE_MAXED:"toast.maxUpgrade",
+          RESEARCH_MAXED:"toast.researchMax",
+          QUEST_NOT_COMPLETE:"save.questNotComplete",
+          QUEST_ALREADY_CLAIMED:"save.rewardAlreadyClaimed",
+          ACHIEVEMENT_ALREADY_CLAIMED:"save.rewardAlreadyClaimed",
+          DAILY_ALREADY_CLAIMED:"save.rewardAlreadyClaimed",
+          BUSINESS_LOCKED:"save.requirementNotMet",
+          RESEARCH_LOCKED:"save.requirementNotMet",
+          DOCTRINE_LOCKED:"save.requirementNotMet",
+          DOCTRINE_REQUIREMENT:"save.requirementNotMet",
+          REFERRAL_REQUIRED:"save.requirementNotMet"
+        };
+        if(code==="AUTH_REQUIRED"||code==="SESSION_REQUIRED"||code==="INVALID_SESSION")return localeController.t("save.telegramSession");
+        if(code==="REQUEST_TIMEOUT")return localeController.t("save.requestTimeout");
+        if(["NETWORK_ERROR","INVALID_SERVER_RESPONSE","INVALID_ACTION_RESPONSE","SERVER_ERROR"].includes(code))return localeController.t("save.serverUnavailable");
+        return localeController.t(messageKeys[code]||"save.actionFailed");
       }
       function playTapFeedback(reward){const button=$("tapButton");if(!button)return;const hitId=String((Number(button.dataset.hitId)||0)+1);button.dataset.hitId=hitId;button.classList.remove("is-hit");void button.offsetWidth;button.classList.add("is-hit");setTimeout(()=>{if(button.dataset.hitId===hitId)button.classList.remove("is-hit");},340);const effect=document.createElement("span");effect.className="tap-feedback";effect.setAttribute("aria-hidden","true");effect.textContent="+"+fmt(reward)+" ◈";button.appendChild(effect);setTimeout(()=>effect.remove(),820);for(let i=0;i<6;i++){const spark=document.createElement("span");spark.className="tap-spark";spark.setAttribute("aria-hidden","true");const angle=(-150+i*24)*Math.PI/180;const distance=42+(i%2)*18;spark.style.setProperty("--spark-x",(Math.cos(angle)*distance).toFixed(1)+"px");spark.style.setProperty("--spark-y",(Math.sin(angle)*distance-12).toFixed(1)+"px");button.appendChild(spark);setTimeout(()=>spark.remove(),620);}}
       function tap(){if(gameActionBlocked())return;const now=Date.now();if(!isTapAllowed(state.lastTapAt,now))return;if(serverGameMode){void applyServerAction({type:"tap"},result=>{const reward=Number(result.reward)||0;playTapFeedback(reward);if(state.taps===1)showToast(localeController.t("toast.firstTap",{reward}));});return;}const energy=Math.min(energyCapacity(),state.energy+Math.max(0,now-state.energyAt)*3/1000);if(energy<1){showToast(localeController.t("toast.energyRecover"));return;}state.energy=energy-1;state.energyAt=now;state.lastTapAt=now;const reward=tapReward();addMoney(reward);state.taps++;state.daily.taps++;save();render();playTapFeedback(reward);if(state.taps===1)showToast(localeController.t("toast.firstTap",{reward}));}
