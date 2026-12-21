@@ -58,6 +58,7 @@ test("reset clears history and rejects unsupported reset targets", () => {
   history.navigate("rating");
   assert.equal(history.reset("tasks"), "tasks");
   assert.equal(history.length, 0);
-  assert.equal(history.canGoBack, false);
+  assert.equal(history.canGoBack, true, "secondary screens can still return to Mine after history reset");
   assert.equal(history.reset("unknown"), "home");
+  assert.equal(history.canGoBack, false);
 });

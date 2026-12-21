@@ -2,6 +2,14 @@
 
 Last updated: 2026-12-21 (UTC)
 
+## Telegram tab-history regression expectation correction — 2026-12-21
+
+- The first CI run for Telegram BackButton integration passed syntax, API tests, the existing frontend suite, and the navigation-history tests except one assertion in the new reset test.
+- The failed assertion incorrectly expected `canGoBack=false` after resetting to a secondary screen. The helper correctly allows returning to the home tab even when its historical stack is empty; corrected the test to assert this fallback and then verify that resetting to Mine hides back navigation.
+- No production code change was required by this test result. Both Render services already deployed the navigation source to `live`; the next commit only updates the test and project status.
+- A fresh CI run will determine the final pass state.
+
+
 ## Telegram BackButton test assertion correction — 2026-12-21
 
 - Reviewed the generated frontend integration regression assertion before CI completion and removed unnecessary regular-expression escaping by using direct source-string assertions. This prevents a false failure in the test itself.
