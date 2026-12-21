@@ -196,3 +196,15 @@ test("localizes referral milestones, statuses and sharing feedback in Russian an
   assert.equal(controller.t("friends.linkReady"), "Your personal link is ready. Invite new players.");
   assert.equal(controller.t("friends.shareText"), "Join me in TYCOON EMPIRE!");
 });
+
+
+test("localizes gameplay feedback and the recommended next-step flow in both languages", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  assert.equal(controller.t("toast.buySuccess", { name: "Фабрика" }), "Фабрика: покупка успешна");
+  assert.equal(controller.t("toast.dailyReward", { streak: 7, reward: 200 }), "День серии 7: +200 ◈");
+  assert.equal(controller.t("goal.businessWait", { amount: "250" }), "Осталось 250 ◈ до покупки. Нажимай на фабрику или дождись пассивного дохода.");
+  controller.setLanguage("en");
+  assert.equal(controller.t("toast.buySuccess", { name: "Factory" }), "Factory: purchase successful");
+  assert.equal(controller.t("toast.dailyReward", { streak: 7, reward: 200 }), "Streak day 7: +200 ◈");
+  assert.equal(controller.t("goal.businessWait", { amount: "250" }), "250 ◈ left to buy. Tap the factory or wait for passive income.");
+});
