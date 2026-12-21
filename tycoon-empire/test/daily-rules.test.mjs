@@ -31,7 +31,7 @@ test("daily reward repeats a seven-day cycle and adds 14- and 30-day milestones"
   assert.deepEqual([8, 9, 10, 11, 12, 13, 14].map(getDailyReward), [75, 100, 125, 150, 175, 200, 450]);
   assert.equal(getDailyReward(15), 75);
   assert.equal(getDailyReward(30), 800);
-  assert.equal(getDailyReward(31), 75);
+  assert.equal(getDailyReward(31), 125);
   assert.equal(getDailyReward(999), 175);
   assert.equal(getDailyReward(1001), 200);
 });
