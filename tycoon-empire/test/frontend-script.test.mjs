@@ -29,12 +29,12 @@ test("save conflicts are handled quietly without exposing technical status to pl
 
 test("reset is blocked while local and server saves conflict, preserving the only local copy", () => {
   assert.match(source, /\$\("resetButton"\)\.disabled=serverGameMode\|\|serverBootstrapPending\|\|serverSaveConflict/);
-  assert.match(source, /if\(serverSaveConflict\)\{showToast\("Сброс заблокирован: сначала сохрани резервную копию и разреши конфликт сохранений\."\);return;\}/);
+  assert.match(source, /if\(serverSaveConflict\)\{showToast\(localeController\.t\("save\.resetConflict"\)\);return;\}/);
 });
 
 test("backup restore during a server conflict explicitly warns that PostgreSQL will remain unchanged", () => {
   assert.match(source, /const restorePrompt=serverSaveConflict\?"Восстановить локальную копию\?[\s\S]*?серверное сохранение не изменится и конфликт останется\."/);
-  assert.match(source, /showToast\(serverSaveConflict\?"Локальная копия восстановлена\. Серверное сохранение не изменено\."/);
+  assert.match(source, /showToast\(localeController\.t\(serverSaveConflict\?"save\.restoredConflict":"save\.restored"\)\)/);
   assert.match(source, /gameVersion:"0\.9\.30"/);
   assert.doesNotMatch(source, /gameVersion:"0\.7\.7"/);
 });
@@ -169,7 +169,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.doesNotMatch(home,/id="incomeMinute"/);
   assert.match(source,/function renderGoal\(\)/);
   assert.doesNotMatch(source,/button\.dataset\.action=available\?"buy":"tap"/);
-  assert.match(source,/status\.textContent=available\?"ГОТОВО К ПОКУПКЕ":"КОПИ КАПИТАЛ"/);
+  assert.match(source,/status\.textContent=available\?localeController\.t\("business\.action\.open"\):localeController\.t\("goal\.saveCapital"\)/);
   assert.match(source,/function openRecommendedBusiness\(\)/);
   assert.match(source,/\$\("goalAction"\)\.addEventListener\("click",buyRecommendedGoal\)/);
   assert.doesNotMatch(home,/id="homeBusinesses"/);
@@ -379,7 +379,7 @@ test("0.9.7 gives the Home screen a bespoke city centerpiece and clearer game-fi
   assert.match(html, /#homeScreen \.tap-button:active/);
   assert.match(html, /@media\(prefers-reduced-motion:reduce\)\{#homeScreen \.city-beacon/);
   assert.ok(home.includes('<span data-i18n="mine.offline">Пока тебя нет — до</span> <strong>5 часов</strong>'));
-  assert.match(html, /Осталось "\+fmt\(remaining\)/);
+  assert.match(source, /localeController\.t\("goal\.businessWait",\{amount:fmt\(remaining\)\}\)/);
 });
 
 
@@ -697,7 +697,7 @@ test("0.9.18 keeps the clicker first and routes the Next Step action to Business
   assert.ok(home.indexOf('id="tapButton"') < home.indexOf('id="balance"'));
   assert.ok(home.includes('id="goalStatus"'));
   assert.match(home, /id="goalAction"/);
-  assert.match(source, /function renderGoal\(\)[\s\S]*?status\.textContent=available\?"ГОТОВО К ПОКУПКЕ":"КОПИ КАПИТАЛ"/);
+  assert.match(source,/status\.textContent=available\?localeController\.t\("business\.action\.open"\):localeController\.t\("goal\.saveCapital"\)/);
   assert.match(source, /function openRecommendedBusiness\(\)/);
   assert.match(source, /\$\("tapButton"\)\.addEventListener\("click",tap\)/);
   assert.ok(html.includes("<strong>0.9.30</strong>"));
@@ -808,7 +808,7 @@ test("Next Step can buy the recommended business or upgrade directly when afford
   assert.match(home,/id="goalAction"/);
   assert.match(source,/recommendedGoal=\{type:"buy",id:nextBusiness\.id\}/);
   assert.match(source,/recommendedGoal=\{type:"upgrade",id:upgradeBusiness\.id\}/);
-  assert.match(source,/function syncGoalAction\(\)[\s\S]*?action\.textContent=affordable\?\(recommendedGoal\.type==="buy"\?"Купить":"Улучшить"\):"К объекту"/);
+  assert.match(source,/function syncGoalAction\(\)[\s\S]*?action\.textContent=affordable\?localeController\.t\(recommendedGoal\.type==="buy"\?"toast\.goalBuy":"toast\.goalUpgrade"\):localeController\.t\("toast\.goalToObject"\)/);
   assert.match(source,/function buyRecommendedGoal\(\)[\s\S]*?if\(goal\.type==="buy"\)buy\(goal\.id\);[\s\S]*?buyUpgrade\(goal\.id\)/);
   assert.match(source,/function openRecommendedBusiness\(\)/);
   assert.match(source,/row\.scrollIntoView\(/);
