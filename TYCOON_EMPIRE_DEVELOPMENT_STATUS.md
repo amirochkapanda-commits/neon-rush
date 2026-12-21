@@ -1,13 +1,19 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest verified code commit: `36ebc9a3b05e0d479b944593e8a8646eb36bf981`
+Latest verified code commit: `6946260a0e11215cff9a59a676c1092476d88deb`
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
 
 ## Current release baseline
 
 - Previous verified baseline: `e1d5dcb420ecca7415a42401f8c8bf0f13e08459`.
+- Current energy implementation commit: `6946260a0e11215cff9a59a676c1092476d88deb`.
+- GitHub Actions run `50750084081` completed successfully; API suite reported 163/163 tests passing and all subsequent frontend/shared-rule suites also passed (zero failures).
+- Render frontend deployment: `dep-dckd5hss728c73coppp0`, status `live`.
+- Render API deployment: `dep-dckd5hss728c73coppl0`, status `live`.
+- API startup logs after this deployment confirmed PostgreSQL ready, server listening, and Telegram bot commands/webhook configured.
+
 - GitHub Actions run `50681866470` for that baseline completed successfully.
 - Render frontend and API were both LIVE on that baseline before the current referral milestone change.
 - Current code includes referral and daily-reward improvements. Referral milestone commits are:
@@ -15,7 +21,7 @@ Working branch: `tycoon-empire`
   - `77e80d4a2c35060ddf8e3a72ca141c4c15cbcde0` — progression tests.
   - `447a000a0ffa64bdf1e05560fe0356fa25055cd4` — frontend milestone and fallback states.
 - Final code CI run `50748413498` for commit `447a000a0ffa64bdf1e05560fe0356fa25055cd4` completed successfully; syntax, API tests, server-client tests, save recovery, shared rules, resource and frontend regression steps all passed. An earlier intermediate run failed before the test/UI commits had all landed; the final integrated run passed.
-- Render auto-deploy is enabled on commit for both services. Both services were rechecked LIVE on documentation commit `cdf14dc7cdf94744613d373b026be92b3212913f`.
+- Render auto-deploy is enabled on commit for both services. Both services were rechecked LIVE on documentation commit `cdf14dc7cdf94744613d373b026be92b3212913f` before the current energy work; they are now LIVE on `6946260a0e11215cff9a59a676c1092476d88deb`.
 - API deploy: `dep-dckd0ave40os73f6ogp0`, status `live`.
 - Frontend deploy: `dep-dckd0ass728c73cojrs0`, status `live`.
 - API startup logs after deployment reported PostgreSQL ready, server listening, and Telegram bot commands/webhook configured. Direct browser verification of `/health/ready` and the rendered app was not available in this tool session.
@@ -60,10 +66,16 @@ Working branch: `tycoon-empire`
 - Updated the referral screen and both fallback displays to show the same five milestones.
 - Updated referral progression tests to check exact unlock counts at 0, 1, 2, 3, 5, and 10 referrals.
 - This change currently adds a milestone to the referral catalog/display. The actual special enterprises are **not yet integrated into the income-producing business catalog and economy**; do not claim that their income bonus is already active.
+- Added server-authoritative energy to persisted game state: new accounts start with 1,000 energy, taps consume one energy, and energy regenerates at 3 per second up to the current capacity.
+- Added a small `Энергосистема` research line (three levels, +200 capacity per level) to increase the reserve up to 1,600. Energy regeneration uses server timestamps; client projection is display-only in Telegram mode.
+- Added backward-compatible persisted state schema v2. Older unversioned/v0/v1 saves are normalized through the existing sanitizer and retain their coins, businesses, upgrades, research, and other progress; missing energy fields receive a full initial reserve. No SQL table alteration or player reset was required.
+- Added the main-screen energy meter and automatic display refresh; the local/guest fallback also projects regeneration and consumes energy locally.
+- Added tests for starting reserve, tap consumption, deterministic regeneration, depleted taps, clock rollback, schema migration, and capacity research.
+- The first CI attempt exposed two incorrect test expectations around future energy timestamps; those assertions were corrected. The final run `50750084081` passed.
 
 ## Gaps confirmed by source inspection
 
-1. **Energy:** persisted game state and server action rules do not yet include a server-authoritative energy meter or regeneration. Implement as a backward-compatible versioned state change, then wire UI and local/guest fallback. Do not rely on client timestamps.
+1. **Energy:** server-authoritative energy, regeneration, capacity research, and the main-screen meter are implemented. Remaining QA: verify energy behavior with real Telegram accounts/devices and observe live progression in a physical WebView.
 2. **Referral business economics:** milestone metadata/UI exists, but special referral businesses and their faster payback are not yet integrated into actual income and purchase calculations.
 3. **Listing Points ledger:** weekly scoring tables exist, but a complete append-only player-visible Listing Points transaction history/balance ledger was not confirmed in the inspected schema. Audit existing scoring before adding one.
 4. **Daily rewards:** seven-day cycle and day-14/day-30 coin milestones are implemented and covered by tests. Review the reward amounts against the wider economy before increasing them.
@@ -90,11 +102,10 @@ Working branch: `tycoon-empire`
 
 ## Next priorities
 
-1. Verify the Render deployments triggered by this documentation-only commit.
-2. Implement server-authoritative energy with a backward-compatible persisted-state version, deterministic regeneration, anti-replay behavior, and mobile UI feedback.
-3. Integrate the five referral businesses into actual purchase/income rules, with modest bounded bonuses and economy tests.
-4. Audit Listing Points scoring and implement an append-only ledger/history only after reconciling weekly/all-time behavior.
-5. Continue factory-first art direction, localization, and Telegram WebView QA after core mechanics are stable.
+1. Integrate the five referral businesses into actual purchase/income rules, with modest bounded bonuses and economy tests; milestone display alone is not an active business reward.
+2. Audit Listing Points scoring and implement an append-only ledger/history only after reconciling weekly/all-time behavior.
+3. Continue factory-first art direction, localization, and Telegram WebView QA; physical iOS/Android and two-account referral tests remain outstanding.
+4. Revisit the broader game simplicity audit (resources, market, research, doctrines, and production chains) without deleting player data or breaking existing saves.
 
 ## Change-control and data safety
 
