@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createLocaleController, normalizeLocale, LANGUAGE_STORAGE_KEY } from "../../tycoon-empire/i18n.mjs";
+
+function memoryStorage(initial = {}) {
+  const values = new Map(Object.entries(initial));
+  return {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, String(value)); },
+    values
+  };
+}
+
+test("normalizes supported Telegram and browser language tags", () => {
+  assert.equal(normalizeLocale("en-US"), "en");
+  assert.equal(normalizeLocale("ru_RU"), "ru");
+  assert.equal(normalizeLocale("de-DE"), "ru");
+});
+
+test("prefers an explicit saved language over Telegram and browser settings", () => {
+  const storage = memoryStorage({ [LANGUAGE_STORAGE_KEY]: "en" });
+  const locale = createLocaleController({ telegramLanguage: "ru", browserLanguage: "ru-RU", storage });
+  assert.equal(locale.locale, "en");
+  assert.equal(locale.t("nav.mine"), "Mine");
+});
+
+test("detects Telegram language before browser language and falls back to Russian", () => {
+  assert.equal(createLocaleController({ telegramLanguage: "en-GB", browserLanguage: "ru" }).locale, "en");
+  assert.equal(createLocaleController({ telegramLanguage: "de-DE", browserLanguage: "en-US" }).locale, "en");
+  assert.equal(createLocaleController({ browserLanguage: "fi-FI" }).locale, "ru");
+});
+
+test("persists language changes and translates marked DOM nodes", () => {
+  const storage = memoryStorage();
+  const locale = createLocaleController({ storage });
+  const nodes = [
+    { key: "nav.mine", textContent: "Главная", getAttribute(name) { return name === "data-i18n" ? this.key : null; } },
+    { key: "profile.title", textContent: "Мой путь", getAttribute(name) { return name === "data-i18n" ? this.key : null; } }
+  ];
+  const root = {
+    documentElement: { lang: "ru" },
+    querySelectorAll(selector) { assert.equal(selector, "[data-i18n]"); return nodes; }
+  };
+  locale.setLanguage("en");
+  locale.apply(root);
+  assert.equal(storage.getItem(LANGUAGE_STORAGE_KEY), "en");
+  assert.equal(root.documentElement.lang, "en");
+  assert.equal(nodes[0].textContent, "Mine");
+  assert.equal(nodes[1].textContent, "My journey");
+});
+
+test("keeps the session usable when browser storage throws", () => {
+  const storage = { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } };
+  const locale = createLocaleController({ browserLanguage: "en", storage });
+  assert.equal(locale.setLanguage("ru"), "ru");
+  assert.equal(locale.t("nav.mine"), "Главная");
+});
