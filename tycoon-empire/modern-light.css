@@ -82,7 +82,7 @@ input:focus-visible {
 .tiny,
 .backup-desc,
 .upgrade-note { color: #647568; }
-.hero {
+#homeScreen .hero {
   color: #1b2b20;
   border: 1px solid #d5e5d4;
   background: linear-gradient(135deg, #eaf3e7 0%, #f7faf4 100%);
