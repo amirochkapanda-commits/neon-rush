@@ -65,3 +65,40 @@ test("friends navigation and referral screen have Russian and English labels", (
   assert.equal(controller.t("nav.friends"), "Friends");
   assert.equal(controller.t("friends.title"), "Empire friends");
 });
+
+
+test("includes English and Russian copy for the primary gameplay screens", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  const requiredKeys = [
+    "mine.factory", "mine.tapDescription", "mine.energy", "mine.capital",
+    "business.title", "business.subtitle", "business.newOptions",
+    "tasks.title", "tasks.subtitle", "tasks.dailyTitle",
+    "leaders.title", "leaders.weekly", "leaders.allTime",
+    "friends.networkTitle", "friends.invite",
+    "profile.results", "profile.autosave"
+  ];
+  for (const key of requiredKeys) {
+    const russian = controller.t(key);
+    assert.ok(russian && russian !== key, `missing Russian translation: ${key}`);
+    controller.setLanguage("en");
+    const english = controller.t(key);
+    assert.ok(english && english !== key && english !== russian, `missing English translation: ${key}`);
+    controller.setLanguage("ru");
+  }
+});
+
+test("updates translated accessibility labels when the language changes", () => {
+  const attributes = new Map([["data-i18n-aria-label", "mine.tap"]]);
+  const node = {
+    textContent: "",
+    getAttribute(name) { return attributes.get(name) ?? null; },
+    setAttribute(name, value) { attributes.set(name, value); }
+  };
+  const root = { documentElement: { lang: "ru" }, querySelectorAll() { return [node]; } };
+  const controller = createLocaleController();
+  controller.apply(root);
+  assert.equal(attributes.get("aria-label"), "Нажать на фабрику и получить капитал");
+  controller.setLanguage("en");
+  controller.apply(root);
+  assert.equal(attributes.get("aria-label"), "Tap to earn capital");
+});
