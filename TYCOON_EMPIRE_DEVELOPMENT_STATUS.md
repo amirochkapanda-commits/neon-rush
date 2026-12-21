@@ -368,3 +368,21 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 - Direct HTTP checks of `/health/live`, `/health/ready`, and an actual OPTIONS preflight could not be completed because the inspection environment could not resolve/reach the public Render hostname. Do not treat deployment status as proof of response headers. Physical Telegram WebView QA remains outstanding.
 - Latest application-code commit: `72f4208a1ae40edbaafb772a55d4d9357508ac03`.
 - Next: use an environment with network access to verify live health and OPTIONS headers; then continue the staged Modern Light refactor only with meaningful visual checks. Do not repeat the already completed CORS extraction/tests.
+
+## Continuation cycle — CI reliability and response-security coverage (2026-12-21)
+
+- Rechecked the actual Git branch: `tycoon-empire`, HEAD before this cycle `6f737dac6b07372a153d2e1311c421f8fa5f088c`.
+- Confirmed the existing API and frontend Render services still deploy automatically from `tycoon-empire`; no service, database, plan, environment variable, secret, or player data was changed.
+- Found that the existing GitHub Actions workflow had no manual trigger and its path filter intentionally skipped documentation-only commits. This explained why the latest status-document-only commit had no associated CI run; it was not evidence that the workflow itself was broken.
+- Updated `.github/workflows/tycoon-api-tests.yml` to add `workflow_dispatch` and explicit syntax checks for `tycoon-api/response-security.mjs` and `tycoon-api/test/response-security.test.mjs`. Existing API test execution already includes the response-security test file.
+- GitHub commit: `8152bbb298ea01ea622792fd37c454a631390307` — “Make TYCOON CI manually runnable and check response security”.
+- GitHub Actions run 725 (`50791828360`) completed successfully for this commit. The job and all 17 steps passed, including syntax checks, complete API tests, revision-aware client tests, save recovery, shared mechanics, resource economy/market, and frontend regression tests.
+- Both existing Render services automatically deployed commit `8152bbb298ea01ea622792fd37c454a631390307` and reached `live`: API `dep-dckgu15bedkc73c9tsag`; frontend `dep-dckgu15bedkc73c9tsf0`.
+- No application gameplay code, economy, player saves, database schema, API behavior, secrets, or Render configuration was changed in this cycle.
+- Live HTTP health/OPTIONS response verification and real iOS/Android Telegram WebView QA remain outstanding; Render `live` status is not a substitute for those checks.
+
+### Next priorities
+
+1. Continue the staged Modern Light visual refactor with component-level contrast/focus/mobile regression coverage; do not globally replace CSS colors.
+2. Obtain a network-capable real HTTP check for API health and CORS preflight responses.
+3. Complete physical Telegram WebView QA and the real two-account referral attribution test.
