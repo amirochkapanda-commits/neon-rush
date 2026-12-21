@@ -1,16 +1,16 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest verified code commit: `352d049116f9cf776b5bc6f0f04a18a9271ed572`
+Latest verified code commit: `3196af7b9860ea509a9145eaa226ec6c16724948`
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
 
 ## Current release baseline
 
-- Latest verified code commit: `352d049116f9cf776b5bc6f0f04a18a9271ed572`.
-- GitHub Actions run `50752913197` completed successfully on that exact commit; API tests and all frontend/shared-rule regression suites passed.
-- Render frontend deployment: `dep-dckdeogu01pc73f60iu0`, status `live`.
-- Render API deployment: `dep-dckdeogu01pc73f60iq0`, status `live`.
+- Latest verified code commit: `3196af7b9860ea509a9145eaa226ec6c16724948`.
+- GitHub Actions run `50753661725` completed successfully on that exact commit; API tests, shared-rule suites, frontend module parsing, and frontend regression tests passed.
+- Render frontend deployment: `dep-dckdh8st0k6s73egku10`, status `live`.
+- Render API deployment: `dep-dckdh7tflo6c73bc31a0`, build succeeded and startup logs confirmed PostgreSQL ready, API listening, and Telegram bot setup. Final Render deploy status was checked separately before this document update.
 - API startup logs after deployment confirmed PostgreSQL ready, server listening, and Telegram bot commands/webhook configured. No warning/error-level application logs were returned for the deployment window.
 - The API readiness URL could not be opened through the browser inspection tool in this cycle; Render deployment state and startup logs were verified.
 
@@ -47,6 +47,11 @@ Working branch: `tycoon-empire`
 
 ## Changes in the current work cycle
 
+- Added the dedicated factory asset `tycoon-empire/assets/empire-factory.svg` and replaced the former founder character in the main tap target.
+- Preserved the existing tap feedback, reward popups, and tap animation while switching the visual target to the factory.
+- Added level-based factory visual milestones: an additional production wing appears from player level 3, and a second chimney appears from level 7. These are presentation-only overlays; they do not change economy or save data.
+- Added a frontend regression test for the factory milestone markup, level thresholds, and reduced-motion behavior.
+
 - Added the missing referral milestone at exactly two valid referrals: `logistics_center` / “Логистический центр”.
 - Implemented a repeating seven-day coin reward cycle (75, 100, 125, 150, 175, 200, 200), plus a 250-coin bonus on day 14 and a 700-coin bonus on day 30. The same shared rule is used by the API and frontend.
 - Updated the daily reward screen copy to explain the seven-day cycle and 14-/30-day bonuses.
@@ -72,7 +77,7 @@ Working branch: `tycoon-empire`
 
 ## Gaps confirmed by source inspection
 
-1. **Factory art:** repository assets include the founder and beaver images; a dedicated central factory asset and progressive visual states were not confirmed.
+1. **Factory art:** a central factory asset is now live, with two lightweight level-based visual expansion overlays. The asset is a custom SVG illustration rather than a photorealistic 4K render; richer staged artwork remains a later visual-quality task.
 2. **Localization:** substantial Russian copy remains hard-coded in the main interface; full English/Russian switching is not implemented end-to-end.
 3. **Real-device QA:** automated tests do not establish end-to-end behavior in Telegram WebView on physical iOS and Android devices.
 4. **Referral E2E:** automated signed-link tests cover the bot → Mini App → authenticated attribution chain; real two-account Telegram attribution has not been independently verified.
@@ -97,7 +102,7 @@ Working branch: `tycoon-empire`
 
 ## Next priorities
 
-1. Continue factory-first art direction and progressive factory visuals without disrupting the current clicker or save state.
+1. Improve factory art quality and add further visual states only after checking the new asset on real iPhone/Android Telegram WebViews.
 2. Implement full English/Russian localization and continue Telegram WebView QA; physical iOS/Android and two-account referral tests remain outstanding.
 3. Reconcile live Listing Points ledger balances against weekly/all-time aggregates using a safe read-only database check when available.
 4. Revisit the broader game simplicity audit (resources, market, research, doctrines, and production chains) without deleting player data or breaking existing saves.
