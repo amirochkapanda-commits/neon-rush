@@ -307,5 +307,6 @@ test("localizes remaining player-facing status, profile, city atlas and accessib
   assert.equal(controller.t("mine.districtAria", { index: "02", name: "Фабрика", state: "застроен, 2 шт." }), "Район 02, Фабрика: застроен, 2 шт.");
   controller.setLanguage("en");
   assert.equal(controller.t("mine.districtAria", { index: "02", name: "Factory", state: "built, 2 owned" }), "District 02, Factory: built, 2 owned");
+  assert.equal(controller.t("mine.cityCount.owned", { count: 2 }), "2 owned");
   assert.equal(controller.t("business.warehouseCapacity", { stock: "12", capacity: "500" }), "12 / 500 units");
 });
