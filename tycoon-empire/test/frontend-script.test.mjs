@@ -242,7 +242,7 @@ test("0.9.7 applies the new game palette to the native shell and brand", () => {
   assert.match(html, /--cyan:#c9f36b/);
   assert.match(html, /\.brand-mark:after/);
   assert.match(html, /content:"FOLIO 001"/);
-  assert.match(html, /tg\.setHeaderColor\("#171914"\)/);
+  assert.match(html, /tg\.setHeaderColor\("#f5f7f2"\)/);
   assert.match(html, /tg\.setBackgroundColor\("#171914"\)/);
   assert.match(html, /daily-big" aria-hidden="true">◈/);
   assert.match(html, /ranking-empty \.big/);
