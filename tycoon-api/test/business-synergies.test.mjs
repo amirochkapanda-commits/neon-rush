@@ -26,6 +26,6 @@ test("server combines capped sector synergies with downstream production bonuses
     tech: 1, tower: 1, space: 1
   });
   const expected = BUSINESS_CATALOG.reduce((total, item) =>
-    total + item.rate * 1.22 * productionChainMultiplier(state.businesses, item.id), 0);
+    total + (state.businesses[item.id] || 0) * item.rate * 1.22 * productionChainMultiplier(state.businesses, item.id), 0);
   assert.ok(Math.abs(passiveIncomePerSecond(state) - expected) < 1e-7);
 });
