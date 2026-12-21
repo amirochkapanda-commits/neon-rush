@@ -425,3 +425,9 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 - CI run 730 initially caught one stale frontend regression assertion that required document-wide `touch-action: manipulation`. Updated the assertion to require the factory-only rule and reject a global rule. The API and all other frontend test groups passed in that first run; the Modern Light test stage was skipped because the preceding frontend test command failed. A follow-up CI run is required before this change is considered verified.
 
 - Follow-up CI run 731 caught a second stale shell regression assertion expecting the previous dark Telegram background. Updated it to the Modern Light color; all API tests and other frontend checks passed in that run, while the stale assertion prevented the final Modern Light stage from running. A further CI run is now required.
+
+- Final verification: GitHub Actions run 732 (`50803706976`) completed successfully on commit `080c50cf1d52da2269e4fcfcfa86d061d36a0403`. All 18 workflow stages passed, including 194 API tests, shared gameplay/economy tests, 88 frontend regression tests, and the Modern Light tests.
+- Both existing Render services deployed commit `080c50cf1d52da2269e4fcfcfa86d061d36a0403` and reached `live`: frontend `dep-dckhv28473hc73e570b0`; API `dep-dckhv20473hc73e57070`.
+- The earlier CI failures were stale test expectations for the deliberately scoped tap handling and the new light Telegram background. Both were updated; the final run is green.
+- Public HTTP response and rendered visual checks remain unavailable from this inspection environment. Render deploy state is verified, but no live health/OPTIONS response, screenshot, or physical Telegram WebView test is claimed.
+- Latest verified code/documentation commit at this point: `080c50cf1d52da2269e4fcfcfa86d061d36a0403`.
