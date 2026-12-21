@@ -2,12 +2,22 @@
 
 Last updated: 2026-12-21 (UTC)
 
+## Final verification — Telegram BackButton release
+
+- Latest application-code commit: `74d7fbc25b0f7417e259bb907bd17fec6bb665b7`.
+- GitHub Actions run `50815672019`: success. API tests `196/196`; tab-history behavior tests `6/6`; frontend regression tests `89/89`; all other syntax, gameplay, save, resource, and Modern Light stages passed.
+- Render frontend `dep-dckiuj7f3r2c739rd0c0` and API `dep-dckiuj7f3r2c739rd07g` are both `live` on the same application commit.
+- Navigation feature: Telegram BackButton is hidden on Mine; it appears on secondary screens; tapping it traverses the actual previous-tab history and returns to Mine when no earlier view remains. Browsers and older Telegram clients safely retain the existing in-app navigation.
+- Direct access to the public frontend and API health endpoints was attempted but remained unavailable through the current inspection environment. No live HTTP health response, visual screenshot, or physical-device behavior is claimed.
+- No changes to player progress, PostgreSQL schema/data, in-game currency, Listing Points, auth, secrets, or Render service settings.
+
+
 ## Telegram tab-history regression expectation correction — 2026-12-21
 
 - The first CI run for Telegram BackButton integration passed syntax, API tests, the existing frontend suite, and the navigation-history tests except one assertion in the new reset test.
 - The failed assertion incorrectly expected `canGoBack=false` after resetting to a secondary screen. The helper correctly allows returning to the home tab even when its historical stack is empty; corrected the test to assert this fallback and then verify that resetting to Mine hides back navigation.
 - No production code change was required by this test result. Both Render services already deployed the navigation source to `live`; the next commit only updates the test and project status.
-- A fresh CI run will determine the final pass state.
+- Corrected CI run `50815672019` completed successfully: API 196/196, the new tab-history suite 6/6, frontend regressions 89/89, and all other workflow stages passed.
 
 
 ## Telegram BackButton test assertion correction — 2026-12-21
@@ -25,12 +35,14 @@ Last updated: 2026-12-21 (UTC)
 - Connected Telegram's optional `BackButton.show()`, `hide()`, and `onClick()` APIs to the navigation history. The button remains hidden on Mine and is shown on secondary screens; unsupported Telegram clients and ordinary browsers retain the existing in-app navigation without errors.
 - Added isolated behavior tests for the history module and frontend integration regression assertions. Added syntax checks and the new test file to the existing GitHub Actions workflow.
 - No gameplay calculations, player data, PostgreSQL schema, Listing Points, economy, auth, secrets, environment variables, Render configuration, or paid infrastructure were changed.
-- This change is pending CI and automatic Render deployment verification. Physical Telegram iOS/Android testing is not available from this development environment.
+- GitHub Actions run `50815672019` completed successfully. The new tab-history tests passed 6/6; frontend regressions passed 89/89; API tests passed 196/196; all other CI stages also passed.
+- Both Render services deployed application commit `74d7fbc25b0f7417e259bb907bd17fec6bb665b7` and reached `live`: frontend `dep-dckiuj7f3r2c739rd0c0`, API `dep-dckiuj7f3r2c739rd07g`.
+- Public URL inspection remains unavailable in the current browser environment, so direct health HTTP responses and rendered visual QA are not claimed. Physical Telegram iOS/Android testing remains outstanding.
 
 ### Next priorities
 
-1. Confirm the new Telegram tab-history tests and complete CI pass.
-2. Verify both existing Render services deploy the same commit.
+1. Complete physical Telegram WebView checks on iOS and Android.
+2. Verify the back-navigation behavior with several actual screens inside Telegram.
 3. Continue the staged UI/accessibility audit without changing the existing game economy or player saves.
 
 
