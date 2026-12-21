@@ -1,6 +1,7 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
+Latest localization foundation commit: pending CI verification
 Latest verified code commit: `3196af7b9860ea509a9145eaa226ec6c16724948`
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
@@ -74,6 +75,15 @@ Working branch: `tycoon-empire`
 - Added the main-screen energy meter and automatic display refresh; the local/guest fallback also projects regeneration and consumes energy locally.
 - Added tests for starting reserve, tap consumption, deterministic regeneration, depleted taps, clock rollback, schema migration, and capacity research.
 - The first CI attempt exposed two incorrect test expectations around future energy timestamps; those assertions were corrected. The final run `50750084081` passed.
+
+
+## Localization foundation update (2026-12-21)
+
+- Added `tycoon-empire/i18n.mjs` with RU/EN locale normalization, Telegram `language_code` detection, browser-language fallback, explicit saved preference, and safe operation when WebView storage is unavailable.
+- Added a language selector to the existing secondary Profile settings. The selected language updates the document locale and translated navigation/profile/save labels; number formatting follows the selected locale.
+- Added `tycoon-api/test/i18n.test.mjs` covering language normalization, preference precedence, Telegram/browser fallback, DOM translation, persistence, and storage failures.
+- Updated the frontend regression expectation for the now-localizable settings summary and added syntax checks for the locale module and its tests.
+- Scope note: this is the tested RU/EN foundation and first translated interface slice, not yet full localization of every dynamic business, task, referral, and leaderboard string. Those remain to be converted systematically.
 
 ## Gaps confirmed by source inspection
 

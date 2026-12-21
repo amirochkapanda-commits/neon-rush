@@ -1035,7 +1035,7 @@ test("profile keeps technical save controls out of the normal player flow", () =
   const profile=html.slice(profileStart,profileEnd);
   assert.match(profile,/Прогресс сохраняется автоматически/);
   assert.match(profile,/<details class="advanced-group profile-save-details">/);
-  assert.match(profile,/<summary><span>Резервная копия и настройки<\/span><small>Дополнительно<\/small><\/summary>/);
+  assert.match(profile,/<summary><span data-i18n="profile\.settings">Резервная копия и настройки<\/span><small data-i18n="profile\.settingsHint">Дополнительно<\/small><\/summary>/);
   assert.match(profile,/id="exportSave"/);
   assert.match(profile,/id="importSave"/);
   assert.match(profile,/id="resetButton"/);

@@ -83,6 +83,8 @@ jobs:
           node --check tycoon-empire/test/save-storage.test.mjs
           node --check tycoon-empire/test/achievements.test.mjs
           node --check tycoon-empire/test/daily-rules.test.mjs
+          node --check tycoon-empire/i18n.mjs
+          node --check tycoon-api/test/i18n.test.mjs
           node --check tycoon-empire/test/frontend-script.test.mjs
       - name: Run API tests
         run: npm test --prefix tycoon-api
