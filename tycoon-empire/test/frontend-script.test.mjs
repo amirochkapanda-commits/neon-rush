@@ -1118,3 +1118,13 @@ test("save, strategy and resource-market feedback use the shared locale controll
 test("locale dictionary updates invalidate the cached module URL", () => {
   assert.match(match[1], /i18n\.mjs\?v=0\.1\.2/);
 });
+
+
+test("resource market, production chains and synergies render through the active locale", () => {
+  assert.match(source, /localeController\.t\("market\.resource\."\+item\.id\)/);
+  assert.match(source, /localeController\.t\("chain\."\+item\.id\+"\.name"\)/);
+  assert.match(source, /localeController\.t\("chain\."\+item\.id\+"\.desc"\)/);
+  assert.match(source, /localeController\.t\("synergy\."\+item\.id\+"\.name"\)/);
+  assert.match(source, /localeController\.t\("synergy\."\+item\.id\+"\.desc"\)/);
+  assert.match(source, /localeController\.t\("market\.stockPrice"/);
+});
