@@ -1,7 +1,7 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest branch commit after static localization audit: `f339acb145f55dc6bc889c67078aedef11a24160`.
+Latest application/test commit after static localization audit: `f339acb145f55dc6bc889c67078aedef11a24160`. Latest status-document follow-up commit before this update: `3a482f04f6fe205afa7ee8a246c72b29b1bb6b6e`.
 
 ## Latest continuation cycle — remaining static localization
 
@@ -10,7 +10,7 @@ Latest branch commit after static localization audit: `f339acb145f55dc6bc889c670
 - Wired the remaining visible and accessibility copy to `data-i18n` / `data-i18n-aria-label`, including profile identity/save copy, advanced business disclosure, district map labels and navigation.
 - A source audit after the changes found zero Russian static text matches in the audited HTML patterns without localization markers.
 - Added locale dictionary/interpolation tests and an API CI regression test that reads the shipped HTML and checks the localization markers are present.
-- The first CI run after the markup changes passed API tests but failed two frontend assertions that still expected the old unmarked HTML. Updated those assertions in commit `8469d962f9cc9428410f7a7670e3ca007c8e409b`. A full CI rerun after the assertion fix has not yet been observed; do not mark the test cycle fully green until it runs.
+- The first CI run after the markup changes passed API tests but failed two frontend assertions that still expected the old unmarked HTML. Updated those assertions in commit `8469d962f9cc9428410f7a7670e3ca007c8e409b`, then added a CI guard for the shipped markup in `f339acb145f55dc6bc889c67078aedef11a24160`. GitHub Actions run `50784334428` completed successfully: API tests, frontend save recovery, shared game-rule suites, locale tests, JavaScript checks, and frontend regression suite all passed; frontend suite: 88/88.
 - Render frontend deployment for `8469d962f9cc9428410f7a7670e3ca007c8e409b` reached `live`.
 - Render API deployment for the status-document commit `669e4be1cc6f68316751a5402dcc6f7213ce6ae1` reached `live` (`dep-dckg9gfgffes739tqki0`). The preceding application commit `f339acb145f55dc6bc889c67078aedef11a24160` also reached `live`; startup logs confirmed PostgreSQL ready, API listening on port 10000, and Telegram bot commands/webhook configured.
 - No game economy, player data, schema, environment variables, secrets, Render plan or service configuration was changed.
