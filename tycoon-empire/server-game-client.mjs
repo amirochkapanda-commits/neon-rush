@@ -95,12 +95,15 @@ export function createServerGameClient({
   getInitData,
   getStartParam = () => "",
   fetchImpl = globalThis.fetch?.bind(globalThis),
-  createIdempotencyKey = () => globalThis.crypto?.randomUUID?.(),
+  createIdempotencyKey,
+  cryptoImpl = globalThis.crypto,
   requestTimeoutMs = 15000
 } = {}) {
   if (typeof getInitData !== "function") throw new TypeError("getInitData must be a function");
   if (typeof fetchImpl !== "function") throw new TypeError("fetchImpl must be a function");
-  if (typeof createIdempotencyKey !== "function") throw new TypeError("createIdempotencyKey must be a function");
+  if (createIdempotencyKey !== undefined && typeof createIdempotencyKey !== "function") {
+    throw new TypeError("createIdempotencyKey must be a function");
+  }
   if (!Number.isSafeInteger(requestTimeoutMs) || requestTimeoutMs < 1 || requestTimeoutMs > 60000) {
     throw new TypeError("requestTimeoutMs must be an integer between 1 and 60000");
   }
@@ -108,6 +111,25 @@ export function createServerGameClient({
   const base = String(apiBase).replace(/\/+$/, "");
   let revision = null;
   let state = null;
+  let fallbackKeySequence = 0;
+
+  function generateIdempotencyKey() {
+    if (typeof cryptoImpl?.randomUUID === "function") return cryptoImpl.randomUUID();
+
+    if (typeof cryptoImpl?.getRandomValues === "function") {
+      const bytes = new Uint8Array(16);
+      cryptoImpl.getRandomValues(bytes);
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+
+    // Idempotency keys identify requests; Telegram initData remains the auth
+    // boundary. This last-resort unique key keeps older WebViews functional.
+    fallbackKeySequence += 1;
+    return `te-${Date.now().toString(36)}-${fallbackKeySequence.toString(36)}-${Math.random().toString(36).slice(2, 14)}`;
+  }
 
   async function request(path, { method = "GET", body, headers = {} } = {}) {
     const initData = getInitData();
@@ -173,7 +195,7 @@ export function createServerGameClient({
     if (!action || typeof action !== "object" || Array.isArray(action) || typeof action.type !== "string") {
       throw new ServerGameClientError("INVALID_ACTION", "A valid game action is required.");
     }
-    const key = idempotencyKey ?? createIdempotencyKey();
+    const key = idempotencyKey ?? (createIdempotencyKey ? createIdempotencyKey() : generateIdempotencyKey());
     if (typeof key !== "string" || key.length < 16 || key.length > 128) {
       throw new ServerGameClientError("INVALID_IDEMPOTENCY_KEY", "A valid idempotency key is required.");
     }

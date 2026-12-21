@@ -6,6 +6,58 @@ function response(payload, status = 200) {
   return { ok: status >= 200 && status < 300, status, json: async () => payload };
 }
 
+test("idempotency keys use Web Crypto random values when randomUUID is unavailable", async () => {
+  const calls = [];
+  let randomCalls = 0;
+  const cryptoImpl = {
+    getRandomValues(bytes) {
+      randomCalls += 1;
+      for (let index = 0; index < bytes.length; index += 1) bytes[index] = index + randomCalls;
+      return bytes;
+    }
+  };
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    cryptoImpl,
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      return url.endsWith("/api/v1/session")
+        ? response({ state: { coins: 100 }, revision: 0 })
+        : response({ state: { coins: 101 }, revision: 1, result: { type: "tap" } });
+    }
+  });
+
+  await client.openSession();
+  await client.performAction({ type: "tap" });
+  const key = calls.find(call => call.url.endsWith("/api/v1/action")).options.headers["Idempotency-Key"];
+  assert.match(key, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.equal(randomCalls, 1);
+});
+
+test("idempotency keys remain unique in a WebView without Web Crypto", async () => {
+  const keys = [];
+  let revision = 0;
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    cryptoImpl: null,
+    fetchImpl: async (url, options) => {
+      if (url.endsWith("/api/v1/session")) return response({ state: { coins: 100 }, revision });
+      const key = options.headers["Idempotency-Key"];
+      keys.push(key);
+      revision += 1;
+      return response({ state: { coins: 100 + revision }, revision, result: { type: "tap" } });
+    }
+  });
+
+  await client.openSession();
+  await client.performAction({ type: "tap" });
+  await client.performAction({ type: "tap" });
+  assert.equal(keys.length, 2);
+  assert.notEqual(keys[0], keys[1]);
+  assert.match(keys[0], /^te-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+$/);
+  assert.match(keys[1], /^te-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+$/);
+});
+
 test("server game client opens an authenticated session and stores its revision", async () => {
   const calls = [];
   const client = createServerGameClient({
