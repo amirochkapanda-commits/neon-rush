@@ -64,3 +64,27 @@ test("energy, level and recommended-goal meters expose named accessible progress
   assert.equal(source.split('bar.parentElement.setAttribute("aria-valuenow",goalPercent.toFixed(1))').length - 1, 2);
   assert.ok(source.includes('bar.parentElement.setAttribute("aria-valuenow","100")'));
 });
+
+
+test("business controls expose contextual names and upgrade progress semantics", () => {
+  const start = source.indexOf("function renderBusiness(containerId,limit)");
+  const end = source.indexOf("function renderDistrictAtlas()", start);
+  assert.ok(start >= 0 && end > start, "business renderer must exist");
+  const render = source.slice(start, end);
+  assert.match(render, /business\\.actionAria/);
+  assert.match(render, /business\\.upgradeActionAria/);
+  assert.match(render, /data-upgrade=.*?aria-label=/);
+  assert.match(render, /\\+localeController\\.t\\('business\\.action\\.upgrade'\\)\\+'<span class="buy-cost">/);
+  assert.match(render, /role="progressbar" aria-label=.*?aria-valuemin="0" aria-valuemax="5" aria-valuenow=/);
+});
+
+test("daily quest progress and claim controls identify the specific quest", () => {
+  const start = source.indexOf("function renderQuests()");
+  const end = source.indexOf("function syncGoalAction()", start);
+  assert.ok(start >= 0 && end > start, "quest renderer must exist");
+  const render = source.slice(start, end);
+  assert.match(render, /tasks\\.questProgressAria/);
+  assert.match(render, /tasks\\.claimQuestAria/);
+  assert.match(render, /tasks\\.claimAchievementAria/);
+  assert.match(render, /class="quest-icon" aria-hidden="true"/);
+});

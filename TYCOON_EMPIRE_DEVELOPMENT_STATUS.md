@@ -2,6 +2,15 @@
 
 Last updated: 2026-12-21 (UTC)
 
+## Continuation cycle — business and quest accessibility (2026-12-21)
+
+- Corrected a malformed business-upgrade button template: the localized action label had been concatenated into the opening tag instead of being placed in the button body. The control now renders a valid button with a contextual accessible name.
+- Added contextual accessible names to business purchase/upgrade actions and quest/achievement claim controls in Russian and English.
+- Exposed each business upgrade level as a semantic progressbar with min/max/current values; quest progress bars now identify the specific quest rather than all announcing the same generic label. Decorative quest icons are hidden from assistive technology.
+- Added regression checks to the existing accessibility suite. Gameplay formulas, rewards, balances, server contracts, saves, PostgreSQL, Listing Points, auth, secrets and Render configuration remain unchanged.
+- Verification and deployment for this cycle are pending; do not treat these changes as released until CI passes and both Render services deploy the same commit.
+
+
 ## Continuation cycle — accessible progress indicators (2026-12-21)
 
 - Extended the screen-reader audit to the three key progress meters on Mine: energy, player level progress, and the recommended next business/upgrade.
