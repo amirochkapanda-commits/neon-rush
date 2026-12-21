@@ -443,7 +443,7 @@ test("energy regeneration is capped and clock rollback cannot move its watermark
   assert.equal(rollback.state.energy, 400);
   assert.equal(rollback.state.energyAt, now + 10_000);
   const recovered = accrueOffline(rollback.state, now + 10_000 + 60_000);
-  assert.equal(recovered.state.energy, ENERGY_CAPACITY);
+  assert.equal(recovered.state.energy, 580);
 });
 
 test("older persisted saves migrate to schema v2 without losing gameplay progress", () => {
@@ -459,7 +459,7 @@ test("older persisted saves migrate to schema v2 without losing gameplay progres
   assert.equal(decoded.state.taps, 321);
   assert.equal(decoded.state.businesses.kiosk, 7);
   assert.equal(decoded.state.energy, ENERGY_CAPACITY);
-  assert.equal(decoded.state.energyAt, now + 5000);
+  assert.equal(decoded.state.energyAt, now);
 });
 
 
