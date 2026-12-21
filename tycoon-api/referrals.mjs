@@ -1,5 +1,6 @@
 export const REFERRAL_REWARDS = Object.freeze([
   { required: 1, id: "partner_pavilion", name: "Партнёрский павильон" },
+  { required: 2, id: "logistics_center", name: "Логистический центр" },
   { required: 3, id: "commerce_tower", name: "Башня партнёров" },
   { required: 5, id: "global_hub", name: "Международный хаб" },
   { required: 10, id: "empire_headquarters", name: "Штаб-квартира империи" }
