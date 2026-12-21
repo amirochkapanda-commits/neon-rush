@@ -20,3 +20,26 @@ test("API security header helper rejects invalid response objects", () => {
   assert.throws(() => applyApiSecurityHeaders(null), TypeError);
   assert.throws(() => applyApiSecurityHeaders({}), TypeError);
 });
+
+test("CORS preflight response receives the full API security policy and ends with 204", async () => {
+  const headers = new Map();
+  let statusCode = null;
+  let ended = false;
+  const response = {
+    setHeader: (name, value) => headers.set(name, value),
+    writeHead: status => { statusCode = status; },
+    end: () => { ended = true; }
+  };
+
+  const { sendApiPreflightResponse } = await import("../response-security.mjs");
+  sendApiPreflightResponse(response);
+
+  assert.deepEqual(Object.fromEntries(headers), API_SECURITY_HEADERS);
+  assert.equal(statusCode, 204);
+  assert.equal(ended, true);
+});
+
+test("preflight response helper rejects incomplete response objects", async () => {
+  const { sendApiPreflightResponse } = await import("../response-security.mjs");
+  assert.throws(() => sendApiPreflightResponse({ setHeader() {} }), TypeError);
+});
