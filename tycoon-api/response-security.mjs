@@ -19,3 +19,13 @@ export function applyApiSecurityHeaders(response) {
     response.setHeader(name, value);
   }
 }
+
+export function sendApiPreflightResponse(response) {
+  if (!response || typeof response.setHeader !== "function" ||
+      typeof response.writeHead !== "function" || typeof response.end !== "function") {
+    throw new TypeError("response must support setHeader(), writeHead() and end()");
+  }
+  applyApiSecurityHeaders(response);
+  response.writeHead(204);
+  response.end();
+}
