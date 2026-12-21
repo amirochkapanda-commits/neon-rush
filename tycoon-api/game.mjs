@@ -7,6 +7,7 @@ import { calculateProductionChains } from "../tycoon-empire/production-chains.mj
 import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "../tycoon-empire/resource-economy.mjs";
 import { calculateResourceTrade, MAX_RESOURCE_TRADE } from "../tycoon-empire/resource-market.mjs";
 import { OFFLINE_CAP_HOURS } from "../tycoon-empire/offline-rules.mjs";
+import { REFERRAL_BUSINESSES } from "../tycoon-empire/referral-businesses.mjs";
 
 export const BUSINESS_CATALOG = Object.freeze([
   { id: "kiosk", name: "Кофейный киоск", base: 25, rate: 0.35, unlock: 1 },
@@ -16,7 +17,8 @@ export const BUSINESS_CATALOG = Object.freeze([
   { id: "factory", name: "Фабрика", base: 23000, rate: 220, unlock: 5 },
   { id: "tech", name: "IT-компания", base: 125000, rate: 1250, unlock: 7 },
   { id: "tower", name: "Бизнес-центр", base: 680000, rate: 6900, unlock: 10 },
-  { id: "space", name: "Космическая корпорация", base: 3800000, rate: 42000, unlock: 13 }
+  { id: "space", name: "Космическая корпорация", base: 3800000, rate: 42000, unlock: 13 },
+  ...REFERRAL_BUSINESSES
 ]);
 
 export const RESEARCH_CATALOG = Object.freeze([
@@ -327,9 +329,13 @@ export function validateGameAction(action) {
   return action;
 }
 
-export function applyGameAction(rawState, action, timestamp = Date.now()) {
+export function applyGameAction(rawState, action, timestamp = Date.now(), context = {}) {
   validateGameAction(action);
   const accrued = accrueOffline(rawState, timestamp);
+  const suppliedReferralCount = Number(context?.referralCount);
+  const referralCount = Number.isSafeInteger(suppliedReferralCount) && suppliedReferralCount >= 0
+    ? suppliedReferralCount
+    : 0;
   const state = accrued.state;
   const type = typeof action.type === "string" ? action.type : "";
 
@@ -349,6 +355,9 @@ export function applyGameAction(rawState, action, timestamp = Date.now()) {
       const item = BUSINESS_CATALOG.find(entry => entry.id === action.id);
       if (!item) throw new GameError("UNKNOWN_BUSINESS", "Такого предприятия нет.");
       if (levelForState(state) < item.unlock) throw new GameError("BUSINESS_LOCKED", "Предприятие пока недоступно.");
+      if (item.referralRequired && referralCount < item.referralRequired) {
+        throw new GameError("REFERRAL_REQUIRED", "Это предприятие откроется после приглашения нужного числа игроков.");
+      }
       const price = businessCost(state, item);
       if (state.coins < price) throw new GameError("INSUFFICIENT_FUNDS", "Не хватает игрового капитала.");
       state.coins -= price;
