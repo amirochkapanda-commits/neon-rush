@@ -841,7 +841,11 @@ test("0.9.30 adds a Telegram referral desk with signed referral count and privat
   const renderer=source.slice(source.indexOf("function renderReferralRewards(data)"),source.indexOf("async function loadReferralDesk()"));
   assert.match(renderer,/document\.createDocumentFragment\(\)/);
   assert.match(renderer,/node\.replaceChildren\(fragment\)/);
-  assert.match(renderer,/name\.textContent=reward\.name/);
+  assert.match(renderer,/name\.textContent=localeController\.t\("business\."\+reward\.id\+"\.name"\)/);
+  assert.match(renderer,/localeController\.t\("friends\.milestone"/);
+  assert.match(renderer,/localeController\.t\(unlocked\?"friends\.unlocked":"friends\.locked"\)/);
+  assert.doesNotMatch(renderer,/reward\.name/);
+  assert.match(source,/localeController\.t\("friends\.shareText"\)/);
   assert.doesNotMatch(renderer,/innerHTML/);
   assert.match(renderer,/countValue!==null&&countValue>=reward\.required/);
   assert.match(source,/partner_pavilion/);
