@@ -1,6 +1,7 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
+Latest documentation baseline: `cdf14dc7cdf94744613d373b026be92b3212913f`
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
 
@@ -9,12 +10,15 @@ Working branch: `tycoon-empire`
 - Previous verified baseline: `e1d5dcb420ecca7415a42401f8c8bf0f13e08459`.
 - GitHub Actions run `50681866470` for that baseline completed successfully.
 - Render frontend and API were both LIVE on that baseline before the current referral milestone change.
-- Current change set adds the missing second referral milestone. Its three commits are:
+- Current change set adds the missing second referral milestone. Its three code commits are:
   - `8b7ab76408f7534fc6fdc31632e86ccef4198407` — backend milestone.
   - `77e80d4a2c35060ddf8e3a72ca141c4c15cbcde0` — progression tests.
   - `447a000a0ffa64bdf1e05560fe0356fa25055cd4` — frontend milestone and fallback states.
-- CI runs triggered for these commits: `50748404103`, `50748408441`, `50748413498`. At the time this file was updated, they were queued; recheck completion before calling the latest change fully verified.
-- Render auto-deploy is enabled on commit for both services. Recheck their current deploys after the final documentation commit.
+- Final code CI run `50748413498` for commit `447a000a0ffa64bdf1e05560fe0356fa25055cd4` completed successfully; syntax, API tests, server-client tests, save recovery, shared rules, resource and frontend regression steps all passed. An earlier intermediate run failed before the test/UI commits had all landed; the final integrated run passed.
+- Render auto-deploy is enabled on commit for both services. Both services were rechecked LIVE on documentation commit `cdf14dc7cdf94744613d373b026be92b3212913f`.
+- API deploy: `dep-dckd0ave40os73f6ogp0`, status `live`.
+- Frontend deploy: `dep-dckd0ass728c73cojrs0`, status `live`.
+- API startup logs after deployment reported PostgreSQL ready, server listening, and Telegram bot commands/webhook configured. Direct browser verification of `/health/ready` and the rendered app was not available in this tool session.
 
 ## Infrastructure
 
