@@ -2,13 +2,14 @@
 
 Last updated: 2026-12-21 (UTC)
 Latest application-code commits: `5f73b7e83869be3aa7d22af63501a8c7b99c3f72` (frontend runtime localization) and `030844bf8065b3c9b18b4535df462090989cf197` (RU/EN dictionary completion).
-Latest branch HEAD: `49982d962b9138e31e5f86ccc551145f9da992f1`.
+Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da992f1` (the subsequent commit `ebbbd82e91a03f1fe5735ea8106637631d4c55f9` only records verification results).
 - Completed a further RU/EN localization pass for player-facing runtime messages, save status and transfer confirmation, business/upgrade labels, city-atlas states and accessibility labels, strategy confirmation, warehouse capacity, Mine income/level/tap captions, profile rank/save summary, import/reset tooltips, and pending leaderboard status.
 - City-atlas business names and research progress accessibility labels now use the selected locale. Existing gameplay IDs, economy, progression and saved-state formats are unchanged.
 - Expanded the shared RU/EN dictionary with matching entries and interpolation tests; dictionary key counts were checked for parity.
 - GitHub Actions run 708 (`50782424940`) completed successfully. API tests: 187/187; frontend module and regression tests: 88/88; all other CI test stages also passed.
 - Render frontend deployment `dep-dckg3v0473hc73e2e540` and API deployment `dep-dckg3v0473hc73e2e500` for branch HEAD `49982d962b9138e31e5f86ccc551145f9da992f1` both reached `live`.
 - Public URL inspection through the browser tool was unavailable, so no visual/browser QA is claimed. Physical iOS/Android Telegram WebView checks and real two-account referral E2E remain outstanding.
+- A small final audit of static HTML copy is still needed: several initial-render labels and secondary settings strings remain hard-coded in Russian even though dynamic runtime text is now localized.
 - No database schema, player save, game economy, secret, environment variable, Render plan, or service configuration was changed.
 
 ## Current release baseline
