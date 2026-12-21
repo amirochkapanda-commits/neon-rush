@@ -19,7 +19,7 @@ import { prepareActionRequest } from "./prepare-action-request.mjs";
 import { referralProgress, recordReferralForAuthenticatedPlayer } from "./referrals.mjs";
 import { createSignedReferralStartParam, verifySignedReferralStartParam } from "./referral-token.mjs";
 import { getGameSnapshot } from "./server-snapshot.mjs";
-import { applyApiSecurityHeaders } from "./response-security.mjs";
+import { applyApiSecurityHeaders, sendApiPreflightResponse } from "./response-security.mjs";
 
 const PORT = Number(process.env.PORT) || 10000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
@@ -234,9 +234,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
 async function route(req, res) {
   if (!applyCors(req, res)) return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
   if (req.method === "OPTIONS") {
-    applyApiSecurityHeaders(res);
-    res.writeHead(204);
-    return res.end();
+    return sendApiPreflightResponse(res);
   }
 
   const url = new URL(req.url, "http://localhost");
