@@ -391,7 +391,7 @@ test("every locale key referenced by shipped HTML exists in both RU and EN dicti
   assert.ok(ruStart >= 0 && enStart > ruStart, "locale dictionary blocks must exist");
   const enEnd = dictionary.indexOf("\n  })\n});", enStart);
   assert.ok(enEnd > enStart, "English locale dictionary must close");
-  const extractKeys = (block) => new Set([...block.matchAll(/^\\s*"([^"]+)"\\s*:/gm)].map((match) => match[1]));
+  const extractKeys = (block) => new Set([...block.matchAll(/^\s*"([^"]+)"\s*:/gm)].map((match) => match[1]));
   const ruKeys = extractKeys(dictionary.slice(ruStart, enStart));
   const enKeys = extractKeys(dictionary.slice(enStart, enEnd));
   const usedKeys = new Set([...html.matchAll(/data-i18n(?:-aria-label|-title)?="([^"]+)"/g)].map((match) => match[1]));

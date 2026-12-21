@@ -2,6 +2,13 @@
 
 Last updated: 2026-12-21 (UTC)
 
+## Localization coverage guard correction — 2026-12-21
+
+- The first CI run for the new HTML-to-dictionary coverage guard correctly failed because the test's key-extraction regular expression was over-escaped; 195 of 196 API tests passed and the new test was the sole failure.
+- Corrected the regular expression to recognize dictionary keys at the start of lines. This is a test-only correction; no production localization text or gameplay behavior changed.
+- The previous deployment for the guard commit had frontend `live`; the API deploy was still progressing when checked. Recheck both services and the replacement CI run before reporting completion.
+
+
 
 ## Continuation cycle — localization coverage guard (2026-12-21)
 
