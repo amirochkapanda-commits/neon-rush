@@ -429,3 +429,8 @@ input:focus-visible {
   background: #e8f3e5;
   box-shadow: 0 2px 8px rgba(28, 54, 35, .08);
 }
+
+/* Prevent pinch gestures from zooming the factory control; page zoom remains available elsewhere. */
+#homeScreen .tap-button.mascot-button {
+  touch-action: pan-x pan-y !important;
+}

@@ -92,3 +92,11 @@ test("Modern Light preserves compact layouts and reduced-motion preferences", ()
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.doesNotMatch(css, /user-scalable\s*=\s*no|maximum-scale\s*=\s*1/i);
 });
+
+test("factory tap area blocks pinch zoom locally while the rest of the page remains zoomable", () => {
+  const factoryRule = css.match(/#homeScreen \.tap-button\.mascot-button\s*\{([^}]*)\}/);
+  assert.ok(factoryRule, "the factory control must have a scoped touch-action rule");
+  assert.match(factoryRule[1], /touch-action:\s*pan-x\s+pan-y\s*!important/);
+  assert.doesNotMatch(css, /(?:^|[},\s])(?:html|body|\.app)\s*\{[^}]*touch-action:\s*(?:none|pan-x\s+pan-y)/s);
+  assert.doesNotMatch(html, /user-scalable\s*=\s*no|maximum-scale\s*=\s*1/i);
+});
