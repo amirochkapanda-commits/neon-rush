@@ -1,3 +1,11 @@
+## Continuation cycle — contextual accessible action names (2026-12-21)
+
+- Improved screen-reader names for the four resource-market controls so each announces the action, quantity, and specific resource rather than only “Buy 10” or “Sell all”.
+- Strategy-selection controls now announce the strategy name and its current action state. Research controls identify the specific research being upgraded. Decorative resource/doctrine icons are hidden from assistive technology.
+- Added matching Russian and English localization keys and regression coverage for all action types and both locales.
+- No gameplay calculations, purchase rules, economy, player data, PostgreSQL, Listing Points, referrals, authentication, secrets, or Render configuration changed.
+- Current branch head before this cycle: 7b48a56995ecbd3e8ddde1e0ee1263c44bfafdd7. The immediately preceding accessibility CI run #754 passed on fe2832b2aad9cea82ec1f195651bb3fc1a1d1ad1. Both Render services are LIVE on 7b48a56995ecbd3e8ddde1e0ee1263c44bfafdd7. This change awaits its own CI and deployment verification.
+
 ## Continuation cycle — concise leaderboard and referral announcements (2026-12-21)
 
 - Removed polite live-region behavior from the full weekly/all-time leaderboard rows, Listing Points history, and referral milestone collection. These can contain multiple entries and should remain navigable content rather than being read in full whenever refreshed.

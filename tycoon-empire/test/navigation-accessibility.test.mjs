@@ -112,3 +112,27 @@ test("large leaderboard, points-history and referral collections do not announce
     assert.match(element[0], /\baria-live="polite"/, `${id} must announce concise loading and result status`);
   }
 });
+
+
+test("resource-market, doctrine and research actions have contextual localized accessible names", () => {
+  const marketStart = source.indexOf("function renderResourceMarket()");
+  const marketEnd = source.indexOf("function renderProductionChains()", marketStart);
+  const market = source.slice(marketStart, marketEnd);
+  assert.ok(market.includes("market.buyActionAria"));
+  assert.ok(market.includes("market.sellActionAria"));
+  assert.equal((market.match(/aria-label=/g) || []).length, 4, "all four market actions must name the resource and quantity");
+
+  const doctrineStart = source.indexOf("function renderDoctrines()");
+  const doctrineEnd = source.indexOf("function renderSynergies()", doctrineStart);
+  assert.ok(source.slice(doctrineStart, doctrineEnd).includes("strategy.actionAria"));
+
+  const researchStart = source.indexOf("function renderResearch()");
+  const researchEnd = source.indexOf("function renderQuests()", researchStart);
+  const research = source.slice(researchStart, researchEnd);
+  assert.ok(research.includes("research.upgradeAria"));
+  assert.ok(research.includes("const researchName="));
+
+  for (const key of ["market.buyActionAria", "market.sellActionAria", "strategy.actionAria", "research.upgradeAria"]) {
+    assert.equal((i18n.match(new RegExp('"' + key.replaceAll(".", "\\.") + '"', "g")) || []).length, 2, key + " must exist in Russian and English");
+  }
+});
