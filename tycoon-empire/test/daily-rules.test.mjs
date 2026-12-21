@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, sanitizeSavedTimestamp, utcDate } from "../daily-rules.mjs";
+import { getDailyReward, getDailyRewardInfo, getDailyStreak, getTodayElapsedMs, isUtcDateKey, sanitizeSavedTimestamp, utcDate } from "../daily-rules.mjs";
 
 test("UTC date keys change exactly at UTC midnight, independent of local timezone", () => {
   assert.equal(utcDate(Date.parse("2026-12-14T23:59:59.999Z")), "2026-12-14");
@@ -26,9 +26,21 @@ test("same-day retry does not increase streak and streak has a safe cap", () => 
   assert.equal(getDailyStreak("2026-12-13", -5, now), 1);
 });
 
-test("daily reward follows the published 75-to-200 coin progression", () => {
+test("daily reward repeats a seven-day cycle and adds 14- and 30-day milestones", () => {
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map(getDailyReward), [75, 100, 125, 150, 175, 200, 200]);
+  assert.deepEqual([8, 9, 10, 11, 12, 13, 14].map(getDailyReward), [75, 100, 125, 150, 175, 200, 450]);
+  assert.equal(getDailyReward(15), 75);
+  assert.equal(getDailyReward(30), 800);
+  assert.equal(getDailyReward(31), 75);
   assert.equal(getDailyReward(999), 200);
+});
+
+test("daily reward info exposes only the intended milestone bonus", () => {
+  const day14 = getDailyRewardInfo(14);
+  assert.deepEqual(day14, { streak: 14, cycleDay: 7, baseReward: 200, milestoneBonus: 250, reward: 450 });
+  const day30 = getDailyRewardInfo(30);
+  assert.deepEqual(day30, { streak: 30, cycleDay: 2, baseReward: 100, milestoneBonus: 700, reward: 800 });
+  assert.equal(getDailyRewardInfo(15).milestoneBonus, 0);
 });
 
 test("offline daily progress includes only income earned after the current UTC midnight", () => {
