@@ -4,7 +4,7 @@
 - Strategy-selection controls now announce the strategy name and its current action state. Research controls identify the specific research being upgraded. Decorative resource/doctrine icons are hidden from assistive technology.
 - Added matching Russian and English localization keys and regression coverage for all action types and both locales.
 - No gameplay calculations, purchase rules, economy, player data, PostgreSQL, Listing Points, referrals, authentication, secrets, or Render configuration changed.
-- Current branch head before this cycle: 7b48a56995ecbd3e8ddde1e0ee1263c44bfafdd7. The immediately preceding accessibility CI run #754 passed on fe2832b2aad9cea82ec1f195651bb3fc1a1d1ad1. Both Render services are LIVE on 7b48a56995ecbd3e8ddde1e0ee1263c44bfafdd7. This change awaits its own CI and deployment verification.
+- Application-code commit: `005a7e4d456e59b4aad1d636c5ebf08da47c76cc`; test-fixture correction: `40cd99abbfcc2bf960748937b3bc014dd96028e7`. CI run #756 passed. Both existing Render services are LIVE on `40cd99abbfcc2bf960748937b3bc014dd96028e7`; API startup logs confirm PostgreSQL ready, listener active, and Telegram bot commands/webhook configured. Direct public HTTP probing from this inspection environment remains unavailable; no HTTP response or visual screenshot is claimed.
 
 ## Continuation cycle — concise leaderboard and referral announcements (2026-12-21)
 
