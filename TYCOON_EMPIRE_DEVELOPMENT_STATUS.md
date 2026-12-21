@@ -4,7 +4,7 @@ Last updated: 2026-12-21 (UTC)
 Latest localization work commit: 8f607027837992b016501e4034e6624ec6a540a3.
 - GitHub Actions run 50765922014 (run 657) completed successfully after updating regression tests to verify translated business UI keys.
 - Frontend Render deployment dep-dckemsgn74is73a1h4vg for the latest commit is live.
-- API code was not changed in this cycle. Render auto-deploy has queued the same frontend-only commit for the API service; the previously live API deployment remains in service while that queue is pending.
+- API code was not changed in this cycle. Render API logs for the current deploy show a successful build, PostgreSQL ready, the API listening on port 10000, and Telegram bot setup completed. Render's deploy metadata still reports update_in_progress, so the API deployment is not labelled live by the deploy-status endpoint.
 Latest localization code commit: `8f607027837992b016501e4034e6624ec6a540a3`.
 - GitHub Actions run `50762654710` (run 651) completed successfully; dynamic task/achievement localization tests and frontend regression tests passed.
 - Render frontend deployment `dep-dckedg60tbcc739k5s80` and API deployment `dep-dckedg60tbcc739k5s40` are both `live` on the status-document commit; API status was rechecked after deployment completed.
@@ -14,10 +14,10 @@ Working branch: `tycoon-empire`
 
 ## Current release baseline
 
-- Latest verified code commit: `5c00d2a1ed8f042b8467fb71fc7477823f0113e7`.
-- GitHub Actions run `50762654710` completed successfully; API tests, shared-rule suites, locale tests, frontend module parsing, and frontend regression tests passed.
-- Render frontend deployment for the latest code commit: `dep-dcked77f3r2c739krbu0`, status `live`.
-- Render API deployment for the latest code commit: `dep-dcked77f3r2c739krbpg`, status was `update_in_progress` at the time of this documentation edit; recheck after the status commit.
+- Latest verified code commit: `8f607027837992b016501e4034e6624ec6a540a3`.
+- GitHub Actions run `50765922014` (run 657) completed successfully; API tests, shared-rule suites, locale tests, frontend module parsing, and frontend regression tests passed.
+- Render frontend deployment `dep-dckemsgn74is73a1h4vg` for the latest code commit: `live`.
+- API code was unchanged in this cycle. Render logs confirm the API process started and PostgreSQL was ready after its build, but Render deploy metadata still reports `update_in_progress`; do not treat that metadata state as a confirmed `live` deployment.
 - API startup logs after deployment confirmed PostgreSQL ready, server listening, and Telegram bot commands/webhook configured. No warning/error-level application logs were returned for the deployment window.
 - The API readiness URL could not be opened through the browser inspection tool in this cycle; Render deployment state and startup logs were verified.
 
