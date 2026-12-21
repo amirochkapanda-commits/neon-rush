@@ -9,7 +9,7 @@ import { createDatabasePoolConfig } from "./database-pool-config.mjs";
 import { createInitialState, accrueOffline, applyGameAction, validateGameAction, decodePersistedGameState, encodePersistedGameState, GameError } from "./game.mjs";
 import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
 import { consumeDatabaseRateLimit } from "./database-rate-limit.mjs";
-import { getLeaderboard, recordEligibleLeaderboardAction } from "./leaderboard.mjs";
+import { getLeaderboard, getListingPointsSummary, recordEligibleLeaderboardAction } from "./leaderboard.mjs";
 import { parseLeaderboardPeriod } from "./leaderboard-period.mjs";
 import { IdempotencyKeyError } from "./idempotency.mjs";
 import { createDatabaseReadiness } from "./database-ready.mjs";
@@ -276,6 +276,13 @@ async function route(req, res) {
     const identity = authenticatedUser(req);
     await enforceRateLimit(identity.id, "leaderboard", 60, 60_000);
     const result = await getLeaderboard(pool, { playerId: identity.id, period, timestamp: Date.now() });
+    return json(res, 200, result);
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/v1/listing-points") {
+    const identity = authenticatedUser(req);
+    await enforceRateLimit(identity.id, "listing-points", 60, 60_000);
+    const result = await getListingPointsSummary(pool, { playerId: identity.id, limit: 20 });
     return json(res, 200, result);
   }
 
