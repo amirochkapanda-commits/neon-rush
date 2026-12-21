@@ -8,7 +8,9 @@ Last updated: 2026-12-21 (UTC)
 - Added contextual accessible names to business purchase/upgrade actions and quest/achievement claim controls in Russian and English.
 - Exposed each business upgrade level as a semantic progressbar with min/max/current values; quest progress bars now identify the specific quest rather than all announcing the same generic label. Decorative quest icons are hidden from assistive technology.
 - Added regression checks to the existing accessibility suite. Gameplay formulas, rewards, balances, server contracts, saves, PostgreSQL, Listing Points, auth, secrets and Render configuration remain unchanged.
-- Verification and deployment for this cycle are pending; do not treat these changes as released until CI passes and both Render services deploy the same commit.
+- GitHub Actions run 751 (`50821266891`) completed successfully on commit `4d7dba6676c72abf368ef8a839e258c802402d8c`; every workflow step passed, including syntax, API, frontend/save/gameplay, Telegram navigation, the expanded accessibility suite, and Modern Light checks.
+- Both existing Render services deployed `4d7dba6676c72abf368ef8a839e258c802402d8c` and reached `live`: frontend `dep-dckjcb8473hc73e7ms90`, API `dep-dckjcb8473hc73e7ms50`. API startup logs confirm PostgreSQL ready, listener active on port 10000, bot commands/webhook configured, and service live.
+- Public HTTP probing of the frontend URL and API readiness URL remains inaccessible from this inspection environment; Render deployment status and API startup logs were verified, but no direct HTTP response or visual screenshot is claimed.
 
 
 ## Continuation cycle — accessible progress indicators (2026-12-21)
