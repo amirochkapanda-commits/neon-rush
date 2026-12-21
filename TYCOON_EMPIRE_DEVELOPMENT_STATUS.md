@@ -3,6 +3,23 @@
 Last updated: 2026-12-21 (UTC)
 Latest application/test commit after static localization audit: `f339acb145f55dc6bc889c67078aedef11a24160`. Latest status-document follow-up commit before this update: `3a482f04f6fe205afa7ee8a246c72b29b1bb6b6e`.
 
+## Continuation audit — 2026-12-21 (current branch/deploy verification)
+
+- Re-read the live branch head and deployment state before continuing: branch `tycoon-empire`, HEAD `81c8525893b160a80824a2b6e68d1435a5c1df07` (documentation-only commit after the latest application/test change).
+- Reconfirmed the most recent application/test commit is `f339acb145f55dc6bc889c67078aedef11a24160`; GitHub Actions run 714 (`50784334428`) completed successfully for that commit. Run 713 (`50784171998`) also completed successfully for the preceding frontend test assertion update.
+- Reconfirmed both existing Render services are configured for automatic deploys from `tycoon-empire`. Frontend deploy `dep-dckga7vf3r2c739nb5c0` and API deploy `dep-dckga7vf3r2c739nb570` for HEAD `81c8525893b160a80824a2b6e68d1435a5c1df07` both reached `live`; Render events report successful builds/deploys. API startup logs confirm PostgreSQL ready, listener active on port 10000, and Telegram bot commands/webhook configured.
+- Re-audited the frontend CSS before starting the requested Modern Light conversion. The single HTML file currently contains 10 separate `:root` blocks, about 145 custom-property declarations, and 324 hard-coded background/background-color declarations. The root palette is overridden across multiple CSS layers and many surfaces use direct dark color literals. A token-only swap would leave mixed dark/light surfaces and likely break contrast; no unvalidated global replacement was shipped.
+- Public URL inspection remains unavailable in the browser inspection environment, so no visual/browser QA is claimed. Real-device Telegram WebView QA is still outstanding.
+- No application source, game balance, player data, database schema, environment variables, secrets, Render configuration, or paid infrastructure was changed in this audit cycle.
+
+### Next implementation focus
+
+1. Modern Light conversion as a staged component-level stylesheet refactor, including contrast/focus-state checks and narrow/wide mobile viewport regression coverage before deployment.
+2. Add a repeatable visual regression path (or equivalent real browser check) before changing the app-wide color system.
+3. Keep the existing backend, economy, player saves, and current live deploy unchanged until the UI refactor has meaningful validation.
+
+---
+
 ## Latest continuation cycle — remaining static localization
 
 - Audited the shipped `tycoon-empire/index.html` for Russian static text and accessibility labels that were not connected to the locale controller.
