@@ -1,19 +1,19 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest navigation and localization code commit: `3729e9bb9d95516f6edd92f899880a35e510a718`.
-- GitHub Actions run `50755563443` (run 640) completed successfully; all 17 CI steps passed, including API, locale, frontend syntax, and navigation/referral regression tests.
-- Render frontend deployment `dep-dckdnic9v7es73bhb970` is `live`; API deployment `dep-dckdnic9v7es73bhb91g` is `live` on the same code commit.
-Latest verified code commit: `3729e9bb9d95516f6edd92f899880a35e510a718`
+Latest localization code commit: `7a126d4eea26c98b7083225ea86831fbf46e2918`.
+- GitHub Actions run `50756680839` (run 646) completed successfully after fixing the locale DOM test selector and updating existing frontend assertions for the localized offline-income label.
+- Render frontend deployment `dep-dckdr70473hc73dvekag` is `live`; API deployment `dep-dckdr70473hc73dvek6g` is `live` on the same code commit.
+Latest verified code commit: `7a126d4eea26c98b7083225ea86831fbf46e2918`
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
 
 ## Current release baseline
 
-- Latest verified code commit: `3729e9bb9d95516f6edd92f899880a35e510a718`.
-- GitHub Actions run `50755563443` completed successfully on the latest code commit; API tests, shared-rule suites, locale tests, frontend module parsing, and frontend navigation/referral regression tests passed.
-- Render frontend deployment: `dep-dckdnic9v7es73bhb970`, status `live`.
-- Render API deployment: `dep-dckdnic9v7es73bhb91g`, status `live`; startup logs confirmed PostgreSQL ready, API listening, and Telegram bot setup.
+- Latest verified code commit: `7a126d4eea26c98b7083225ea86831fbf46e2918`.
+- GitHub Actions run `50756680839` completed successfully on the latest code commit; API tests, shared-rule suites, locale tests, frontend module parsing, and frontend regression tests passed.
+- Render frontend deployment: `dep-dckdr70473hc73dvekag`, status `live`.
+- Render API deployment: `dep-dckdr70473hc73dvek6g`, status `live`.
 - API startup logs after deployment confirmed PostgreSQL ready, server listening, and Telegram bot commands/webhook configured. No warning/error-level application logs were returned for the deployment window.
 - The API readiness URL could not be opened through the browser inspection tool in this cycle; Render deployment state and startup logs were verified.
 
@@ -47,6 +47,17 @@ Working branch: `tycoon-empire`
 - Offline income is capped at five hours; the snapshot projection test verifies the cap and read-only behavior.
 - Imported legacy saves are excluded from competitive leaderboard scoring.
 - Telegram bot webhook and command setup are implemented; startup logs alone do not prove a real Telegram user's end-to-end journey.
+
+## Primary-screen localization expansion (2026-12-21)
+
+- Expanded the shared RU/EN dictionary with translations for the Mine, Business, Tasks, Friends, Leaders, and Profile screens.
+- Marked the main static screen headings, explanatory copy, key labels, and offline-income caption with translation keys. Language switching updates the document language and these strings without changing gameplay state.
+- Extended the locale controller to translate accessible `aria-label` and `title` attributes in addition to visible text.
+- Added tests for required RU/EN keys and dynamic accessibility-label updates.
+- Updated existing frontend regression checks for the translated offline-income markup.
+- Final GitHub Actions run `50756680839` passed. The previous runs surfaced stale selector/assertion expectations and a quoting error in the test itself; these were corrected before the successful run.
+- Render frontend and API are both `live` on commit `7a126d4eea26c98b7083225ea86831fbf46e2918`.
+- Scope note: this is a substantial static-interface localization pass, not yet complete end-to-end localization. Dynamic task/achievement copy, generated business descriptions, referral statuses, profile/save states, and leaderboard responses still contain Russian-only text and remain to be converted.
 
 ## Changes in the current work cycle
 
