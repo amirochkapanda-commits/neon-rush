@@ -1,86 +1,101 @@
 # TYCOON EMPIRE — Development Status
 
-Last audited: 2026-12-21 (UTC)
+Last updated: 2026-12-21 (UTC)
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
-Last audited commit: `e1d5dcb420ecca7415a42401f8c8bf0f13e08459`
 
-## Infrastructure verified
+## Current release baseline
 
-- Render frontend static site: `tycoon-empire`
-  - URL: https://tycoon-empire-p0us.onrender.com
-  - Branch: `tycoon-empire`
-  - Publish directory: `tycoon-empire`
-  - Auto-deploy on commit: enabled
-- Render API web service: `tycoon-empire-api`
-  - URL: https://tycoon-empire-api.onrender.com
-  - Branch: `tycoon-empire`
-  - Start command: `cd tycoon-api && npm start`
-  - Auto-deploy on commit: enabled
-- Both services are in Frankfurt and were confirmed `live` on commit `e1d5dcb`.
-- API startup logs on 2026-12-20 reported `database ready`, server listening on port 10000, and Telegram bot commands/webhook configured.
-- Do not infer end-to-end Telegram user flow from startup logs alone.
+- Previous verified baseline: `e1d5dcb420ecca7415a42401f8c8bf0f13e08459`.
+- GitHub Actions run `50681866470` for that baseline completed successfully.
+- Render frontend and API were both LIVE on that baseline before the current referral milestone change.
+- Current change set adds the missing second referral milestone. Its three commits are:
+  - `8b7ab76408f7534fc6fdc31632e86ccef4198407` — backend milestone.
+  - `77e80d4a2c35060ddf8e3a72ca141c4c15cbcde0` — progression tests.
+  - `447a000a0ffa64bdf1e05560fe0356fa25055cd4` — frontend milestone and fallback states.
+- CI runs triggered for these commits: `50748404103`, `50748408441`, `50748413498`. At the time this file was updated, they were queued; recheck completion before calling the latest change fully verified.
+- Render auto-deploy is enabled on commit for both services. Recheck their current deploys after the final documentation commit.
 
-## CI and deploy verification
+## Infrastructure
 
-- GitHub Actions workflow: `.github/workflows/tycoon-api-tests.yml`.
-- Run #588 for commit `e1d5dcb`: completed successfully (2026-12-20).
-- Latest Render API deploy: `dep-dck4euu7bikc73fo0tdg`, status `live`.
-- Latest Render frontend deploy: `dep-dck4euu7bikc73fo0thg`, status `live`.
-- API startup log confirmed database initialization and bot webhook setup.
-- A direct live browser verification of gameplay was not completed in this audit.
+- Web / Telegram Mini App: https://tycoon-empire-p0us.onrender.com
+- API: https://tycoon-empire-api.onrender.com
+- Existing GitHub → Render pipeline and PostgreSQL on Render are retained.
+- No new services, paid plans, database resets, IP allowlist changes, or secret rotations were performed in this work cycle.
+- Never store credentials, tokens, passwords, database URLs, or private player data in this document.
 
-## Existing implementation confirmed
+## Existing implementation confirmed in source
 
 ### Frontend
 - Main application: `tycoon-empire/index.html`.
-- Frontend modules include save storage/recovery, daily rules, achievements, passive accrual, tap rules, business synergies/doctrines, production chains, resource economy/market, Telegram links, and a revision-aware server game client.
-- Local save remains a device-side mirror/guest fallback. In Telegram mode the client opens a server session and adopts the server state when the save can be reconciled safely.
-- If a progressed local save conflicts with a pristine server account, the client preserves the local save and exposes an explicit one-time import flow; it does not silently overwrite either copy.
-- Imported legacy saves are marked leaderboard-ineligible because the old client-side balance cannot be independently verified.
-- Frontend currently contains additional systems (research, resources, doctrines, production chains and market) that may be more complex than the agreed simple Clicker + Tycoon direction. Audit before removing or hiding anything.
+- Modules include achievements, daily rules, passive accrual, tap rules, save storage, server game client, Telegram referral links, business synergies/doctrines, production chains, resource economy, and resource market.
+- Telegram mode uses an authenticated server session and revision-aware serialized actions.
+- Local save remains a device-side mirror/guest fallback. Conflicting progressed local saves are not silently merged into a different server save.
+- Technical backup/import controls are placed in collapsed secondary profile settings; local-save migration is hidden from the normal player interface.
+- Legacy imported saves are marked leaderboard-ineligible because the client-originated balance cannot be independently verified.
+- Source currently includes additional research, resource-market, doctrine, and production-chain mechanics; audit their player-facing complexity before removing or hiding anything.
 
-### API
+### Backend
 - API entry point: `tycoon-api/server.mjs`.
-- PostgreSQL schema and migrations: `tycoon-api/schema.sql`.
-- Server-side authenticated session, snapshots, game actions, referral token/config/statistics, and weekly/all-time leaderboard endpoints exist.
-- Game actions are server-authoritative for Telegram sessions and use per-player transactions, row locks, revisions, idempotency receipts, and database-backed rate limits.
-- Server game action types currently include tap, buy, upgrade, choose doctrine, research, resource trade, daily claim, quest claim, and achievement claim.
-- Offline accrual is capped at five hours by server game logic.
-- Telegram initData verification and signed referral start parameters are implemented.
-- Referral attribution is one-time and ignores invalid/self referrals; latest commit added tests for these cases.
-- Save migration is one-time and transactional; legacy client balances are not converted into leaderboard TP.
+- Game rules: `tycoon-api/game.mjs`.
+- Database schema: `tycoon-api/schema.sql`.
+- Server-side authenticated session, read-only snapshot, game actions, referral config/token/statistics, and weekly/all-time leaderboard endpoints exist.
+- Game actions use PostgreSQL transactions, per-player row locks, monotonic revisions, idempotency receipts, and database-backed rate limits.
+- Telegram initData is verified server-side; referral start parameters are HMAC-signed and checked against the authenticated player.
+- Referral attribution is one-time, rejects self-referrals, and ignores invalid or duplicate attribution.
+- Offline income is capped at five hours; the snapshot projection test verifies the cap and read-only behavior.
+- Imported legacy saves are excluded from competitive leaderboard scoring.
+- Telegram bot webhook and command setup are implemented; startup logs alone do not prove a real Telegram user's end-to-end journey.
 
-## Product requirements that remain authoritative
+## Changes in the current work cycle
 
-- Preserve the existing GitHub + Render project and its public URLs.
-- Keep the player experience simple, quick, and uncluttered (roughly 2–5 minute sessions).
-- Two separate balances only: spendable gameplay currency and non-spendable Listing Points.
-- Main clickable visual: a high-quality factory, not the former person image.
-- Five main tabs: Mine, Business, Tasks, Friends, Leaders.
-- Modern Light design with restrained green accents and a distinct TYCOON EMPIRE factory identity.
-- English and Russian at launch; architecture should allow more locales.
-- Offline income maximum: five hours.
-- Energy plus server-side anti-abuse protections; avoid false positives and automatic bans based only on fast normal taps.
-- No paid boosts, Telegram Stars, forced ads, or Listing Points for watching ads.
-- Optional rewarded ads may grant only small gameplay bonuses if a real provider is integrated.
-- No game notifications from the bot; announcements are handled by the owner's Telegram channel.
-- Do not promise guaranteed financial value, income, token price, or listing rewards for Listing Points.
+- Added the missing referral milestone at exactly two valid referrals: `logistics_center` / “Логистический центр”.
+- Backend referral reward catalog now exposes the five requested thresholds: 1, 2, 3, 5, and 10.
+- Updated the referral screen and both fallback displays to show the same five milestones.
+- Updated referral progression tests to check exact unlock counts at 0, 1, 2, 3, 5, and 10 referrals.
+- This change currently adds a milestone to the referral catalog/display. The actual special enterprises are **not yet integrated into the income-producing business catalog and economy**; do not claim that their income bonus is already active.
+
+## Gaps confirmed by source inspection
+
+1. **Energy:** persisted game state and server action rules do not yet include a server-authoritative energy meter or regeneration. Implement as a backward-compatible versioned state change, then wire UI and local/guest fallback. Do not rely on client timestamps.
+2. **Referral business economics:** milestone metadata/UI exists, but special referral businesses and their faster payback are not yet integrated into actual income and purchase calculations.
+3. **Listing Points ledger:** weekly scoring tables exist, but a complete append-only player-visible Listing Points transaction history/balance ledger was not confirmed in the inspected schema. Audit existing scoring before adding one.
+4. **Daily rewards:** current reward function is a 75–200 coin progression. Explicit repeating seven-day cycles and 14-/30-day milestone rewards are not implemented.
+5. **Factory art:** repository assets include the founder and beaver images; a dedicated central factory asset and progressive visual states were not confirmed.
+6. **Localization:** substantial Russian copy is hard-coded in the main interface; full English/Russian language switching is not implemented end-to-end.
+7. **Real-device QA:** automated tests do not establish end-to-end behavior in Telegram WebView on physical iOS and Android devices.
+8. **Referral E2E:** automated signed-link tests cover the bot → Mini App → authenticated attribution chain; real two-account Telegram attribution has not been independently verified.
+9. **Simplicity:** current source includes resources, resource trading, research, doctrines, and production chains. Map dependencies and simplify player-facing flow carefully without deleting useful working data or logic.
+
+## Product rules to preserve
+
+- Keep the existing project, public URLs, PostgreSQL, and GitHub → Render deployment path.
+- Keep the player experience simple and quick, around 2–5 minutes per session.
+- Exactly two balance concepts: spendable gameplay currency and non-spendable Listing Points.
+- Main visual identity should be factory-first; five main tabs: Mine, Business, Tasks, Friends, Leaders.
+- Modern Light design, restrained green accent, polished original TYCOON EMPIRE visual identity.
+- English and Russian at launch; allow additional locales later.
+- Offline income maximum remains five hours.
+- Add server-side energy and anti-abuse protections without false-positive bans for ordinary fast tapping or unstable networks.
+- No paid boosts, Telegram Stars, forced ads, or Listing Points for ad views.
+- Rewarded ads, if later integrated, may grant only small gameplay currency bonuses and must use a real provider.
+- No game notifications from the bot; owner publishes announcements in the official Telegram channel.
+- Never promise guaranteed financial value, income, token price, or listing rewards for Listing Points.
 
 ## Next priorities
 
-1. Continue auditing actual gameplay integration, especially every frontend action path against the server action contract.
-2. Test first-time Telegram session creation, returning sessions, referral attribution, and the one-time local-save migration without risking existing local data.
-3. Verify that every gameplay mutation in Telegram mode goes through the server and that no client-only fallback can silently award competitive progress.
-4. Review save-conflict UX: preserve local data, explain the one-time import and leaderboard eligibility clearly, and never overwrite a non-pristine server save.
-5. Simplify the player-facing experience toward the agreed five-tab Clicker + Tycoon product; treat existing research/resource/doctrine systems as candidates for reduction only after mapping dependencies.
-6. Plan the factory-first art direction and redesign in small, testable stages without degrading working gameplay.
-7. Add or improve tests for every identified gap; run the existing GitHub Actions workflow and verify both Render deploys after code changes.
+1. Verify current CI and both Render deployments for the referral milestone commits and this document update.
+2. Implement server-authoritative energy with a backward-compatible persisted-state version, deterministic regeneration, anti-replay behavior, and mobile UI feedback.
+3. Integrate the five referral businesses into actual purchase/income rules, with modest bounded bonuses and economy tests.
+4. Audit Listing Points scoring and implement an append-only ledger/history only after reconciling weekly/all-time behavior.
+5. Implement explicit seven-day daily reward cycles and 14-/30-day milestones with server-side idempotent claims.
+6. Continue factory-first art direction, localization, and Telegram WebView QA after core mechanics are stable.
 
-## Safety and change-control rules
+## Change-control and data safety
 
-- Never write secrets, tokens, passwords, database URLs, or private user data into this file, logs, commits, or responses.
-- Do not rotate credentials or change paid Render/database plans without the owner's explicit approval.
-- Before schema changes, preserve compatibility and define a rollback/recovery path.
-- Do not claim a test, deployment, or live behavior was verified unless the relevant check actually ran and passed.
-- Update this document after each substantial implementation cycle with the latest commit, test run, deployment state, and remaining work.
+- Never commit secrets, Telegram tokens, database URLs, environment-variable values, or player-identifying data.
+- Never reset, overwrite, or migrate player saves without an explicit safe migration path and verified rollback/recovery.
+- Do not change Render plans, add paid services, or alter database access rules without approval.
+- Keep schema changes backward-compatible and test existing-row migration behavior.
+- Do not claim tests, deployments, or live behavior were verified unless the corresponding checks actually passed.
+- Update this document after substantial work with the latest commit, CI run, deploy status, and remaining gaps.
