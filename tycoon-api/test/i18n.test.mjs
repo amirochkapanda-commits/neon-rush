@@ -39,7 +39,7 @@ test("persists language changes and translates marked DOM nodes", () => {
   ];
   const root = {
     documentElement: { lang: "ru" },
-    querySelectorAll(selector) { assert.equal(selector, "[data-i18n]"); return nodes; }
+    querySelectorAll(selector) { assert.equal(selector, "[data-i18n], [data-i18n-aria-label], [data-i18n-title]"); return nodes; }
   };
   locale.setLanguage("en");
   locale.apply(root);
@@ -97,7 +97,7 @@ test("updates translated accessibility labels when the language changes", () => 
   const root = { documentElement: { lang: "ru" }, querySelectorAll() { return [node]; } };
   const controller = createLocaleController();
   controller.apply(root);
-  assert.equal(attributes.get("aria-label"), "Нажать на фабрику и получить капитал");
+  assert.equal(attributes.get("aria-label"), "Нажать и получить капитал");
   controller.setLanguage("en");
   controller.apply(root);
   assert.equal(attributes.get("aria-label"), "Tap to earn capital");
