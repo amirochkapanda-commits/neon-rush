@@ -3592,7 +3592,7 @@ body{
           localSaveExists=!!stored?.state;
           if(stored.state){
             state=sanitizeState(stored.state);
-            if(stored.recovered)showToast("Прогресс восстановлен из резервной копии");
+            if(stored.recovered)showToast(localeController.t("toast.saveRestored"));
           }else if(stored.corrupt){
             state=initial();
             showToast("Сохранение повреждено — резервной копии нет");
@@ -3609,7 +3609,7 @@ body{
         if(accrual.earned>0){
           const credited=addMoney(accrual.earned,false);
           state.daily.earned=Math.min(Number.MAX_SAFE_INTEGER,state.daily.earned+Math.min(credited,accrual.dailyEarned));
-          showToast("Пока тебя не было: +"+fmt(accrual.earned)+" ◈");
+          showToast(localeController.t("toast.offlineIncome",{amount:fmt(accrual.earned)}));
         }
         state.lastAt=Math.max(state.lastAt,now);save();
       }
@@ -3755,32 +3755,32 @@ body{
         }
       }
       function playTapFeedback(reward){const button=$("tapButton");if(!button)return;const hitId=String((Number(button.dataset.hitId)||0)+1);button.dataset.hitId=hitId;button.classList.remove("is-hit");void button.offsetWidth;button.classList.add("is-hit");setTimeout(()=>{if(button.dataset.hitId===hitId)button.classList.remove("is-hit");},340);const effect=document.createElement("span");effect.className="tap-feedback";effect.setAttribute("aria-hidden","true");effect.textContent="+"+fmt(reward)+" ◈";button.appendChild(effect);setTimeout(()=>effect.remove(),820);for(let i=0;i<6;i++){const spark=document.createElement("span");spark.className="tap-spark";spark.setAttribute("aria-hidden","true");const angle=(-150+i*24)*Math.PI/180;const distance=42+(i%2)*18;spark.style.setProperty("--spark-x",(Math.cos(angle)*distance).toFixed(1)+"px");spark.style.setProperty("--spark-y",(Math.sin(angle)*distance-12).toFixed(1)+"px");button.appendChild(spark);setTimeout(()=>spark.remove(),620);}}
-      function tap(){if(gameActionBlocked())return;const now=Date.now();if(!isTapAllowed(state.lastTapAt,now))return;if(serverGameMode){void applyServerAction({type:"tap"},result=>{const reward=Number(result.reward)||0;playTapFeedback(reward);if(state.taps===1)showToast("Первый капитал заработан! +"+reward+" ◈");});return;}const energy=Math.min(energyCapacity(),state.energy+Math.max(0,now-state.energyAt)*3/1000);if(energy<1){showToast("Энергия восстанавливается. Попробуй немного позже.");return;}state.energy=energy-1;state.energyAt=now;state.lastTapAt=now;const reward=tapReward();addMoney(reward);state.taps++;state.daily.taps++;save();render();playTapFeedback(reward);if(state.taps===1)showToast("Первый капитал заработан! +"+reward+" ◈");}
+      function tap(){if(gameActionBlocked())return;const now=Date.now();if(!isTapAllowed(state.lastTapAt,now))return;if(serverGameMode){void applyServerAction({type:"tap"},result=>{const reward=Number(result.reward)||0;playTapFeedback(reward);if(state.taps===1)showToast(localeController.t("toast.firstTap",{reward}));});return;}const energy=Math.min(energyCapacity(),state.energy+Math.max(0,now-state.energyAt)*3/1000);if(energy<1){showToast("Энергия восстанавливается. Попробуй немного позже.");return;}state.energy=energy-1;state.energyAt=now;state.lastTapAt=now;const reward=tapReward();addMoney(reward);state.taps++;state.daily.taps++;save();render();playTapFeedback(reward);if(state.taps===1)showToast("Первый капитал заработан! +"+reward+" ◈");}
       function buy(id){
         if(gameActionBlocked())return;
         const item=catalog.find(x=>x.id===id);if(!item)return;
-        if(level()<item.unlock){showToast("Откроется на "+item.unlock+" уровне");return;}
-        const price=cost(item);if(state.coins<price){showToast("Пока не хватает капитала");return;}
-        if(serverGameMode){void applyServerAction({type:"buy",id},()=>showToast(item.name+": покупка успешна"));return;}
-        state.coins-=price;state.businesses[id]=owned(id)+1;state.buys++;state.daily.buys++;save();render();showToast(item.name+": покупка успешна");
+        if(level()<item.unlock){showToast(localeController.t("toast.unlockLevel",{level:item.unlock}));return;}
+        const price=cost(item);if(state.coins<price){showToast(localeController.t("toast.needCapital"));return;}
+        if(serverGameMode){void applyServerAction({type:"buy",id},()=>showToast(localeController.t("toast.buySuccess",{name:localeController.t("business."+id+".name")})));return;}
+        state.coins-=price;state.businesses[id]=owned(id)+1;state.buys++;state.daily.buys++;save();render();showToast(localeController.t("toast.buySuccess",{name:localeController.t("business."+id+".name")}));
       }
       function buyUpgrade(id){
         if(gameActionBlocked())return;
         const item=catalog.find(x=>x.id===id);if(!item)return;
-        if(!owned(id)){showToast("Сначала купи это предприятие");return;}
-        const tier=upgradeLevel(id);if(tier>=5){showToast("Достигнут максимальный уровень улучшения");return;}
-        const price=upgradeCost(item);if(state.coins<price){showToast("Пока не хватает капитала на улучшение");return;}
-        if(serverGameMode){void applyServerAction({type:"upgrade",id},()=>showToast(item.name+": эффективность +45%"));return;}
-        state.coins-=price;state.upgrades[id]=tier+1;state.daily.upgrades=(state.daily.upgrades||0)+1;save();render();showToast(item.name+": эффективность +45%");
+        if(!owned(id)){showToast(localeController.t("toast.needBusiness"));return;}
+        const tier=upgradeLevel(id);if(tier>=5){showToast(localeController.t("toast.maxUpgrade"));return;}
+        const price=upgradeCost(item);if(state.coins<price){showToast(localeController.t("toast.needUpgradeCapital"));return;}
+        if(serverGameMode){void applyServerAction({type:"upgrade",id},()=>showToast(localeController.t("toast.upgradeSuccess",{name:localeController.t("business."+id+".name")})));return;}
+        state.coins-=price;state.upgrades[id]=tier+1;state.daily.upgrades=(state.daily.upgrades||0)+1;save();render();showToast(localeController.t("toast.upgradeSuccess",{name:localeController.t("business."+id+".name")}));
       }
       function buyResearch(id){
         if(gameActionBlocked())return;
         const item=researchCatalog.find(x=>x.id===id);if(!item)return;
-        if(level()<item.unlock){showToast("Исследование откроется на "+item.unlock+" уровне");return;}
-        const tier=researchLevel(id);if(tier>=item.max){showToast("Исследование полностью завершено");return;}
-        const price=researchCost(item);if(state.coins<price){showToast("Не хватает капитала на исследование");return;}
-        if(serverGameMode){void applyServerAction({type:"research",id},()=>showToast("Исследование завершено: "+item.name));return;}
-        state.coins-=price;state.research[id]=tier+1;state.daily.researches=(state.daily.researches||0)+1;save();render();showToast("Исследование завершено: "+item.name);
+        if(level()<item.unlock){showToast(localeController.t("toast.researchUnlock",{level:item.unlock}));return;}
+        const tier=researchLevel(id);if(tier>=item.max){showToast(localeController.t("toast.researchMax"));return;}
+        const price=researchCost(item);if(state.coins<price){showToast(localeController.t("toast.needResearchCapital"));return;}
+        if(serverGameMode){void applyServerAction({type:"research",id},()=>showToast(localeController.t("toast.researchDone",{name:localeController.t("research."+id+".name")})));return;}
+        state.coins-=price;state.research[id]=tier+1;state.daily.researches=(state.daily.researches||0)+1;save();render();showToast(localeController.t("toast.researchDone",{name:localeController.t("research."+id+".name")}));
       }
       function nextDailyStreak(){return getDailyStreak(state.lastDailyClaim,state.streak,Date.now());}
       function dailyReward(){return getDailyReward(nextDailyStreak());}
@@ -3791,19 +3791,19 @@ body{
         {id:"research1",icon:"🧪",titleKey:"quest.research1.title",descKey:"quest.research1.description",target:1,value:state.daily.researches||0,reward:150},
         {id:"earn500",icon:"💰",titleKey:"quest.earn500.title",descKey:"quest.earn500.description",target:500,value:state.daily.earned||0,reward:75}
       ];}
-      function claimQuest(id){if(gameActionBlocked())return;const q=questItems().find(x=>x.id===id);if(!q || q.value<q.target || state.daily.quests[id])return;if(serverGameMode){void applyServerAction({type:"claim_quest",id},result=>showToast("Награда получена: +"+(Number(result.reward)||0)+" ◈"));return;}state.daily.quests[id]=true;addMoney(q.reward,false);save();render();showToast("Награда получена: +"+q.reward+" ◈");}
+      function claimQuest(id){if(gameActionBlocked())return;const q=questItems().find(x=>x.id===id);if(!q || q.value<q.target || state.daily.quests[id])return;if(serverGameMode){void applyServerAction({type:"claim_quest",id},result=>showToast(localeController.t("toast.questReward",{reward:Number(result.reward)||0})));return;}state.daily.quests[id]=true;addMoney(q.reward,false);save();render();showToast("Награда получена: +"+q.reward+" ◈");}
       function claimAchievement(id){
         if(gameActionBlocked())return;
         const achievement=ACHIEVEMENTS.find(item=>item.id===id);
         const progress=getAchievementProgress(state,id);
         if(!achievement||!progress?.unlocked||state.achievementClaims[id])return;
-        if(serverGameMode){void applyServerAction({type:"claim_achievement",id},result=>showToast("Достижение получено: +"+fmt(Number(result.reward)||0)+" ◈"));return;}
+        if(serverGameMode){void applyServerAction({type:"claim_achievement",id},result=>showToast(localeController.t("toast.achievementReward",{reward:fmt(Number(result.reward)||0)})));return;}
         state.achievementClaims[id]=true;
         addMoney(achievement.reward,false);
         save();render();
-        showToast("Достижение получено: +"+fmt(achievement.reward)+" ◈");
+        showToast(localeController.t("toast.achievementReward",{reward:fmt(achievement.reward)}));
       }
-      function claimDaily(){if(gameActionBlocked()||state.daily.claimed)return;if(serverGameMode){void applyServerAction({type:"claim_daily"},result=>showToast("День серии "+(Number(result.streak)||0)+": +"+(Number(result.reward)||0)+" ◈"));return;}const streak=nextDailyStreak(),reward=dailyReward();state.streak=streak;state.lastDailyClaim=today();state.daily.claimed=true;addMoney(reward,false);save();render();showToast("День серии "+streak+": +"+reward+" ◈");}
+      function claimDaily(){if(gameActionBlocked()||state.daily.claimed)return;if(serverGameMode){void applyServerAction({type:"claim_daily"},result=>showToast(localeController.t("toast.dailyReward",{streak:Number(result.streak)||0,reward:Number(result.reward)||0})));return;}const streak=nextDailyStreak(),reward=dailyReward();state.streak=streak;state.lastDailyClaim=today();state.daily.claimed=true;addMoney(reward,false);save();render();showToast("День серии "+streak+": +"+reward+" ◈");}
       function achievements(){return ACHIEVEMENTS.map(item=>({
         ...item,
         title:localeController.t("achievement."+item.id+".title"),
@@ -3986,12 +3986,12 @@ body{
       function syncGoalAction(){
         const action=$("goalAction");
         if(!action)return;
-        if(!recommendedGoal){action.disabled=true;action.textContent="Все цели";action.setAttribute("aria-label","Все текущие цели выполнены");return;}
+        if(!recommendedGoal){action.disabled=true;action.textContent=localeController.t("toast.allGoalsDone");action.setAttribute("aria-label","Все текущие цели выполнены");return;}
         const item=catalog.find(entry=>entry.id===recommendedGoal.id);
         const price= item ? (recommendedGoal.type==="buy"?cost(item):upgradeCost(item)) : Infinity;
         const affordable=Number.isFinite(price)&&state.coins>=price;
         action.disabled=false;
-        action.textContent=affordable?(recommendedGoal.type==="buy"?"Купить":"Улучшить"):"К объекту";
+        action.textContent=affordable?localeController.t(recommendedGoal.type==="buy"?"toast.goalBuy":"toast.goalUpgrade"):localeController.t("toast.goalToObject");
         action.setAttribute("aria-label",affordable?(recommendedGoal.type==="buy"?"Купить рекомендованное предприятие":"Купить рекомендованное улучшение"):"Открыть рекомендованный объект во вкладке Бизнес");
       }
       function renderGoal(){
@@ -4001,11 +4001,11 @@ body{
         if(nextBusiness){
           const price=cost(nextBusiness),remaining=Math.max(0,price-state.coins),available=remaining<=0;
           recommendedGoal={type:"buy",id:nextBusiness.id};
-          title.textContent="Открой "+nextBusiness.name;
-          copy.textContent=available?"Предприятие готово. Его можно купить прямо здесь.":"Осталось "+fmt(remaining)+" ◈ до покупки. Нажимай на штаб или дождись пассивного дохода.";
+          title.textContent=localeController.t("goal.openBusiness",{name:localeController.t("business."+nextBusiness.id+".name")});
+          copy.textContent=available?localeController.t("goal.businessReady"):localeController.t("goal.businessWait",{amount:fmt(remaining)});
           text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
           bar.style.width=Math.min(100,state.coins/Math.max(1,price)*100).toFixed(1)+"%";
-          status.textContent=available?"ГОТОВО К ПОКУПКЕ":"КОПИ КАПИТАЛ";
+          status.textContent=available?localeController.t("business.action.open"):localeController.t("goal.saveCapital");
           syncGoalAction();
           return;
         }
@@ -4013,20 +4013,20 @@ body{
         if(upgradeBusiness){
           const price=upgradeCost(upgradeBusiness),remaining=Math.max(0,price-state.coins),available=remaining<=0;
           recommendedGoal={type:"upgrade",id:upgradeBusiness.id};
-          title.textContent="Улучши "+upgradeBusiness.name;
-          copy.textContent=available?"Улучшение готово. Его можно приобрести прямо здесь.":"Осталось "+fmt(remaining)+" ◈ до улучшения. Зарабатывай через штаб или пассивный доход.";
+          title.textContent=localeController.t("goal.upgradeBusiness",{name:localeController.t("business."+upgradeBusiness.id+".name")});
+          copy.textContent=available?localeController.t("goal.upgradeReady"):localeController.t("goal.upgradeWait",{amount:fmt(remaining)});
           text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
           bar.style.width=Math.min(100,state.coins/Math.max(1,price)*100).toFixed(1)+"%";
-          status.textContent=available?"МОЖНО УЛУЧШИТЬ":"КОПИ НА УЛУЧШЕНИЕ";
+          status.textContent=available?localeController.t("business.action.upgrade"):localeController.t("goal.saveUpgrade");
           syncGoalAction();
           return;
         }
         recommendedGoal=null;
-        title.textContent="Империя растёт";
-        copy.textContent="Все текущие улучшения завершены. Открой бизнес-портфель и продолжай расширение.";
-        text.textContent="Портфель открыт";
+        title.textContent=localeController.t("goal.empireGrowing");
+        copy.textContent=localeController.t("goal.allUpgradesDone");
+        text.textContent=localeController.t("goal.portfolioOpen");
         bar.style.width="100%";
-        status.textContent="СМОТРИ В БИЗНЕСЕ";
+        status.textContent=localeController.t("goal.viewBusiness");
         syncGoalAction();
       }
       function openRecommendedBusiness(){
