@@ -95,6 +95,27 @@ CREATE INDEX IF NOT EXISTS tycoon_listing_points_player_history_idx
 CREATE INDEX IF NOT EXISTS tycoon_listing_points_player_week_idx
   ON tycoon_listing_points_ledger (telegram_user_id, week_start DESC);
 
+-- Backfill pre-ledger weekly totals once so existing players see the same balance
+-- as the all-time leaderboard. The partial unique index makes schema re-runs safe.
+CREATE UNIQUE INDEX IF NOT EXISTS tycoon_listing_points_legacy_backfill_idx
+  ON tycoon_listing_points_ledger (telegram_user_id, week_start, category)
+  WHERE action_type = 'legacy_backfill';
+
+INSERT INTO tycoon_listing_points_ledger
+  (telegram_user_id, week_start, action_type, category, points, created_at)
+SELECT telegram_user_id, week_start, 'legacy_backfill', 'activity', activity_tp, updated_at
+FROM tycoon_weekly_scores WHERE activity_tp > 0
+UNION ALL
+SELECT telegram_user_id, week_start, 'legacy_backfill', 'empire', empire_tp, updated_at
+FROM tycoon_weekly_scores WHERE empire_tp > 0
+UNION ALL
+SELECT telegram_user_id, week_start, 'legacy_backfill', 'strategy', strategy_tp, updated_at
+FROM tycoon_weekly_scores WHERE strategy_tp > 0
+UNION ALL
+SELECT telegram_user_id, week_start, 'legacy_backfill', 'events', event_tp, updated_at
+FROM tycoon_weekly_scores WHERE event_tp > 0
+ON CONFLICT DO NOTHING;
+
 
 -- A Telegram account can be attributed to one inviter only, on its first authenticated referral launch.
 -- Existing player rows may be attributed if they have no prior inviter; only signed Telegram start parameters are accepted.
