@@ -120,7 +120,7 @@ export async function recordLeaderboardAction(client, {
 
 export async function getListingPointsSummary(pool, { playerId, limit = 20 } = {}) {
   if (!pool || typeof pool.query !== "function") throw new TypeError("database pool is required");
-  if (typeof playerId !== "string" || !/^\\d{1,20}$/.test(playerId)) throw new TypeError("playerId is invalid");
+  if (typeof playerId !== "string" || !/^\d{1,20}$/.test(playerId)) throw new TypeError("playerId is invalid");
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 50) throw new TypeError("limit must be between 1 and 50");
 
   const balanceResult = await pool.query(
