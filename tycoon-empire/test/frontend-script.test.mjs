@@ -1077,3 +1077,15 @@ test("primary navigation follows Mine, Business, Tasks, Friends, Leaders and pro
   assert.match(source, /\$\("profileShortcut"\)\?\.addEventListener\("click",\(\)=>go\("profile"\)\)/);
   assert.match(match[1], /i18n\.mjs\?v=0\.1\.0/);
 });
+
+
+test("leaderboard and Listing Points history render all dynamic copy through the active locale", () => {
+  assert.match(source, /localeController\.t\("leaders\.legacyNote"\)/);
+  assert.match(source, /localeController\.t\("leaders\.weekPrefix"/);
+  assert.match(source, /localeController\.t\("leaders\.allTimeSummary"\)/);
+  assert.match(source, /localeController\.t\("points\.action\."\+key\)/);
+  assert.match(source, /localeController\.t\("points\.category\."\+key\)/);
+  assert.match(source, /localeController\.t\("points\.historyCount"/);
+  assert.match(source, /toLocaleDateString\(localeController\.locale/);
+  assert.match(source, /toLocaleString\(localeController\.locale/);
+});
