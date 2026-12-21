@@ -707,7 +707,7 @@ const MESSAGES = Object.freeze({
     "mine.cityState.built": "built, {count} owned",
     "mine.cityState.locked": "locked, unlocks at level {level}",
     "mine.cityState.available": "available to purchase",
-    "mine.cityCount.owned": "×{count}",
+    "mine.cityCount.owned": "{count} owned",
     "mine.cityCount.level": "LV. {level}",
     "mine.cityCount.free": "AVAILABLE",
     "mine.districtAria": "District {index}, {name}: {state}",
