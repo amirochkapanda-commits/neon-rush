@@ -1,12 +1,13 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest verified code commit: `004f71ac9c0866e17e9ea6ad1c30172549a034a8`.
-- GitHub Actions run `50770643890` (run 674) passed: JavaScript syntax, API, shared-rule, locale and frontend regression tests.
-- Frontend Render deployment `dep-dckf3ohj1cos73fko2u0` is `live`.
-- API source was unchanged in this cycle. Render auto-deploy for the same commit was still `update_in_progress` at the last metadata check; the prior startup logs confirm PostgreSQL ready, listener active on port 10000, Telegram bot commands/webhook configured, and service live.
-Repository: `amirochkapanda-commits/neon-rush`
-Working branch: `tycoon-empire`
+Latest implementation commit: `4c63b2ca55fa2645478e9ae38b2537143811261c`.
+- Continued RU/EN localization across live gameplay: tap feedback, energy recovery, business purchase/upgrade, research completion, quest and achievement rewards, daily reward, and the Mine screen's recommended next-step flow.
+- Added matching RU/EN message keys and interpolation tests in `tycoon-api/test/i18n.test.mjs`; added frontend regression coverage for runtime locale lookups.
+- Guest/local mode and authenticated Telegram mode now use the same localized feedback for these actions.
+- Render auto-deploys were triggered for both existing services by GitHub pushes. API logs confirm PostgreSQL ready, listener active on port 10000, Telegram bot commands/webhook configured, and Render reported the API service live. Frontend deployment for the latest commit was still building at the last metadata check.
+- GitHub Actions / combined commit status did not return a run/check attached to the latest commit at the time of this update. Do not treat automated test execution as confirmed yet.
+- No database schema, player save, infrastructure plan, environment variable, or secret was changed.
 
 ## Current release baseline
 
