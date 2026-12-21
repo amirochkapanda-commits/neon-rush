@@ -9,6 +9,9 @@ test("Modern Light stylesheet is loaded as a versioned layer without changing ga
   assert.match(html, /<link rel="stylesheet" href="\.\/modern-light\.css\?v=0\.1\.0">/);
   assert.match(html, /name="theme-color" content="#f5f7f2"/);
   assert.match(html, /setHeaderColor\("#f5f7f2"\)/);
+  assert.match(html, /setBackgroundColor\("#f4f7f2"\)/);
+  assert.doesNotMatch(html, /html\{[^}]*touch-action:\s*manipulation/i);
+  assert.match(html, /\.tap-button\{[^}]*touch-action:\s*manipulation/i);
   assert.match(html, /id="tapButton"/);
   assert.match(html, /id="businessScreen"/);
   assert.match(html, /id="tasksScreen"/);

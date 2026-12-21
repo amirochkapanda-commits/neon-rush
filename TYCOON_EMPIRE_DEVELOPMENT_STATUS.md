@@ -411,3 +411,13 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 1. Continue the staged Modern Light visual refactor with component-level contrast/focus/mobile regression coverage; do not globally replace CSS colors.
 2. Obtain a network-capable real HTTP check for API health and CORS preflight responses.
 3. Complete physical Telegram WebView QA and the real two-account referral attribution test.
+
+
+## Continuation cycle — scoped mobile tap handling and Telegram light shell (2026-12-21)
+
+- Removed the document-wide `touch-action: manipulation` rule. This rule could suppress normal double-tap zoom outside the game interaction, contrary to the mobile accessibility requirement.
+- Kept `touch-action: manipulation` on the factory tap target only; existing navigation and action buttons retain their own scoped touch handling.
+- Corrected the Telegram Mini App background color from the former dark value to the Modern Light surface color, matching the page and header shell.
+- Extended Modern Light regression tests to assert the Telegram background color, reject a global HTML touch-action rule, and require scoped touch handling on the factory button.
+- Gameplay event handlers, tap rewards, energy, server requests, player saves, economy, API, and database were not changed.
+- This change is source-level verified and awaits the existing CI workflow and automatic Render deployments; no visual/device QA is claimed.
