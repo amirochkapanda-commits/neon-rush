@@ -2,7 +2,8 @@ import http from "node:http";
 import { migrateLegacySave } from "./save-migration.mjs";
 import { createTelegramBotService, verifyTelegramWebhookSecret } from "./telegram-bot.mjs";
 import { configureHttpServer } from "./http-server-config.mjs";
-import { parseAllowedOrigins, isOriginAllowed } from "./origin-policy.mjs";
+import { parseAllowedOrigins } from "./origin-policy.mjs";
+import { applyCors } from "./cors-response.mjs";
 import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import { createDatabasePoolConfig } from "./database-pool-config.mjs";
@@ -90,20 +91,6 @@ function json(res, status, payload) {
     "Content-Length": Buffer.byteLength(body)
   });
   res.end(body);
-}
-
-function applyCors(req, res) {
-  const origin = req.headers.origin;
-  if (!isOriginAllowed(origin, ALLOWED_ORIGINS)) return false;
-  if (origin) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-    res.setHeader("Vary", "Origin");
-  }
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key, X-Game-Revision, X-Telegram-Start-Param");
-  res.setHeader("Access-Control-Expose-Headers", "Retry-After");
-  res.setHeader("Access-Control-Max-Age", "600");
-  return true;
 }
 
 function authenticatedUser(req) {
@@ -220,9 +207,8 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
         [identity.id]
       );
     }
-
     await client.query("COMMIT");
-    return { ...output, revision: nextRevision, replayed: false, referralRecorded };
+    return { state: output.state, result: output.result, replayed: false, revision: nextRevision, referralRecorded };
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     throw error;
@@ -232,7 +218,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
 }
 
 async function route(req, res) {
-  if (!applyCors(req, res)) return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
+  if (!applyCors(req, res, ALLOWED_ORIGINS)) return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
   if (req.method === "OPTIONS") {
     return sendApiPreflightResponse(res);
   }
