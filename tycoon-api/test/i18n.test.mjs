@@ -310,3 +310,28 @@ test("localizes remaining player-facing status, profile, city atlas and accessib
   assert.equal(controller.t("mine.cityCount.owned", { count: 2 }), "2 owned");
   assert.equal(controller.t("business.warehouseCapacity", { stock: "12", capacity: "500" }), "12 / 500 units");
 });
+
+
+test("localizes remaining static fallback labels and accessibility names in both languages", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  const keys = [
+    "mine.goalAria", "mine.atlasAria", "mine.atlasSummary",
+    "business.citySeal", "business.progressAria", "business.researchSteps",
+    "business.advancedSummary", "business.advancedHint", "leaders.allTimeRank",
+    "friends.loading", "profile.defaultLevel", "profile.statsAria",
+    "profile.saveModeLabel", "profile.saveStatusLabel", "profile.clientVersion",
+    "profile.progressLabel", "profile.migrationButton", "profile.migrationNote",
+    "profile.resetLabel", "profile.resetButton", "nav.aria"
+  ];
+  for (const key of keys) {
+    const ru = controller.t(key);
+    assert.ok(ru && ru !== key, `missing Russian translation: ${key}`);
+    controller.setLanguage("en");
+    const en = controller.t(key);
+    assert.ok(en && en !== key && en !== ru, `missing English translation: ${key}`);
+    controller.setLanguage("ru");
+  }
+  assert.equal(controller.t("mine.atlasSummary", { businesses: 3, districts: 2 }), "3 предприятий · 2 районов освоено");
+  controller.setLanguage("en");
+  assert.equal(controller.t("mine.atlasSummary", { businesses: 3, districts: 2 }), "3 businesses · 2 districts developed");
+});
