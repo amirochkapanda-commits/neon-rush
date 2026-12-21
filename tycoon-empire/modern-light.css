@@ -1,0 +1,423 @@
+/* TYCOON EMPIRE — Modern Light visual layer.
+   Scoped to existing screens; gameplay markup and state are intentionally unchanged. */
+:root {
+  color-scheme: light;
+  --bg: #f4f7f2;
+  --panel: #ffffff;
+  --panel2: #edf3eb;
+  --line: rgba(31, 57, 38, .13);
+  --text: #1b2b20;
+  --muted: #647568;
+  --cyan: #267848;
+  --cyan2: #1f6b3f;
+  --gold: #98601b;
+  --green: #28794a;
+  --danger: #b43e48;
+  --surface-shadow: 0 8px 24px rgba(28, 54, 35, .07);
+  --focus: 0 0 0 3px rgba(38, 120, 72, .18);
+}
+html { background: var(--bg); color-scheme: light; }
+body {
+  color: var(--text);
+  background: #f4f7f2;
+  -webkit-font-smoothing: antialiased;
+}
+.app { background: transparent; }
+button:focus-visible,
+[role="button"]:focus-visible,
+summary:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid #267848;
+  outline-offset: 3px;
+}
+.top { color: var(--text); }
+.brand-mark {
+  color: #fff;
+  background: #267848;
+  box-shadow: 0 5px 14px rgba(38, 120, 72, .18);
+}
+.brand-name { color: #1b2b20; }
+.brand-sub { color: #718174; }
+.profile-chip {
+  color: var(--text);
+  background: #fff;
+  border-color: var(--line);
+  box-shadow: 0 2px 8px rgba(28, 54, 35, .04);
+}
+.profile-name { color: #26382a; }
+.panel,
+.stat,
+.research,
+.doctrine-card,
+.synergy-card,
+.quest {
+  color: var(--text);
+  background: #fff;
+  border-color: var(--line);
+  box-shadow: var(--surface-shadow);
+}
+.section-title,
+.page-title,
+.tap-copy h3,
+.quest-title,
+.ach-title,
+.research-name,
+.doctrine-name,
+.synergy-name { color: #1b2b20; }
+.section-note,
+.page-sub,
+.stat-label,
+.tap-copy p,
+.tap-hint,
+.energy-meter-caption,
+.energy-note,
+.research-desc,
+.research-level,
+.doctrine-desc,
+.synergy-desc,
+.synergy-progress,
+.quest-progress,
+.ach-desc,
+.tiny,
+.backup-desc,
+.upgrade-note { color: #647568; }
+.hero {
+  color: #1b2b20;
+  border: 1px solid #d5e5d4;
+  background: linear-gradient(135deg, #eaf3e7 0%, #f7faf4 100%);
+  box-shadow: 0 10px 26px rgba(35, 75, 43, .08);
+}
+.hero:after { border-color: rgba(38, 120, 72, .12); box-shadow: 0 0 0 22px rgba(38, 120, 72, .025), 0 0 0 48px rgba(38, 120, 72, .018); }
+.eyebrow { color: #267848; }
+.balance-label { color: #647568; }
+.balance { color: #1b2b20; text-shadow: none; }
+.coin { color: #98601b; }
+.income-line { color: #536758; }
+.income-line b { color: #28794a; }
+.offline-note { color: #647568; }
+.offline-note strong { color: #267848; }
+.level-pill {
+  color: #216b3f;
+  background: #e0efdf;
+  border-color: #c7dfc7;
+}
+#homeScreen .tap-panel {
+  background: #fff;
+  border: 1px solid #dce7dc;
+  box-shadow: var(--surface-shadow);
+}
+#homeScreen .tap-copy h3 { color: #1b2b20; }
+#homeScreen .tap-copy p,
+#homeScreen .tap-hint { color: #647568; }
+#homeScreen .tap-kicker { color: #267848; }
+#homeScreen .tap-button {
+  background: #c9f36b;
+  color: #20351d;
+  box-shadow: 0 4px 0 #91b94b, 0 8px 18px rgba(52, 94, 37, .13);
+}
+#homeScreen .tap-button:before { border-color: rgba(38, 120, 72, .2); }
+#homeScreen .energy-track,
+#homeScreen .level-progress-track,
+#homeScreen .goal-progress-track { background: #e4ebe1; }
+#homeScreen .energy-fill,
+#homeScreen .level-progress-fill,
+#homeScreen .goal-progress-fill { background: #31935a; box-shadow: none; }
+#homeScreen .energy-meter-caption strong,
+#homeScreen .level-progress-caption strong { color: #27392b; }
+#homeScreen .home-stats { border-color: #dce7dc; }
+#homeScreen .home-stats .stat-label { color: #657568; }
+#homeScreen .home-stats .stat-value { color: #1d3022; }
+#homeScreen .goal-card {
+  color: #203125;
+  border-color: #d4e5d0;
+  background: #edf5e9;
+  box-shadow: 0 6px 18px rgba(37, 75, 43, .06);
+}
+#homeScreen .goal-eyebrow { color: #267848; }
+#homeScreen .goal-title { color: #1d3022; }
+#homeScreen .goal-copy,
+#homeScreen .goal-progress-text { color: #607365; }
+#homeScreen .goal-action {
+  color: #fff;
+  background: #267848;
+  box-shadow: 0 3px 0 #1d5e38;
+}
+#homeScreen .goal-action:focus-visible { outline-color: #1d6e40; }
+#businessScreen .portfolio-register-head {
+  color: #1b2b20;
+  background: #edf4e9;
+  border: 1px solid #d8e5d5;
+  border-radius: 18px;
+  padding: 14px;
+}
+#businessScreen .portfolio-register-kicker,
+#businessScreen .portfolio-list-caption { color: #55705b; }
+#businessScreen .portfolio-register-kicker span:last-child { color: #718174; }
+#businessScreen .portfolio-register-title-row h1 { color: #1b2b20; }
+#businessScreen .portfolio-register-title-row p { color: #647568; }
+#businessScreen .portfolio-register-seal {
+  color: #236d41;
+  background: #dcebd8;
+  border-color: #b9d4b8;
+  box-shadow: none;
+}
+#businessScreen .portfolio-register-seal small { color: #55745a; }
+#businessScreen .portfolio-register-ledger { border-color: #d6e3d4; }
+#businessScreen .portfolio-register-ledger>div+div { border-color: #d6e3d4; }
+#businessScreen .portfolio-register-ledger span { color: #647568; }
+#businessScreen .portfolio-register-ledger strong { color: #1b2b20; }
+#businessScreen .business-list { border-color: #dbe5d9; }
+#businessScreen .business {
+  color: #1b2b20;
+  border: 1px solid #dce7dc;
+  border-left: 3px solid var(--biz-accent, #7a9b70);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 4px 13px rgba(28, 54, 35, .045);
+}
+#businessScreen .business .biz-icon {
+  color: #39744b;
+  background: #edf4e9;
+  border-color: #d5e5d1;
+  box-shadow: none;
+}
+#businessScreen .business .biz-icon:before { border-color: rgba(38, 120, 72, .12); }
+#businessScreen .business .biz-state { color: #607365; }
+#businessScreen .business .biz-owned { color: #55705b; }
+#businessScreen .business .biz-name { color: #1d3022; }
+#businessScreen .business .biz-meta { color: #647568; }
+#businessScreen .business .biz-income { color: #28794a; }
+#businessScreen .business .biz-income span { color: #718174; }
+#businessScreen .business .biz-upgrade-meta { color: #647568; }
+#businessScreen .business .biz-upgrade-meta b { color: #304b36; }
+#businessScreen .business .progress-wrap { background: #e7eee4; }
+#businessScreen .business .biz-insights { border-color: #e2eae0; }
+#businessScreen .business .biz-insights summary { color: #5d7161; }
+#businessScreen .business .biz-insight-grid>div {
+  color: #607365;
+  border-color: #e0e9dd;
+  background: #f5f8f3;
+}
+#businessScreen .business .biz-insight-grid b { color: #26382a; }
+#businessScreen .business .biz-actions .buy-btn {
+  color: #fff;
+  border-color: #267848;
+  background: #267848;
+  box-shadow: 0 2px 0 #1d5e38;
+}
+#businessScreen .business .biz-actions .buy-btn:disabled {
+  color: #879287;
+  border-color: #e0e7de;
+  background: #edf1eb;
+  box-shadow: none;
+}
+#businessScreen .business .upgrade-btn {
+  color: #286d42;
+  border-color: #c8ddc6;
+  background: #edf5e9;
+}
+#businessScreen .business .upgrade-btn:disabled {
+  color: #879287;
+  border-color: #e3e9e1;
+  background: #f2f5f0;
+}
+#businessScreen .business .biz-max {
+  color: #286d42;
+  border-color: #c8ddc6;
+  background: #edf5e9;
+}
+#businessScreen .business.locked { background: #f8faf7; border-color: #e2e8df; }
+#businessScreen .business.locked .biz-record { opacity: .7; }
+#businessScreen .research-register { border-color: #d8e5d5; }
+#businessScreen .research-register-head { background: #edf4e9; }
+#businessScreen .research-register-kicker { color: #55705b; }
+#businessScreen .research-register-title-row h2 { color: #1b2b20; }
+#businessScreen .research { background: #fff; border-color: #dce7dc; }
+#businessScreen .research-icon { color: #39744b; background: #edf4e9; }
+#businessScreen .research-name { color: #1d3022; }
+#businessScreen .research-desc { color: #647568; }
+#businessScreen .research-effect { color: #28794a; }
+#businessScreen .research-btn,
+#businessScreen .doctrine-btn {
+  color: #fff;
+  background: #267848;
+}
+#businessScreen .research-btn:disabled,
+#businessScreen .doctrine-btn:disabled { color: #879287; background: #edf1eb; }
+#tasksScreen .daily-card {
+  color: #1b2b20;
+  border-color: #d6e5d1;
+  background: linear-gradient(120deg, #edf5e9, #f8faf6);
+}
+#tasksScreen .daily-card h3 { color: #1d3022; }
+#tasksScreen .daily-card p { color: #647568; }
+#tasksScreen .quest { background: #fff; border-color: #dce7dc; }
+#tasksScreen .quest-icon { color: #39744b; background: #edf4e9; }
+#tasksScreen .quest-title { color: #1d3022; }
+#tasksScreen .quest-progress { color: #647568; }
+#tasksScreen .reward { color: #98601b; }
+#tasksScreen .claim-btn { color: #667568; background: #edf1eb; }
+#tasksScreen .claim-btn.ready { color: #fff; background: #267848; }
+#tasksScreen .claim-btn.done { color: #28794a; background: #e5f1e3; }
+#tasksScreen .achievement { border-color: #e2e9df; }
+#tasksScreen .ach-title { color: #1d3022; }
+#tasksScreen .ach-desc { color: #647568; }
+#tasksScreen .ach-status { color: #28794a; }
+#friendsScreen .referral-desk {
+  color: #1b2b20;
+  border-color: #d3e2ce;
+  border-left-color: #267848;
+  background: #edf5e9;
+  box-shadow: 0 8px 20px rgba(28, 54, 35, .06);
+}
+#friendsScreen .referral-kicker { color: #267848; }
+#friendsScreen .referral-desk h2,
+#friendsScreen .referral-share strong { color: #1d3022; }
+#friendsScreen .referral-desk-head p,
+#friendsScreen .referral-countline span,
+#friendsScreen .referral-share span { color: #647568; }
+#friendsScreen .referral-countline { border-color: #d6e3d2; }
+#friendsScreen .referral-countline strong { color: #267848; }
+#friendsScreen .referral-seal { color: #98601b; border-color: #d8c49e; }
+#friendsScreen .referral-reward {
+  border-color: #dce7d8;
+  background: rgba(255,255,255,.72);
+}
+#friendsScreen .referral-reward strong { color: #26382a; }
+#friendsScreen .referral-reward span { color: #647568; }
+#friendsScreen .referral-reward.is-open { background: #e2f0de; border-color: #bcd8b8; }
+#friendsScreen .referral-reward.is-open span { color: #286d42; }
+#friendsScreen .referral-loading { color: #647568; }
+#friendsScreen .referral-share { border-color: #d6e3d2; }
+#friendsScreen .referral-share-btn { color: #fff; background: #267848; }
+#friendsScreen .referral-share-btn:disabled { color: #879287; background: #e1e8de; }
+#ratingScreen .ranking-register {
+  color: #1b2b20;
+  border-color: #d6e5d1;
+  background: #edf5e9;
+}
+#ratingScreen .register-kicker { color: #55705b; }
+#ratingScreen .register-kicker span { color: #718174; }
+#ratingScreen .register-main strong { color: #1d3022; }
+#ratingScreen .register-main span { color: #647568; }
+#ratingScreen .register-seal { color: #267848; border-color: #bfd8bc; background: #fff; }
+#ratingScreen .register-seal small { color: #647568; }
+#ratingScreen .register-rule { background: #dce8d8; }
+#ratingScreen .register-rule:before { background: #267848; }
+#ratingScreen .ranking-sheet {
+  color: #1b2b20;
+  border-color: #dce7dc;
+  background: #fff;
+}
+#ratingScreen .ranking-index { color: #55705b; }
+#ratingScreen .ranking-index b { color: #267848; }
+#ratingScreen .ranking-sheet .section-title { color: #1d3022; }
+#ratingScreen .ranking-empty {
+  color: #1d3022;
+  border-color: #d4e2d0;
+  background: #f6f9f4;
+}
+#ratingScreen .empty-kicker { color: #267848; }
+#ratingScreen .ranking-empty h3 { color: #1d3022; }
+#ratingScreen .ranking-empty p { color: #647568; }
+#profileScreen { color: #1b2b20; }
+#profileScreen .dossier-masthead { border-color: #d6e3d2; }
+#profileScreen .dossier-kicker,
+#profileScreen .dossier-section-head { color: #55705b; border-color: #d6e3d2; }
+#profileScreen .dossier-kicker span:last-child,
+#profileScreen .dossier-section-head i { color: #718174; }
+#profileScreen .dossier-title { color: #1d3022; }
+#profileScreen .dossier-subtitle { color: #647568; }
+#profileScreen .dossier-seal { color: #267848; border-color: #bfd8bc; background: #edf5e9; }
+#profileScreen .dossier-seal small { color: #647568; }
+#profileScreen .dossier-rule { background: #dce8d8; }
+#profileScreen .dossier-rule span { background: #267848; }
+#profileScreen .owner-plate {
+  border-color: #d7e4d3;
+  border-left-color: #267848;
+  background: #edf5e9;
+}
+#profileScreen .owner-monogram { color: #fff; border-color: #267848; background: #267848; }
+#profileScreen .owner-label { color: #55705b; }
+#profileScreen .owner-identity strong { color: #1d3022; }
+#profileScreen .owner-identity>span,
+#profileScreen .owner-index { color: #647568; }
+#profileScreen .dossier-ledger { border-color: #dce7dc; background: #fff; }
+#profileScreen .dossier-ledger-row { color: #647568; border-color: #e6ece3; }
+#profileScreen .dossier-ledger-row>span b { color: #55705b; }
+#profileScreen .dossier-ledger-row>strong { color: #26382a; }
+#profileScreen .dossier-ledger-feature>span { color: #26382a; }
+#profileScreen .dossier-ledger-feature>strong { color: #98601b; }
+#profileScreen .archive-status-copy strong { color: #26382a; }
+#profileScreen .archive-status-copy span { color: #647568; }
+#profileScreen .backup-register { color: #1b2b20; border-color: #d6e3d2; background: #edf5e9; }
+#profileScreen .backup-register .backup-title { color: #1d3022; }
+#profileScreen .backup-register .backup-desc { color: #647568; }
+#profileScreen .backup-register .secondary-btn,
+#profileScreen .backup-register .backup-migrate {
+  color: #286d42;
+  border-color: #c8ddc6;
+  background: #fff;
+}
+#profileScreen .archive-footnote { color: #647568; border-color: #d6e3d2; }
+#profileScreen .reset-register { border-color: #ead9d7; }
+#profileScreen .reset-register>span { color: #94645c; }
+#profileScreen .reset-record-btn { color: #a63c46; border-color: #e7c7c8; }
+.nav {
+  color: #26382a;
+  background: rgba(255,255,255,.96);
+  border-top: 1px solid #dce7dc;
+  box-shadow: 0 -6px 22px rgba(28,54,35,.055);
+  backdrop-filter: blur(14px);
+}
+.nav-btn { color: #718174; }
+.nav-btn.active { color: #216b3f; background: #e8f3e5; }
+.nav-btn.active .nav-icon { color: #267848; }
+.primary-btn,
+.buy-btn,
+.secondary-btn,
+.claim-btn.ready,
+.research-btn,
+.doctrine-btn,
+.referral-share-btn {
+  transition: background-color .15s ease, color .15s ease, transform .15s ease;
+}
+.primary-btn,
+.secondary-btn {
+  color: #fff;
+  border-color: #267848;
+  background: #267848;
+}
+.primary-btn:disabled { color: #879287; background: #edf1eb; }
+.notice,
+.advanced-group {
+  color: #536758;
+  border-color: #dce7dc;
+  background: #fff;
+}
+.notice strong { color: #26382a; }
+.advanced-group>summary { color: #26382a; }
+.advanced-group>summary:after { color: #267848; }
+.language-setting select {
+  color: #26382a;
+  border-color: #dce7dc;
+  background: #fff;
+}
+.save-status { color: #28794a; }
+.save-status.failed { color: #b43e48; }
+.toast {
+  color: #fff;
+  border: 1px solid #1d5e38;
+  background: #267848;
+  box-shadow: 0 8px 22px rgba(25, 75, 42, .2);
+}
+.footer-note { color: #758477; }
+@media (max-width: 390px) {
+  #businessScreen .business { gap: 8px; }
+  #businessScreen .business .biz-name { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .primary-btn, .buy-btn, .secondary-btn, .claim-btn.ready,
+  .research-btn, .doctrine-btn, .referral-share-btn { transition: none; }
+}

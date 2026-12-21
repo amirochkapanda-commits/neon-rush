@@ -89,6 +89,7 @@ jobs:
           node --check tycoon-empire/i18n.mjs
           node --check tycoon-api/test/i18n.test.mjs
           node --check tycoon-empire/test/frontend-script.test.mjs
+          node --check tycoon-empire/test/modern-light.test.mjs
       - name: Run API tests
         run: npm test --prefix tycoon-api
       - name: Run revision-aware server game client tests
@@ -115,3 +116,5 @@ jobs:
         run: node --test tycoon-empire/test/investment-analysis.test.mjs
       - name: Run frontend module syntax and daily regression tests
         run: node --test tycoon-empire/test/frontend-script.test.mjs
+      - name: Run Modern Light visual foundation tests
+        run: node --test tycoon-empire/test/modern-light.test.mjs

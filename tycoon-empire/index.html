@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Keep rapid game taps from triggering mobile double-tap zoom; pinch zoom remains available. -->
-  <meta name="theme-color" content="#171914">
+  <meta name="theme-color" content="#f5f7f2">
   <meta name="description" content="TYCOON EMPIRE — построй собственную бизнес-империю.">
   <title>TYCOON EMPIRE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./modern-light.css?v=0.1.0">
   <style>
     @layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart, founderportrait0926, empirestudio0927, imperialatelier0928;
 
@@ -3445,7 +3446,7 @@ body{
       if(languageSelect){languageSelect.value=localeController.locale;languageSelect.addEventListener("change",()=>{localeController.setLanguage(languageSelect.value);localeController.apply(document);render();});}
       let playerName=localeController.t("common.defaultPlayerName"), playerInitial="T";
       if(tg){
-        try{tg.ready();tg.expand();if(tg.themeParams && tg.setHeaderColor)tg.setHeaderColor("#171914");if(tg.setBackgroundColor)tg.setBackgroundColor("#171914");}catch(e){}
+        try{tg.ready();tg.expand();if(tg.themeParams && tg.setHeaderColor)tg.setHeaderColor("#f5f7f2");if(tg.setBackgroundColor)tg.setBackgroundColor("#171914");}catch(e){}
         const u=tg.initDataUnsafe && tg.initDataUnsafe.user;
         if(u){playerName=String(u.first_name||localeController.t("common.defaultPlayerName")).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g," ").replace(/\s+/g," ").trim().slice(0,24)||localeController.t("common.defaultPlayerName");playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
       }
