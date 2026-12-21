@@ -6,7 +6,7 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const css = readFileSync(new URL("../modern-light.css", import.meta.url), "utf8");
 
 test("Modern Light stylesheet is loaded as a versioned layer without changing gameplay modules", () => {
-  assert.match(html, /<link rel="stylesheet" href="\.\/modern-light\.css\?v=0\.1\.3">/);
+  assert.match(html, /<link rel="stylesheet" href="\.\/modern-light\.css\?v=0\.1\.4">/);
   assert.match(html, /name="theme-color" content="#f5f7f2"/);
   assert.match(html, /setHeaderColor\("#f5f7f2"\)/);
   assert.match(html, /setBackgroundColor\("#f4f7f2"\)/);
