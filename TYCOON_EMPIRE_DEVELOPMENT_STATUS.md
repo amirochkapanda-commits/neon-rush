@@ -4,7 +4,7 @@
 - Tightened the shared server-game client contract: session, snapshot and action payloads must contain a finite, non-negative numeric coin balance as well as a valid non-negative revision. Invalid session/action responses are rejected and flow into the existing safe recovery path rather than being adopted.
 - Added regression coverage for missing, negative, non-finite, and string-valued balances in session payloads, plus malformed action responses.
 - No API contract, database schema, game economy, player data, balances, Listing Points, referral logic, authentication, secrets, or infrastructure settings changed.
-- Current branch head before this change: `2d8165728d71448ae9c52889ab98f862c951806d`. CI and Render verification for this cycle are pending.
+- GitHub application/test commit: `b4b8b75b94611b3c95bb944ede15155ff4581d60`. GitHub Actions run #770 (`50845504299`) passed; all 23 workflow steps succeeded, including syntax, API, revision-aware client and frontend regression suites. Frontend deployment `dep-dckl5eu7bikc738dcjng` and API deployment `dep-dckl5em7bikc738dcjhg` both reached LIVE. Direct public HTTP checks and physical Telegram WebView/device QA were not available from this environment.
 
 ## Continuation cycle — reconcile uncertain action responses (2026-12-21)
 
@@ -97,7 +97,7 @@
 - No game calculations, economy, rewards, player saves, PostgreSQL, Listing Points, auth, secrets, or Render settings changed.
 - Verification and deployment for this cycle are pending CI and both Render deployments.
  
-Last verified application commit: `d94376b91b174df16e78a6c7856f19f8df97fa36` (2026-12-21 UTC)
+Last verified application commit: `b4b8b75b94611b3c95bb944ede15155ff4581d60` (2026-12-21 UTC)
 
 Last updated: 2026-12-21 (UTC)
 
