@@ -226,6 +226,7 @@ const MESSAGES = Object.freeze({
     "quest.earn500.description": "Заработай 500 монет сегодня",
 
 
+    "toast.energyRecover": "Энергия восстанавливается. Попробуй немного позже.",
     "toast.firstTap": "Первый капитал заработан! +{reward} ◈",
     "toast.buySuccess": "{name}: покупка успешна",
     "toast.upgradeSuccess": "{name}: эффективность +45%",
@@ -524,6 +525,7 @@ const MESSAGES = Object.freeze({
     "quest.earn500.description": "Earn 500 coins today",
 
 
+    "toast.energyRecover": "Energy is regenerating. Try again in a moment.",
     "toast.firstTap": "Your first capital earned! +{reward} ◈",
     "toast.buySuccess": "{name}: purchase successful",
     "toast.upgradeSuccess": "{name}: efficiency +45%",
