@@ -2,6 +2,13 @@
 
 Last updated: 2026-12-21 (UTC)
 
+## Telegram BackButton test assertion correction — 2026-12-21
+
+- Reviewed the generated frontend integration regression assertion before CI completion and removed unnecessary regular-expression escaping by using direct source-string assertions. This prevents a false failure in the test itself.
+- Production navigation code and the independent tab-history behavior tests are unchanged.
+- The previous commit's CI and API deploy are still being checked; this correction triggers a fresh CI and Render auto-deploy.
+
+
 ## Continuation cycle — Telegram BackButton navigation (2026-12-21)
 
 - Confirmed the previous localization coverage guard passes in GitHub Actions run `50812188574` and both existing Render services are `live` on commit `785f04aec7d52d52a9f18f101ba66b3748f49aef`.

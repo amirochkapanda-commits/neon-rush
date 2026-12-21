@@ -1146,11 +1146,11 @@ test("remaining player-facing runtime copy is resolved through the selected loca
 });
 
 test("Telegram BackButton is wired to the internal navigation history and is guarded for unsupported clients", () => {
-  assert.match(match[1], /tab-history\\.mjs\\?v=0\\.1\\.0/);
-  assert.match(source, /const tabHistory=createTabHistory\\(/);
-  assert.match(source, /function updateTelegramBackButton\\(\\)/);
-  assert.match(source, /function handleTelegramBackButton\\(\\)/);
-  assert.match(source, /tg\\?\\.BackButton\\?\\.onClick/);
-  assert.match(source, /go\\(previous,\\{recordHistory:false\\}\\)/);
-  assert.match(source, /tabScrollPositions=\\{home:0,business:0,tasks:0,friends:0,rating:0,profile:0\\}/);
+  assert.ok(match[1].includes("./tab-history.mjs?v=0.1.0"));
+  assert.ok(source.includes("const tabHistory=createTabHistory("));
+  assert.ok(source.includes("function updateTelegramBackButton()"));
+  assert.ok(source.includes("function handleTelegramBackButton()"));
+  assert.ok(source.includes("tg?.BackButton?.onClick"));
+  assert.ok(source.includes("go(previous,{recordHistory:false})"));
+  assert.ok(source.includes("tabScrollPositions={home:0,business:0,tasks:0,friends:0,rating:0,profile:0}"));
 });
