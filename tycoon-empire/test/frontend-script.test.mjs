@@ -782,7 +782,7 @@ test("0.9.30 matches the factory tap target to the factory illustration proporti
 test("claimed daily quests disappear while completed-but-unclaimed quests remain available to collect", () => {
   assert.match(source,/const pending=qs\.filter\(q=>!state\.daily\.quests\[q\.id\]\)/);
   assert.match(source,/pending\.length\?pending\.map\(q=>/);
-  assert.match(source,/Все задания на сегодня выполнены/);
+  assert.match(source,/localeController\.t\("tasks\.allDone"\)/);
   assert.match(source,/const qs=questItems\(\),done=qs\.filter\(q=>state\.daily\.quests\[q\.id\]\)\.length/);
   assert.match(source,/data-quest=/);
 });
