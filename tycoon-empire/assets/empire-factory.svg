@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 320" role="img" aria-labelledby="title desc">
+  <title id="title">TYCOON EMPIRE industrial factory</title>
+  <desc id="desc">A compact modern industrial factory with production halls, chimneys, illuminated windows and a loading bay.</desc>
+  <defs>
+    <linearGradient id="steelFront" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#6f8658"/>
+      <stop offset="1" stop-color="#35492e"/>
+    </linearGradient>
+    <linearGradient id="steelSide" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#536c42"/>
+      <stop offset="1" stop-color="#263b29"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a7b48a"/>
+      <stop offset="1" stop-color="#596d48"/>
+    </linearGradient>
+    <linearGradient id="chimney" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3d5038"/>
+      <stop offset=".5" stop-color="#81906b"/>
+      <stop offset="1" stop-color="#34472f"/>
+    </linearGradient>
+    <linearGradient id="door" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26362a"/>
+      <stop offset="1" stop-color="#17251d"/>
+    </linearGradient>
+    <linearGradient id="lime" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e2ffad"/>
+      <stop offset="1" stop-color="#a7df62"/>
+    </linearGradient>
+    <filter id="shadow" x="-25%" y="-25%" width="150%" height="170%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5"/>
+      <feOffset dy="7"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <ellipse cx="151" cy="294" rx="112" ry="14" fill="#050b07" opacity=".42"/>
+  <g filter="url(#shadow)">
+    <!-- Rear production hall -->
+    <path d="M91 125 157 91 224 125v116H91Z" fill="url(#steelSide)"/>
+    <path d="M91 125 157 91 157 215 91 250Z" fill="#415735"/>
+    <path d="m157 91 67 34-66 37-67-37Z" fill="url(#roof)"/>
+    <path d="m108 125 49-25 49 25-49 27Z" fill="#7f9164"/>
+    <path d="m118 124 39-20 39 20-39 21Z" fill="#a3b58a" opacity=".6"/>
+    <path d="M157 151v92" stroke="#293b2b" stroke-width="2" opacity=".8"/>
+    <g fill="#c6ef83" opacity=".9">
+      <path d="M105 153h9v12h-9zM122 144h9v12h-9zM139 135h9v12h-9z"/>
+      <path d="M174 139h9v12h-9zM191 148h9v12h-9zM208 157h9v12h-9z"/>
+    </g>
+
+    <!-- Main hall, front and right side -->
+    <path d="m35 160 105-45 102 46v98L140 291 35 247Z" fill="url(#steelFront)"/>
+    <path d="m140 161 102-45v98L140 291Z" fill="url(#steelSide)"/>
+    <path d="m35 160 105-45 102 46-102 48Z" fill="url(#roof)"/>
+    <path d="m49 158 91-39 84 38-84 39Z" fill="#a3b18a"/>
+    <path d="m65 157 75-32 68 31-68 35Z" fill="#667d51"/>
+    <path d="m78 156 62-26 52 24-52 28Z" fill="#93a77a"/>
+    <path d="M140 205v86" stroke="#263b2b" stroke-width="2"/>
+    <path d="m35 160 105 48v83L35 247Z" fill="url(#steelFront)"/>
+    <path d="m140 208 102-46v52l-102 77Z" fill="#2f452e"/>
+
+    <!-- Front windows -->
+    <g fill="#bce77b" stroke="#2b432e" stroke-width="3">
+      <path d="m51 181 15 7v17l-15-7zM77 193l15 7v17l-15-7zM103 205l15 7v17l-15-7z"/>
+      <path d="m51 214 15 7v12l-15-7zM77 226l15 7v12l-15-7zM103 238l15 7v12l-15-7z"/>
+    </g>
+    <g fill="#9dc66b" opacity=".72">
+      <path d="m154 216 12-6v15l-12 7zM176 206l12-6v15l-12 7zM198 196l12-6v15l-12 7z"/>
+      <path d="m154 245 12-6v15l-12 7zM176 235l12-6v15l-12 7zM198 225l12-6v15l-12 7z"/>
+    </g>
+
+    <!-- Loading bay -->
+    <path d="m84 231 43 19v41l-43-19Z" fill="url(#door)" stroke="#8fa36f" stroke-width="2"/>
+    <path d="m91 238 29 13v29l-29-13Z" fill="#1b2b21"/>
+    <g stroke="#71865a" stroke-width="1.5" opacity=".75">
+      <path d="m91 246 29 13M91 254l29 13M91 262l29 13"/>
+    </g>
+    <path d="m126 250 14 6v35l-14-6Z" fill="#8da36a"/>
+    <path d="m130 256 6 3v26l-6-3Z" fill="#d2ee9c"/>
+
+    <!-- Tall chimney and stack -->
+    <path d="m61 132 17-8v-72l-17 8Z" fill="url(#chimney)"/>
+    <path d="m61 60 17-8 9 5-17 8Z" fill="#a6b48b"/>
+    <path d="m70 64 9-4v12l-9 4Z" fill="#b7e879" opacity=".8"/>
+    <path d="M61 82 78 74M61 95 78 87" stroke="#9eaf82" stroke-width="2" opacity=".55"/>
+    <path d="m55 59 23-11 13 7-23 11Z" fill="#879a6d"/>
+    <path d="m55 59 13 7v9l-13-7Z" fill="#526a43"/>
+    <path d="m68 66 23-11v9L68 75Z" fill="#34482f"/>
+
+    <!-- Secondary exhaust stack -->
+    <path d="m178 108 14-7v-36l-14 7Z" fill="url(#chimney)"/>
+    <path d="m178 72 14-7 8 4-14 7Z" fill="#a5b58a"/>
+    <path d="m175 71 17-8 10 5-17 8Z" fill="#748a5b"/>
+
+    <!-- Pipes and service tanks -->
+    <path d="M220 177h20v-28h14v-18" fill="none" stroke="#b3c18f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M220 177h20v-28h14v-18" fill="none" stroke="#536b43" stroke-width="2"/>
+    <ellipse cx="253" cy="126" rx="17" ry="7" fill="#9cad7d"/>
+    <path d="M236 126v42c0 5 8 9 17 9s17-4 17-9v-42" fill="#526a42"/>
+    <ellipse cx="253" cy="126" rx="17" ry="7" fill="#b4c58e"/>
+    <path d="M239 139c7 5 21 5 28 0M239 157c7 5 21 5 28 0" fill="none" stroke="#8da36c" stroke-width="2"/>
+    <path d="M253 178v10" stroke="#a9ba8a" stroke-width="4"/>
+
+    <!-- Small industrial details -->
+    <path d="M31 247 140 294l116-49" fill="none" stroke="#9ab875" stroke-width="2" opacity=".85"/>
+    <path d="M42 253 140 296l104-45" fill="none" stroke="#1b2c20" stroke-width="3"/>
+    <path d="M38 165v78M140 210l102-46" fill="none" stroke="#b2c58d" stroke-width="1.4" opacity=".4"/>
+    <g fill="url(#lime)">
+      <rect x="145" y="185" width="7" height="3" rx="1.5"/>
+      <rect x="145" y="195" width="7" height="3" rx="1.5"/>
+      <circle cx="221" cy="184" r="3"/>
+    </g>
+  </g>
+  <path d="M95 41c-4-7 2-14 10-13 2-8 15-8 17 1 8 1 10 10 4 14" fill="none" stroke="#c7d7a8" stroke-width="2" stroke-linecap="round" opacity=".48"/>
+  <path d="M188 49c-3-6 2-11 8-10 2-6 12-6 13 1 6 1 8 8 3 11" fill="none" stroke="#c7d7a8" stroke-width="1.8" stroke-linecap="round" opacity=".38"/>
+</svg>
