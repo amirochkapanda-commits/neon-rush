@@ -1,3 +1,12 @@
+## Continuation cycle — reconcile uncertain action responses (2026-12-21)
+
+- Extended the frontend's authoritative-state recovery path to cover request timeouts and malformed/incomplete action responses, in addition to network failures and revision conflicts.
+- If an action may have reached PostgreSQL but its response is lost or unusable, the client now opens a fresh authenticated session and adopts the server state before reporting the outcome. A failed refresh does not replace the original error with a false success message.
+- Added a regression assertion that all ambiguous action outcomes must use this reconciliation path. No action retry semantics, idempotency receipts, economy calculations, player data, PostgreSQL schema, Listing Points, referrals, authentication, secrets, or infrastructure settings changed.
+- GitHub application/test commit: `d94376b91b174df16e78a6c7856f19f8df97fa36`. GitHub Actions run #769 (`50839031126`) passed; all 23 workflow steps succeeded, including the frontend regression and server-game-client/API suites.
+- Both existing Render services deployed the application commit and reached LIVE: frontend `dep-dckkmd60tbcc739u60qg`, API `dep-dckkmd60tbcc739u60mg`.
+- Direct public HTTP checks remain inaccessible from this inspection environment, and physical Telegram WebView/device testing remains outstanding. No direct HTTP or device-level verification is claimed.
+
 ## Continuation cycle — WebView-compatible idempotency key generation (2026-12-21)
 
 - Reliability audit found that the browser client depended exclusively on `crypto.randomUUID()` for action idempotency keys. Older Telegram WebViews may expose Web Crypto without implementing `randomUUID`, causing every server-authoritative game action to fail before the request was sent.
@@ -80,7 +89,7 @@
 - No game calculations, economy, rewards, player saves, PostgreSQL, Listing Points, auth, secrets, or Render settings changed.
 - Verification and deployment for this cycle are pending CI and both Render deployments.
  
-Last verified application commit: `48fbb32e652b6beff8d893d1b3f5c528bd3bbb94` (2026-12-21 UTC)
+Last verified application commit: `d94376b91b174df16e78a6c7856f19f8df97fa36` (2026-12-21 UTC)
 
 Last updated: 2026-12-21 (UTC)
 
