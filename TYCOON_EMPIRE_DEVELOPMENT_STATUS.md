@@ -3,7 +3,8 @@
 - Reliability audit found that the client only enforced its request timeout when the WebView provided `AbortController`. Without that API, a stalled fetch could wait indefinitely and block the serialized gameplay action/session queue.
 - Added a deadline enforced with `Promise.race` regardless of AbortController availability. When supported, the controller is still aborted to stop the underlying fetch/body stream; the existing timeout error classification is preserved.
 - Added a regression test with AbortController explicitly unavailable and a never-resolving fetch, verifying that the request still rejects with `REQUEST_TIMEOUT`.
-- No game economy, player data, Listing Points, referral eligibility, PostgreSQL schema, authentication, secrets, or infrastructure settings changed. CI and Render verification for this cycle are pending.
+- GitHub Actions run #776 (`50854301210`) completed successfully; all 20 workflow steps passed, including syntax, API, revision-aware client, frontend recovery, accessibility and visual foundation tests. Frontend deployment `dep-dcklq6e0tbcc73e0vfeg` reached LIVE. API deployment `dep-dcklq6e0tbcc73e0vfag` was still `update_in_progress` at the last check; the previous API deployment remains LIVE until the new one finishes.
+- No game economy, player data, Listing Points, referral eligibility, PostgreSQL schema, authentication, secrets, or infrastructure settings changed.
 ## Continuation cycle — recover malformed JSON action responses (2026-12-21)
 
 - Extended ambiguous action-response recovery to include `INVALID_SERVER_RESPONSE`, raised when a successful HTTP response body cannot be parsed as JSON.
