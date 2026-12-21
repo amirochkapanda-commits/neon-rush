@@ -3472,11 +3472,11 @@ body{
         referralCount=countValue??0;
         count.textContent=countValue===null?"—":String(countValue);
         const rewards=[
-          {required:1,id:"partner_pavilion",name:"Партнёрский павильон",icon:"⌂"},
-          {required:2,id:"logistics_center",name:"Логистический центр",icon:"⇄"},
-          {required:3,id:"commerce_tower",name:"Башня партнёров",icon:"▥"},
-          {required:5,id:"global_hub",name:"Международный хаб",icon:"◎"},
-          {required:10,id:"empire_headquarters",name:"Штаб-квартира империи",icon:"♜"}
+          {required:1,id:"partner_pavilion",icon:"⌂"},
+          {required:2,id:"logistics_center",icon:"⇄"},
+          {required:3,id:"commerce_tower",icon:"▥"},
+          {required:5,id:"global_hub",icon:"◎"},
+          {required:10,id:"empire_headquarters",icon:"♜"}
         ];
         const fragment=document.createDocumentFragment();
         for(const reward of rewards){
@@ -3484,10 +3484,9 @@ body{
           const card=document.createElement("div");card.className="referral-reward"+(unlocked?" is-open":"");
           const icon=document.createElement("div");icon.className="referral-reward-icon";icon.setAttribute("aria-hidden","true");icon.textContent=reward.icon;
           const copy=document.createElement("div");
-          const name=document.createElement("strong");name.textContent=reward.name;
+          const name=document.createElement("strong");name.textContent=localeController.t("business."+reward.id+".name");
           const detail=document.createElement("span");
-          const plural=reward.required===1?"РЕФЕРАЛ":reward.required<5?"РЕФЕРАЛА":"РЕФЕРАЛОВ";
-          detail.textContent=reward.required+" "+plural+" · "+(unlocked?"ОТКРЫТО":"ЗАКРЫТО");
+          detail.textContent=localeController.t("friends.milestone",{count:reward.required,status:localeController.t(unlocked?"friends.unlocked":"friends.locked")});
           copy.append(name,detail);card.append(icon,copy);fragment.append(card);
         }
         node.replaceChildren(fragment);
@@ -3497,7 +3496,7 @@ body{
       async function loadReferralDesk(){
         const button=$("referralShare"),status=$("referralStatus");if(!button||!status||serverBootstrapInFlight)return;
         button.disabled=true;referralLink="";
-        if(!tg||!tg.initData){serverBootstrapPending=false;status.textContent="Открой игру через Telegram, чтобы получить личную ссылку";renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:2,id:"logistics_center",name:"Логистический центр"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});return;}
+        if(!tg||!tg.initData){serverBootstrapPending=false;status.textContent=localeController.t("friends.openTelegram");renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:2,id:"logistics_center",name:"Логистический центр"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});return;}
         serverBootstrapInFlight=true;
         lastServerBootstrapAttemptAt=Date.now();
         serverBootstrapPending=true;
@@ -3550,14 +3549,14 @@ body{
           })||"":"";
 
           if(candidateLink){
-            referralLink=candidateLink;button.disabled=false;status.textContent="Персональная ссылка готова. Приглашай новых игроков.";
-          }else{status.textContent="Ссылка появится после настройки Telegram Mini App";}
+            referralLink=candidateLink;button.disabled=false;status.textContent=localeController.t("friends.linkReady");
+          }else{status.textContent=localeController.t("friends.linkPending");}
           const {response,payload}=await fetchReferralJson(API_BASE+"/api/v1/referrals",{headers:authHeaders,cache:"no-store"});
           if(!response.ok)throw new Error("referrals");
           renderReferralRewards(payload);
         }catch(error){
           serverBootstrapPending=false;
-          status.textContent=referralLink?"Ссылка готова; статистика временно недоступна":"Реферальный сервер пока не настроен";
+          status.textContent=localeController.t(referralLink?"friends.linkStatsUnavailable":"friends.serverUnavailable");
           renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:2,id:"logistics_center",name:"Логистический центр"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});
         }finally{
           serverBootstrapInFlight=false;
@@ -3565,10 +3564,10 @@ body{
       }
       $("referralShare")?.addEventListener("click",()=>{
         if(!referralLink)return;
-        const shareUrl="https://t.me/share/url?url="+encodeURIComponent(referralLink)+"&text="+encodeURIComponent("Присоединяйся ко мне в TYCOON EMPIRE!");
+        const shareUrl="https://t.me/share/url?url="+encodeURIComponent(referralLink)+"&text="+encodeURIComponent(localeController.t("friends.shareText"));
         if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
-        else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(referralLink).then(()=>showToast("Личная ссылка скопирована"),()=>showToast("Не удалось скопировать ссылку"));
-        else showToast("Открой игру через Telegram, чтобы поделиться ссылкой");
+        else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(referralLink).then(()=>showToast(localeController.t("friends.linkCopied")),()=>showToast(localeController.t("friends.copyFailed")));
+        else showToast(localeController.t("friends.shareTelegramRequired"));
       });
       const storageKey="tycoon_empire_v1_"+((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) ? tg.initDataUnsafe.user.id : "guest");
       const serverRevisionStorageKey=storageKey+"_server_revision";
