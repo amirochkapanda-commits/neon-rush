@@ -12,6 +12,11 @@ CREATE TABLE IF NOT EXISTS tycoon_players (
 CREATE INDEX IF NOT EXISTS tycoon_players_last_seen_idx
   ON tycoon_players (last_seen_at DESC);
 
+-- Legacy local saves cannot be independently verified. Keep those accounts
+-- outside competitive scoring so imported balances cannot be converted into TP.
+ALTER TABLE tycoon_players
+  ADD COLUMN IF NOT EXISTS leaderboard_eligible BOOLEAN NOT NULL DEFAULT TRUE;
+
 -- Stores action responses so transient client retries cannot award/spend twice.
 CREATE TABLE IF NOT EXISTS tycoon_action_receipts (
   telegram_user_id BIGINT NOT NULL REFERENCES tycoon_players(telegram_user_id) ON DELETE CASCADE,
@@ -142,7 +147,3 @@ CREATE TABLE IF NOT EXISTS tycoon_save_migrations (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Legacy local saves cannot be independently verified. Keep those accounts
--- outside competitive scoring so imported balances cannot be converted into TP.
-ALTER TABLE tycoon_players
-  ADD COLUMN IF NOT EXISTS leaderboard_eligible BOOLEAN NOT NULL DEFAULT TRUE;
