@@ -36,6 +36,11 @@ export const DAILY_QUESTS = Object.freeze([
 const MAX_SAFE = Number.MAX_SAFE_INTEGER;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Energy is server-owned. A generous reserve keeps short sessions uninterrupted.
+export const ENERGY_CAPACITY = 1000;
+export const ENERGY_REGEN_PER_SECOND = 3;
+export const TAP_ENERGY_COST = 1;
+
 export class GameError extends Error {
   constructor(code, message, status = 400) {
     super(message);
@@ -65,7 +70,8 @@ export function createInitialState(timestamp = Date.now()) {
     streak: 0, lastDailyClaim: null,
     achievementClaims: {},
     daily: emptyDaily(timestamp),
-    lastAt: timestamp, lastTapAt: 0
+    lastAt: timestamp, lastTapAt: 0,
+    energy: ENERGY_CAPACITY, energyAt: timestamp
   };
 }
 
@@ -115,11 +121,13 @@ export function sanitizeGameState(raw, timestamp = Date.now()) {
 
   state.lastAt = sanitizeSavedTimestamp(raw.lastAt, timestamp);
   state.lastTapAt = sanitizeSavedTimestamp(raw.lastTapAt, 0);
+  state.energy = Math.min(ENERGY_CAPACITY, safeNumber(raw.energy ?? ENERGY_CAPACITY));
+  state.energyAt = sanitizeSavedTimestamp(raw.energyAt, timestamp);
   return state;
 }
 
 
-export const GAME_STATE_SCHEMA_VERSION = 1;
+export const GAME_STATE_SCHEMA_VERSION = 2;
 
 export function decodePersistedGameState(raw, timestamp = Date.now()) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
@@ -144,8 +152,8 @@ export function decodePersistedGameState(raw, timestamp = Date.now()) {
     );
   }
 
-  // Version 0 is the transitional envelope used by early migration tooling.
-  // Both v0 and v1 share the same validated state shape in this release.
+  // Older envelopes are normalized through the current sanitizer. Missing energy
+  // fields receive a full reserve once, without changing coins or business progress.
   return {
     state: sanitizeGameState(raw.state, timestamp),
     needsMigration: raw.schemaVersion !== GAME_STATE_SCHEMA_VERSION
@@ -217,12 +225,22 @@ function refreshDaily(state, timestamp) {
   if (state.daily.date !== utcDate(timestamp)) state.daily = emptyDaily(timestamp);
 }
 
+function refreshEnergy(state, timestamp) {
+  const elapsedMs = Math.max(0, timestamp - state.energyAt);
+  if (elapsedMs > 0) {
+    state.energy = Math.min(ENERGY_CAPACITY, state.energy + elapsedMs * ENERGY_REGEN_PER_SECOND / 1000);
+  }
+  // A clock rollback never moves the server-owned regeneration watermark backwards.
+  state.energyAt = Math.max(state.energyAt, timestamp);
+}
+
 export function accrueOffline(rawState, timestamp = Date.now()) {
   if (!Number.isSafeInteger(timestamp) || timestamp < 0) {
     throw new GameError("INVALID_TIMESTAMP", "Некорректное время игрового действия.");
   }
   const state = sanitizeGameState(rawState, timestamp);
   refreshDaily(state, timestamp);
+  refreshEnergy(state, timestamp);
   const elapsed = Math.max(0, Math.min(offlineCapHours(state) * 60 * 60 * 1000, timestamp - state.lastAt));
   const simulation = simulateResourceEconomy(state.resources, state.businesses, state.research, elapsed);
   state.resources = simulation.resources;
@@ -313,6 +331,8 @@ export function applyGameAction(rawState, action, timestamp = Date.now()) {
   switch (type) {
     case "tap": {
       if (!isTapAllowed(state.lastTapAt, timestamp)) throw new GameError("TAP_TOO_FAST", "Слишком быстро. Попробуй ещё раз.", 429);
+      if (state.energy < TAP_ENERGY_COST) throw new GameError("ENERGY_DEPLETED", "Энергия восстанавливается. Попробуй немного позже.", 429);
+      state.energy = Math.max(0, state.energy - TAP_ENERGY_COST);
       const reward = tapReward(state);
       addMoney(state, reward, true);
       state.taps += 1;
