@@ -1,10 +1,10 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest verified code commit: `8ecbb187a4648f7a2f356b6a139ae94d787ea087`.
-- GitHub Actions run `50769425168` (run 668) passed: JavaScript syntax, API, shared-rule, locale and frontend regression tests.
-- Frontend Render deployment `dep-dckf0hm7bikc7383659g` is `live`.
-- API Render deployment `dep-dckf0hm7bikc7383655g` is `live`; startup logs confirm PostgreSQL ready, listener active on port 10000, and Telegram bot commands/webhook configured.
+Latest verified code commit: `adb0c029d35b51397ef95c2fbc0af1de5799b768`.
+- GitHub Actions run `50770378033` (run 672) passed: JavaScript syntax, API, shared-rule, locale and frontend regression tests.
+- Frontend Render deployment `dep-dckf32dhr0bc7380r7g0` is `live`.
+- API code unchanged in this cycle; latest Render startup logs confirm PostgreSQL ready, listener active on port 10000, Telegram bot commands/webhook configured, and service live.
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
 
@@ -172,6 +172,20 @@ Working branch: `tycoon-empire`
 - Frontend Render deployment dep-dckemsgn74is73a1h4vg is live on commit 8f607027837992b016501e4034e6624ec6a540a3.
 - API code was not changed. Render's auto-deploy queue for the API service has not yet completed for the frontend-only commit; the prior API deployment remains the last confirmed live API version.
 
+
+
+## Referral desk localization update (2026-12-21)
+
+- Completed English/Russian localization for the Friends referral desk: all five referral business names now reuse the shared business dictionary, and milestone requirement/status text switches with the active locale.
+- Localized the referral flow's Telegram-required, link-ready, link-pending, statistics-unavailable, and service-unavailable messages.
+- Localized referral share text and clipboard feedback.
+- Preserved referral thresholds (1, 2, 3, 5, 10), signed token issuance, server-side attribution, and all player progress/economy data.
+- Added locale interpolation tests for milestone labels and referral statuses, plus frontend regression assertions that the renderer uses locale keys and not hard-coded reward names.
+- GitHub Actions run 672 (`50770378033`) passed all jobs, including JavaScript syntax, API tests, shared-rule suites, and frontend regression tests.
+- Frontend Render deployment `dep-dckf32dhr0bc7380r7g0` for commit `adb0c029d35b51397ef95c2fbc0af1de5799b768` is `live`.
+- API source was unchanged. Render logs from the queued auto-deploy show successful build, PostgreSQL ready, listener active on port 10000, Telegram bot commands/webhook configured, and the service reporting live. Deployment metadata had not yet reconciled from queued at the last status check.
+- No database schema, game economy, save format, secrets, or infrastructure settings were changed.
+
 ## Remaining localization gaps after this pass
 
 - Referral desk statuses and milestone cards.
@@ -197,4 +211,4 @@ Working branch: `tycoon-empire`
 - Initial CI run 667 caught one stale regression assertion that expected a now-localized hard-coded Russian label; updated the test to assert the locale key instead. CI run 668 (50769425168) passed all workflow steps, including API, shared-rule, locale and frontend regression tests.
 - Frontend and API Render deployments for code commit 8ecbb187a4648f7a2f356b6a139ae94d787ea087 both reached live. API logs confirm PostgreSQL readiness and bot webhook/command setup.
 - No database schema, player save, economy rule, environment variable, secret, or infrastructure setting was changed.
-- Remaining dynamic localization gaps include referral status/milestone labels, toast/purchase confirmations, profile/save feedback, and advanced business systems (doctrines, synergies, production chains, and resource market).
+- Remaining dynamic localization gaps include toast/purchase confirmations, profile/save feedback, and advanced business systems (doctrines, synergies, production chains, and resource market).
