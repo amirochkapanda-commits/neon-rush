@@ -32,7 +32,8 @@ test("daily reward repeats a seven-day cycle and adds 14- and 30-day milestones"
   assert.equal(getDailyReward(15), 75);
   assert.equal(getDailyReward(30), 800);
   assert.equal(getDailyReward(31), 75);
-  assert.equal(getDailyReward(999), 200);
+  assert.equal(getDailyReward(999), 175);
+  assert.equal(getDailyReward(1001), 200);
 });
 
 test("daily reward info exposes only the intended milestone bonus", () => {
