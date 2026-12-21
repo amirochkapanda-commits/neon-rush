@@ -41,11 +41,11 @@ test("backup restore during a server conflict explicitly warns that PostgreSQL w
 
 test("save recovery details stay out of the normal player interface", () => {
   assert.match(html, /id="saveLocationTitle"/);
-  assert.match(source, /saveLocationTitle"\)\.textContent="Прогресс сохранён"/);
-  assert.match(source, /saveLocationCopy"\)\.textContent="Игра автоматически запоминает твои результаты\."/);
-  assert.match(source, /saveFootnote"\)\.textContent="Твой игровой прогресс сохраняется автоматически\."/);
-  assert.match(source, /saveMode"\)\.textContent="Автоматически"/);
-  assert.match(source, /function setSaveStatus\(saved\).*Автоматическое сохранение включено/);
+  assert.ok(source.includes('localeController.t("profile.saveTitle")'));
+  assert.ok(source.includes('localeController.t("profile.saveCopy")'));
+  assert.ok(source.includes('localeController.t("profile.saveFootnote")'));
+  assert.ok(source.includes('localeController.t("profile.saveModeAuto")'));
+  assert.match(source, /function setSaveStatus\(saved\).*save\.status\.ariaEnabled/);
   assert.match(html, /profile-save-details \.archive-ledger,.profile-save-details \.archive-local-tag\{display:none!important\}/);
 });
 
@@ -184,7 +184,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
 test("save failures are visible and imports only replace progress after a successful write", () => {
   assert.match(match[1], /save-storage\.mjs\?v=0\.7\.6/);
   assert.match(html, /id="saveStatus"/);
-  assert.ok(source.includes('node.textContent=saved?"Включено":"Повторная попытка"'));
+  assert.ok(source.includes('node.textContent=localeController.t(saved?"save.status.enabled":"save.status.retry")'));
   assert.match(source, /function setSaveStatus\(saved\)/);
   assert.match(source, /function save\(\)\{try\{saveStoredState\(localStorage,storageKey,state\);localSaveExists=true;setSaveStatus\(true\);/);
   assert.match(source, /catch\(e\)\{setSaveStatus\(false\);if\(!saveFailureAnnounced\)/);
@@ -319,7 +319,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart, founderportrait0926, empirestudio0927, imperialatelier0928;"));
   assert.ok(html.includes("@layer research {"));
   assert.ok(html.includes('class="research-track"'));
-  assert.ok(html.includes('role="progressbar" aria-label="Уровень '));
+  assert.ok(source.includes('localeController.t("research.levelAria"'));
   assert.match(html, /data-research="\x27\+item\.id\+\x27"/);
   assert.match(source, /localeController\.t\('research\.state\.complete'\)/);
   assert.ok(html.includes("#businessScreen .research-register"));
@@ -544,7 +544,7 @@ test("0.9.9 gives the three research disciplines distinct visual identities and 
   assert.match(source, /localeController\.t\('research\.state\.available'\)/);
   assert.match(source, /localeController\.t\('research\.state\.complete'\)/);
   assert.match(source, /localeController\.t\('research\.state\.need'/);
-  assert.ok(html.includes('role="progressbar" aria-label="Уровень '));
+  assert.ok(source.includes('localeController.t("research.levelAria"'));
   assert.ok(html.includes('aria-valuenow="'));
   assert.match(source, /localeController\.t\('research\.step'/);
   assert.ok(html.includes("data-research=\"'+item.id+'\""));
@@ -668,8 +668,8 @@ test("0.9.15 renders a connected city parcel plan with truthful ownership densit
   assert.match(html, /#homeScreen \.atlas-lot\.stage-3/);
   assert.match(source, /const total=catalog\.reduce\(\(sum,item\)=>sum\+owned\(item\.id\),0\)/);
   assert.match(source, /const stage=qty>=5\?"stage-3":qty>=2\?"stage-2":qty\?"stage-1":""/);
-  assert.match(source, /countLabel=qty\?"×"\+fmt\(qty\)/);
-  assert.match(source, /откроется на "\+item\.unlock\+" уровне/);
+  assert.match(source, /countLabel=qty\?localeController\.t\("mine\.cityCount\.owned"/);
+  assert.match(source, /localeController\.t\("mine\.cityState\.locked",\{level:item\.unlock\}\)/);
   assert.match(source, /renderDistrictAtlas\(\);renderBusiness\("allBusinesses"\)/);
   assert.doesNotMatch(source, /renderBusiness\("homeBusinesses"/);
   assert.ok(html.includes("<strong>0.9.30</strong>"));
@@ -865,8 +865,8 @@ test("Telegram gameplay adopts server state without overwriting a legacy local s
   assert.match(source, /serverRevisionStorageKey=storageKey\+"_server_revision"/);
   assert.match(source, /serverBootstrapPending=true/);
   assert.match(source, /serverGameMode=true/);
-  assert.ok(source.includes('saveLocationCopy").textContent="Игра автоматически запоминает твои результаты."'));
-  assert.ok(source.includes('saveMode").textContent="Автоматически'));
+  assert.ok(source.includes('localeController.t("profile.saveCopy")'));
+  assert.ok(source.includes('localeController.t("profile.saveModeAuto")'));
 });
 
 test("all state-changing gameplay systems use revision-aware server actions in Telegram mode", () => {
@@ -1002,9 +1002,9 @@ test("periodic snapshot failures use bounded exponential backoff", () => {
 
 test("backup controls stay secondary and use simple player-facing wording", () => {
   assert.match(html, /<p class="backup-desc" id="backupDesc">/);
-  assert.ok(source.includes('backupDesc").textContent="Резервная копия нужна, только если ты хочешь перенести игру на другое устройство."'));
+  assert.ok(source.includes('localeController.t("profile.backupCopy")'));
   assert.match(source, /\$\("importSave"\)\.disabled=serverGameMode\|\|serverBootstrapPending/);
-  assert.ok(source.includes('saveLocationTitle").textContent="Прогресс сохранён"'));
+  assert.ok(source.includes('localeController.t("profile.saveTitle")'));
 });
 
 test("backup export writes the current state and includes an explicit format version", () => {
