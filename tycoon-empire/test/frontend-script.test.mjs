@@ -1079,7 +1079,7 @@ test("primary navigation follows Mine, Business, Tasks, Friends, Leaders and pro
   assert.match(html, /class="referral-desk" aria-labelledby="referralDeskTitle"/);
   assert.match(html, /id="profileShortcut"/);
   assert.match(source, /\$\("profileShortcut"\)\?\.addEventListener\("click",\(\)=>go\("profile"\)\)/);
-  assert.match(match[1], /i18n\.mjs\?v=0\.1\.2/);
+  assert.match(match[1], /i18n\.mjs\?v=0\.1\.3/);
 });
 
 
@@ -1116,7 +1116,7 @@ test("save, strategy and resource-market feedback use the shared locale controll
 
 
 test("locale dictionary updates invalidate the cached module URL", () => {
-  assert.match(match[1], /i18n\.mjs\?v=0\.1\.2/);
+  assert.match(match[1], /i18n\.mjs\?v=0\.1\.3/);
 });
 
 
