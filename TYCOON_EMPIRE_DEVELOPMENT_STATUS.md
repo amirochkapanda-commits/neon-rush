@@ -443,3 +443,7 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 - Awaiting CI and automatic deployment verification for this cycle. No rendered-device QA is claimed.
 
 - CI run 733 caught one stale palette test expectation that still required the old `#647568` token after the deliberate contrast improvement. Updated the assertion to `#586a5b`. All API, gameplay/economy, save and frontend regression stages passed in run 733; only the Modern Light test stage failed on this outdated expected value. Follow-up CI is required.
+
+- Final verification: GitHub Actions run 734 (`50809694996`) completed successfully on commit `133a97b52e004550feb5755a0450113802c46f03`. All 18 workflow stages passed, including 194 API tests, shared gameplay/economy rules, 88 frontend regression tests, and all Modern Light tests including the new contrast calculation.
+- Both existing Render services deployed the tested application commit and reached `live`: frontend `dep-dckiem5bedkc73cc9hhg`; API `dep-dckiem5bedkc73cc9hbg` (final service-state check recorded separately below).
+- Latest tested application commit: `9f4c59edb32a6a20185395e0d7c1f3f5789bba06`; test-fix/status commit: `133a97b52e004550feb5755a0450113802c46f03`.
