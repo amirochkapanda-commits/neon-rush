@@ -1,3 +1,10 @@
+## Continuation cycle — strict leaderboard payload consistency (2026-12-21)
+
+- Reliability audit found that leaderboard response validation used JavaScript numeric coercion that treated `null` and blank strings as zero. It also accepted duplicate or descending rank rows, which could produce inconsistent leaderboard displays if a malformed response reached the client.
+- Added explicit non-negative numeric validation that preserves the API's existing numeric-string compatibility while rejecting null/blank/non-finite values. Leaderboard ranks must now be strictly increasing and unique.
+- Added regression cases for null and blank player totals, null entry totals, duplicate ranks, and descending ranks. Existing valid numeric-string API payloads remain supported.
+- No leaderboard calculation, ranking eligibility, Listing Points, economy, player data, PostgreSQL schema, authentication, secrets, or infrastructure settings changed. CI and Render verification for this cycle are pending.
+
 ## Continuation cycle — reject incomplete authoritative balance payloads (2026-12-21)
 
 - Reliability audit found that the browser client accepted any object as a game state. A malformed but HTTP-successful response such as an empty state object could therefore pass the transport layer and then be normalized by the UI into default values, visually replacing the player's real balance with zero.
@@ -97,7 +104,7 @@
 - No game calculations, economy, rewards, player saves, PostgreSQL, Listing Points, auth, secrets, or Render settings changed.
 - Verification and deployment for this cycle are pending CI and both Render deployments.
  
-Last verified application commit: `b4b8b75b94611b3c95bb944ede15155ff4581d60` (2026-12-21 UTC)
+Last verified application commit: `34ff3bbbe9907bd45ccca4f2e351dd8f7314b4e8` (2026-12-21 UTC)
 
 Last updated: 2026-12-21 (UTC)
 

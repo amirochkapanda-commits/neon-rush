@@ -361,6 +361,22 @@ test("leaderboard rejects invalid periods and malformed entries", async () => {
 });
 
 
+
+test("leaderboard rejects null, blank and structurally inconsistent numeric data", async () => {
+  const invalidPayloads = [
+    { period: "weekly", eligible: true, entries: [], playerRank: null, playerTp: null },
+    { period: "weekly", eligible: true, entries: [], playerRank: null, playerTp: " " },
+    { period: "weekly", eligible: true, entries: [{ rank: 1, name: "Player", tp: null }], playerRank: 1, playerTp: 0 },
+    { period: "weekly", eligible: true, entries: [{ rank: 1, name: "A", tp: 2 }, { rank: 1, name: "B", tp: 1 }], playerRank: 1, playerTp: 2 },
+    { period: "weekly", eligible: true, entries: [{ rank: 2, name: "A", tp: 2 }, { rank: 1, name: "B", tp: 1 }], playerRank: 1, playerTp: 2 }
+  ];
+  for (const payload of invalidPayloads) {
+    const client = createServerGameClient({ getInitData: () => "signed-init-data", fetchImpl: async () => response(payload) });
+    await assert.rejects(client.getLeaderboard("weekly"), error =>
+      error instanceof ServerGameClientError && error.code === "INVALID_LEADERBOARD_RESPONSE");
+  }
+});
+
 test("a stalled server request is classified as a timeout and does not leave the action queue hanging", async () => {
   let aborted = false;
   const client = createServerGameClient({

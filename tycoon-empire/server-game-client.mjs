@@ -48,6 +48,12 @@ function statesMatch(left, right) {
   }
 }
 
+function validNonNegativeNumericValue(value) {
+  if (typeof value !== "number" && !(typeof value === "string" && value.trim() !== "")) return false;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0;
+}
+
 function safeDisplayName(value) {
   return String(value ?? "")
     .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ")
@@ -323,14 +329,16 @@ export function createServerGameClient({
       const payload = await request("/api/v1/leaderboard?period=" + encodeURIComponent(period));
       if (!payload || payload.period !== period || typeof payload.eligible !== "boolean" || !Array.isArray(payload.entries) ||
           !(payload.playerRank === null || (Number.isSafeInteger(payload.playerRank) && payload.playerRank > 0)) ||
-          !Number.isFinite(Number(payload.playerTp)) || Number(payload.playerTp) < 0) {
+          !validNonNegativeNumericValue(payload.playerTp)) {
         throw new ServerGameClientError("INVALID_LEADERBOARD_RESPONSE", "The leaderboard response is incomplete.");
       }
+      let previousRank = 0;
       const entries = payload.entries.map(entry => {
-        if (!entry || !Number.isSafeInteger(entry.rank) || entry.rank < 1 ||
-            typeof entry.name !== "string" || !Number.isFinite(Number(entry.tp)) || Number(entry.tp) < 0) {
+        if (!entry || !Number.isSafeInteger(entry.rank) || entry.rank <= previousRank ||
+            typeof entry.name !== "string" || !validNonNegativeNumericValue(entry.tp)) {
           throw new ServerGameClientError("INVALID_LEADERBOARD_RESPONSE", "The leaderboard contains an invalid entry.");
         }
+        previousRank = entry.rank;
         return Object.freeze({
           rank: entry.rank,
           name: safeDisplayName(entry.name),
