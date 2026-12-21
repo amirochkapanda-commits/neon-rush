@@ -87,6 +87,8 @@ jobs:
           node --check tycoon-empire/test/achievements.test.mjs
           node --check tycoon-empire/test/daily-rules.test.mjs
           node --check tycoon-empire/i18n.mjs
+          node --check tycoon-empire/tab-history.mjs
+          node --check tycoon-empire/test/tab-history.test.mjs
           node --check tycoon-api/test/i18n.test.mjs
           node --check tycoon-empire/test/frontend-script.test.mjs
           node --check tycoon-empire/test/modern-light.test.mjs
@@ -116,5 +118,7 @@ jobs:
         run: node --test tycoon-empire/test/investment-analysis.test.mjs
       - name: Run frontend module syntax and daily regression tests
         run: node --test tycoon-empire/test/frontend-script.test.mjs
+      - name: Run Telegram tab navigation history tests
+        run: node --test tycoon-empire/test/tab-history.test.mjs
       - name: Run Modern Light visual foundation tests
         run: node --test tycoon-empire/test/modern-light.test.mjs

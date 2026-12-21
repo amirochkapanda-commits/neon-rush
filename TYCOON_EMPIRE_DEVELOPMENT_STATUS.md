@@ -2,6 +2,23 @@
 
 Last updated: 2026-12-21 (UTC)
 
+## Continuation cycle — Telegram BackButton navigation (2026-12-21)
+
+- Confirmed the previous localization coverage guard passes in GitHub Actions run `50812188574` and both existing Render services are `live` on commit `785f04aec7d52d52a9f18f101ba66b3748f49aef`.
+- Audited Telegram Mini App navigation and found that the five internal screens had no Telegram `BackButton` integration.
+- Added a small bounded tab-history module that records internal navigation, safely ignores unknown/duplicate transitions, restores the previous screen, and falls back to Mine. History is capped at 24 entries.
+- Connected Telegram's optional `BackButton.show()`, `hide()`, and `onClick()` APIs to the navigation history. The button remains hidden on Mine and is shown on secondary screens; unsupported Telegram clients and ordinary browsers retain the existing in-app navigation without errors.
+- Added isolated behavior tests for the history module and frontend integration regression assertions. Added syntax checks and the new test file to the existing GitHub Actions workflow.
+- No gameplay calculations, player data, PostgreSQL schema, Listing Points, economy, auth, secrets, environment variables, Render configuration, or paid infrastructure were changed.
+- This change is pending CI and automatic Render deployment verification. Physical Telegram iOS/Android testing is not available from this development environment.
+
+### Next priorities
+
+1. Confirm the new Telegram tab-history tests and complete CI pass.
+2. Verify both existing Render services deploy the same commit.
+3. Continue the staged UI/accessibility audit without changing the existing game economy or player saves.
+
+
 ## Localization coverage guard correction — 2026-12-21
 
 - The first CI run for the new HTML-to-dictionary coverage guard correctly failed because the test's key-extraction regular expression was over-escaped; 195 of 196 API tests passed and the new test was the sole failure.
