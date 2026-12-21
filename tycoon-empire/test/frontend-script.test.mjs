@@ -33,7 +33,7 @@ test("reset is blocked while local and server saves conflict, preserving the onl
 });
 
 test("backup restore during a server conflict explicitly warns that PostgreSQL will remain unchanged", () => {
-  assert.match(source, /const restorePrompt=serverSaveConflict\?"Восстановить локальную копию\?[\s\S]*?серверное сохранение не изменится и конфликт останется\."/);
+  assert.match(source, /const restorePrompt=localeController\.t\(serverSaveConflict\?"save\.restorePromptConflict":"save\.restorePromptNormal"\)/);
   assert.match(source, /showToast\(localeController\.t\(serverSaveConflict\?"save\.restoredConflict":"save\.restored"\)\)/);
   assert.match(source, /gameVersion:"0\.9\.30"/);
   assert.doesNotMatch(source, /gameVersion:"0\.7\.7"/);
