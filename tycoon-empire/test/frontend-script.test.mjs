@@ -484,7 +484,7 @@ test("0.9.7 gives all five navigation destinations a consistent accessible line-
   const start=html.indexOf('<nav class="nav"');
   const end=html.indexOf('</nav>',start);
   const nav=html.slice(start,end);
-  for (const tab of ["home","business","tasks","rating","profile"]) assert.ok(nav.includes('data-tab="'+tab+'"'));
+  for (const tab of ["home","business","tasks","friends","rating"]) assert.ok(nav.includes('data-tab="'+tab+'"'));
   assert.equal((nav.match(/<svg viewBox="0 0 24 24">/g)||[]).length,5);
   assert.equal((nav.match(/aria-controls=/g)||[]).length,5);
   assert.ok(html.includes("@layer navigation {"));
@@ -805,12 +805,12 @@ test("Next Step can buy the recommended business or upgrade directly when afford
 });
 
 test("0.9.30 adds a Telegram referral desk with signed referral count and private invite link handling", () => {
-  const profileStart=html.indexOf('<section id="profileScreen"');
-  const profileEnd=html.indexOf('</section>',profileStart);
-  const profile=html.slice(profileStart,profileEnd);
-  assert.match(profile,/id="referralCount"/);
-  assert.match(profile,/id="referralRewards"/);
-  assert.match(profile,/id="referralShare"/);
+  const friendsStart=html.indexOf('<section id="friendsScreen"');
+  const friendsEnd=html.indexOf('</section>',friendsStart);
+  const friends=html.slice(friendsStart,friendsEnd);
+  assert.match(friends,/id="referralCount"/);
+  assert.match(friends,/id="referralRewards"/);
+  assert.match(friends,/id="referralShare"/);
   assert.match(source,/const API_BASE="https:\/\/tycoon-empire-api\.onrender\.com"/);
   assert.match(source,/Authorization:"tma "\+tg\.initData/);
   assert.ok(source.includes("buildTelegramReferralLink({"), "referral link must be built by the tested Telegram deep-link helper");
