@@ -266,3 +266,13 @@ Latest implementation commit: `4c63b2ca55fa2645478e9ae38b2537143811261c`.
 - Frontend Render deployment `dep-dckg0ik9v7es73bk9gcg` and API Render deployment `dep-dckg0iii4fis7386f3hg` for commit `68da1fbc57336b8324d29f26b35856d0760de6aa` both reached `live`.
 - No database schema, player save, game economy, secret, environment variable, infrastructure plan, or service configuration was changed.
 - Browser-based inspection of the public URLs remains unavailable in this environment; Telegram WebView visual QA on physical iOS/Android devices remains outstanding.
+
+
+## Remaining runtime localization and accessibility pass (2026-12-21)
+
+- Replaced remaining player-facing Russian-only runtime strings in save status and import confirmation, business/upgrade labels, city-atlas state and accessibility labels, strategy confirmation, warehouse capacity, Mine income/level/tap captions, profile rank/save summary, import/reset tooltips, and pending leaderboard connection status.
+- The city atlas now uses the selected locale for business names and district accessibility descriptions; research progress labels use the translated research title.
+- Added matching RU/EN dictionary entries and interpolation coverage for these runtime messages.
+- Added frontend regression assertions to guard against reintroducing literal Cyrillic in runtime textContent and aria-label assignments.
+- No game rules, balances, saved-state formats, database schema, API contracts, secrets, or Render configuration were changed.
+- CI and deployment results for this pass are pending; verify before treating this change as released.
