@@ -456,3 +456,8 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 - Added another automated contrast test for reward/gold accents, reset status, and footer text, and added regression guards against the previously identified low-contrast values.
 - Bumped the Modern Light stylesheet URL from `v=0.1.1` to `v=0.1.2` for client cache invalidation.
 - No game mechanics, player progress, API, database, save format, secrets, or Render settings changed. Awaiting CI and deployment checks for this refinement.
+
+- Final verification: GitHub Actions run 735 (`50810305450`) completed successfully on commit `672b3a674292e718b752a0ef581169a2b380bb8b`. All 18 workflow stages passed, including 194 API tests, shared gameplay/economy rules, 88 frontend regression tests, and both Modern Light contrast suites.
+- Both existing Render services deployed this application commit and reached `live`: frontend `dep-dckigiu0tbcc739q5qig`; API `dep-dckigiu0tbcc739q5qeg`.
+- API startup logs confirm PostgreSQL reported ready, the API listener started on port 10000, Telegram bot commands/webhook setup completed, and Render emitted `Your service is live`.
+- Latest tested application commit: `672b3a674292e718b752a0ef581169a2b380bb8b`. Public HTTP probing of the hosted domains remained unavailable in the inspection environment; no direct health endpoint response or rendered screenshot is claimed. Physical Telegram WebView QA remains outstanding.
