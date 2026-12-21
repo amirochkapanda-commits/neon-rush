@@ -332,19 +332,35 @@ export function createServerGameClient({
           !validNonNegativeNumericValue(payload.playerTp)) {
         throw new ServerGameClientError("INVALID_LEADERBOARD_RESPONSE", "The leaderboard response is incomplete.");
       }
+      const playerTp = Number(payload.playerTp);
+      if (!payload.eligible && (payload.entries.length !== 0 || payload.playerRank !== null || playerTp !== 0)) {
+        throw new ServerGameClientError("INVALID_LEADERBOARD_RESPONSE", "An ineligible leaderboard response contains ranking data.");
+      }
+      if (payload.playerRank === null && playerTp !== 0) {
+        throw new ServerGameClientError("INVALID_LEADERBOARD_RESPONSE", "The player score has no corresponding rank.");
+      }
       let previousRank = 0;
+      let previousTp = Number.POSITIVE_INFINITY;
       const entries = payload.entries.map(entry => {
         if (!entry || !Number.isSafeInteger(entry.rank) || entry.rank <= previousRank ||
-            typeof entry.name !== "string" || !validNonNegativeNumericValue(entry.tp)) {
-          throw new ServerGameClientError("INVALID_LEADERBOARD_RESPONSE", "The leaderboard contains an invalid entry.");
+            typeof entry.name !== "string" || !validNonNegativeNumericValue(entry.tp) ||
+            Number(entry.tp) > previousTp) {
+          throw new ServerGameClientError("INVALID_LEADERBOARD_RESPONSE", "The leaderboard contains an invalid or unsorted entry.");
         }
         previousRank = entry.rank;
+        previousTp = Number(entry.tp);
         return Object.freeze({
           rank: entry.rank,
           name: safeDisplayName(entry.name),
-          tp: Number(entry.tp)
+          tp: previousTp
         });
       });
+      if (payload.playerRank !== null) {
+        const ownEntry = entries.find(entry => entry.rank === payload.playerRank);
+        if (!ownEntry || ownEntry.tp !== playerTp) {
+          throw new ServerGameClientError("INVALID_LEADERBOARD_RESPONSE", "The player ranking does not match the leaderboard entries.");
+        }
+      }
       return Object.freeze({
         period,
         eligible: payload.eligible,
@@ -352,7 +368,7 @@ export function createServerGameClient({
         league: typeof payload.league === "string" ? payload.league : null,
         entries: Object.freeze(entries),
         playerRank: payload.playerRank,
-        playerTp: Number(payload.playerTp)
+        playerTp
       });
     },
 

@@ -675,3 +675,42 @@ test("client accepts an explicitly unranked migrated account without ranking ent
   assert.equal(result.playerRank, null);
   assert.equal(result.playerTp, 0);
 });
+
+
+test("leaderboard rejects scores that contradict rank order or the player's own row", async () => {
+  const invalidPayloads = [
+    { period: "weekly", eligible: true, entries: [{ rank: 1, name: "A", tp: 4 }, { rank: 2, name: "B", tp: 5 }], playerRank: 1, playerTp: 4 },
+    { period: "weekly", eligible: true, entries: [{ rank: 1, name: "Player", tp: 4 }], playerRank: 1, playerTp: 3 },
+    { period: "weekly", eligible: true, entries: [{ rank: 1, name: "Other", tp: 4 }], playerRank: 2, playerTp: 3 },
+    { period: "weekly", eligible: false, entries: [{ rank: 1, name: "Player", tp: 4 }], playerRank: null, playerTp: 0 },
+    { period: "weekly", eligible: true, entries: [], playerRank: null, playerTp: 2 }
+  ];
+  for (const payload of invalidPayloads) {
+    const client = createServerGameClient({ getInitData: () => "signed-init-data", fetchImpl: async () => response(payload) });
+    await assert.rejects(client.getLeaderboard("weekly"), error =>
+      error instanceof ServerGameClientError && error.code === "INVALID_LEADERBOARD_RESPONSE");
+  }
+});
+
+test("leaderboard permits tied scores and an explicitly unranked player with zero points", async () => {
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    fetchImpl: async () => response({
+      period: "weekly", eligible: true,
+      entries: [{ rank: 1, name: "A", tp: 4 }, { rank: 2, name: "Player", tp: 4 }],
+      playerRank: 2, playerTp: 4
+    })
+  });
+  const result = await client.getLeaderboard("weekly");
+  assert.equal(result.entries.length, 2);
+
+  const unrankedClient = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    fetchImpl: async () => response({
+      period: "weekly", eligible: true, entries: [], playerRank: null, playerTp: 0
+    })
+  });
+  const unranked = await unrankedClient.getLeaderboard("weekly");
+  assert.equal(unranked.playerRank, null);
+  assert.equal(unranked.playerTp, 0);
+});

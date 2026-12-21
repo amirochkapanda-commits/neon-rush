@@ -1,3 +1,10 @@
+## Continuation cycle — enforce leaderboard rank/score consistency (2026-12-21)
+
+- Extended client-side validation beyond rank numbering: returned scores must be non-increasing in rank order, and a ranked player's own row must be present with a score matching `playerTp`.
+- Ineligible responses must contain no ranking rows and report a zero score; an eligible player without a rank must also report zero points. Tied scores remain valid because the API uses deterministic tie-breakers for sequential ranks.
+- Added regression tests for ascending score anomalies, missing/mismatched player rows, inconsistent ineligible payloads, and valid ties/unranked states.
+- This is defensive validation only: no server ranking formula, Listing Points award, eligibility, player data, PostgreSQL schema, economy, auth, secrets, or infrastructure settings changed. CI and Render verification are pending.
+
 ## Continuation cycle — strict leaderboard payload consistency (2026-12-21)
 
 - Reliability audit found that leaderboard response validation used JavaScript numeric coercion that treated `null` and blank strings as zero. It also accepted duplicate or descending rank rows, which could produce inconsistent leaderboard displays if a malformed response reached the client.
