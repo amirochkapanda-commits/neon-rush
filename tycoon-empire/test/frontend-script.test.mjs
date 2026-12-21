@@ -1113,3 +1113,8 @@ test("save, strategy and resource-market feedback use the shared locale controll
   }
   assert.ok(match[1].includes('localeController.t("save.confirmReset")'));
 });
+
+
+test("locale dictionary updates invalidate the cached module URL", () => {
+  assert.match(match[1], /i18n\.mjs\?v=0\.1\.2/);
+});
