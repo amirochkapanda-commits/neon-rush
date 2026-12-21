@@ -16,9 +16,9 @@ test("players cannot refer themselves", () => {
   assert.equal(parseReferralStartParam("ref_123456788", "123456789"), "123456788");
 });
 
-test("exclusive referral objects unlock at exactly 1, 3, 5 and 10 referrals", () => {
-  assert.deepEqual(REFERRAL_REWARDS.map(item => item.required), [1, 3, 5, 10]);
-  for (const [count, unlocked] of [[0, 0], [1, 1], [2, 1], [3, 2], [4, 2], [5, 3], [9, 3], [10, 4]]) {
+test("exclusive referral businesses unlock at exactly 1, 2, 3, 5 and 10 referrals", () => {
+  assert.deepEqual(REFERRAL_REWARDS.map(item => item.required), [1, 2, 3, 5, 10]);
+  for (const [count, unlocked] of [[0, 0], [1, 1], [2, 2], [3, 3], [4, 3], [5, 4], [9, 4], [10, 5]]) {
     assert.equal(referralProgress(count).rewards.filter(item => item.unlocked).length, unlocked);
   }
   assert.equal(referralProgress(-1).count, 0);
