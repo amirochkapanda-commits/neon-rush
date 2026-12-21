@@ -396,7 +396,7 @@ test("0.9.7 gives all eight businesses bespoke sector artwork and preserves thei
   assert.match(script, /data-upgrade="\x27\+item\.id\+\x27"/);
   assert.match(script, /const upgradeAction=qty/);
   assert.match(script, /const progress=qty/);
-  assert.ok(script.includes('<details class="biz-insights"><summary>Доход и окупаемость</summary>'));
+  assert.match(script, /localeController\.t\('business\.payback'\)/);
   assert.match(html, /@layer ventures\s*\{/);
   assert.match(html, /#businessScreen \.business \.biz-icon svg/);
   assert.match(html, /#businessScreen \.business\.biz-space/);
@@ -417,9 +417,9 @@ test("0.9.7 upgrades the eight business illustrations into distinct miniature pl
   assert.match(script,/<circle cx="47" cy="16" r="12" fill="currentColor"/);
   assert.match(html,/@layer holdingart\s*\{/);
   assert.match(html,/#businessScreen \.business \.biz-icon:before/);
-  assert.match(html,/Откроется с ур\. /);
-  assert.match(html,/Работает/);
-  assert.match(html,/Можно открыть/);
+  assert.match(source, /localeController\.t\('business\.status\.level'/);
+  assert.match(source, /localeController\.t\('business\.status\.working'\)/);
+  assert.match(source, /localeController\.t\('business\.status\.available'\)/);
   assert.match(html,/<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)<\/strong>/);
 });
 
@@ -428,9 +428,9 @@ test("0.9.7 turns the business catalogue into a city district list with clear af
   assert.ok(html.includes("@layer venturepolish {"));
   assert.ok(html.includes("#businessScreen .business-list{display:grid;gap:0"));
   assert.ok(html.includes("border-bottom:1px solid rgba(168,185,154,.13)"));
-  assert.ok(source.includes("const purchaseLabel=referralLocked?'Пригласи друзей':locked?'Ур. '+item.unlock:(qty?'Ещё':afford?'Открыть':'Копить');"));
-  assert.ok(source.includes("Откроется с ур. "));
-  assert.ok(source.includes("Доход и окупаемость"));
+  assert.match(source, /localeController\.t\('business\.action\.invite'\)/);
+  assert.match(source, /localeController\.t\('business\.status\.level'/);
+  assert.match(source, /localeController\.t\('business\.payback'\)/);
   assert.ok(html.includes("ТВОЙ ГОРОД"));
   assert.ok(html.includes("Город растёт"));
   assert.ok(html.includes("УЛУЧШЕНИЯ"));
