@@ -3,7 +3,7 @@
 - Improved the existing gameplay toast live region with `aria-atomic="true"`, so assistive technology announces the complete concise status message rather than potentially announcing only a changed fragment.
 - Added a regression assertion that checks the toast remains a polite status region and explicitly announces atomically.
 - No game logic, economy, player saves, PostgreSQL, Listing Points, referrals, authentication, secrets, or Render settings changed.
-- Verification/deployment for this change: pending CI and both existing Render services.
+- The first CI run (#759) caught one stale regression expectation that still matched the old exact toast markup; updated that assertion in the follow-up test-only commit. CI run #760 passed successfully. Both existing Render services reached LIVE on the final branch commit `480e549b4d363ab8c54cb31a5527dbcf32700ca4` (frontend `dep-dckjtlou01pc73fflee0`, API `dep-dckjtlou01pc73fflea0`). Direct public URL/health probing was attempted but inaccessible from this inspection environment; no direct HTTP or Telegram WebView test is claimed.
 
 ## Continuation cycle — complete localized gameplay error coverage (2026-12-21)
 
