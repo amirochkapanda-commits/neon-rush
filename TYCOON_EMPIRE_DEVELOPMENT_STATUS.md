@@ -1,3 +1,12 @@
+## Continuation cycle — localized server-action error feedback (2026-12-21)
+
+- Fixed a user-facing reliability/UX defect: when a server action failed, the game displayed raw English technical messages from the API/client, even in the Russian interface.
+- Added a centralized error-code-to-message mapper for authentication/session issues, timeouts, connectivity/invalid responses, insufficient funds, missing business ownership, depleted energy, incomplete/already-claimed rewards, and unmet unlock requirements. Unknown errors now use a safe localized fallback instead of exposing raw server text.
+- Added six Russian/English translations and a regression test that checks the mapper, important error paths, both locales, and prevents raw `error.message` output from returning.
+- GitHub application commit: `dbf0e4fc6b8ccc7fdff4d00b61575ce486695263`. GitHub Actions run #757 (`50825942678`) passed; all 20 workflow steps completed successfully, including syntax, API, save recovery, game mechanics, navigation/accessibility, and Modern Light suites.
+- Frontend Render deployment `dep-dckjnmc9v7es73bqevs0` and API deployment `dep-dckjnmc9v7es73bqevo0` both reached LIVE on that commit. API logs confirm PostgreSQL ready, listener active on port 10000, and Telegram bot commands/webhook configured.
+- No gameplay balances, Listing Points, player saves, referral records, PostgreSQL schema/data, auth rules, secrets, or infrastructure settings changed. Direct public HTTP/visual Telegram WebView testing was not performed in this cycle.
+
 ## Continuation cycle — contextual accessible action names (2026-12-21)
 
 - Improved screen-reader names for the four resource-market controls so each announces the action, quantity, and specific resource rather than only “Buy 10” or “Sell all”.
