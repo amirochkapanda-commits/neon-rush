@@ -1,10 +1,14 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest localization code commit: `5c00d2a1ed8f042b8467fb71fc7477823f0113e7`.
+Latest localization work commit: 8f607027837992b016501e4034e6624ec6a540a3.
+- GitHub Actions run 50765922014 (run 657) completed successfully after updating regression tests to verify translated business UI keys.
+- Frontend Render deployment dep-dckemsgn74is73a1h4vg for the latest commit is live.
+- API code was not changed in this cycle. Render auto-deploy has queued the same frontend-only commit for the API service; the previously live API deployment remains in service while that queue is pending.
+Latest localization code commit: `8f607027837992b016501e4034e6624ec6a540a3`.
 - GitHub Actions run `50762654710` (run 651) completed successfully; dynamic task/achievement localization tests and frontend regression tests passed.
 - Render frontend deployment `dep-dckedg60tbcc739k5s80` and API deployment `dep-dckedg60tbcc739k5s40` are both `live` on the status-document commit; API status was rechecked after deployment completed.
-Latest verified code commit: `5c00d2a1ed8f042b8467fb71fc7477823f0113e7`
+Latest verified code commit: `8f607027837992b016501e4034e6624ec6a540a3`
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
 
@@ -160,3 +164,22 @@ Working branch: `tycoon-empire`
 - Updated the frontend regression test to assert the localized empty-state key rather than requiring Russian literal text in the renderer.
 - GitHub Actions run `50762654710` (run 651) passed after the regression assertion was aligned with the new translation key.
 - Remaining localization gaps include dynamic business descriptions/statuses, research/doctrine/synergy copy, referral states, profile/save notices, leaderboard responses, and some gameplay toast messages.
+
+## Business screen localization expansion (2026-12-21)
+
+- Added English and Russian dictionary entries for all eight standard businesses and all five referral businesses: names and descriptions.
+- Localized dynamic business-card states, referral requirement text, purchase/upgrade actions, business-level labels, income captions, and payback details.
+- Updated the business UI renderer to read translated strings from the shared locale controller. Business IDs, prices, income rates, unlock conditions, referral thresholds, upgrade levels, and persisted state are unchanged.
+- Added tests that check every base/referral business name and description in both locales, including interpolation of referral and level requirements.
+- Updated frontend regression checks to assert localization keys rather than obsolete hard-coded Russian copy.
+- GitHub Actions run 50765922014 (run 657) passed. Two intermediate CI runs failed on stale frontend assertions; these assertions were updated to test the new locale-driven renderer. The successful run includes the updated tests.
+- Frontend Render deployment dep-dckemsgn74is73a1h4vg is live on commit 8f607027837992b016501e4034e6624ec6a540a3.
+- API code was not changed. Render's auto-deploy queue for the API service has not yet completed for the frontend-only commit; the prior API deployment remains the last confirmed live API version.
+
+## Remaining localization gaps after this pass
+
+- Research titles/descriptions/effects and their status/action labels.
+- Referral desk statuses and milestone cards.
+- Doctrine, synergy, production-chain and resource-market text.
+- Leaderboard and Listing Points history/error/empty states.
+- Dynamic toast messages, purchase confirmations, and profile/save feedback.
