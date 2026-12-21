@@ -3896,7 +3896,7 @@ body{
           const stock=state.resources[item.id]||0,source=owned(item.sourceId),target=owned(item.targetId);
           const hourlyIn=source*item.outputPerSupplierHour,hourlyOut=target*item.demandPerTargetHour;
           const pct=capacity?Math.min(100,stock/(capacity/RESOURCE_NETWORKS.length)*100):0;
-          return '<article class="synergy-card '+(coverage[item.id]>=0.999?'':'inactive')+'"><div class="synergy-icon">'+item.icon+'</div><div><div class="synergy-name">'+item.name+'</div><div class="synergy-desc">Запас: '+stock.toFixed(1)+' ед. · '+Math.round(pct)+'% склада</div><div class="synergy-progress">Производство '+hourlyIn.toFixed(1)+'/ч · потребление '+hourlyOut.toFixed(1)+'/ч</div></div><div class="synergy-bonus">'+Math.round(coverage[item.id]*100)+'% · обеспечение</div></article>';
+          return '<article class="synergy-card '+(coverage[item.id]>=0.999?'':'inactive')+'"><div class="synergy-icon">'+item.icon+'</div><div><div class="synergy-name">'+localeController.t("market.resource."+item.id)+'</div><div class="synergy-desc">'+localeController.t("market.inventory",{stock:stock.toFixed(1),percent:Math.round(pct)})+'</div><div class="synergy-progress">'+localeController.t("market.flow",{inflow:hourlyIn.toFixed(1),outflow:hourlyOut.toFixed(1)})+'</div></div><div class="synergy-bonus">'+localeController.t("market.coverage",{percent:Math.round(coverage[item.id]*100)})+'</div></article>';
         }).join("");
       }
       function tradeResource(id,side,quantity){
@@ -3904,7 +3904,7 @@ body{
         if(serverGameMode){void applyServerAction({type:"trade_resource",id,side,quantity},result=>showToast(localeController.t(side==="buy"?"market.buy":"market.sell",{quantity,total:fmt(Number(result.total)||0)})));return;}
         const result=calculateResourceTrade({resources:state.resources,businesses:state.businesses,research:state.research,coins:state.coins,id,side,quantity,timestamp:Date.now()});
         if(!result.ok){
-          const messages={WAREHOUSE_FULL:"На складе недостаточно места",INSUFFICIENT_FUNDS:"Не хватает капитала",INSUFFICIENT_STOCK:"Недостаточно ресурсов для продажи"};
+          const messages={WAREHOUSE_FULL:localeController.t("market.warehouseFull"),INSUFFICIENT_FUNDS:localeController.t("market.insufficientFunds"),INSUFFICIENT_STOCK:localeController.t("market.insufficientStock")};
           showToast(messages[result.reason]||localeController.t("market.failed"));return;
         }
         state.resources=result.resources;
@@ -3922,19 +3922,19 @@ body{
           const buy50=calculateResourceTrade({resources:state.resources,businesses:state.businesses,research:state.research,coins:state.coins,id:item.id,side:"buy",quantity:50,timestamp:Date.now()});
           const sell10=calculateResourceTrade({resources:state.resources,businesses:state.businesses,research:state.research,coins:state.coins,id:item.id,side:"sell",quantity:10,timestamp:Date.now()});
           const sellAll=Math.floor(stock);
-          return '<article class="synergy-card"><div class="synergy-icon">'+item.icon+'</div><div><div class="synergy-name">'+item.name+'</div><div class="synergy-desc">Запас '+stock.toFixed(1)+' / '+capacity+' · покупка '+quote.buyPrice+' ◈ · продажа '+quote.sellPrice+' ◈ за ед.</div><div class="market-actions"><button class="buy-btn" data-market-buy="'+item.id+'" data-quantity="10" '+(!buy10.ok?'disabled':'')+'>Купить 10</button><button class="buy-btn" data-market-buy="'+item.id+'" data-quantity="50" '+(!buy50.ok?'disabled':'')+'>Купить 50</button><button class="upgrade-btn" data-market-sell="'+item.id+'" data-quantity="10" '+(!sell10.ok?'disabled':'')+'>Продать 10</button><button class="upgrade-btn" data-market-sell="'+item.id+'" data-quantity="'+sellAll+'" '+(sellAll<1?'disabled':'')+'>Продать всё</button></div></div></article>';
+          return '<article class="synergy-card"><div class="synergy-icon">'+item.icon+'</div><div><div class="synergy-name">'+localeController.t("market.resource."+item.id)+'</div><div class="synergy-desc">'+localeController.t("market.stockPrice",{stock:stock.toFixed(1),capacity,buyPrice:quote.buyPrice,sellPrice:quote.sellPrice})+'</div><div class="market-actions"><button class="buy-btn" data-market-buy="'+item.id+'" data-quantity="10" '+(!buy10.ok?'disabled':'')+'>'+localeController.t("market.buy10")+'</button><button class="buy-btn" data-market-buy="'+item.id+'" data-quantity="50" '+(!buy50.ok?'disabled':'')+'>'+localeController.t("market.buy50")+'</button><button class="upgrade-btn" data-market-sell="'+item.id+'" data-quantity="10" '+(!sell10.ok?'disabled':'')+'>'+localeController.t("market.sell10")+'</button><button class="upgrade-btn" data-market-sell="'+item.id+'" data-quantity="'+sellAll+'" '+(sellAll<1?'disabled':'')+'>'+localeController.t("market.sellAll")+'</button></div></div></article>';
         }).join("");
       }
       function renderProductionChains(){
         const node=$("productionList");if(!node)return;
         const result=calculateProductionChains(state.businesses,state.research);
-        $("productionTotal").textContent=result.activeCount+" / "+result.totalCount+" активно";
+        $("productionTotal").textContent=localeController.t("chain.total",{active:result.activeCount,total:result.totalCount});
         node.innerHTML=result.items.map(item=>{
-          const status=item.active?"+"+item.effectiveBonusPercent.toFixed(1)+"% к доходу":"Ожидает предприятия";
+          const status=item.active?localeController.t("chain.bonus",{percent:item.effectiveBonusPercent.toFixed(1)}):localeController.t("chain.waiting");
           const progress=item.active
-            ? "Обеспечено "+item.supplied+" из "+item.targetOwned+" · мощность "+item.capacity
-            : item.sourceOwned>0?"Есть поставщик · нужны предприятия":"Нужен поставщик и предприятие";
-          return '<article class="synergy-card '+(item.active?'':'inactive')+'"><div class="synergy-icon">'+item.icon+'</div><div><div class="synergy-name">'+item.name+'</div><div class="synergy-desc">'+item.description+'</div><div class="synergy-progress">'+item.sourceName+' → '+item.targetName+' · '+progress+'</div></div><div class="synergy-bonus">'+status+'</div></article>';
+            ? localeController.t("chain.supplied",{supplied:item.supplied,target:item.targetOwned,capacity:item.capacity})
+            : item.sourceOwned>0?localeController.t("chain.supplierExists"):localeController.t("chain.needBoth");
+          return '<article class="synergy-card '+(item.active?'':'inactive')+'"><div class="synergy-icon">'+item.icon+'</div><div><div class="synergy-name">'+localeController.t("chain."+item.id+".name")+'</div><div class="synergy-desc">'+localeController.t("chain."+item.id+".desc")+'</div><div class="synergy-progress">'+localeController.t("business."+item.sourceId+".name")+' → '+localeController.t("business."+item.targetId+".name")+' · '+progress+'</div></div><div class="synergy-bonus">'+status+'</div></article>';
         }).join("");
       }
       function renderDoctrines(){
@@ -3952,8 +3952,8 @@ body{
       function renderSynergies(){
         const node=$("synergyList");if(!node)return;
         const result=synergySummary();
-        $("synergyTotal").textContent="+"+result.totalBonusPercent+"% к доходу";
-        node.innerHTML=result.items.map(item=>'<article class="synergy-card '+(item.active?'':'inactive')+'"><div class="synergy-icon">'+item.icon+'</div><div><div class="synergy-name">'+item.name+'</div><div class="synergy-desc">'+item.description+'</div><div class="synergy-progress">Отраслей открыто: '+item.ownedTypes+' / '+item.totalTypes+'</div></div><div class="synergy-bonus">'+(item.active?'+'+item.bonusPercent+'%':'Не активна')+'</div></article>').join("");
+        $("synergyTotal").textContent=localeController.t("synergy.total",{percent:result.totalBonusPercent});
+        node.innerHTML=result.items.map(item=>'<article class="synergy-card '+(item.active?'':'inactive')+'"><div class="synergy-icon">'+item.icon+'</div><div><div class="synergy-name">'+localeController.t("synergy."+item.id+".name")+'</div><div class="synergy-desc">'+localeController.t("synergy."+item.id+".desc")+'</div><div class="synergy-progress">'+localeController.t("synergy.progress",{owned:item.ownedTypes,total:item.totalTypes})+'</div></div><div class="synergy-bonus">'+(item.active?localeController.t("synergy.active",{percent:item.bonusPercent}):localeController.t("synergy.inactive"))+'</div></article>').join("");
       }
       function renderResearch(){
         const node=$("researchList");if(!node)return;
