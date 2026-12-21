@@ -3595,9 +3595,9 @@ body{
             if(stored.recovered)showToast(localeController.t("toast.saveRestored"));
           }else if(stored.corrupt){
             state=initial();
-            showToast("Сохранение повреждено — резервной копии нет");
+            showToast(localeController.t("save.corrupt"));
           }
-        }catch(e){state=initial();showToast("Хранилище недоступно — прогресс не удалось прочитать");}
+        }catch(e){state=initial();showToast(localeController.t("save.unavailable"));}
         if(!state.daily || state.daily.date!==today()) state.daily=emptyDaily();
         const now=Date.now();
         const accrual=calculatePassiveAccrual(incomePerSecond(),now,Number(state.lastAt)||now,offlineCapHours());
@@ -3614,7 +3614,7 @@ body{
         state.lastAt=Math.max(state.lastAt,now);save();
       }
       function setSaveStatus(saved){const node=$("saveStatus");if(!node)return;node.textContent=saved?"Включено":"Повторная попытка";node.classList.toggle("failed",!saved);node.setAttribute("aria-label",saved?"Автоматическое сохранение включено":"Автоматическое сохранение повторит попытку");}
-      function save(){try{saveStoredState(localStorage,storageKey,state);localSaveExists=true;setSaveStatus(true);saveFailureAnnounced=false;return true;}catch(e){setSaveStatus(false);if(!saveFailureAnnounced){showToast("Не удалось сохранить прогресс. Скачай копию");saveFailureAnnounced=true;}return false;}}
+      function save(){try{saveStoredState(localStorage,storageKey,state);localSaveExists=true;setSaveStatus(true);saveFailureAnnounced=false;return true;}catch(e){setSaveStatus(false);if(!saveFailureAnnounced){showToast(localeController.t("save.failed"));saveFailureAnnounced=true;}return false;}}
       const BACKUP_FORMAT="TYCOON_EMPIRE_SAVE";
       function downloadBackup(){
         try{
@@ -3626,12 +3626,12 @@ body{
           link.href=url;link.download="tycoon-empire-backup-"+today()+".json";
           document.body.appendChild(link);link.click();link.remove();
           setTimeout(()=>URL.revokeObjectURL(url),1500);
-          showToast(saved?"Копия прогресса скачана":"Копия скачана, но автосохранение недоступно");
-        }catch(e){showToast("Не удалось создать файл резервной копии");}
+          showToast(localeController.t(saved?"save.backupDownloaded":"save.backupDownloadedNoAutosave"));
+        }catch(e){showToast(localeController.t("save.backupCreateFailed"));}
       }
       async function migrateLocalSave(){
         if(!serverSessionReady||!serverSaveConflict||serverGameMode||!localSaveExists||serverBootstrapPending){
-          showToast("Сначала дождись проверки серверного сохранения");return;
+          showToast(localeController.t("save.waitForSync"));return;
         }
         const accepted=window.confirm("Перенести локальный прогресс в этот Telegram-аккаунт?\n\nСервер должен быть пустым. Перенос одноразовый. Содержимое локального файла нельзя криптографически подтвердить. После переноса аккаунт навсегда останется вне недельного и общего рейтинга, а новые TP начисляться не будут. Перед продолжением скачай резервную копию.");
         if(!accepted)return;
@@ -3643,22 +3643,22 @@ body{
           serverGameMode=true;serverSaveConflict=false;serverSessionReady=true;
           if(save())persistLocalServerRevision(migrated.revision);
           render();
-          showToast(migrated.alreadyImported?"Этот прогресс уже перенесён":"Прогресс перенесён. Рейтинг TP не перенесён.");
+          showToast(localeController.t(migrated.alreadyImported?"save.alreadyImported":"save.imported"));
         }catch(error){
           const code=error?.code||"";
           if(code==="SAVE_MIGRATION_NOT_AVAILABLE"||code==="SAVE_ALREADY_MIGRATED"||code==="SAVE_MIGRATION_CONFLICT"){
-            showToast("Перенос невозможен: серверное сохранение уже использовалось или переносилось.");
+            showToast(localeController.t("save.importBlocked"));
           }else if(code==="INVALID_LEGACY_SAVE"){
-            showToast("Старое сохранение не прошло проверку формата.");
+            showToast(localeController.t("save.invalidLegacy"));
           }else{
-            showToast("Не удалось перенести прогресс. Локальная копия сохранена.");
+            showToast(localeController.t("save.migrationFailed"));
           }
         }finally{
           button.disabled=false;render();
         }
       }
       function restoreBackupText(rawText){
-        if(serverBootstrapPending||serverGameMode){showToast("Импорт сохранения в серверный аккаунт пока не включён. Текущий прогресс сохранён.");return;}
+        if(serverBootstrapPending||serverGameMode){showToast(localeController.t("save.importUnavailable"));return;}
         try{
           if(typeof rawText!=="string"||rawText.length>65536)throw new Error("invalid size");
           const payload=JSON.parse(rawText);
@@ -3667,10 +3667,10 @@ body{
           const restored=sanitizeState(payload.state);
           if(!restored.daily||restored.daily.date!==today())restored.daily=emptyDaily();
           restored.lastAt=Date.now();
-          try{saveStoredState(localStorage,storageKey,restored);}catch(e){setSaveStatus(false);showToast("Не удалось сохранить копию — текущий прогресс не изменён");return;}
+          try{saveStoredState(localStorage,storageKey,restored);}catch(e){setSaveStatus(false);showToast(localeController.t("save.backupFailed"));return;}
           clearLocalServerRevision();localSaveExists=true;
-          state=restored;setSaveStatus(true);saveFailureAnnounced=false;render();showToast(serverSaveConflict?"Локальная копия восстановлена. Серверное сохранение не изменено.":"Прогресс успешно восстановлен");
-        }catch(e){showToast("Файл повреждён или не является копией TYCOON EMPIRE");}
+          state=restored;setSaveStatus(true);saveFailureAnnounced=false;render();showToast(localeController.t(serverSaveConflict?"save.restoredConflict":"save.restored"));
+        }catch(e){showToast(localeController.t("save.invalidBackup"));}
       }
       function addMoney(amount, daily=true){
         const value=Math.min(Number.MAX_SAFE_INTEGER-state.coins,Math.max(0,Number(amount)||0));if(!Number.isFinite(value)||value<=0)return 0;
@@ -3721,7 +3721,7 @@ body{
       function incomePerSecond(coverage=currentResourceCoverage()){return catalog.reduce((sum,item)=>sum+owned(item.id)*effectiveRate(item,coverage),0);}
       function countBusinesses(){return catalog.reduce((sum,item)=>sum+owned(item.id),0);}
       function showToast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1900);}
-      function gameActionBlocked(){if(!serverBootstrapPending)return false;showToast("Проверяем сохранение…");return true;}
+      function gameActionBlocked(){if(!serverBootstrapPending)return false;showToast(localeController.t("save.checking"));return true;}
       async function applyServerAction(action,onSuccess){
         if(!serverGameMode||!serverGameClient)return false;
         try{
@@ -3747,9 +3747,9 @@ body{
             }catch(refreshError){}
           }
           if(refreshed){
-            showToast(error?.code==="REVISION_CONFLICT"?"Прогресс синхронизирован. Повтори действие.":"Связь восстановлена. Проверь результат действия.");
+            showToast(localeController.t(error?.code==="REVISION_CONFLICT"?"save.revisionConflict":"save.connectionRestored"));
           }else{
-            showToast(error?.message||"Сервер временно недоступен");
+            showToast(error?.message||localeController.t("save.serverUnavailable"));
           }
           return false;
         }
@@ -3880,12 +3880,12 @@ body{
       }
       function chooseDoctrine(id){
         if(gameActionBlocked())return;
-        if(state.doctrine){showToast("Стратегия уже выбрана и не меняется");return;}
+        if(state.doctrine){showToast(localeController.t("strategy.already"));return;}
         const item=BUSINESS_DOCTRINES.find(x=>x.id===id);
-        if(!item||!canChooseBusinessDoctrine(id,state.businesses,level())){showToast("Нужен 5 уровень и предприятие выбранной отрасли");return;}
+        if(!item||!canChooseBusinessDoctrine(id,state.businesses,level())){showToast(localeController.t("strategy.requirement"));return;}
         if(!window.confirm("Выбрать стратегию «"+item.name+"» навсегда? Бонус будет действовать только на её отрасль."))return;
-        if(serverGameMode){void applyServerAction({type:"choose_doctrine",id},()=>showToast("Стратегия закреплена: "+item.name));return;}
-        state.doctrine=id;save();render();showToast("Стратегия закреплена: "+item.name);
+        if(serverGameMode){void applyServerAction({type:"choose_doctrine",id},()=>showToast(localeController.t("strategy.selected",{name:localeController.t("business."+id+".name")})));return;}
+        state.doctrine=id;save();render();showToast(localeController.t("strategy.selected",{name:localeController.t("business."+id+".name")}));
       }
       function renderResourceInventory(){
         const node=$("resourceList");if(!node)return;
@@ -3901,17 +3901,17 @@ body{
       }
       function tradeResource(id,side,quantity){
         if(gameActionBlocked())return;
-        if(serverGameMode){void applyServerAction({type:"trade_resource",id,side,quantity},result=>showToast((side==="buy"?"Куплено ":"Продано ")+quantity+" ед. · "+fmt(Number(result.total)||0)+" ◈"));return;}
+        if(serverGameMode){void applyServerAction({type:"trade_resource",id,side,quantity},result=>showToast(localeController.t(side==="buy"?"market.buy":"market.sell",{quantity,total:fmt(Number(result.total)||0)})));return;}
         const result=calculateResourceTrade({resources:state.resources,businesses:state.businesses,research:state.research,coins:state.coins,id,side,quantity,timestamp:Date.now()});
         if(!result.ok){
           const messages={WAREHOUSE_FULL:"На складе недостаточно места",INSUFFICIENT_FUNDS:"Не хватает капитала",INSUFFICIENT_STOCK:"Недостаточно ресурсов для продажи"};
-          showToast(messages[result.reason]||"Не удалось провести сделку");return;
+          showToast(messages[result.reason]||localeController.t("market.failed"));return;
         }
         state.resources=result.resources;
         if(side==="buy")state.coins=Math.max(0,state.coins-result.total);
         else addMoney(result.total);
         save();render();
-        showToast((side==="buy"?"Куплено ":"Продано ")+quantity+" ед. · "+fmt(result.total)+" ◈");
+        showToast(localeController.t(side==="buy"?"market.buy":"market.sell",{quantity,total:fmt(result.total)}));
       }
       function renderResourceMarket(){
         const node=$("resourceMarketList");if(!node)return;
@@ -4240,16 +4240,16 @@ body{
 
       $("saveImportInput").addEventListener("change",e=>{
         const file=e.target.files&&e.target.files[0];if(!file)return;
-        if(file.size>65536){showToast("Файл слишком большой");e.target.value="";return;}
+        if(file.size>65536){showToast(localeController.t("save.fileTooLarge"));e.target.value="";return;}
         const reader=new FileReader();
         reader.onload=()=>{restoreBackupText(String(reader.result||""));e.target.value="";};
-        reader.onerror=()=>{showToast("Не удалось прочитать файл");e.target.value="";};
+        reader.onerror=()=>{showToast(localeController.t("save.fileReadFailed"));e.target.value="";};
         reader.readAsText(file);
       });
       $("resetButton").addEventListener("click",()=>{
-        if(serverBootstrapPending){showToast("Сначала заверши синхронизацию сохранения");return;}if(serverSaveConflict){showToast("Сброс заблокирован: сначала сохрани резервную копию и разреши конфликт сохранений.");return;}
-        if(serverGameMode){showToast("Сброс серверного прогресса пока недоступен. Резервную копию можно скачать.");return;}
-        if(window.confirm("Точно сбросить весь прогресс на этом устройстве?")){try{const fresh=initial();const backupCleared=resetStoredState(localStorage,storageKey,fresh);clearLocalServerRevision();localSaveExists=true;state=fresh;setSaveStatus(true);saveFailureAnnounced=false;render();showToast(backupCleared?"Прогресс сброшен":"Прогресс сброшен, но старая копия не удалена");}catch(e){setSaveStatus(false);showToast("Не удалось сбросить прогресс — данные не изменены");}}
+        if(serverBootstrapPending){showToast(localeController.t("save.waitSync"));return;}if(serverSaveConflict){showToast(localeController.t("save.resetConflict"));return;}
+        if(serverGameMode){showToast(localeController.t("save.resetServerUnavailable"));return;}
+        if(window.confirm(localeController.t("save.confirmReset"))){try{const fresh=initial();const backupCleared=resetStoredState(localStorage,storageKey,fresh);clearLocalServerRevision();localSaveExists=true;state=fresh;setSaveStatus(true);saveFailureAnnounced=false;render();showToast(localeController.t(backupCleared?"save.reset":"save.resetOldCopy"));}catch(e){setSaveStatus(false);showToast(localeController.t("save.resetFailed"));}}
       });
       load();render();loadReferralDesk();
       // Keep economy accrual at 1 Hz, but avoid rebuilding every business,
