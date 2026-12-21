@@ -1,7 +1,7 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest documentation baseline: `cdf14dc7cdf94744613d373b026be92b3212913f`
+Latest verified code commit: `36ebc9a3b05e0d479b944593e8a8646eb36bf981`
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
 
@@ -10,7 +10,7 @@ Working branch: `tycoon-empire`
 - Previous verified baseline: `e1d5dcb420ecca7415a42401f8c8bf0f13e08459`.
 - GitHub Actions run `50681866470` for that baseline completed successfully.
 - Render frontend and API were both LIVE on that baseline before the current referral milestone change.
-- Current change set adds the missing second referral milestone. Its three code commits are:
+- Current code includes referral and daily-reward improvements. Referral milestone commits are:
   - `8b7ab76408f7534fc6fdc31632e86ccef4198407` — backend milestone.
   - `77e80d4a2c35060ddf8e3a72ca141c4c15cbcde0` — progression tests.
   - `447a000a0ffa64bdf1e05560fe0356fa25055cd4` — frontend milestone and fallback states.
@@ -54,6 +54,8 @@ Working branch: `tycoon-empire`
 ## Changes in the current work cycle
 
 - Added the missing referral milestone at exactly two valid referrals: `logistics_center` / “Логистический центр”.
+- Implemented a repeating seven-day coin reward cycle (75, 100, 125, 150, 175, 200, 200), plus a 250-coin bonus on day 14 and a 700-coin bonus on day 30. The same shared rule is used by the API and frontend.
+- Updated the daily reward screen copy to explain the seven-day cycle and 14-/30-day bonuses.
 - Backend referral reward catalog now exposes the five requested thresholds: 1, 2, 3, 5, and 10.
 - Updated the referral screen and both fallback displays to show the same five milestones.
 - Updated referral progression tests to check exact unlock counts at 0, 1, 2, 3, 5, and 10 referrals.
@@ -64,7 +66,7 @@ Working branch: `tycoon-empire`
 1. **Energy:** persisted game state and server action rules do not yet include a server-authoritative energy meter or regeneration. Implement as a backward-compatible versioned state change, then wire UI and local/guest fallback. Do not rely on client timestamps.
 2. **Referral business economics:** milestone metadata/UI exists, but special referral businesses and their faster payback are not yet integrated into actual income and purchase calculations.
 3. **Listing Points ledger:** weekly scoring tables exist, but a complete append-only player-visible Listing Points transaction history/balance ledger was not confirmed in the inspected schema. Audit existing scoring before adding one.
-4. **Daily rewards:** current reward function is a 75–200 coin progression. Explicit repeating seven-day cycles and 14-/30-day milestone rewards are not implemented.
+4. **Daily rewards:** seven-day cycle and day-14/day-30 coin milestones are implemented and covered by tests. Review the reward amounts against the wider economy before increasing them.
 5. **Factory art:** repository assets include the founder and beaver images; a dedicated central factory asset and progressive visual states were not confirmed.
 6. **Localization:** substantial Russian copy is hard-coded in the main interface; full English/Russian language switching is not implemented end-to-end.
 7. **Real-device QA:** automated tests do not establish end-to-end behavior in Telegram WebView on physical iOS and Android devices.
@@ -88,12 +90,11 @@ Working branch: `tycoon-empire`
 
 ## Next priorities
 
-1. Verify current CI and both Render deployments for the referral milestone commits and this document update.
+1. Verify the Render deployments triggered by this documentation-only commit.
 2. Implement server-authoritative energy with a backward-compatible persisted-state version, deterministic regeneration, anti-replay behavior, and mobile UI feedback.
 3. Integrate the five referral businesses into actual purchase/income rules, with modest bounded bonuses and economy tests.
 4. Audit Listing Points scoring and implement an append-only ledger/history only after reconciling weekly/all-time behavior.
-5. Implement explicit seven-day daily reward cycles and 14-/30-day milestones with server-side idempotent claims.
-6. Continue factory-first art direction, localization, and Telegram WebView QA after core mechanics are stable.
+5. Continue factory-first art direction, localization, and Telegram WebView QA after core mechanics are stable.
 
 ## Change-control and data safety
 
