@@ -1,3 +1,10 @@
+## Continuation cycle — atomic gameplay toast announcements (2026-12-21)
+
+- Improved the existing gameplay toast live region with `aria-atomic="true"`, so assistive technology announces the complete concise status message rather than potentially announcing only a changed fragment.
+- Added a regression assertion that checks the toast remains a polite status region and explicitly announces atomically.
+- No game logic, economy, player saves, PostgreSQL, Listing Points, referrals, authentication, secrets, or Render settings changed.
+- Verification/deployment for this change: pending CI and both existing Render services.
+
 ## Continuation cycle — complete localized gameplay error coverage (2026-12-21)
 
 - Audited every player-action error code emitted by `tycoon-api/game.mjs` against the frontend's centralized server-action feedback mapper.
