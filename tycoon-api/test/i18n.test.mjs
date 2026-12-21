@@ -208,3 +208,31 @@ test("localizes gameplay feedback and the recommended next-step flow in both lan
   assert.equal(controller.t("toast.dailyReward", { streak: 7, reward: 200 }), "Streak day 7: +200 ◈");
   assert.equal(controller.t("goal.businessWait", { amount: "250" }), "250 ◈ left to buy. Tap the factory or wait for passive income.");
 });
+
+
+test("localizes save recovery, reset, strategy and market feedback in Russian and English", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  const keys = [
+    "save.corrupt", "save.unavailable", "save.failed", "save.backupDownloaded",
+    "save.backupDownloadedNoAutosave", "save.backupCreateFailed", "save.waitForSync",
+    "save.alreadyImported", "save.imported", "save.importBlocked", "save.invalidLegacy",
+    "save.migrationFailed", "save.importUnavailable", "save.backupFailed",
+    "save.restoredConflict", "save.restored", "save.invalidBackup", "save.checking",
+    "save.revisionConflict", "save.connectionRestored", "save.serverUnavailable",
+    "save.fileTooLarge", "save.fileReadFailed", "save.waitSync", "save.resetConflict",
+    "save.resetServerUnavailable", "save.reset", "save.resetOldCopy", "save.resetFailed",
+    "save.confirmReset", "strategy.already", "strategy.requirement", "strategy.selected",
+    "market.buy", "market.sell", "market.failed"
+  ];
+  for (const key of keys) {
+    const russian = controller.t(key);
+    assert.ok(russian && russian !== key, `missing Russian translation: ${key}`);
+    controller.setLanguage("en");
+    const english = controller.t(key);
+    assert.ok(english && english !== key && english !== russian, `missing English translation: ${key}`);
+    controller.setLanguage("ru");
+  }
+  assert.equal(controller.t("strategy.selected", { name: "Factory" }), "Стратегия закреплена: Factory");
+  controller.setLanguage("en");
+  assert.equal(controller.t("market.buy", { quantity: 3, total: "120" }), "Bought 3 units · 120 ◈");
+});
