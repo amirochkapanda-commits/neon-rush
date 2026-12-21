@@ -4,7 +4,7 @@
 - Kept the existing concise `role="status"`, polite live-region and `aria-atomic="true"` semantics. Visual toast timing and game behavior are unchanged.
 - Added an executable regression test with mocked animation-frame scheduling. It verifies repeated identical messages clear/reinsert, stale announcements are cancelled, the newest message wins, and the visual timeout is reset.
 - No gameplay calculations, balances, player saves, PostgreSQL, Listing Points, referrals, authentication, secrets, or Render settings changed.
-- GitHub application/test commit and CI/deployment verification: pending.
+- The first CI run (#763) caught two stale test expectations (the old toast implementation matcher and an over-escaped extraction boundary in the new runtime test). Updated both assertions without weakening the behavior checks; the follow-up CI and Render verification are pending.
 
 ## Continuation cycle — atomic gameplay toast announcements (2026-12-21)
 

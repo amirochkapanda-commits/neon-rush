@@ -142,7 +142,7 @@ test("resource-market, doctrine and research actions have contextual localized a
 
 test("gameplay toast announces each complete status message to assistive technology", () => {
   assert.match(html, /id="toast"[^>]*role="status"[^>]*aria-live="polite"[^>]*aria-atomic="true"/);
-  assert.match(source, /function showToast\(message\)\{const el=\$\("toast"\);el\.textContent=message/);
+  assert.match(source, /function showToast\(message\)\{const el=\$\("toast"\);el\.textContent="";if\(toastAnnouncementFrame!==null\)cancelAnimationFrame\(toastAnnouncementFrame\)/);
 });
 
 test("server action failures use localized, player-safe messages instead of raw technical errors", () => {
@@ -176,7 +176,7 @@ test("server action failures use localized, player-safe messages instead of raw 
 
 test("repeated identical gameplay toasts retrigger the atomic live announcement", () => {
   const start = source.indexOf("function showToast(message)");
-  const end = source.indexOf("\\n      function gameActionBlocked", start);
+  const end = source.indexOf("\n      function gameActionBlocked", start);
   assert.ok(start >= 0 && end > start, "toast function must exist");
   const toastFunction = source.slice(start, end).trim();
   const element = {
