@@ -1,23 +1,25 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest localization work commit: 8f607027837992b016501e4034e6624ec6a540a3.
+Latest localization work commit: 849f945d449ef07858ac9ae04be3e33b4a272b59.
+- GitHub Actions run 50766488621 (run 663) completed successfully, including JavaScript syntax, API, shared-rule, locale and frontend regression tests.
+- Frontend Render deployment dep-dckeogne40os73f7sci0 for this commit is live.
 - GitHub Actions run 50765922014 (run 657) completed successfully after updating regression tests to verify translated business UI keys.
 - Frontend Render deployment dep-dckemsgn74is73a1h4vg for the latest commit is live.
 - API code was not changed in this cycle. Render API logs for the current deploy show a successful build, PostgreSQL ready, the API listening on port 10000, and Telegram bot setup completed. Render's deploy metadata still reports update_in_progress, so the API deployment is not labelled live by the deploy-status endpoint.
-Latest localization code commit: `8f607027837992b016501e4034e6624ec6a540a3`.
+Latest localization code commit: `849f945d449ef07858ac9ae04be3e33b4a272b59`.
 - GitHub Actions run `50762654710` (run 651) completed successfully; dynamic task/achievement localization tests and frontend regression tests passed.
 - Render frontend deployment `dep-dckedg60tbcc739k5s80` and API deployment `dep-dckedg60tbcc739k5s40` are both `live` on the status-document commit; API status was rechecked after deployment completed.
-Latest verified code commit: `8f607027837992b016501e4034e6624ec6a540a3`
+Latest verified code commit: `849f945d449ef07858ac9ae04be3e33b4a272b59`
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
 
 ## Current release baseline
 
-- Latest verified code commit: `8f607027837992b016501e4034e6624ec6a540a3`.
-- GitHub Actions run `50765922014` (run 657) completed successfully; API tests, shared-rule suites, locale tests, frontend module parsing, and frontend regression tests passed.
-- Render frontend deployment `dep-dckemsgn74is73a1h4vg` for the latest code commit: `live`.
-- API code was unchanged in this cycle. Render logs confirm the API process started and PostgreSQL was ready after its build, but Render deploy metadata still reports `update_in_progress`; do not treat that metadata state as a confirmed `live` deployment.
+- Latest verified code commit: `849f945d449ef07858ac9ae04be3e33b4a272b59`.
+- GitHub Actions run `50766488621` (run 663) completed successfully; API tests, shared-rule suites, locale tests, frontend module parsing, and frontend regression tests passed.
+- Render frontend deployment `dep-dckeogne40os73f7sci0` for the latest code commit: `live`.
+- API source was unchanged in the business/research localization passes. Render logs from the API deploy of commit `2f556792116a025b29dd7d5926d5d43eb5e0dc40` show successful build, PostgreSQL ready, listener on port 10000, and Telegram bot setup. Render's deployment metadata continues to report `update_in_progress`; no API code change is pending.
 - API startup logs after deployment confirmed PostgreSQL ready, server listening, and Telegram bot commands/webhook configured. No warning/error-level application logs were returned for the deployment window.
 - The API readiness URL could not be opened through the browser inspection tool in this cycle; Render deployment state and startup logs were verified.
 
@@ -178,8 +180,17 @@ Working branch: `tycoon-empire`
 
 ## Remaining localization gaps after this pass
 
-- Research titles/descriptions/effects and their status/action labels.
+- Referral desk statuses and milestone cards.
 - Referral desk statuses and milestone cards.
 - Doctrine, synergy, production-chain and resource-market text.
 - Leaderboard and Listing Points history/error/empty states.
 - Dynamic toast messages, purchase confirmations, and profile/save feedback.
+## Research screen localization expansion (2026-12-21)
+
+- Added RU/EN dictionary entries for all four research lines: Automation, Marketing, Logistics, and Power system, including titles, descriptions, effects, and dynamic progression states.
+- Localized the research card renderer, completion/locked/insufficient-funds states, action labels, and level-step indicator. Research IDs, unlock levels, prices, bonuses, caps, and persisted progress remain unchanged.
+- Added dictionary tests for all research titles/descriptions/effects in both locales and interpolation tests for unlock levels, required funds, and step counters.
+- Added frontend regression checks confirming research cards use the shared locale controller.
+- The first research-rendering pass exposed a malformed string concatenation and several stale assertions. Both were corrected; GitHub Actions run 50766488621 (run 663) passed.
+- Frontend Render deployment dep-dckeogne40os73f7sci0 is live on commit 849f945d449ef07858ac9ae04be3e33b4a272b59.
+- No database, economy, save-schema, or backend source changes were made.
