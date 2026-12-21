@@ -159,3 +159,29 @@ test("localizes all research titles, descriptions, effects and progression label
   assert.equal(controller.t("research.state.need", { amount: "250" }), "250 ◈ more needed");
   assert.equal(controller.t("research.step", { current: 2, max: 3 }), "STEP 2 OF 3");
 });
+
+
+test("localizes leaderboard states, leagues and Listing Points history in Russian and English", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  const keys = [
+    "leaders.error", "leaders.legacyStatus", "leaders.legacyNote", "leaders.empty",
+    "leaders.allTimeSummary", "leaders.loading", "points.error", "points.empty",
+    "points.action.tap", "points.action.claim_daily", "points.action.claim_quest",
+    "points.action.buy", "points.action.upgrade", "points.action.research",
+    "points.action.choose_doctrine", "points.action.trade_resource",
+    "points.action.claim_achievement", "points.category.activity",
+    "points.category.empire", "points.category.strategy", "points.category.events"
+  ];
+  for (const key of keys) {
+    const ru = controller.t(key);
+    assert.ok(ru && ru !== key, `missing Russian translation: ${key}`);
+    controller.setLanguage("en");
+    const en = controller.t(key);
+    assert.ok(en && en !== key && en !== ru, `missing English translation: ${key}`);
+    controller.setLanguage("ru");
+  }
+  assert.equal(controller.t("leaders.weekPrefix", { date: "21 Dec" }), "Неделя с 21 Dec");
+  controller.setLanguage("en");
+  assert.equal(controller.t("leaders.weekPrefix", { date: "21 Dec" }), "Week of 21 Dec");
+  assert.equal(controller.t("points.historyCount", { count: 20 }), "Showing the latest 20 credits.");
+});
