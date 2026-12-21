@@ -122,7 +122,7 @@ test("offline income is strictly capped at five hours and logistics only improve
   assert.match(match[1], /offline-rules\.mjs\?v=0\.7\.6/);
   assert.ok(source.includes('effect:"+1 поставка на поставщика за уровень"'));
   assert.doesNotMatch(source, /офлайн-дохода за уровень/);
-  assert.ok(html.includes("<span data-i18n="mine.offline">Пока тебя нет — до</span> <strong>5 часов</strong>"));
+  assert.ok(html.includes('<span data-i18n="mine.offline">Пока тебя нет — до</span> <strong>5 часов</strong>'));
 });
 
 test("advanced business systems are collapsed by default to keep the main view clear", () => {
