@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import vm from "node:vm";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const css = readFileSync(new URL("../modern-light.css", import.meta.url), "utf8");
@@ -170,4 +171,37 @@ test("server action failures use localized, player-safe messages instead of raw 
   for (const key of ["save.requestTimeout", "save.tapTooFast", "save.rateLimited", "save.telegramSession", "save.actionFailed", "save.questNotComplete", "save.rewardAlreadyClaimed", "save.requirementNotMet", "market.warehouseFull", "market.insufficientStock", "market.failed", "strategy.already"]) {
     assert.equal((i18n.match(new RegExp('"' + key.replaceAll(".", "\\.") + '"', "g")) || []).length, 2, key + " must exist in Russian and English");
   }
+});
+
+
+test("repeated identical gameplay toasts retrigger the atomic live announcement", () => {
+  const start = source.indexOf("function showToast(message)");
+  const end = source.indexOf("\\n      function gameActionBlocked", start);
+  assert.ok(start >= 0 && end > start, "toast function must exist");
+  const toastFunction = source.slice(start, end).trim();
+  const element = {
+    textContent: "Previous message",
+    classList: { values: new Set(), add(value) { this.values.add(value); }, remove(value) { this.values.delete(value); } }
+  };
+  const frames = new Map();
+  const calls = { scheduled: 0, cancelled: 0, cleared: 0, timers: 0 };
+  const context = {
+    toastTimer: null,
+    toastAnnouncementFrame: null,
+    $(id) { assert.equal(id, "toast"); return element; },
+    requestAnimationFrame(callback) { const id = ++calls.scheduled; frames.set(id, callback); return id; },
+    cancelAnimationFrame(id) { calls.cancelled++; frames.delete(id); },
+    clearTimeout() { calls.cleared++; },
+    setTimeout() { return ++calls.timers; }
+  };
+  vm.runInNewContext(`${toastFunction}; showToast("Purchase complete"); showToast("Purchase complete");`, context);
+  assert.equal(element.textContent, "", "the previous live-region text must be cleared before re-announcement");
+  assert.equal(calls.scheduled, 2, "each toast must schedule a fresh announcement");
+  assert.equal(calls.cancelled, 1, "a rapid replacement must cancel the stale pending announcement");
+  assert.equal(frames.size, 1, "only the latest message should remain queued");
+  frames.values().next().value();
+  assert.equal(element.textContent, "Purchase complete", "the repeated message must be inserted after the clear");
+  assert.equal(context.toastAnnouncementFrame, null, "the pending frame handle must be released");
+  assert.ok(element.classList.values.has("show"), "the visual toast must remain visible");
+  assert.equal(calls.cleared, 2, "the visible toast timeout must reset on each message");
 });

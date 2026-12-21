@@ -3437,7 +3437,7 @@ body{
         return s;
       }
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
-      let state=initial(), activeTab="home", toastTimer=null, saveFailureAnnounced=false, recommendedGoal=null;
+      let state=initial(), activeTab="home", toastTimer=null, toastAnnouncementFrame=null, saveFailureAnnounced=false, recommendedGoal=null;
       let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSaveConflict=false, serverSessionReady=false, serverRefreshInFlight=false, lastServerRefreshAt=0, serverRefreshFailureCount=0, nextServerRefreshAt=0, serverBootstrapInFlight=false, lastServerBootstrapAttemptAt=0;
       let leaderboardRequestInFlight=null, lastLeaderboardLoadAt=0, leaderboardDirty=false, leaderboardChangeVersion=0;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -3722,7 +3722,7 @@ body{
       function level(){return calculatePlayerLevel(state.lifetime);}
       function incomePerSecond(coverage=currentResourceCoverage()){return catalog.reduce((sum,item)=>sum+owned(item.id)*effectiveRate(item,coverage),0);}
       function countBusinesses(){return catalog.reduce((sum,item)=>sum+owned(item.id),0);}
-      function showToast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1900);}
+      function showToast(message){const el=$("toast");el.textContent="";if(toastAnnouncementFrame!==null)cancelAnimationFrame(toastAnnouncementFrame);toastAnnouncementFrame=requestAnimationFrame(()=>{toastAnnouncementFrame=null;el.textContent=message;});el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1900);}
       function gameActionBlocked(){if(!serverBootstrapPending)return false;showToast(localeController.t("save.checking"));return true;}
       async function applyServerAction(action,onSuccess){
         if(!serverGameMode||!serverGameClient)return false;

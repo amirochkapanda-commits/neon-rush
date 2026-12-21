@@ -1,3 +1,11 @@
+## Continuation cycle — reliable repeated toast announcements (2026-12-21)
+
+- Fixed an accessibility edge case in the shared gameplay toast: consecutive identical messages could be ignored by some assistive technologies because the live-region text never changed. The toast now clears its text and inserts the latest message on the next animation frame; a pending stale frame is cancelled when a newer toast replaces it.
+- Kept the existing concise `role="status"`, polite live-region and `aria-atomic="true"` semantics. Visual toast timing and game behavior are unchanged.
+- Added an executable regression test with mocked animation-frame scheduling. It verifies repeated identical messages clear/reinsert, stale announcements are cancelled, the newest message wins, and the visual timeout is reset.
+- No gameplay calculations, balances, player saves, PostgreSQL, Listing Points, referrals, authentication, secrets, or Render settings changed.
+- GitHub application/test commit and CI/deployment verification: pending.
+
 ## Continuation cycle — atomic gameplay toast announcements (2026-12-21)
 
 - Improved the existing gameplay toast live region with `aria-atomic="true"`, so assistive technology announces the complete concise status message rather than potentially announcing only a changed fragment.
