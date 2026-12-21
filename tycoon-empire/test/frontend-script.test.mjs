@@ -888,7 +888,7 @@ test("Leaders tab renders authenticated weekly and all-time TP from the server",
   assert.match(source, /renderLeaderboardPeriod\("all-time"/);
   assert.match(source, /loadLeaderboard\(\)/);
   assert.match(source, /formatTp\(entry\.tp\)/);
-  assert.match(source, /Твоё место/);
+  assert.match(source, /localeController\.t\("leaders\.yourRank"\)/);
 });
 
 test("leaderboard UI keeps TP separate from spendable game capital", () => {
