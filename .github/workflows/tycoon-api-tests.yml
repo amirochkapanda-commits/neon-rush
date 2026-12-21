@@ -1,6 +1,7 @@
 name: TYCOON API CI
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - tycoon-empire
@@ -42,6 +43,8 @@ jobs:
           node --check tycoon-api/test/database-pool-config.test.mjs
           node --check tycoon-api/http-server-config.mjs
           node --check tycoon-api/test/http-server-config.test.mjs
+          node --check tycoon-api/response-security.mjs
+          node --check tycoon-api/test/response-security.test.mjs
           node --check tycoon-api/game.mjs
           node --check tycoon-api/telegram-auth.mjs
           node --check tycoon-api/rate-limit.mjs
