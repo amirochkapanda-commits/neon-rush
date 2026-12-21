@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const css = readFileSync(new URL("../modern-light.css", import.meta.url), "utf8");
+const i18n = readFileSync(new URL("../i18n.mjs", import.meta.url), "utf8");
 const moduleMatch = html.match(/<script type="module">([\s\S]*?)<\/script>/);
 assert.ok(moduleMatch, "the frontend module must exist");
 const source = moduleMatch[1].replace(/^\s*import\s+.*?;\s*$/gm, "");
