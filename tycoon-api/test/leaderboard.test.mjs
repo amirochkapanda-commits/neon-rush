@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   getWeekStart, getLeaderboardLeague, leaderboardPointsForAction,
-  recordLeaderboardAction, recordEligibleLeaderboardAction, getLeaderboard, LEADERBOARD_CATEGORY_CAPS
+  recordLeaderboardAction, recordEligibleLeaderboardAction, getLeaderboard, getListingPointsSummary, LEADERBOARD_CATEGORY_CAPS
 } from "../leaderboard.mjs";
 import { GameError } from "../game.mjs";
 
@@ -27,21 +27,74 @@ test("TP scoring is separate, weighted by category and unknown actions earn noth
   assert.deepEqual(LEADERBOARD_CATEGORY_CAPS, { activity: 40, empire: 25, strategy: 20, events: 15 });
 });
 
-test("recording a score uses a single atomic capped upsert", async () => {
-  let call;
+test("recording a score writes capped aggregates and only the credited Listing Points delta", async () => {
+  const calls = [];
   const client = { async query(sql, values) {
-    call = { sql, values };
-    return { rowCount: 1, rows: [{ weekly_tp: "42.50", activity_tp: "10", empire_tp: "12", strategy_tp: "15", event_tp: "5.5" }] };
+    calls.push({ sql, values });
+    if (sql.includes("SELECT activity_tp")) {
+      return { rowCount: 1, rows: [{ activity_tp: "0", empire_tp: "0", strategy_tp: "19.5", event_tp: "0" }] };
+    }
+    if (sql.includes("INSERT INTO tycoon_weekly_scores")) {
+      return { rowCount: 1, rows: [{ weekly_tp: "20", activity_tp: "0", empire_tp: "0", strategy_tp: "20", event_tp: "0" }] };
+    }
+    if (sql.includes("INSERT INTO tycoon_listing_points_ledger")) return { rowCount: 1, rows: [] };
+    throw new Error("Unexpected leaderboard query");
   }};
   const result = await recordLeaderboardAction(client, {
     playerId: "12345", createdAt: "2026-12-01T00:00:00Z",
     actionType: "research", timestamp: Date.parse("2026-12-14T12:00:00Z")
   });
-  assert.equal(result.weekly_tp, 42.5);
-  assert.match(call.sql, /ON CONFLICT \(telegram_user_id, week_start\)/);
-  assert.match(call.sql, /LEAST\(100/);
-  assert.deepEqual(call.values, ["12345", "2026-12-14", "rookie", 0, 0, 5, 0]);
+  assert.equal(result.weekly_tp, 20);
+  assert.match(calls[0].sql, /FOR UPDATE/);
+  assert.match(calls[1].sql, /ON CONFLICT \\(telegram_user_id, week_start\\)/);
+  assert.match(calls[1].sql, /LEAST\\(100/);
+  assert.deepEqual(calls[1].values, ["12345", "2026-12-14", "rookie", 0, 0, 5, 0]);
+  assert.match(calls[2].sql, /INSERT INTO tycoon_listing_points_ledger/);
+  assert.deepEqual(calls[2].values, ["12345", "2026-12-14", "research", "strategy", 0.5]);
 });
+
+test("a category already at its weekly cap creates no additional Listing Points ledger entry", async () => {
+  const calls = [];
+  const client = { async query(sql, values) {
+    calls.push({ sql, values });
+    if (sql.includes("SELECT activity_tp")) {
+      return { rowCount: 1, rows: [{ activity_tp: "40", empire_tp: "0", strategy_tp: "0", event_tp: "0" }] };
+    }
+    if (sql.includes("INSERT INTO tycoon_weekly_scores")) {
+      return { rowCount: 1, rows: [{ weekly_tp: "40", activity_tp: "40", empire_tp: "0", strategy_tp: "0", event_tp: "0" }] };
+    }
+    if (sql.includes("INSERT INTO tycoon_listing_points_ledger")) return { rowCount: 1, rows: [] };
+    throw new Error("Unexpected leaderboard query");
+  }};
+  await recordLeaderboardAction(client, {
+    playerId: "12345", createdAt: "2026-12-01T00:00:00Z",
+    actionType: "tap", timestamp: Date.parse("2026-12-14T12:00:00Z")
+  });
+  assert.equal(calls.filter(call => call.sql.includes("INSERT INTO tycoon_listing_points_ledger")).length, 0);
+});
+
+test("Listing Points summary returns an exact balance and newest-first history", async () => {
+  const calls = [];
+  const pool = { async query(sql, values) {
+    calls.push({ sql, values });
+    if (sql.includes("SUM(points)")) return { rows: [{ balance: "12.75" }] };
+    return { rows: [{
+      action_type: "research", category: "strategy", points: "0.5",
+      week_start: "2026-12-14", created_at: "2026-12-21T07:00:00.000Z"
+    }] };
+  }};
+  const result = await getListingPointsSummary(pool, { playerId: "12345", limit: 20 });
+  assert.equal(result.balance, 12.75);
+  assert.deepEqual(result.entries, [{
+    actionType: "research", category: "strategy", points: 0.5,
+    weekStart: "2026-12-14", createdAt: "2026-12-21T07:00:00.000Z"
+  }]);
+  assert.deepEqual(calls[0].values, ["12345"]);
+  assert.deepEqual(calls[1].values, ["12345", 20]);
+  await assert.rejects(getListingPointsSummary(pool, { playerId: "invalid" }), TypeError);
+  await assert.rejects(getListingPointsSummary(pool, { playerId: "12345", limit: 51 }), TypeError);
+});
+
 
 test("non-scoring action does not write to the leaderboard", async () => {
   let called = false;
