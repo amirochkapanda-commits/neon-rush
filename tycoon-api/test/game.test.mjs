@@ -502,3 +502,20 @@ test("energy research increases reserve capacity in small server-validated steps
   assert.equal(regenerated.state.energy, 1180);
   assert.equal(energyCapacity(regenerated.state), 1200);
 });
+
+
+test("referral businesses have faster base payback than comparable ordinary businesses", () => {
+  const pairs = [
+    ["partner_pavilion", "workshop"],
+    ["logistics_center", "restaurant"],
+    ["commerce_tower", "factory"],
+    ["global_hub", "tech"],
+    ["empire_headquarters", "tower"]
+  ];
+  for (const [referralId, ordinaryId] of pairs) {
+    const referral = BUSINESS_CATALOG.find(item => item.id === referralId);
+    const ordinary = BUSINESS_CATALOG.find(item => item.id === ordinaryId);
+    assert.ok(referral.base / referral.rate < ordinary.base / ordinary.rate,
+      referralId + " should pay back faster than " + ordinaryId);
+  }
+});
