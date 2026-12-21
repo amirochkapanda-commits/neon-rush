@@ -472,3 +472,8 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 - Awaiting CI and automatic Render deployment verification. No physical iOS/Android WebView QA is claimed.
 
 - CI run 736 caught two stale frontend-script assertions that still expected a hardcoded `5 часов` node. The interface change correctly added `data-i18n="mine.offlineCap"`; updated both source-contract assertions to the new localized markup. All API tests, shared gameplay/economy rules, and other frontend regression tests passed in run 736. Follow-up CI is required to verify the corrected expectations.
+
+- Final verification: GitHub Actions run 737 (`50811350027`) completed successfully on commit `fddf5ee8689fe53087dd0d937a0c024a2494fdb7`. All 18 workflow stages passed, including API, server-game-client, save recovery, shared mechanics/economy, frontend regressions, and Modern Light tests.
+- Run 736 had caught two old UI contract assertions expecting the former hardcoded Russian five-hour label; both assertions were updated to require the localized `mine.offlineCap` markup. Run 737 passed after that correction.
+- The application changes were deployed to both existing Render services with the prior code commit `5d50441355d555abebc61e409646b08db6b6530d`; the follow-up commit only changed tests and this status record. Render auto-deployment is also triggered for the documentation commit that records this outcome.
+- This cycle did not change offline accrual logic: the cap remains five hours. No database or player data was modified.
