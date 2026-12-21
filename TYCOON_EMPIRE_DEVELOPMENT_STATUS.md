@@ -1,3 +1,14 @@
+## Continuation cycle — complete localized gameplay error coverage (2026-12-21)
+
+- Audited every player-action error code emitted by `tycoon-api/game.mjs` against the frontend's centralized server-action feedback mapper.
+- Added explicit player-safe handling for tap cooldowns and API rate limiting; mapped resource trade failures to the existing localized warehouse/stock/trade messages; mapped already-selected strategy and locked achievement cases to their relevant existing messages. Unknown catalogue/action identifiers now use a safe generic message, and server configuration/storage/origin failures use the server-unavailable message.
+- Added Russian and English copy for the two new cooldown/rate-limit states.
+- Expanded the navigation/accessibility regression suite to assert coverage of every gameplay action error code and key infrastructure/session failures, and to verify all required RU/EN message keys.
+- GitHub application commit: `3051d5edd5c7928bfbdbb016e4ae5b2f1af4cd00`. GitHub Actions run #758 (`50827184406`) passed: all 20 workflow steps completed successfully, including syntax, API, save recovery, game mechanics, navigation/accessibility and Modern Light suites.
+- Frontend Render deployment `dep-dckjqn8n74is73a9aj6g` and API deployment `dep-dckjqn0n74is73a9aj2g` both reached LIVE on the application commit. API logs confirm PostgreSQL ready, listener active on port 10000, and Telegram bot commands/webhook configured.
+- Direct public HTTP checks of the frontend URL and API readiness URL were attempted but the inspection environment could not access either URL; no direct HTTP response or visual Telegram WebView test is claimed.
+- No game balances, Listing Points, player saves, referral records, PostgreSQL schema/data, authentication rules, secrets, or infrastructure settings changed.
+
 ## Continuation cycle — localized server-action error feedback (2026-12-21)
 
 - Fixed a user-facing reliability/UX defect: when a server action failed, the game displayed raw English technical messages from the API/client, even in the Russian interface.
@@ -33,7 +44,7 @@
 - No game calculations, economy, rewards, player saves, PostgreSQL, Listing Points, auth, secrets, or Render settings changed.
 - Verification and deployment for this cycle are pending CI and both Render deployments.
  
-Last verified application commit: `fe2832b2aad9cea82ec1f195651bb3fc1a1d1ad1` (2026-12-21 UTC)
+Last verified application commit: `3051d5edd5c7928bfbdbb016e4ae5b2f1af4cd00` (2026-12-21 UTC)
 
 Last updated: 2026-12-21 (UTC)
 
