@@ -3221,6 +3221,14 @@ body{
           <div class="leaderboard-list" id="allTimeLeaderboard" aria-live="polite"></div>
           <div class="setting-row"><span>Твоё место</span><strong id="allTimePlayerRank">—</strong></div>
         </div>
+        <div class="panel ranking-sheet ranking-points">
+          <div class="ranking-index"><b>03</b><span>LISTING POINTS</span></div>
+          <div class="section-head"><div class="section-title">Твои очки и история</div></div>
+          <p class="setting-note">Listing Points — отдельные очки рейтинга. Они не являются игровыми монетами и не тратятся.</p>
+          <div class="setting-row"><span>Баланс Listing Points</span><strong id="listingPointsBalance">—</strong></div>
+          <p class="setting-note" id="listingPointsStatus" aria-live="polite">Открой игру через Telegram, чтобы загрузить баланс.</p>
+          <div class="points-history" id="listingPointsHistory" aria-live="polite"></div>
+        </div>
         <div class="panel ranking-empty" id="rankingEmpty">
           <div class="empty-kicker">ТАБЛИЦЫ ПОКА ЗАКРЫТЫ</div>
           <div class="big" aria-hidden="true">
@@ -4071,6 +4079,38 @@ body{
           $("leaderboardOwnLabel").textContent=formatTp(data.playerTp)+" TP · "+(leagueNames[data.league]||"недельный зачёт");
         }
       }
+      function renderListingPoints(data,failed=false){
+        const balanceNode=$("listingPointsBalance"),statusNode=$("listingPointsStatus"),historyNode=$("listingPointsHistory");
+        if(!balanceNode||!statusNode||!historyNode)return;
+        if(failed||!data||!Number.isFinite(Number(data.balance))||Number(data.balance)<0){
+          balanceNode.textContent="—";
+          statusNode.textContent="История Listing Points временно недоступна.";
+          historyNode.replaceChildren();
+          return;
+        }
+        const balance=Number(data.balance);
+        balanceNode.textContent=balance.toLocaleString("ru-RU",{minimumFractionDigits:0,maximumFractionDigits:2})+" TP";
+        const actionNames={tap:"Нажатия",claim_daily:"Ежедневная награда",claim_quest:"Задание",buy:"Покупка бизнеса",upgrade:"Улучшение бизнеса",research:"Исследование",choose_doctrine:"Стратегия",trade_resource:"Операция рынка",claim_achievement:"Достижение"};
+        const categoryNames={activity:"Активность",empire:"Империя",strategy:"Развитие",events:"Достижения"};
+        const entries=Array.isArray(data.entries)?data.entries:[];
+        const fragment=document.createDocumentFragment();
+        if(!entries.length){
+          const empty=document.createElement("p");empty.className="setting-note";empty.textContent="Пока нет начислений. Выполняй игровые действия, чтобы получать очки рейтинга.";fragment.append(empty);
+        }else{
+          for(const entry of entries){
+            const row=document.createElement("div");row.className="setting-row";
+            const copy=document.createElement("span");
+            const date=new Date(entry.createdAt);
+            const dateLabel=Number.isFinite(date.getTime())?date.toLocaleDateString("ru-RU",{day:"2-digit",month:"short"}):"";
+            copy.textContent=(actionNames[entry.actionType]||"Игровое действие")+" · "+(categoryNames[entry.category]||"Рейтинг")+(dateLabel?" · "+dateLabel:"");
+            const amount=document.createElement("strong");
+            amount.textContent="+"+Number(entry.points).toLocaleString("ru-RU",{maximumFractionDigits:2})+" TP";
+            row.append(copy,amount);fragment.append(row);
+          }
+        }
+        historyNode.replaceChildren(fragment);
+        statusNode.textContent="Показаны последние "+entries.length+" начислений.";
+      }
       async function loadLeaderboard(force=false){
         if(!serverSessionReady||!tg?.initData)return;
         if(leaderboardRequestInFlight)return leaderboardRequestInFlight;
@@ -4081,13 +4121,20 @@ body{
         const loading="Загружаем официальный рейтинг…";
         $("weeklyLeaderStatus").textContent=loading;
         $("allTimeLeaderStatus").textContent=loading;
+        $("listingPointsStatus").textContent=loading;
         leaderboardRequestInFlight=(async()=>{
-          const [weekly,allTime]=await Promise.allSettled([
+          const [weekly,allTime,points]=await Promise.allSettled([
             serverGameClient.getLeaderboard("weekly"),
-            serverGameClient.getLeaderboard("all-time")
+            serverGameClient.getLeaderboard("all-time"),
+            fetchReferralJson(API_BASE+"/api/v1/listing-points",{
+              headers:{Authorization:"tma "+tg.initData,Accept:"application/json"},
+              cache:"no-store"
+            })
           ]);
           renderLeaderboardPeriod("weekly",weekly.status==="fulfilled"?weekly.value:null,weekly.status==="rejected");
           renderLeaderboardPeriod("all-time",allTime.status==="fulfilled"?allTime.value:null,allTime.status==="rejected");
+          if(points.status==="fulfilled"&&points.value.response.ok)renderListingPoints(points.value.payload,false);
+          else renderListingPoints(null,true);
           if(weekly.status==="fulfilled"&&allTime.status==="fulfilled"&&leaderboardChangeVersion===requestedVersion)leaderboardDirty=false;
           lastLeaderboardLoadAt=Date.now();
         })();
