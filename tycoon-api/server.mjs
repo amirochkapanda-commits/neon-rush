@@ -186,7 +186,15 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
 
     if (expectedRevision !== null) assertExpectedRevision(expectedRevision, currentRevision);
 
-    const output = await operation(decodedSave.state);
+    const referralCountResult = await client.query(
+      "SELECT COUNT(*)::bigint AS count FROM tycoon_referrals WHERE referrer_user_id = $1",
+      [identity.id]
+    );
+    const referralCountRaw = Number(referralCountResult.rows[0]?.count ?? 0);
+    const referralCount = Number.isSafeInteger(referralCountRaw) && referralCountRaw >= 0
+      ? referralCountRaw
+      : Number.MAX_SAFE_INTEGER;
+    const output = await operation(decodedSave.state, { referralCount });
     const updated = await client.query(
       "UPDATE tycoon_players SET first_name = $2, username = $3, game_state = $4::jsonb, " +
       "revision = revision + 1, updated_at = NOW(), last_seen_at = NOW() WHERE telegram_user_id = $1 RETURNING revision",
@@ -346,7 +354,7 @@ async function route(req, res) {
     await enforceRateLimit(identity.id, "action", 360, 60_000);
     const output = await withPlayer(
       identity,
-      rawState => applyGameAction(rawState, prepared.action, Date.now()),
+      (rawState, context) => applyGameAction(rawState, prepared.action, Date.now(), context),
       prepared.idempotencyKey,
       prepared.actionHash,
       prepared.expectedRevision
