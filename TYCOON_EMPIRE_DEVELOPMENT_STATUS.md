@@ -4,7 +4,7 @@
 - Kept the concise weekly, all-time, and Listing Points status paragraphs as polite live regions; they already report loading, result summaries, and errors. The referral-link status remains available separately.
 - Added regression coverage for all four collections and the three concise status announcements.
 - No game logic, ranking calculations, Listing Points, referral eligibility, player data, PostgreSQL, authentication, secrets, or Render configuration changed.
-- CI and deployment verification for this cycle are pending.
+- The first CI run exposed an incorrectly escaped test regex (the status assertion did not match the existing `aria-live` attribute). Corrected the assertion and tightened the earlier passive-dashboard regression check so it genuinely detects `aria-live` attributes. The failed run prevented a passing CI result; corrected verification is pending.
 
 # TYCOON EMPIRE — Development Status
 
