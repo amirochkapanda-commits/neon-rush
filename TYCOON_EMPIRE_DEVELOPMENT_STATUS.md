@@ -1,10 +1,10 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest verified code commit: `adb0c029d35b51397ef95c2fbc0af1de5799b768`.
-- GitHub Actions run `50770378033` (run 672) passed: JavaScript syntax, API, shared-rule, locale and frontend regression tests.
-- Frontend Render deployment `dep-dckf32dhr0bc7380r7g0` is `live`.
-- API code unchanged in this cycle; latest Render startup logs confirm PostgreSQL ready, listener active on port 10000, Telegram bot commands/webhook configured, and service live.
+Latest verified code commit: `004f71ac9c0866e17e9ea6ad1c30172549a034a8`.
+- GitHub Actions run `50770643890` (run 674) passed: JavaScript syntax, API, shared-rule, locale and frontend regression tests.
+- Frontend Render deployment `dep-dckf3ohj1cos73fko2u0` is `live`.
+- API source was unchanged in this cycle. Render auto-deploy for the same commit was still `update_in_progress` at the last metadata check; the prior startup logs confirm PostgreSQL ready, listener active on port 10000, Telegram bot commands/webhook configured, and service live.
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
 
@@ -185,6 +185,16 @@ Working branch: `tycoon-empire`
 - Frontend Render deployment `dep-dckf32dhr0bc7380r7g0` for commit `adb0c029d35b51397ef95c2fbc0af1de5799b768` is `live`.
 - API source was unchanged. Render logs from the queued auto-deploy show successful build, PostgreSQL ready, listener active on port 10000, Telegram bot commands/webhook configured, and the service reporting live. Deployment metadata had not yet reconciled from queued at the last status check.
 - No database schema, game economy, save format, secrets, or infrastructure settings were changed.
+
+
+
+## Locale cache invalidation follow-up (2026-12-21)
+
+- Bumped the imported locale module URL from `i18n.mjs?v=0.1.0` to `i18n.mjs?v=0.1.1` so clients do not keep a cached copy of the older RU/EN dictionary after translation updates.
+- Updated the frontend regression assertion to protect the cache-busting version.
+- Latest CI run 674 (`50770643890`) passed all workflow steps.
+- Frontend Render deployment `dep-dckf3ohj1cos73fko2u0` is live on commit `004f71ac9c0866e17e9ea6ad1c30172549a034a8`.
+- API source was unchanged; its same-commit Render deployment was still updating when this note was written.
 
 ## Remaining localization gaps after this pass
 
