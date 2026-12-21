@@ -1051,3 +1051,16 @@ test("factory gains lightweight visual expansions at established player-level mi
   assert.match(html, /data-factory-stage="3"/);
   assert.match(html, /prefers-reduced-motion:reduce\)[\s\S]*?factory-extension[\s\S]*?transition:none/);
 });
+
+
+test("primary navigation follows Mine, Business, Tasks, Friends, Leaders and profile remains reachable", () => {
+  const navStart = html.indexOf('<nav class="nav"');
+  const navEnd = html.indexOf('</nav>', navStart);
+  const nav = html.slice(navStart, navEnd);
+  assert.deepEqual([...nav.matchAll(/data-tab="([^"]+)"/g)].map((item) => item[1]), ["home", "business", "tasks", "friends", "rating"]);
+  assert.match(html, /<section id="friendsScreen" class="tab-screen">/);
+  assert.match(html, /class="referral-desk" aria-labelledby="referralDeskTitle"/);
+  assert.match(html, /id="profileShortcut"/);
+  assert.match(source, /\$\("profileShortcut"\)\?\.addEventListener\("click",\(\)=>go\("profile"\)\)/);
+  assert.match(match[1], /i18n\.mjs\?v=0\.1\.0/);
+});

@@ -55,3 +55,13 @@ test("keeps the session usable when browser storage throws", () => {
   assert.equal(locale.setLanguage("ru"), "ru");
   assert.equal(locale.t("nav.mine"), "Главная");
 });
+
+
+test("friends navigation and referral screen have Russian and English labels", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  assert.equal(controller.t("nav.friends"), "Друзья");
+  assert.equal(controller.t("friends.title"), "Друзья империи");
+  controller.setLanguage("en");
+  assert.equal(controller.t("nav.friends"), "Friends");
+  assert.equal(controller.t("friends.title"), "Empire friends");
+});
