@@ -240,7 +240,7 @@ Latest implementation commit: `4c63b2ca55fa2645478e9ae38b2537143811261c`.
 
 ## Remaining gaps after this pass
 
-- The resource-market, production-chain, and synergy detail renderers still contain Russian-only dynamic labels and descriptions; their business rules are unchanged and need a separate localization pass.
+- The resource inventory, resource market, production-chain, and synergy detail renderers now use RU/EN dictionary entries. A further audit is still needed for any remaining static Russian-only copy elsewhere in secondary screens.
 - The current visual theme remains dark, which does not yet satisfy the requested Modern Light art direction. A broad theme conversion needs a careful component audit and real-device visual QA rather than a blind global color replacement.
 - Factory artwork remains a lightweight staged SVG, not high-detail 4K artwork.
 - Full real-device Telegram WebView QA, including energy/tap behavior and safe areas, remains outstanding.
@@ -248,7 +248,21 @@ Latest implementation commit: `4c63b2ca55fa2645478e9ae38b2537143811261c`.
 
 ## Next priorities
 
-1. Localize the remaining resource-market, production-chain, and synergy UI copy without changing economy calculations or persisted state.
+1. Audit remaining static UI copy and accessibility labels for complete Russian/English parity.
 2. Audit and plan a safe Modern Light conversion, preserving component hierarchy and contrast; verify on narrow and wide mobile viewports before release.
 3. Continue the simplicity audit of secondary resource/research systems without deleting existing player progress.
 4. Complete physical Telegram WebView QA and the two-account referral flow check when device/account access is available.
+
+
+## Resource, production-chain and synergy localization (2026-12-21)
+
+- Completed Russian/English localization for the resource inventory and resource-market screens: resource names, stock/warehouse summaries, production and consumption rates, coverage, market prices, buy/sell actions, and insufficient-space/funds/stock messages.
+- Completed localization for all four production chains: names, descriptions, source/target business names, active/waiting states, supplied quantities, and capacity.
+- Completed localization for all three business synergies: names, descriptions, unlocked-industry progress, active bonus, and total bonus summary.
+- Preserved resource calculations, daily market pricing, inventory values, production-chain multipliers, synergy bonuses, player saves, and all database data. No gameplay balance or economy rule changed.
+- Added RU/EN translation-key coverage and interpolation tests plus frontend regression assertions for the dynamic renderers.
+- Bumped the imported locale module cache version to `i18n.mjs?v=0.1.3`.
+- GitHub Actions run 700 (`50781213074`) completed successfully. Syntax checks, API tests, save recovery, shared mechanics, resource-market tests, and frontend regression tests all passed.
+- Frontend Render deployment `dep-dckg0ik9v7es73bk9gcg` and API Render deployment `dep-dckg0iii4fis7386f3hg` for commit `68da1fbc57336b8324d29f26b35856d0760de6aa` both reached `live`.
+- No database schema, player save, game economy, secret, environment variable, infrastructure plan, or service configuration was changed.
+- Browser-based inspection of the public URLs remains unavailable in this environment; Telegram WebView visual QA on physical iOS/Android devices remains outstanding.
