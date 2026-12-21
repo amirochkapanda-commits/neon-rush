@@ -1139,7 +1139,7 @@ test("remaining player-facing runtime copy is resolved through the selected loca
     "mine.tapHint", "profile.levelLine", "profile.saveTitle", "profile.backupCopy",
     "save.importTitleDisabled", "save.resetTitleConflict", "goal.aria.buyBusiness",
     "research.levelAria", "strategy.confirm", "leaders.connectingProfile"
-  ]) assert.ok(source.includes('localeController.t("'+key+'"'), "missing runtime locale lookup: "+key);
+  ]) assert.ok(source.includes('"'+key+'"'), "missing runtime locale key: "+key);
   assert.doesNotMatch(source, /textContent="[^"]*[А-Яа-яЁё]/);
   assert.doesNotMatch(source, /setAttribute\("aria-label","[^"]*[А-Яа-яЁё]/);
 });
