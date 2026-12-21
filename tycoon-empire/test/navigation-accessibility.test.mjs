@@ -144,11 +144,25 @@ test("server action failures use localized, player-safe messages instead of raw 
   const end = source.indexOf("function playTapFeedback", start);
   assert.ok(start >= 0 && end > start, "server action error mapper must exist");
   const mapper = source.slice(start, end);
-  for (const code of ["AUTH_REQUIRED", "SESSION_REQUIRED", "REQUEST_TIMEOUT", "NETWORK_ERROR", "INSUFFICIENT_FUNDS", "QUEST_NOT_COMPLETE", "QUEST_ALREADY_CLAIMED", "ACHIEVEMENT_ALREADY_CLAIMED", "DAILY_ALREADY_CLAIMED"]) {
-    assert.ok(mapper.includes(code), code + " must have an intentional user-facing error path");
+  const actionErrorCodes = [
+    "TAP_TOO_FAST", "RATE_LIMITED", "INSUFFICIENT_FUNDS", "BUSINESS_NOT_OWNED",
+    "ENERGY_DEPLETED", "UPGRADE_MAXED", "RESEARCH_MAXED", "QUEST_NOT_COMPLETE",
+    "QUEST_ALREADY_CLAIMED", "ACHIEVEMENT_ALREADY_CLAIMED", "ACHIEVEMENT_NOT_UNLOCKED",
+    "DAILY_ALREADY_CLAIMED", "BUSINESS_LOCKED", "RESEARCH_LOCKED", "DOCTRINE_LOCKED",
+    "DOCTRINE_REQUIREMENT", "DOCTRINE_ALREADY_CHOSEN", "REFERRAL_REQUIRED",
+    "WAREHOUSE_FULL", "INSUFFICIENT_STOCK", "UNKNOWN_RESOURCE", "INVALID_TRADE_SIDE",
+    "INVALID_TRADE_QUANTITY", "TRADE_REJECTED", "UNKNOWN_BUSINESS", "UNKNOWN_RESEARCH",
+    "UNKNOWN_DOCTRINE", "UNKNOWN_QUEST", "UNKNOWN_ACHIEVEMENT", "UNKNOWN_ACTION",
+    "INVALID_ACTION", "INVALID_ACTION_FIELDS"
+  ];
+  for (const code of actionErrorCodes) {
+    assert.ok(mapper.includes(code), code + " must have an intentional player-safe error path");
+  }
+  for (const code of ["AUTH_REQUIRED", "SESSION_REQUIRED", "INVALID_SESSION", "REQUEST_TIMEOUT", "NETWORK_ERROR", "DATABASE_NOT_READY", "INTERNAL_ERROR", "RATE_LIMITED"]) {
+    assert.ok(mapper.includes(code), code + " must have a safe infrastructure/recovery path");
   }
   assert.doesNotMatch(source.slice(source.indexOf("async function applyServerAction"), start), /error\?\.message/, "raw server messages must not leak into player-facing toasts");
-  for (const key of ["save.requestTimeout", "save.telegramSession", "save.actionFailed", "save.questNotComplete", "save.rewardAlreadyClaimed", "save.requirementNotMet"]) {
+  for (const key of ["save.requestTimeout", "save.tapTooFast", "save.rateLimited", "save.telegramSession", "save.actionFailed", "save.questNotComplete", "save.rewardAlreadyClaimed", "save.requirementNotMet", "market.warehouseFull", "market.insufficientStock", "market.failed", "strategy.already"]) {
     assert.equal((i18n.match(new RegExp('"' + key.replaceAll(".", "\\.") + '"', "g")) || []).length, 2, key + " must exist in Russian and English");
   }
 });

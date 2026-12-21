@@ -3759,6 +3759,8 @@ body{
       function serverActionErrorMessage(error){
         const code=String(error?.code||"");
         const messageKeys={
+          TAP_TOO_FAST:"save.tapTooFast",
+          RATE_LIMITED:"save.rateLimited",
           INSUFFICIENT_FUNDS:"toast.needCapital",
           BUSINESS_NOT_OWNED:"toast.needBusiness",
           ENERGY_DEPLETED:"toast.energyRecover",
@@ -3767,16 +3769,32 @@ body{
           QUEST_NOT_COMPLETE:"save.questNotComplete",
           QUEST_ALREADY_CLAIMED:"save.rewardAlreadyClaimed",
           ACHIEVEMENT_ALREADY_CLAIMED:"save.rewardAlreadyClaimed",
+          ACHIEVEMENT_NOT_UNLOCKED:"save.requirementNotMet",
           DAILY_ALREADY_CLAIMED:"save.rewardAlreadyClaimed",
           BUSINESS_LOCKED:"save.requirementNotMet",
           RESEARCH_LOCKED:"save.requirementNotMet",
           DOCTRINE_LOCKED:"save.requirementNotMet",
           DOCTRINE_REQUIREMENT:"save.requirementNotMet",
-          REFERRAL_REQUIRED:"save.requirementNotMet"
+          DOCTRINE_ALREADY_CHOSEN:"strategy.already",
+          REFERRAL_REQUIRED:"save.requirementNotMet",
+          WAREHOUSE_FULL:"market.warehouseFull",
+          INSUFFICIENT_STOCK:"market.insufficientStock",
+          UNKNOWN_RESOURCE:"market.failed",
+          INVALID_TRADE_SIDE:"market.failed",
+          INVALID_TRADE_QUANTITY:"market.failed",
+          TRADE_REJECTED:"market.failed",
+          UNKNOWN_BUSINESS:"save.actionFailed",
+          UNKNOWN_RESEARCH:"save.actionFailed",
+          UNKNOWN_DOCTRINE:"save.actionFailed",
+          UNKNOWN_QUEST:"save.actionFailed",
+          UNKNOWN_ACHIEVEMENT:"save.actionFailed",
+          UNKNOWN_ACTION:"save.actionFailed",
+          INVALID_ACTION:"save.actionFailed",
+          INVALID_ACTION_FIELDS:"save.actionFailed"
         };
         if(code==="AUTH_REQUIRED"||code==="SESSION_REQUIRED"||code==="INVALID_SESSION")return localeController.t("save.telegramSession");
         if(code==="REQUEST_TIMEOUT")return localeController.t("save.requestTimeout");
-        if(["NETWORK_ERROR","INVALID_SERVER_RESPONSE","INVALID_ACTION_RESPONSE","SERVER_ERROR"].includes(code))return localeController.t("save.serverUnavailable");
+        if(["NETWORK_ERROR","INVALID_SERVER_RESPONSE","INVALID_ACTION_RESPONSE","SERVER_ERROR","AUTH_NOT_CONFIGURED","DATABASE_NOT_READY","INTERNAL_ERROR","ORIGIN_NOT_ALLOWED","BODY_TOO_LARGE","NOT_FOUND"].includes(code))return localeController.t("save.serverUnavailable");
         return localeController.t(messageKeys[code]||"save.actionFailed");
       }
       function playTapFeedback(reward){const button=$("tapButton");if(!button)return;const hitId=String((Number(button.dataset.hitId)||0)+1);button.dataset.hitId=hitId;button.classList.remove("is-hit");void button.offsetWidth;button.classList.add("is-hit");setTimeout(()=>{if(button.dataset.hitId===hitId)button.classList.remove("is-hit");},340);const effect=document.createElement("span");effect.className="tap-feedback";effect.setAttribute("aria-hidden","true");effect.textContent="+"+fmt(reward)+" ◈";button.appendChild(effect);setTimeout(()=>effect.remove(),820);for(let i=0;i<6;i++){const spark=document.createElement("span");spark.className="tap-spark";spark.setAttribute("aria-hidden","true");const angle=(-150+i*24)*Math.PI/180;const distance=42+(i%2)*18;spark.style.setProperty("--spark-x",(Math.cos(angle)*distance).toFixed(1)+"px");spark.style.setProperty("--spark-y",(Math.sin(angle)*distance-12).toFixed(1)+"px");button.appendChild(spark);setTimeout(()=>spark.remove(),620);}}
