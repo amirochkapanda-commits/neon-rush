@@ -571,3 +571,10 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 
 - CI run 744 caught an escaping error in the newly added dynamic screen-selector test; corrected the test expression in commit `04bfb1d7629073a8eaf48e30436b5f2a84e053e6`.
 - CI run 745 then reached the frontend regression suite and caught one existing assertion that expected the old unnamed Friends section markup. Updated that source-contract assertion to require the new `aria-labelledby` region name. The API tests and JavaScript syntax checks passed in both runs; a further CI run is required.
+
+
+- Final verification: GitHub Actions run 746 (`50818210382`) completed successfully on application commit `5a6494eeb71308ec2480f6fbf60fcbfb291af202`. All 20 workflow steps passed, including API, server client, save recovery, shared mechanics/economy, 89 frontend regression tests, 6 Telegram history tests, 4 navigation accessibility tests, and Modern Light checks.
+- The two intermediate CI failures were test-contract issues, not application runtime failures: run 744 exposed the initial test-regex escaping mistake; run 745 exposed a stale Friends markup assertion. Both were corrected, and run 746 passed all checks.
+- Both existing Render services deployed application commit `5a6494eeb71308ec2480f6fbf60fcbfb291af202` and reached `live`: frontend `dep-dckj515bedkc73cdeo10`; API `dep-dckj50tbedkc73cden6g`.
+- Public HTTP/health probing remains unavailable from this inspection environment, so no direct response-body or browser-render check is claimed. Physical VoiceOver/TalkBack and Telegram WebView verification remain outstanding.
+- Latest verified application-code commit: `5a6494eeb71308ec2480f6fbf60fcbfb291af202`.
