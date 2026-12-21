@@ -1076,7 +1076,7 @@ test("primary navigation follows Mine, Business, Tasks, Friends, Leaders and pro
   const navEnd = html.indexOf('</nav>', navStart);
   const nav = html.slice(navStart, navEnd);
   assert.deepEqual([...nav.matchAll(/data-tab="([^"]+)"/g)].map((item) => item[1]), ["home", "business", "tasks", "friends", "rating"]);
-  assert.match(html, /<section id="friendsScreen" class="tab-screen">/);
+  assert.match(html, /<section id="friendsScreen" class="tab-screen" aria-labelledby="friendsScreenTitle">/);
   assert.match(html, /class="referral-desk" aria-labelledby="referralDeskTitle"/);
   assert.match(html, /id="profileShortcut"/);
   assert.match(source, /\$\("profileShortcut"\)\?\.addEventListener\("click",\(\)=>go\("profile"\)\)/);

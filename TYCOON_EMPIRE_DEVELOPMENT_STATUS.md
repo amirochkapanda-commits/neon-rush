@@ -567,3 +567,7 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 - Added regression coverage for all six named screen regions, matching focusable headings, and the ordering of scroll restoration before focus movement. Added the checks to the existing GitHub Actions workflow.
 - No game mechanics, player balances, saves, Listing Points, referral records, API contracts, database schema, secrets, Render configuration, or paid infrastructure were changed.
 - CI and deployment verification are pending for this commit. Real VoiceOver/TalkBack testing on physical devices remains necessary; automated source tests do not replace it.
+
+
+- CI run 744 caught an escaping error in the newly added dynamic screen-selector test; corrected the test expression in commit `04bfb1d7629073a8eaf48e30436b5f2a84e053e6`.
+- CI run 745 then reached the frontend regression suite and caught one existing assertion that expected the old unnamed Friends section markup. Updated that source-contract assertion to require the new `aria-labelledby` region name. The API tests and JavaScript syntax checks passed in both runs; a further CI run is required.
