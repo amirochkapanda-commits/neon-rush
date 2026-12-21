@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createInitialState, applyGameAction, passiveIncomePerSecond, accrueOffline,
-  businessRate, BUSINESS_CATALOG, GameError, offlineCapHours, sanitizeGameState, levelFromLifetime
+  businessRate, BUSINESS_CATALOG, GameError, offlineCapHours, sanitizeGameState, levelFromLifetime,
+  ENERGY_CAPACITY, ENERGY_REGEN_PER_SECOND, TAP_ENERGY_COST, decodePersistedGameState, GAME_STATE_SCHEMA_VERSION
 } from "../game.mjs";
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../../tycoon-empire/achievements.mjs";
 
@@ -399,4 +400,64 @@ test("fractional or unsafe saved timestamps fall back safely instead of zeroing 
   }, now);
   assert.equal(unsafe.lastAt, now);
   assert.equal(unsafe.lastTapAt, 0);
+});
+
+
+test("new saves start with a full server-owned energy reserve", () => {
+  const now = at("2026-12-14");
+  const state = createInitialState(now);
+  assert.equal(state.energy, ENERGY_CAPACITY);
+  assert.equal(state.energyAt, now);
+});
+
+test("tap consumes one energy and energy regenerates deterministically", () => {
+  const now = at("2026-12-14");
+  const first = applyGameAction(createInitialState(now), { type: "tap" }, now + 1000);
+  assert.equal(first.state.energy, ENERGY_CAPACITY - TAP_ENERGY_COST);
+  const regenerated = accrueOffline(first.state, now + 11_000);
+  assert.equal(regenerated.state.energy, ENERGY_CAPACITY);
+  assert.equal(regenerated.state.energyAt, now + 11_000);
+  assert.equal(ENERGY_REGEN_PER_SECOND, 3);
+});
+
+test("energy cannot become negative and depleted taps are rejected", () => {
+  const now = at("2026-12-14");
+  const empty = {
+    ...createInitialState(now),
+    energy: 0,
+    energyAt: now + 60_000,
+    lastAt: now + 60_000,
+    lastTapAt: 0
+  };
+  assert.throws(
+    () => applyGameAction(empty, { type: "tap" }, now + 60_000),
+    error => error instanceof GameError && error.code === "ENERGY_DEPLETED" && error.status === 429
+  );
+  assert.equal(empty.energy, 0);
+});
+
+test("energy regeneration is capped and clock rollback cannot move its watermark backwards", () => {
+  const now = at("2026-12-14");
+  const state = { ...createInitialState(now), energy: 400, energyAt: now + 10_000 };
+  const rollback = accrueOffline(state, now + 5_000);
+  assert.equal(rollback.state.energy, 400);
+  assert.equal(rollback.state.energyAt, now + 10_000);
+  const recovered = accrueOffline(rollback.state, now + 10_000 + 60_000);
+  assert.equal(recovered.state.energy, ENERGY_CAPACITY);
+});
+
+test("older persisted saves migrate to schema v2 without losing gameplay progress", () => {
+  const now = at("2026-12-14");
+  const legacyState = createInitialState(now);
+  legacyState.coins = 9876;
+  legacyState.taps = 321;
+  legacyState.businesses.kiosk = 7;
+  const decoded = decodePersistedGameState({ schemaVersion: 1, state: legacyState }, now + 5000);
+  assert.equal(GAME_STATE_SCHEMA_VERSION, 2);
+  assert.equal(decoded.needsMigration, true);
+  assert.equal(decoded.state.coins, 9876);
+  assert.equal(decoded.state.taps, 321);
+  assert.equal(decoded.state.businesses.kiosk, 7);
+  assert.equal(decoded.state.energy, ENERGY_CAPACITY);
+  assert.equal(decoded.state.energyAt, now + 5000);
 });
