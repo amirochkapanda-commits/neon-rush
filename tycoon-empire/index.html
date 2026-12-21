@@ -3156,7 +3156,7 @@ body{
           <div class="stat"><div class="stat-icon" aria-hidden="true">01</div><div class="stat-label" data-i18n="mine.businessCount">Предприятий</div><div class="stat-value" id="businessCount">0</div></div>
           <div class="stat"><div class="stat-icon" aria-hidden="true">＋</div><div class="stat-label" data-i18n="mine.tapReward">За нажатие</div><div class="stat-value" id="tapRewardValue">+1 ◈</div></div>
         </div>
-        <section class="goal-card" aria-label="Рекомендованная цель развития">
+        <section class="goal-card" aria-label="Рекомендованная цель развития" data-i18n-aria-label="mine.goalAria">
           <div class="goal-main">
             <div class="goal-eyebrow" data-i18n="mine.nextStep">СЛЕДУЮЩИЙ ШАГ</div>
             <div class="goal-title" id="goalTitle" data-i18n="mine.firstBusiness">Открой первое предприятие</div>
@@ -3174,8 +3174,8 @@ body{
             <div><div class="atlas-kicker" data-i18n="mine.cityPlan">ПЛАН ЗАСТРОЙКИ</div><h2 id="districtAtlasTitle" data-i18n="mine.empireCity">Город империи</h2></div>
             <div class="atlas-count" id="atlasCount">0 / 8</div>
           </div>
-          <div class="atlas-subline" id="atlasSubline">0 предприятий · 0 районов освоено</div>
-          <div class="atlas-map" role="group" aria-label="План восьми районов империи">
+          <div class="atlas-subline" id="atlasSubline" data-i18n="mine.atlasSummary">0 предприятий · 0 районов освоено</div>
+          <div class="atlas-map" role="group" aria-label="План восьми районов империи" data-i18n-aria-label="mine.atlasAria">
             <div class="atlas-grid" id="districtAtlas"></div>
             <div class="atlas-road-label atlas-road-west" data-i18n="mine.northQuarter">СЕВЕРНЫЙ КВАРТАЛ</div>
             <div class="atlas-road-label atlas-road-east" data-i18n="mine.businessAxis">ДЕЛОВАЯ ОСЬ</div>
@@ -3191,9 +3191,9 @@ body{
             <div class="portfolio-register-kicker"><span data-i18n="business.yourCity">ТВОЙ ГОРОД</span><span data-i18n="business.slots">08 МЕСТ ДЛЯ РОСТА</span></div>
             <div class="portfolio-register-title-row">
               <div><h1 id="portfolioRegisterTitle" data-i18n="business.title">Город растёт</h1><p data-i18n="business.subtitle">Открывай новые места. Каждое приносит монеты, даже когда ты не играешь.</p></div>
-              <div class="portfolio-register-seal" aria-hidden="true"><span>✦</span><small>ГОРОД</small></div>
+              <div class="portfolio-register-seal" aria-hidden="true"><span>✦</span><small data-i18n="business.citySeal">ГОРОД</small></div>
             </div>
-            <div class="portfolio-register-ledger" aria-label="Твой прогресс">
+            <div class="portfolio-register-ledger" aria-label="Твой прогресс" data-i18n-aria-label="business.progressAria">
               <div><span data-i18n="business.yourBusinesses">ТВОИ БИЗНЕСЫ</span><strong id="businessCount2">0</strong></div>
               <div><span data-i18n="business.income">ДОХОД / СЕК</span><strong id="income2">0</strong></div>
               <div><span data-i18n="business.level">УРОВЕНЬ</span><strong id="level2">1</strong></div>
@@ -3204,7 +3204,7 @@ body{
         </section>
         <section class="research-register" aria-labelledby="researchRegisterTitle">
           <div class="research-register-head">
-            <div class="research-register-kicker"><span data-i18n="business.workshop">МАСТЕРСКАЯ ГОРОДА</span><span>ТРИ УЛУЧШЕНИЯ</span></div>
+            <div class="research-register-kicker"><span data-i18n="business.workshop">МАСТЕРСКАЯ ГОРОДА</span><span data-i18n="business.researchSteps">ТРИ УЛУЧШЕНИЯ</span></div>
             <div class="research-register-title-row">
               <div><h2 id="researchRegisterTitle" data-i18n="business.newOptions">Новые возможности</h2><p data-i18n="business.researchCopy">Небольшие открытия, которые меняют работу всего города.</p></div>
               <div class="research-register-seal" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5v38M5 24h38M10.6 10.6l26.8 26.8m0-26.8L10.6 37.4" /></svg></div>
@@ -3213,7 +3213,7 @@ body{
           </div>
           <div class="research-list" id="researchList"></div>
         </section>
-        <details class="advanced-group"><summary><span>Складские запасы</span><small>Управление ресурсами</small></summary><div class="advanced-content"><div class="section-head"><div class="section-title" data-i18n="business.warehouse">Складские запасы</div><div class="section-note" id="warehouseCapacity">0 / 500 ед.</div></div><div class="synergy-list" id="resourceList" aria-live="polite"></div>
+        <details class="advanced-group"><summary><span data-i18n="business.advancedSummary">Складские запасы</span><small data-i18n="business.advancedHint">Управление ресурсами</small></summary><div class="advanced-content"><div class="section-head"><div class="section-title" data-i18n="business.warehouse">Складские запасы</div><div class="section-note" id="warehouseCapacity">0 / 500 ед.</div></div><div class="synergy-list" id="resourceList" aria-live="polite"></div>
         <div class="section-head"><div class="section-title" data-i18n="business.market">Рынок ресурсов</div><div class="section-note" data-i18n="business.marketPrices">Цены обновляются ежедневно</div></div><div class="synergy-list" id="resourceMarketList" aria-live="polite"></div>
         <div class="section-head"><div class="section-title" data-i18n="business.chains">Производственные цепочки</div><div class="section-note" id="productionTotal">0 / 4 активно</div></div>
         <div class="synergy-list" id="productionList" aria-live="polite"></div>
@@ -3258,7 +3258,7 @@ body{
           <p class="setting-note" data-i18n="leaders.allTimeCopy">Сумма заработанных TP за всё время. Очки нельзя потратить, передать или обменять на ◈.</p>
           <p class="setting-note" id="allTimeLeaderStatus" aria-live="polite" data-i18n="leaders.openTelegram">Открой игру через Telegram, чтобы загрузить рейтинг.</p>
           <div class="leaderboard-list" id="allTimeLeaderboard" aria-live="polite"></div>
-          <div class="setting-row"><span>Твоё место</span><strong id="allTimePlayerRank">—</strong></div>
+          <div class="setting-row"><span data-i18n="leaders.allTimeRank">Твоё место</span><strong id="allTimePlayerRank">—</strong></div>
         </div>
         <div class="panel ranking-sheet ranking-points">
           <div class="ranking-index"><b>03</b><span>LISTING POINTS</span></div>
@@ -3284,7 +3284,7 @@ body{
         <div class="referral-desk" aria-labelledby="referralDeskTitle">
           <div class="referral-desk-head"><div><span class="referral-kicker" data-i18n="friends.network">РАСШИРЯЙ КРУГ ИМПЕРИИ</span><h2 id="referralDeskTitle" data-i18n="friends.networkTitle">Партнёрская сеть</h2><p data-i18n="friends.networkCopy">Приглашай новых игроков и открывай особые предприятия.</p></div><div class="referral-seal" aria-hidden="true">✦</div></div>
           <div class="referral-countline"><strong id="referralCount">—</strong><span data-i18n="friends.invited">приглашённых предпринимателей</span></div>
-          <div class="referral-rewards" id="referralRewards" aria-live="polite"><div class="referral-loading">Проверяем партнёрскую сеть…</div></div>
+          <div class="referral-rewards" id="referralRewards" aria-live="polite"><div class="referral-loading" data-i18n="friends.loading">Проверяем партнёрскую сеть…</div></div>
           <div class="referral-share"><div><strong data-i18n="friends.link">Твоя личная ссылка</strong><span id="referralStatus" data-i18n="friends.telegramRequired">Доступна после подключения Telegram</span></div><button class="referral-share-btn" id="referralShare" type="button" disabled data-i18n="friends.invite">Пригласить</button></div>
         </div>
       </section>
@@ -3307,7 +3307,7 @@ body{
           <div class="owner-identity">
             <div class="owner-label" data-i18n="profile.ownerLabel">ТВОЙ ПУТЬ</div>
             <strong id="profileName">Предприниматель</strong>
-            <span id="profileLevel">Уровень 1 · Начинающий</span>
+            <span id="profileLevel" data-i18n="profile.defaultLevel">Уровень 1 · Начинающий</span>
           </div>
           <div class="owner-index" data-i18n="profile.inGame">В ИГРЕ</div>
         </div>
@@ -3315,7 +3315,7 @@ body{
 
 
         <div class="dossier-section-head"><span data-i18n="profile.results">ТВОИ РЕЗУЛЬТАТЫ</span></div>
-        <div class="dossier-ledger" aria-label="Статистика профиля">
+        <div class="dossier-ledger" aria-label="Статистика профиля" data-i18n-aria-label="profile.statsAria">
           <div class="dossier-ledger-row dossier-ledger-feature">
             <span data-i18n="profile.earned">Всего заработано</span>
             <strong id="profileEarned">0 ◈</strong>
@@ -3341,32 +3341,32 @@ body{
               <span class="archive-local-tag" id="saveStorageBadge">ЛОКАЛЬНО</span>
             </div>
             <div class="dossier-ledger archive-ledger">
-              <div class="dossier-ledger-row"><span>Режим хранения</span><strong id="saveMode">Локальная версия</strong></div>
-              <div class="dossier-ledger-row"><span>Автосохранение</span><strong id="saveStatus" class="save-status" role="status">Проверяется…</strong></div>
-              <div class="dossier-ledger-row dossier-ledger-last"><span>Версия клиента</span><strong>0.9.30</strong></div>
+              <div class="dossier-ledger-row"><span data-i18n="profile.saveModeLabel">Режим хранения</span><strong id="saveMode" data-i18n="profile.saveModeAuto">Автоматически</strong></div>
+              <div class="dossier-ledger-row"><span data-i18n="profile.saveStatusLabel">Автосохранение</span><strong id="saveStatus" class="save-status" role="status" data-i18n="save.checking">Проверяется…</strong></div>
+              <div class="dossier-ledger-row dossier-ledger-last"><span data-i18n="profile.clientVersion">Версия клиента</span><strong>0.9.30</strong></div>
             </div>
     
             <div class="backup-register">
               <div class="backup-register-head">
                 <div class="backup-title" data-i18n="profile.backup">Сохранить игру</div>
-                <span>ТВОЙ ПРОГРЕСС</span>
+                <span data-i18n="profile.progressLabel">ТВОЙ ПРОГРЕСС</span>
               </div>
-              <p class="backup-desc" id="backupDesc">Сохрани файл, чтобы перенести игру на другое устройство. При восстановлении он заменит текущий прогресс.</p>
+              <p class="backup-desc" id="backupDesc" data-i18n="profile.backupCopy">Сохрани файл, чтобы перенести игру на другое устройство. При восстановлении он заменит текущий прогресс.</p>
               <div class="backup-actions"><button class="primary-btn" id="exportSave" data-i18n="profile.download">↓ Скачать копию</button><button class="secondary-btn" id="importSave" data-i18n="profile.restore">↑ Восстановить</button></div>
-              <button class="secondary-btn backup-migrate" id="migrateSave" hidden>Перенести старый прогресс в Telegram</button>
-              <p class="tiny" id="migrationNote" hidden>Перенос доступен только в пустой серверный аккаунт. Старое сохранение нельзя подтвердить как честно заработанное. После переноса аккаунт навсегда исключается из недельного и общего рейтинга; TP не начисляются.</p>
+              <button class="secondary-btn backup-migrate" id="migrateSave" hidden data-i18n="profile.migrationButton">Перенести старый прогресс в Telegram</button>
+              <p class="tiny" id="migrationNote" hidden data-i18n="profile.migrationNote">Перенос доступен только в пустой серверный аккаунт. Старое сохранение нельзя подтвердить как честно заработанное. После переноса аккаунт навсегда исключается из недельного и общего рейтинга; TP не начисляются.</p>
               <input id="saveImportInput" type="file" accept=".json,application/json" hidden>
             </div>
     
             <div class="archive-footnote" id="saveFootnote">Данные хранятся в этом браузере в двух локальных слотах. Если последняя запись повредится, предыдущая копия будет восстановлена автоматически. Серверная синхронизация для этого сохранения ещё не включена.</div>
-            <div class="reset-register"><span>Начать заново</span><button class="reset-record-btn" id="resetButton">Сбросить прогресс</button></div>
+            <div class="reset-register"><span data-i18n="profile.resetLabel">Начать заново</span><button class="reset-record-btn" id="resetButton" data-i18n="profile.resetButton">Сбросить прогресс</button></div>
           </div>
         </details>
       </section>
     </main>
   </div>
 
-  <nav class="nav" aria-label="Главная навигация">
+  <nav class="nav" aria-label="Главная навигация" data-i18n-aria-label="nav.aria">
     <button class="nav-btn active" data-tab="home" aria-controls="homeScreen" aria-current="page"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.8l8.5 6.7M6.5 9.5v10h11v-10M10 19.5v-6h4v6"/></svg></span><span data-i18n="nav.mine">Главная</span></button>
     <button class="nav-btn" data-tab="business" aria-controls="businessScreen"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V8.5L12 4l8 4.5V20M2.8 20h18.4M8 10v2m4-2v2m4-2v2m-8 3v2m4-2v2m4-2v2"/></svg></span><span data-i18n="nav.business">Бизнес</span></button>
     <button class="nav-btn" data-tab="tasks" aria-controls="tasksScreen"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4.5v15M5.5 5h12l-2.8 4 2.8 4h-12"/></svg></span><span data-i18n="nav.tasks">Задания</span></button>
