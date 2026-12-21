@@ -1,10 +1,10 @@
 # TYCOON EMPIRE — Development Status
 
 Last updated: 2026-12-21 (UTC)
-Latest verified code commit: `849f945d449ef07858ac9ae04be3e33b4a272b59`.
-- GitHub Actions run `50766488621` (run 663) passed: JavaScript syntax, API, shared-rule, locale and frontend regression tests.
-- Frontend Render deployment `dep-dckeogne40os73f7sci0` is `live`.
-- No API source changed. Render API logs for the last backend build show PostgreSQL ready, listener active on port 10000, and Telegram bot setup completed; deploy metadata remains `update_in_progress`, so it is not labelled `live`.
+Latest verified code commit: `8ecbb187a4648f7a2f356b6a139ae94d787ea087`.
+- GitHub Actions run `50769425168` (run 668) passed: JavaScript syntax, API, shared-rule, locale and frontend regression tests.
+- Frontend Render deployment `dep-dckf0hm7bikc7383659g` is `live`.
+- API Render deployment `dep-dckf0hm7bikc7383655g` is `live`; startup logs confirm PostgreSQL ready, listener active on port 10000, and Telegram bot commands/webhook configured.
 Repository: `amirochkapanda-commits/neon-rush`
 Working branch: `tycoon-empire`
 
@@ -188,3 +188,13 @@ Working branch: `tycoon-empire`
 - The first research-rendering pass exposed a malformed string concatenation and several stale assertions. Both were corrected; GitHub Actions run 50766488621 (run 663) passed.
 - Frontend Render deployment dep-dckeogne40os73f7sci0 is live on commit 849f945d449ef07858ac9ae04be3e33b4a272b59.
 - No database, economy, save-schema, or backend source changes were made.
+
+## Leaderboard and Listing Points localization update (2026-12-21)
+
+- Added complete RU/EN dictionary entries for dynamic weekly/all-time leaderboard states, league names, imported-save eligibility messaging, empty/error/loading states, and Listing Points history action/category labels.
+- Updated leaderboard and Listing Points renderers to use the active locale, including localized date and number formatting.
+- Added locale dictionary coverage and frontend regressions for dynamic leaderboard/history copy.
+- Initial CI run 667 caught one stale regression assertion that expected a now-localized hard-coded Russian label; updated the test to assert the locale key instead. CI run 668 (50769425168) passed all workflow steps, including API, shared-rule, locale and frontend regression tests.
+- Frontend and API Render deployments for code commit 8ecbb187a4648f7a2f356b6a139ae94d787ea087 both reached live. API logs confirm PostgreSQL readiness and bot webhook/command setup.
+- No database schema, player save, economy rule, environment variable, secret, or infrastructure setting was changed.
+- Remaining dynamic localization gaps include referral status/milestone labels, toast/purchase confirmations, profile/save feedback, and advanced business systems (doctrines, synergies, production chains, and resource market).
