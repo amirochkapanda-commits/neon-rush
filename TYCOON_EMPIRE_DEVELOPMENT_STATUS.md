@@ -1,3 +1,10 @@
+## Continuation cycle — reconcile malformed successful action responses (2026-12-21)
+
+- Reliability audit found that an HTTP-successful but incomplete action payload was rejected without refreshing the authoritative snapshot. If the server had committed the action before returning a malformed response, the browser could keep displaying an older balance until its next periodic refresh.
+- The client now refreshes the authenticated PostgreSQL snapshot before surfacing `INVALID_ACTION_RESPONSE`. It does not retry the action or report a false success; if refresh fails, the original invalid-response error is preserved.
+- Added a regression test simulating a committed action with a malformed HTTP-200 response and verifying that the authoritative revision and balance are reconciled.
+- No server action semantics, idempotency rules, economy calculations, player data, Listing Points, referral eligibility, PostgreSQL schema, authentication, secrets, or infrastructure settings changed. CI and Render verification for this cycle are pending.
+
 ## Continuation cycle — enforce leaderboard rank/score consistency (2026-12-21)
 
 - Extended client-side validation beyond rank numbering: returned scores must be non-increasing in rank order, and a ranked player's own row must be present with a score matching `playerTp`.

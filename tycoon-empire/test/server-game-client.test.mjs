@@ -79,6 +79,42 @@ test("session and action payloads with missing or invalid authoritative balances
     error instanceof ServerGameClientError && error.code === "INVALID_ACTION_RESPONSE");
 });
 
+test("a malformed successful action response reconciles the authoritative snapshot", async () => {
+  const calls = [];
+  let actionCommitted = false;
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    createIdempotencyKey: () => "malformed-response-key-001",
+    fetchImpl: async (url, options) => {
+      calls.push(url);
+      if (url.endsWith("/api/v1/session")) {
+        return response({ state: { coins: 100 }, revision: 1 });
+      }
+      if (url.endsWith("/api/v1/action")) {
+        actionCommitted = true;
+        // Simulate a committed action whose HTTP-200 response is truncated.
+        return response({ state: {}, revision: 2, result: { type: "tap" } });
+      }
+      if (url.endsWith("/api/v1/snapshot")) {
+        assert.equal(actionCommitted, true);
+        return response({ state: { coins: 101 }, revision: 2 });
+      }
+      throw new Error("Unexpected request");
+    }
+  });
+
+  await client.openSession();
+  await assert.rejects(client.performAction({ type: "tap" }), error =>
+    error instanceof ServerGameClientError && error.code === "INVALID_ACTION_RESPONSE");
+  assert.deepEqual(calls, [
+    "https://tycoon-empire-api.onrender.com/api/v1/session",
+    "https://tycoon-empire-api.onrender.com/api/v1/action",
+    "https://tycoon-empire-api.onrender.com/api/v1/snapshot"
+  ]);
+  assert.equal(client.getSnapshot().revision, 2);
+  assert.equal(client.getSnapshot().state.coins, 101);
+});
+
 test("server game client opens an authenticated session and stores its revision", async () => {
   const calls = [];
   const client = createServerGameClient({

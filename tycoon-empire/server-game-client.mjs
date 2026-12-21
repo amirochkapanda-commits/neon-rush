@@ -230,7 +230,20 @@ export function createServerGameClient({
       payload = await sendAction();
     }
     if (!validSessionPayload(payload)) {
-      throw new ServerGameClientError("INVALID_ACTION_RESPONSE", "The game server action response is incomplete.");
+      // A successful HTTP response can still be malformed after the server has
+      // committed the action. Reconcile from PostgreSQL before surfacing the
+      // invalid response, so the UI never keeps displaying a stale balance.
+      const invalidResponse = new ServerGameClientError(
+        "INVALID_ACTION_RESPONSE",
+        "The game server action response is incomplete."
+      );
+      try {
+        await refreshSnapshotNow();
+      } catch {
+        // Preserve the original response error; the caller can retry/reopen
+        // the session through the existing recovery path.
+      }
+      throw invalidResponse;
     }
     state = payload.state;
     revision = payload.revision;
