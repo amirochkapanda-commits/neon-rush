@@ -139,3 +139,23 @@ test("localizes every base and referral business name and description in Russian
   assert.equal(controller.t("business.status.level", { level: 5 }), "Unlocks at level 5");
   assert.equal(controller.t("business.payback"), "Income and payback");
 });
+
+
+test("localizes all research titles, descriptions, effects and progression labels in Russian and English", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  for (const id of ["automation", "marketing", "logistics", "power"]) {
+    for (const field of ["name", "desc", "effect"]) {
+      const key = `research.${id}.${field}`;
+      const russian = controller.t(key);
+      assert.ok(russian && russian !== key, `missing Russian translation: ${key}`);
+      controller.setLanguage("en");
+      const english = controller.t(key);
+      assert.ok(english && english !== key && english !== russian, `missing English translation: ${key}`);
+      controller.setLanguage("ru");
+    }
+  }
+  controller.setLanguage("en");
+  assert.equal(controller.t("research.state.unlock", { level: 4 }), "Unlocks at level 4");
+  assert.equal(controller.t("research.state.need", { amount: "250" }), "250 ◈ more needed");
+  assert.equal(controller.t("research.step", { current: 2, max: 3 }), "STEP 2 OF 3");
+});
