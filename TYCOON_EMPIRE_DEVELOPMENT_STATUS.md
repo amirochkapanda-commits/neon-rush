@@ -1,3 +1,12 @@
+## Continuation cycle — reconcile repeated ambiguous gameplay responses (2026-12-21)
+
+- Extended the action recovery path for the second attempt: if the first request had an ambiguous network/timeout/revision outcome, the client refreshes the authoritative snapshot and retries once with the same idempotency key; if that retry is also ambiguous, it now refreshes the snapshot one final time before returning the original error.
+- The client never sends a third write. This covers the case where the retry commits in PostgreSQL but its response is also lost, preventing the browser from remaining on an older balance/revision until a later refresh.
+- Added a regression test that simulates both action responses being lost, verifies the final authoritative revision/balance is adopted, and asserts exactly two write attempts.
+- GitHub application/test commit: `4d13fc86673ccce46c623df30b265a4e3ffde8c9`. GitHub Actions run #774 (`50852922028`) completed successfully; all workflow steps passed.
+- Frontend deployment `dep-dckln17f3r2c73fht2fg` and API deployment `dep-dckln17f3r2c73fht2b0` both reached `live` on code commit `4d13fc86673ccce46c623df30b265a4e3ffde8c9`.
+- No game economy, player data, Listing Points, referral eligibility, PostgreSQL schema, authentication, secrets, or infrastructure settings changed. Direct public HTTP probing and physical Telegram WebView/device QA remain unavailable from this environment.
+
 ## Continuation cycle — reconcile malformed successful action responses (2026-12-21)
 
 - Reliability audit found that an HTTP-successful but incomplete action payload was rejected without refreshing the authoritative snapshot. If the server had committed the action before returning a malformed response, the browser could keep displaying an older balance until its next periodic refresh.
