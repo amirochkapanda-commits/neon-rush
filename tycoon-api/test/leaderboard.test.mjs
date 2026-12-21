@@ -46,8 +46,8 @@ test("recording a score writes capped aggregates and only the credited Listing P
   });
   assert.equal(result.weekly_tp, 20);
   assert.match(calls[0].sql, /FOR UPDATE/);
-  assert.match(calls[1].sql, /ON CONFLICT \\(telegram_user_id, week_start\\)/);
-  assert.match(calls[1].sql, /LEAST\\(100/);
+  assert.match(calls[1].sql, /ON CONFLICT \(telegram_user_id, week_start\)/);
+  assert.match(calls[1].sql, /LEAST\(100/);
   assert.deepEqual(calls[1].values, ["12345", "2026-12-14", "rookie", 0, 0, 5, 0]);
   assert.match(calls[2].sql, /INSERT INTO tycoon_listing_points_ledger/);
   assert.deepEqual(calls[2].values, ["12345", "2026-12-14", "research", "strategy", 0.5]);
@@ -168,19 +168,26 @@ test("leaderboard rejects invalid input and requires an existing player", async 
 });
 
 
-test("unverified imported saves never earn leaderboard TP", async () => {
-  let writes = 0;
-  const client = { async query() { writes++; return { rowCount: 1, rows: [{}] }; } };
+test("unverified imported saves never earn leaderboard TP or ledger entries", async () => {
+  const calls = [];
+  const client = { async query(sql) {
+    calls.push(sql);
+    if (sql.includes("SELECT activity_tp")) return { rowCount: 0, rows: [] };
+    if (sql.includes("INSERT INTO tycoon_weekly_scores")) {
+      return { rowCount: 1, rows: [{ weekly_tp: "2", activity_tp: "0", empire_tp: "2", strategy_tp: "0", event_tp: "0" }] };
+    }
+    return { rowCount: 1, rows: [] };
+  }};
   const skipped = await recordEligibleLeaderboardAction(client, {
     eligible: false, playerId: "7", createdAt: "2026-12-01", actionType: "buy"
   });
   assert.equal(skipped, null);
-  assert.equal(writes, 0);
+  assert.equal(calls.length, 0);
   const recorded = await recordEligibleLeaderboardAction(client, {
     eligible: true, playerId: "7", createdAt: "2026-12-01", actionType: "buy"
   });
   assert.ok(recorded);
-  assert.equal(writes, 1);
+  assert.equal(calls.filter(sql => sql.includes("INSERT INTO tycoon_listing_points_ledger")).length, 1);
 });
 
 test("ineligible migrated players are excluded from both leaderboard periods", async () => {
