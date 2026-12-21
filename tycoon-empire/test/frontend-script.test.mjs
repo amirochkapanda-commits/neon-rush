@@ -321,7 +321,7 @@ test("0.8.7 gives corporate research a distinct register and visible three-tier 
   assert.ok(html.includes('class="research-track"'));
   assert.ok(html.includes('role="progressbar" aria-label="Уровень '));
   assert.match(html, /data-research="\x27\+item\.id\+\x27"/);
-  assert.ok(html.includes("const stateLabel=maxed?'Все шаги пройдены'"));
+  assert.match(source, /localeController\.t\('research\.state\.complete'\)/);
   assert.ok(html.includes("#businessScreen .research-register"));
   assert.ok(html.includes("#businessScreen .research-track span.is-filled"));
   assert.ok(html.includes('<strong>0.9.30</strong>'));
@@ -540,10 +540,13 @@ test("0.9.9 gives the three research disciplines distinct visual identities and 
     assert.ok(html.includes("research-"+id));
     assert.ok(html.includes("research-"+id+"{border-left-color"));
   }
-  for (const label of ["МАСТЕРСКАЯ ГОРОДА","Новые возможности","Можно улучшить","Все шаги пройдены","Нужно ещё "]) assert.ok(html.includes(label));
+  for (const label of ["МАСТЕРСКАЯ ГОРОДА","Новые возможности"]) assert.ok(html.includes(label));
+  assert.match(source, /localeController\.t\('research\.state\.available'\)/);
+  assert.match(source, /localeController\.t\('research\.state\.complete'\)/);
+  assert.match(source, /localeController\.t\('research\.state\.need'/);
   assert.ok(html.includes('role="progressbar" aria-label="Уровень '));
   assert.ok(html.includes('aria-valuenow="'));
-  assert.ok(html.includes("ШАГ '+tier+' ИЗ '+item.max"));
+  assert.match(source, /localeController\.t\('research\.step'/);
   assert.ok(html.includes("data-research=\"'+item.id+'\""));
   assert.ok(html.includes("@media(max-width:390px)"));
   assert.ok(html.includes("@media(max-width:340px)"));
