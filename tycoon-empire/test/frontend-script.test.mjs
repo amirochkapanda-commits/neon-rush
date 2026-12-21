@@ -1105,3 +1105,11 @@ test("gameplay toasts and recommended next-step copy use the shared locale dicti
   ]) assert.ok(source.includes('localeController.t("'+key+'"'), "missing runtime translation: "+key);
   assert.ok(source.includes('localeController.t("business."+id+".name")'));
 });
+
+
+test("save, strategy and resource-market feedback use the shared locale controller", () => {
+  for (const key of ["save.corrupt", "save.backupDownloaded", "save.resetConflict", "strategy.selected", "market.buy", "market.sell", "market.failed"]) {
+    assert.ok(match[1].includes(`localeController.t("${key}"`) || match[1].includes(`localeController.t(side==="buy"?"market.buy":"market.sell"`), `missing locale lookup for ${key}`);
+  }
+  assert.ok(match[1].includes('localeController.t("save.confirmReset")'));
+});
