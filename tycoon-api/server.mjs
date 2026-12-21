@@ -234,6 +234,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
 async function route(req, res) {
   if (!applyCors(req, res)) return json(res, 403, { error: "ORIGIN_NOT_ALLOWED" });
   if (req.method === "OPTIONS") {
+    applyApiSecurityHeaders(res);
     res.writeHead(204);
     return res.end();
   }
