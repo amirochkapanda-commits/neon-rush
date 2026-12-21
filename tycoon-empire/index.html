@@ -3443,11 +3443,11 @@ body{
       localeController.apply(document);
       const languageSelect=$("languageSelect");
       if(languageSelect){languageSelect.value=localeController.locale;languageSelect.addEventListener("change",()=>{localeController.setLanguage(languageSelect.value);localeController.apply(document);render();});}
-      let playerName="Предприниматель", playerInitial="T";
+      let playerName=localeController.t("common.defaultPlayerName"), playerInitial="T";
       if(tg){
         try{tg.ready();tg.expand();if(tg.themeParams && tg.setHeaderColor)tg.setHeaderColor("#171914");if(tg.setBackgroundColor)tg.setBackgroundColor("#171914");}catch(e){}
         const u=tg.initDataUnsafe && tg.initDataUnsafe.user;
-        if(u){playerName=String(u.first_name||"Предприниматель").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g," ").replace(/\s+/g," ").trim().slice(0,24)||"Предприниматель";playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
+        if(u){playerName=String(u.first_name||localeController.t("common.defaultPlayerName")).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g," ").replace(/\s+/g," ").trim().slice(0,24)||localeController.t("common.defaultPlayerName");playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
       }
       const API_BASE="https://tycoon-empire-api.onrender.com";
       const telegramStartParam=readTelegramStartParam({
@@ -3613,7 +3613,7 @@ body{
         }
         state.lastAt=Math.max(state.lastAt,now);save();
       }
-      function setSaveStatus(saved){const node=$("saveStatus");if(!node)return;node.textContent=saved?"Включено":"Повторная попытка";node.classList.toggle("failed",!saved);node.setAttribute("aria-label",saved?"Автоматическое сохранение включено":"Автоматическое сохранение повторит попытку");}
+      function setSaveStatus(saved){const node=$("saveStatus");if(!node)return;node.textContent=localeController.t(saved?"save.status.enabled":"save.status.retry");node.classList.toggle("failed",!saved);node.setAttribute("aria-label",localeController.t(saved?"save.status.ariaEnabled":"save.status.ariaRetry"));}
       function save(){try{saveStoredState(localStorage,storageKey,state);localSaveExists=true;setSaveStatus(true);saveFailureAnnounced=false;return true;}catch(e){setSaveStatus(false);if(!saveFailureAnnounced){showToast(localeController.t("save.failed"));saveFailureAnnounced=true;}return false;}}
       const BACKUP_FORMAT="TYCOON_EMPIRE_SAVE";
       function downloadBackup(){
@@ -3633,7 +3633,7 @@ body{
         if(!serverSessionReady||!serverSaveConflict||serverGameMode||!localSaveExists||serverBootstrapPending){
           showToast(localeController.t("save.waitForSync"));return;
         }
-        const accepted=window.confirm("Перенести локальный прогресс в этот Telegram-аккаунт?\n\nСервер должен быть пустым. Перенос одноразовый. Содержимое локального файла нельзя криптографически подтвердить. После переноса аккаунт навсегда останется вне недельного и общего рейтинга, а новые TP начисляться не будут. Перед продолжением скачай резервную копию.");
+        const accepted=window.confirm(localeController.t("save.importConfirm"));
         if(!accepted)return;
         const button=$("migrateSave");button.disabled=true;
         try{
@@ -3852,11 +3852,11 @@ body{
           const purchaseLabel=referralLocked?localeController.t('business.action.invite'):locked?localeController.t('business.status.level',{level:item.unlock}):(qty?localeController.t('business.action.more'):afford?localeController.t('business.action.open'):localeController.t('business.action.save'));
           const upgradeAction=qty
             ? tier>=5
-              ? '<div class="biz-max">Максимум</div>'
+              ? '<div class="biz-max">'+localeController.t("business.max")+'</div>'
               : '<button class="upgrade-btn" data-upgrade="'+item.id+'" '+(state.coins<uPrice?'disabled':'')+''+localeController.t('business.action.upgrade')+'<span class="buy-cost">'+fmt(uPrice)+' ◈</span></button>'
             : '';
           const progress=qty
-            ? '<div class="biz-upgrade"><div class="biz-upgrade-meta"><span>'+localeController.t('business.upgradeLevel')+'</span><b>'+tier+' / 5</b></div><div class="progress-wrap" aria-label="Уровень улучшения '+tier+' из 5"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div>'
+            ? '<div class="biz-upgrade"><div class="biz-upgrade-meta"><span>'+localeController.t('business.upgradeLevel')+'</span><b>'+tier+' / 5</b></div><div class="progress-wrap" aria-label="'+localeController.t("business.upgradeAria",{level:tier})+'"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div>'
             : '';
           return '<article data-business-id="'+item.id+'" class="business biz-'+item.id+' '+(locked?'locked ':'')+(qty?'owned':'available')+'"><div class="biz-scene" aria-hidden="true">'+businessScene(item.id)+'</div><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div class="biz-record"><div class="biz-record-top"><span class="biz-state">'+holdingStatus+'</span><span class="biz-owned">'+qty+' '+localeController.t('business.units')+'</span></div><div class="biz-heading"><div class="biz-name">'+localeController.t('business.'+item.id+'.name')+'</div></div><div class="biz-meta">'+localeController.t('business.'+item.id+'.desc')+'</div><div class="biz-income">+'+fmtRate(rate)+' ◈ <span>'+localeController.t('business.perSecond')+'</span></div>'+progress+'<details class="biz-insights"><summary>'+localeController.t('business.payback')+'</summary><div class="biz-insight-grid"><div>'+localeController.t('business.purchase')+'<b>'+insight.purchase+'</b></div><div>'+localeController.t('business.upgradeCost')+'<b>'+insight.upgrade+'</b></div></div></details></div><div class="biz-actions"><button class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+'>'+purchaseLabel+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button>'+upgradeAction+'</div></article>';
         }).join("");
@@ -3867,15 +3867,15 @@ body{
         const built=catalog.filter(item=>owned(item.id)>0).length;
         const total=catalog.reduce((sum,item)=>sum+owned(item.id),0);
         countNode.textContent=built+" / "+catalog.length;
-        subline.textContent=fmt(total)+" предприятий · "+built+" из "+catalog.length+" районов освоено";
+        subline.textContent=localeController.t("mine.citySummary",{businesses:fmt(total),built,total:catalog.length});
         node.innerHTML=catalog.map((item,index)=>{
           const qty=owned(item.id),locked=level()<item.unlock||(item.referralRequired&&referralCount<item.referralRequired);
           const status=qty?"is-built":locked?"is-locked":"is-open";
           const stage=qty>=5?"stage-3":qty>=2?"stage-2":qty?"stage-1":"";
           const accent=["#e3bd78","#a8cd87","#d3a773","#dda17d","#a5bd91","#91c8ba","#c8c39c","#b9a8df"][index];
-          const stateLabel=qty?"застроен, "+qty+" шт.":locked?"закрыт, откроется на "+item.unlock+" уровне":"доступен для покупки";
-          const countLabel=qty?"×"+fmt(qty):locked?"УР. "+item.unlock:"СВОБОДЕН";
-          return '<div role="img" class="atlas-lot '+status+" "+stage+'" style="--lot-accent:'+accent+'" aria-label="Район '+String(index+1).padStart(2,"0")+", "+item.name+": "+stateLabel+'"><span class="atlas-lot-index">'+String(index+1).padStart(2,"0")+'</span><span class="atlas-lot-state" aria-hidden="true"></span><span class="atlas-lot-art" aria-hidden="true">'+businessEmblem(item.id)+'</span><span class="atlas-lot-name">'+item.name+'</span><span class="atlas-lot-count">'+countLabel+'</span></div>';
+          const stateLabel=qty?localeController.t("mine.cityState.built",{count:qty}):locked?localeController.t("mine.cityState.locked",{level:item.unlock}):localeController.t("mine.cityState.available");
+          const countLabel=qty?localeController.t("mine.cityCount.owned",{count:fmt(qty)}):locked?localeController.t("mine.cityCount.level",{level:item.unlock}):localeController.t("mine.cityCount.free");
+          const businessName=localeController.t("business."+item.id+".name");return '<div role="img" class="atlas-lot '+status+" "+stage+'" style="--lot-accent:'+accent+'" aria-label="'+localeController.t("mine.districtAria",{index:String(index+1).padStart(2,"0"),name:businessName,state:stateLabel})+'"><span class="atlas-lot-index">'+String(index+1).padStart(2,"0")+'</span><span class="atlas-lot-state" aria-hidden="true"></span><span class="atlas-lot-art" aria-hidden="true">'+businessEmblem(item.id)+'</span><span class="atlas-lot-name">'+businessName+'</span><span class="atlas-lot-count">'+countLabel+'</span></div>';
         }).join("");
       }
       function chooseDoctrine(id){
@@ -3883,7 +3883,7 @@ body{
         if(state.doctrine){showToast(localeController.t("strategy.already"));return;}
         const item=BUSINESS_DOCTRINES.find(x=>x.id===id);
         if(!item||!canChooseBusinessDoctrine(id,state.businesses,level())){showToast(localeController.t("strategy.requirement"));return;}
-        if(!window.confirm("Выбрать стратегию «"+item.name+"» навсегда? Бонус будет действовать только на её отрасль."))return;
+        if(!window.confirm(localeController.t("strategy.confirm",{name:localeController.t("doctrine."+item.id+".name")})))return;
         if(serverGameMode){void applyServerAction({type:"choose_doctrine",id},()=>showToast(localeController.t("strategy.selected",{name:localeController.t("doctrine."+id+".name")})));return;}
         state.doctrine=id;save();render();showToast(localeController.t("strategy.selected",{name:localeController.t("doctrine."+id+".name")}));
       }
@@ -3891,7 +3891,7 @@ body{
         const node=$("resourceList");if(!node)return;
         const capacity=warehouseCapacity(state.businesses,state.research)*RESOURCE_NETWORKS.length;
         const coverage=currentResourceCoverage();
-        $("warehouseCapacity").textContent=fmt(Object.values(state.resources).reduce((sum,value)=>sum+value,0))+" / "+fmt(capacity)+" ед.";
+        $("warehouseCapacity").textContent=localeController.t("business.warehouseCapacity",{stock:fmt(Object.values(state.resources).reduce((sum,value)=>sum+value,0)),capacity:fmt(capacity)});
         node.innerHTML=RESOURCE_NETWORKS.map(item=>{
           const stock=state.resources[item.id]||0,source=owned(item.sourceId),target=owned(item.targetId);
           const hourlyIn=source*item.outputPerSupplierHour,hourlyOut=target*item.demandPerTargetHour;
@@ -3966,7 +3966,7 @@ body{
           const tier=researchLevel(item.id),locked=level()<item.unlock,price=researchCost(item),maxed=tier>=item.max,afford=state.coins>=price;
           const stateLabel=maxed?localeController.t('research.state.complete'):locked?localeController.t('research.state.unlock',{level:item.unlock}):!afford?localeController.t('research.state.need',{amount:fmt(price-state.coins)}):localeController.t('research.state.available');
           const actionLabel=maxed?localeController.t('research.action.done'):locked?localeController.t('research.action.locked'):localeController.t('research.action.upgrade');
-          return '<article class="research research-'+item.id+(locked?' is-locked':'')+(maxed?' is-complete':'')+'"><div class="research-symbol" aria-hidden="true">'+(emblems[item.id]||'')+'</div><div class="research-copy"><div class="research-name">'+localeController.t('research.'+item.id+'.name')+'</div><div class="research-desc">'+localeController.t('research.'+item.id+'.desc')+'</div><div class="research-effect">'+localeController.t('research.'+item.id+'.effect')+'</div><div class="research-track" role="progressbar" aria-label="Уровень '+item.name+'" aria-valuemin="0" aria-valuemax="'+item.max+'" aria-valuenow="'+tier+'">'+Array.from({length:item.max},(_,i)=>'<span class="'+(i<tier?'is-filled':'')+'"></span>').join('')+'</div><div class="research-state">'+stateLabel+'</div></div><div class="research-action"><button class="research-btn" data-research="'+item.id+'" '+((locked||maxed||!afford)?'disabled':'')+'>'+actionLabel+'<span class="buy-cost">'+(maxed?'MAX':fmt(price)+' ◈')+'</span></button><div class="research-level">'+localeController.t('research.step',{current:tier,max:item.max})+'</div></div></article>';
+          return '<article class="research research-'+item.id+(locked?' is-locked':'')+(maxed?' is-complete':'')+'"><div class="research-symbol" aria-hidden="true">'+(emblems[item.id]||'')+'</div><div class="research-copy"><div class="research-name">'+localeController.t('research.'+item.id+'.name')+'</div><div class="research-desc">'+localeController.t('research.'+item.id+'.desc')+'</div><div class="research-effect">'+localeController.t('research.'+item.id+'.effect')+'</div><div class="research-track" role="progressbar" aria-label="'+localeController.t("research.levelAria",{name:localeController.t("research."+item.id+".name")})+'" aria-valuemin="0" aria-valuemax="'+item.max+'" aria-valuenow="'+tier+'">'+Array.from({length:item.max},(_,i)=>'<span class="'+(i<tier?'is-filled':'')+'"></span>').join('')+'</div><div class="research-state">'+stateLabel+'</div></div><div class="research-action"><button class="research-btn" data-research="'+item.id+'" '+((locked||maxed||!afford)?'disabled':'')+'>'+actionLabel+'<span class="buy-cost">'+(maxed?'MAX':fmt(price)+' ◈')+'</span></button><div class="research-level">'+localeController.t('research.step',{current:tier,max:item.max})+'</div></div></article>';
         }).join("");
       }
       function renderQuests(){
@@ -3995,7 +3995,7 @@ body{
         const affordable=Number.isFinite(price)&&state.coins>=price;
         action.disabled=false;
         action.textContent=affordable?localeController.t(recommendedGoal.type==="buy"?"toast.goalBuy":"toast.goalUpgrade"):localeController.t("toast.goalToObject");
-        action.setAttribute("aria-label",affordable?(recommendedGoal.type==="buy"?"Купить рекомендованное предприятие":"Купить рекомендованное улучшение"):"Открыть рекомендованный объект во вкладке Бизнес");
+        action.setAttribute("aria-label",localeController.t(affordable?(recommendedGoal.type==="buy"?"goal.aria.buyBusiness":"goal.aria.buyUpgrade"):"goal.aria.openBusiness"));
       }
       function renderGoal(){
         const title=$("goalTitle"),copy=$("goalCopy"),bar=$("goalProgressBar"),text=$("goalProgressText"),status=$("goalStatus");
@@ -4061,35 +4061,35 @@ body{
         const factory=$("tapButton");
         if(factory)factory.dataset.factoryStage=lvl>=7?"3":lvl>=3?"2":"1";
         ensureDaily();
-        $("balance").textContent=fmt(state.coins);$("income").textContent="+"+fmtRate(income)+" / сек";
-        $("level").textContent="УРОВЕНЬ "+lvl;$("businessCount").textContent=fmt(count);
+        $("balance").textContent=fmt(state.coins);$("income").textContent="+"+fmtRate(income)+" "+localeController.t("mine.incomeUnit");
+        $("level").textContent=localeController.t("mine.levelPrefix",{level:lvl});$("businessCount").textContent=fmt(count);
         $("tapRewardValue").textContent="+"+fmt(tapReward())+" ◈";
         $("businessCount2").textContent=fmt(count);$("income2").textContent=fmt(income);$("level2").textContent=fmt(lvl);
         const progress=getPlayerLevelProgress(state.lifetime);
-        $("levelProgressLabel").textContent="До уровня "+(lvl+1);
+        $("levelProgressLabel").textContent=localeController.t("mine.levelProgress",{level:lvl+1});
         $("levelProgressText").textContent=fmt(progress.current)+" / "+fmt(progress.required)+" ◈";
         $("levelProgressBar").style.width=progress.percent.toFixed(2)+"%";
-        $("tapHint").textContent="За нажатие: +"+fmt(tapReward())+" ◈";
+        $("tapHint").textContent=localeController.t("mine.tapHint",{reward:fmt(tapReward())});
         renderEnergyMeter();
         renderGoal();
         $("playerName").textContent=playerName;$("avatar").textContent=playerInitial;
         $("profileName").textContent=playerName;$("profileAvatar").textContent=playerInitial;
-        $("profileLevel").textContent="Уровень "+lvl+" · "+(lvl<3?"Начинающий":lvl<7?"Предприниматель":lvl<12?"Магнат":"Легенда");
-        $("profileEarned").textContent=fmt(state.lifetime)+" ◈";$("profileTaps").textContent=fmt(state.taps);$("profileBuys").textContent=fmt(state.buys);$("profileResearch").textContent=researchCatalog.reduce((sum,x)=>sum+researchLevel(x.id),0)+" / 12";$("profileIncome").textContent=fmtRate(income)+" / сек";
-        $("saveMode").textContent="Автоматически";
-        $("saveLocationTitle").textContent="Прогресс сохранён";
-        $("saveLocationCopy").textContent="Игра автоматически запоминает твои результаты.";
-        $("saveStorageBadge").textContent="АВТО";
-        $("saveFootnote").textContent="Твой игровой прогресс сохраняется автоматически.";
-        $("backupDesc").textContent="Резервная копия нужна, только если ты хочешь перенести игру на другое устройство.";
+        $("profileLevel").textContent=localeController.t("profile.levelLine",{level:lvl,rank:localeController.t(lvl<3?"profile.rank.beginner":lvl<7?"profile.rank.entrepreneur":lvl<12?"profile.rank.magnate":"profile.rank.legend")});
+        $("profileEarned").textContent=fmt(state.lifetime)+" ◈";$("profileTaps").textContent=fmt(state.taps);$("profileBuys").textContent=fmt(state.buys);$("profileResearch").textContent=researchCatalog.reduce((sum,x)=>sum+researchLevel(x.id),0)+" / 12";$("profileIncome").textContent=fmtRate(income)+" "+localeController.t("mine.incomeUnit");
+        $("saveMode").textContent=localeController.t("profile.saveModeAuto");
+        $("saveLocationTitle").textContent=localeController.t("profile.saveTitle");
+        $("saveLocationCopy").textContent=localeController.t("profile.saveCopy");
+        $("saveStorageBadge").textContent=localeController.t("profile.saveBadge");
+        $("saveFootnote").textContent=localeController.t("profile.saveFootnote");
+        $("backupDesc").textContent=localeController.t("profile.backupCopy");
         $("migrateSave").hidden=true;
         $("migrationNote").hidden=true;
         $("importSave").disabled=serverGameMode||serverBootstrapPending;
         // Local-save migration is intentionally unavailable in the player UI.
         $("migrateSave").hidden=true;
         $("migrationNote").hidden=true;
-        $("importSave").title=serverGameMode?"Импорт в серверный аккаунт пока отключён":serverBootstrapPending?"Дождись завершения синхронизации":"Восстановить локальную копию";
-        $("resetButton").disabled=serverGameMode||serverBootstrapPending||serverSaveConflict;$("resetButton").title=serverSaveConflict?"Сброс временно заблокирован, пока локальное и серверное сохранения различаются.":"Сбросить прогресс на этом устройстве";
+        $("importSave").title=localeController.t(serverGameMode?"save.importTitleDisabled":serverBootstrapPending?"save.importTitleWait":"save.importTitleRestore");
+        $("resetButton").disabled=serverGameMode||serverBootstrapPending||serverSaveConflict;$("resetButton").title=localeController.t(serverSaveConflict?"save.resetTitleConflict":"save.resetTitle");
         renderDistrictAtlas();renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderResourceMarket();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
       }
       function formatTp(value){
@@ -4217,7 +4217,7 @@ body{
         render();
         if(tab==="rating"){
           if(serverSessionReady)void loadLeaderboard();
-          else if(serverBootstrapPending){$("weeklyLeaderStatus").textContent="Подключаем серверный профиль…";$("allTimeLeaderStatus").textContent="Подключаем серверный профиль…";}
+          else if(serverBootstrapPending){$("weeklyLeaderStatus").textContent=localeController.t("leaders.connectingProfile");$("allTimeLeaderStatus").textContent=localeController.t("leaders.connectingProfile");}
         }
         window.scrollTo(0,tabScrollPositions[tab]||0);
       }
