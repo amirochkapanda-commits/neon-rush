@@ -423,3 +423,5 @@ Latest verified application/test baseline: `49982d962b9138e31e5f86ccc551145f9da9
 - This change is source-level verified and awaits the existing CI workflow and automatic Render deployments; no visual/device QA is claimed.
 
 - CI run 730 initially caught one stale frontend regression assertion that required document-wide `touch-action: manipulation`. Updated the assertion to require the factory-only rule and reject a global rule. The API and all other frontend test groups passed in that first run; the Modern Light test stage was skipped because the preceding frontend test command failed. A follow-up CI run is required before this change is considered verified.
+
+- Follow-up CI run 731 caught a second stale shell regression assertion expecting the previous dark Telegram background. Updated it to the Modern Light color; all API tests and other frontend checks passed in that run, while the stale assertion prevented the final Modern Light stage from running. A further CI run is now required.

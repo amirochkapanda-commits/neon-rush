@@ -244,7 +244,7 @@ test("0.9.7 applies the new game palette to the native shell and brand", () => {
   assert.match(html, /\.brand-mark:after/);
   assert.match(html, /content:"FOLIO 001"/);
   assert.match(html, /tg\.setHeaderColor\("#f5f7f2"\)/);
-  assert.match(html, /tg\.setBackgroundColor\("#171914"\)/);
+  assert.match(html, /tg\.setBackgroundColor\("#f4f7f2"\)/);
   assert.match(html, /daily-big" aria-hidden="true">◈/);
   assert.match(html, /ranking-empty \.big/);
   assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)<\/strong>/);
