@@ -2,6 +2,21 @@
 
 Last updated: 2026-12-21 (UTC)
 
+## Continuation cycle — tested CORS preflight response path
+
+- Continued from the live API response-security hardening. Kept the existing GitHub branch, Render services, PostgreSQL, plans, environment variables, secrets, and player data unchanged.
+- Added `sendApiPreflightResponse` to `tycoon-api/response-security.mjs`. It validates the response interface, applies the full shared API security-header policy, then sends HTTP 204 and ends the response.
+- Updated `tycoon-api/server.mjs` so successful CORS `OPTIONS` requests use this shared helper rather than maintaining a separate inline response path.
+- Expanded `tycoon-api/test/response-security.test.mjs` with assertions for the full header set, 204 status, response termination, and invalid response objects.
+- Code commits: `28dc7d57d429ee0770fe2bc30a8f3b44e52679ad` (helper), `612bc68422596ffa1c816b57b42dbc37309bf392` (API route), and `1621696d8b562c37a8b2a102932dddb9b94353fb` (tests).
+- Automated tests have not yet been observed for this latest change; do not treat the new assertions as passing until a workflow or executable test run confirms them.
+- Render auto-deploy is enabled on commit for both existing services. Deployment state for the new commits is pending verification in the current cycle.
+- Next: verify CI/workflow status and both Render deployments, then perform an actual HTTP OPTIONS request against the live API if reachable. Browser/device QA remains separate and outstanding.
+
+---
+
+Last updated: 2026-12-21 (UTC)
+
 ## Continuation cycle — API response security hardening
 
 - Rechecked the existing Render services and confirmed both are still attached to branch `tycoon-empire` with automatic deploy on commit. No service, database, plan, environment variable, secret, or player data was changed.
