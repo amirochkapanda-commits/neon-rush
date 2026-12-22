@@ -1,3 +1,13 @@
+## Continuation cycle — optional synthesized game audio (2026-12-22)
+
+- Added `tycoon-empire/audio-feedback.mjs`: short synthesized Web Audio tones for taps, purchases, upgrades, resource trades, doctrine unlocks, daily rewards, quests and achievements. No third-party sound files or external audio requests are used.
+- Added user controls to the Profile settings: sound on/off and a 0–100% volume slider. Preferences are stored locally as non-critical UI settings; English and Russian labels are included. Audio initialization is lazy and safe when Web Audio is unavailable or restricted, so game actions are never blocked by audio.
+- Added six focused audio tests covering defaults, persisted preferences, sound patterns, muted/zero-volume behavior, unsupported Web Audio and resuming a suspended context. CI now runs the audio module syntax check and test file.
+- GitHub application commit: `e8afed56e2d6e2d446a53562b3bd3895b3837692`. GitHub Actions run #777 (`50983460656`) completed successfully; all workflow steps passed, including API, frontend, accessibility, economy and audio tests.
+- Render deployments for this commit both reached LIVE: frontend `dep-dcl0roe7bikc73al9rog`, API `dep-dcl0roe7bikc73al9rkg`.
+- No backend action semantics, game economy, player data, PostgreSQL schema, Listing Points, referral eligibility, authentication, secrets or infrastructure settings changed. Public URL probing from the available browser environment was not successful, and real-device audio playback has not yet been verified in iOS/Android Telegram WebView.
+- Next checks: verify audio and settings on physical iOS/Android Telegram clients; continue the reliability and accessibility audit without changing live player data.
+
 ## Continuation cycle — enforce request deadlines in older Telegram WebViews (2026-12-21)
 
 - Reliability audit found that the client only enforced its request timeout when the WebView provided `AbortController`. Without that API, a stalled fetch could wait indefinitely and block the serialized gameplay action/session queue.
