@@ -123,7 +123,7 @@ test("resource market UI uses shared quotes and validated trade actions",()=>{
   assert.match(html,/id="resourceMarketList"/);
   assert.match(source,/let lastFullRenderAt=Date\.now\(\)/);
   assert.match(source,/if\(now-lastFullRenderAt>=5000\)\{lastFullRenderAt=now;render\(\);\}/);
-  assert.match(source,/else\s*\{\s*lastFullRenderAt=Date\.now\(\);\s*render\(\);\s*refreshAuthoritativeSnapshot\(\);\s*\}/);
+  assert.match(source,/else\s*\{\s*lastFullRenderAt=Date\.now\(\);\s*render\(\);\s*refreshAuthoritativeSnapshot\(\{force:true\}\);\s*\}/);
 });
 
 test("offline income is strictly capped at five hours and logistics only improves supply capacity", () => {
@@ -1179,5 +1179,6 @@ test("resuming a visible Telegram WebView immediately reconciles the authoritati
   const visibilityEnd = source.indexOf('window.addEventListener("pagehide"', visibilityStart);
   const visibility = source.slice(visibilityStart, visibilityEnd);
   assert.match(visibility, /else\{[\s\S]*?refreshAuthoritativeSnapshot\(\{force:true\}\)/);
-  assert.match(visibility, /window\.addEventListener\("pageshow",event=>\{\s*if\(event\.persisted\)\s*\{[\s\S]*?refreshAuthoritativeSnapshot\(\{force:true\}\)/);  assert.match(refresh, /!force&&Date\\.now\\(\\)<nextServerRefreshAt/);
+  assert.match(visibility, /window\.addEventListener\("pageshow",event=>\{\s*if\(event\.persisted\)\s*\{[\s\S]*?refreshAuthoritativeSnapshot\(\{force:true\}\)/);
+  assert.match(refresh, /!force&&Date\.now\(\)<nextServerRefreshAt/);
 });
