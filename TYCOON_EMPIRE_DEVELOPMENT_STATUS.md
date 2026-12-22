@@ -300,3 +300,14 @@ Last updated: 2026-12-21 (UTC)
 - Final application/test commit: 6eacdbc4713416653657900e4b1d314513cfbd44. Both existing Render services reached LIVE on this commit: frontend dep-dcl22qbtqb8s738npf60, API dep-dcl22qbtqb8s738npf20.
 - No game balance, player saves, Listing Points, referrals, PostgreSQL schema/data, authentication, secrets, or Render infrastructure settings changed.
 - Public HTTP probing and physical iPhone/Android Telegram WebView verification remain unavailable from this environment; the screenshot-driven CSS fix is covered by source-level regression tests, but a fresh device screenshot is still needed to confirm its exact rendered appearance.
+
+
+## Continuation cycle — iOS factory SVG compatibility (2026-12-22)
+
+- Reviewed the second user-provided iPhone Telegram screenshot. The brand/header fix is visible, but the main factory building was missing while SVG elements outside the filtered group and separate HTML progression overlays remained visible.
+- Identified the SVG group-level `filter="url(#shadow)"` as the likely iOS WebView rendering incompatibility. Removed the SVG filter from the main factory group; the existing CSS drop-shadow on the image continues to provide depth without requiring SVG filter primitives.
+- Added a regression test that rejects a filter on the factory's main SVG group and verifies that the frontend still applies the CSS image shadow.
+- The initial CI run #799 failed because the first version of the new assertion checked the wrong stylesheet variable. Corrected the test to inspect the inline frontend CSS. CI run #800 (50997904654) passed.
+- Functional commit: e2b5806829f1d29edecc4c8b86dd93b0687e67e4. Both existing Render services reached LIVE: frontend dep-dcl262gu01pc73en5r20 and API dep-dcl2628u01pc73en5qtg.
+- No player data, balances, energy, Listing Points, referrals, PostgreSQL schema, secrets, or infrastructure settings changed.
+- A new Telegram WebView screenshot is still needed to confirm the actual iPhone rendering; CI validates source behavior but does not replace physical-device visual QA.
