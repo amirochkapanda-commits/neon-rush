@@ -1,3 +1,14 @@
+## Continuation cycle — bypass stale retry backoff on app resume (2026-12-22)
+
+- Follow-up review found that the resume handler shared the periodic snapshot backoff gate. If a background/periodic refresh had just failed, returning to the visible app could skip the promised immediate PostgreSQL refresh until the backoff expired.
+- Added an explicit force option to the shared refresh helper. `visibilitychange` when returning to visible state and BFCache `pageshow` now bypass the retry delay, while retaining the in-flight guard. The normal 30-second poll still respects bounded exponential backoff; failed resumes therefore do not create overlapping refreshes or a rapid retry loop.
+- Expanded frontend regressions to verify that both resume paths force the refresh and that the ordinary backoff gate remains in place.
+- The first CI attempt (#782) caught stale test source selectors after the helper signature changed; the next attempt (#783) caught two remaining expectations for the old non-forced resume call. Corrected the source selectors and expectations without weakening the behavior checks.
+- Final GitHub Actions run #784 (`50989681764`) passed all workflow stages: syntax, API, revision-aware client, audio, save recovery, shared mechanics/economy, frontend regression, navigation history, accessibility and Modern Light suites.
+- Application commit: `ad988e7f53d22f6262f18f150757c733d82cb1ac`. Regression correction commit: `d1a71977e13ecc643254c6fee666f3e8d5b748a9`.
+- Both existing Render services are LIVE on the final code/test commit `d1a71977e13ecc643254c6fee666f3e8d5b748a9`: frontend `dep-dcl1efbbc2fs73alb860`, API `dep-dcl1efajc0ss73eng3k0`.
+- No game economy, player data, balances, Listing Points, referral eligibility, PostgreSQL schema/data, auth, secrets, or infrastructure settings changed. Direct public HTTP probing and physical Telegram WebView/device QA remain unavailable; no such tests are claimed.
+
 ## Continuation cycle — immediate authoritative refresh after Telegram WebView resume (2026-12-22)
 
 - Reliability review found that Telegram may suspend JavaScript timers while the Mini App is backgrounded. The existing 30-second PostgreSQL snapshot poll could therefore leave the visible balance and energy state stale until the timer resumed and fired.
@@ -6,7 +17,7 @@
 - Added a frontend regression test for the resume hooks, shared refresh, and backoff behavior.
 - Initial CI run #779 and follow-up #780 caught only stale source-shape assertions after the refresh logic was extracted into a shared helper. Updated the regression suite to assert the helper's behavior and state adoption, and to accept formatted `pageshow` handlers. Final GitHub Actions run #781 (`50988710252`) completed successfully; the full workflow passed.
 - Both existing Render services reached LIVE on the final application/test commit `a74a9703c5f637a666112c7c6aa0346b3864b124`: frontend `dep-dcl1bkp42hec7396qesg`, API `dep-dcl1bkp42hec7396qeog`.
-- No physical iOS/Android Telegram WebView test was available, so device-specific resume behavior remains unverified. This is a read-only reliability change: no game economy, player data, balances, Listing Points, referral eligibility, PostgreSQL schema, auth, secrets, or infrastructure settings changed. CI and Render verification are pending.
+- No physical iOS/Android Telegram WebView test was available, so device-specific resume behavior remains unverified. This is a read-only reliability change: no game economy, player data, balances, Listing Points, referral eligibility, PostgreSQL schema, auth, secrets, or infrastructure settings changed. CI run #781 passed on the prior application commit and both services were LIVE; the follow-up forced-resume implementation and final regression corrections are recorded below.
 
 ## Continuation cycle — repair profile settings CSS selectors (2026-12-22)
 
