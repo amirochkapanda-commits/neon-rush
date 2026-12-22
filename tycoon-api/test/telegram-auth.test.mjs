@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { verifyTelegramInitData, TelegramAuthError } from "../telegram-auth.mjs";
+import { createSignedReferralStartParam } from "../referral-token.mjs";
 
 const token = "123456:example-test-token-value-for-unit-test";
 const now = Date.parse("2026-12-14T12:00:00.000Z");
@@ -114,4 +115,13 @@ test("Telegram display names are normalized and usernames must match Telegram sy
   const user = verifyTelegramInitData(data, token, now);
   assert.equal(user.firstName, "Alex Smith");
   assert.equal(user.username, null);
+});
+
+
+test("server-signed referral token is preserved intact from Telegram initData", () => {
+  const startParam = createSignedReferralStartParam("987654321", token);
+  const user = verifyTelegramInitData(signedInitData({ start_param: startParam }), token, now);
+  assert.equal(user.referralStartParam, startParam);
+  assert.equal(user.referralParamProvided, true);
+  assert.equal(user.referrerId, null, "signed tokens are verified by the referral resolver, not the legacy parser");
 });

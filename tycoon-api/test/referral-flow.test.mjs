@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import { verifyTelegramInitData } from "../telegram-auth.mjs";
 import { createTelegramBotService } from "../telegram-bot.mjs";
 import { createSignedReferralStartParam, resolveReferralIdentity, verifySignedReferralStartParam } from "../referral-token.mjs";
 import { recordReferralForAuthenticatedPlayer } from "../referrals.mjs";
@@ -7,6 +9,22 @@ import { readTelegramStartParam } from "../../tycoon-empire/telegram-links.mjs";
 
 const botToken = "123456:example-test-token-value-for-unit-test";
 const appUrl = "https://tycoon-empire-p0us.onrender.com";
+
+function signedTelegramInitData({ userId, startParam }) {
+  const params = new URLSearchParams({
+    auth_date: String(Math.floor(Date.now() / 1000)),
+    query_id: "AAEAAExampleQuery",
+    user: JSON.stringify({ id: Number(userId), first_name: "Test" }),
+    start_param: startParam
+  });
+  const check = [...params.entries()]
+    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+    .map(([key, value]) => key + "=" + value)
+    .join("\\n");
+  const secret = createHmac("sha256", "WebAppData").update(botToken).digest();
+  params.set("hash", createHmac("sha256", secret).update(check).digest("hex"));
+  return params.toString();
+}
 
 test("referral survives the complete bot Start -> Mini App -> authenticated attribution chain", async () => {
   const referrerId = "987654321";
@@ -117,4 +135,34 @@ test("forwarded signed referral remains a fallback when initData has no start_pa
     resolveReferralIdentity({ id: "123456789", referrerId: null, referralParamProvided: false }, "", botToken),
     { referralParamProvided: false, referrerId: null }
   );
+});
+
+
+test("real signed Telegram initData carries the server-issued referral token through attribution", async () => {
+  const referrerId = "987654321";
+  const referredId = "123456789";
+  const startParam = createSignedReferralStartParam(referrerId, botToken);
+  const identity = verifyTelegramInitData(
+    signedTelegramInitData({ userId: referredId, startParam }),
+    botToken
+  );
+  assert.equal(identity.referralStartParam, startParam);
+  assert.equal(identity.referrerId, null);
+
+  const conflictingHeader = createSignedReferralStartParam("111111111", botToken);
+  const resolved = resolveReferralIdentity(identity, conflictingHeader, botToken);
+  assert.deepEqual(resolved, { referralParamProvided: true, referrerId });
+
+  const writes = [];
+  const client = {
+    async query(sql, values) {
+      writes.push({ sql, values });
+      return { rowCount: 1 };
+    }
+  };
+  assert.equal(await recordReferralForAuthenticatedPlayer(client, {
+    playerId: identity.id,
+    referrerId: resolved.referrerId
+  }), true);
+  assert.deepEqual(writes[0].values, [referrerId, referredId]);
 });

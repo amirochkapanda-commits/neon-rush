@@ -35,13 +35,22 @@ export function createSignedReferralStartParam(referrerId, botToken) {
 export function resolveReferralIdentity(identity, headerParam, botToken) {
   const headerProvided = typeof headerParam === "string" && headerParam.length > 0;
   const headerReferrer = verifySignedReferralStartParam(headerParam, botToken, identity?.id ?? null);
-  const initDataReferrer = typeof identity?.referrerId === "string" ? identity.referrerId : null;
+  const initDataReferrer = verifySignedReferralStartParam(
+    identity?.referralStartParam,
+    botToken,
+    identity?.id ?? null
+  );
+  // Keep the older numeric start_param format working for already-issued
+  // Telegram links. New links must pass the server-issued HMAC token check.
+  const legacyInitDataReferrer = typeof identity?.referrerId === "string"
+    ? identity.referrerId
+    : null;
 
-  // Telegram initData is the primary signed source. The separately forwarded
-  // header is a compatibility fallback, and can never shadow signed initData.
+  // Telegram initData is the primary source. The forwarded header is only a
+  // compatibility fallback and cannot override a valid signed initData token.
   return {
     referralParamProvided: identity?.referralParamProvided === true || headerProvided,
-    referrerId: initDataReferrer || headerReferrer || null
+    referrerId: initDataReferrer || legacyInitDataReferrer || headerReferrer || null
   };
 }
 
