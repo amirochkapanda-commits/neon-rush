@@ -412,4 +412,4 @@ Last updated: 2026-12-21 (UTC)
 - Hardened the bot command boundary so malformed Telegram-like update payloads cannot trigger outbound Bot API calls with empty, fractional, non-finite, zero, exponent-form, or unsafe-integer chat identifiers.
 - Preserved valid positive private-chat IDs and negative group/supergroup IDs within JavaScript's safe integer range, including integer-string representations.
 - Added regression coverage for malformed identifiers and valid private/group cases.
-- No player data, balances, Listing Points, referral records, schema, credentials, or Render settings changed. CI and both Render deployments are the release gate.
+- CI run #824 (`51007841455`) passed all workflow steps. Frontend deployment `dep-dcl31fbbc2fs73anf55g` and API deployment `dep-dcl31f3bc2fs73anf510` both reached LIVE on the code commit. No player data, balances, Listing Points, referral records, schema, credentials, or Render settings changed.
