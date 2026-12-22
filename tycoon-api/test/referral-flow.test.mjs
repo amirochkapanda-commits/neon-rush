@@ -81,7 +81,8 @@ test("referral attribution is one-time and safely ignores an already-attributed 
   const referrerId = verifySignedReferralStartParam(signedParam, botToken, "123456789");
   assert.equal(await recordReferralForAuthenticatedPlayer(client, {
     playerId: "123456789",
-    referrerId
+    referrerId,
+    isNewPlayer: true
   }), false);
   assert.equal(calls.length, 1);
   assert.match(calls[0].sql, /ON CONFLICT \(referred_user_id\) DO NOTHING/);
