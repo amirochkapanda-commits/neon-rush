@@ -209,3 +209,9 @@ test("repeated identical gameplay toasts retrigger the atomic live announcement"
   assert.ok(element.classList.values.has("show"), "the visual toast must remain visible");
   assert.equal(calls.cleared, 2, "the visible toast timeout must reset on each message");
 });
+
+
+test("energy guidance explains the two-second pause in both supported locales", () => {
+  assert.match(i18n, /"mine\.energyAuto": "Начинает восстанавливаться через 2 секунды после нажатия"/);
+  assert.match(i18n, /"mine\.energyAuto": "Starts regenerating 2 seconds after your last tap"/);
+});
