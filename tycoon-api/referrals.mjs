@@ -54,6 +54,11 @@ export async function recordReferralForAuthenticatedPlayer(client, { playerId, r
   if (typeof playerId !== "string" || !/^[1-9][0-9]{0,18}$/.test(playerId)) {
     return false;
   }
+  try {
+    if (BigInt(playerId) > MAX_POSTGRES_BIGINT) return false;
+  } catch {
+    return false;
+  }
   const verifiedReferrerId = parseReferralStartParam(
     typeof referrerId === "string" ? `ref_${referrerId}` : null,
     playerId
