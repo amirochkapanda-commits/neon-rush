@@ -73,6 +73,8 @@ jobs:
           node --check tycoon-empire/resource-market.mjs
           node --check tycoon-empire/offline-rules.mjs
           node --check tycoon-empire/server-game-client.mjs
+          node --check tycoon-empire/audio-feedback.mjs
+          node --check tycoon-empire/test/audio-feedback.test.mjs
           node --check tycoon-empire/test/server-game-client.test.mjs
           node --check tycoon-empire/test/resource-market.test.mjs
           node --check tycoon-empire/test/investment-analysis.test.mjs
@@ -97,6 +99,8 @@ jobs:
         run: npm test --prefix tycoon-api
       - name: Run revision-aware server game client tests
         run: node --test tycoon-empire/test/server-game-client.test.mjs
+      - name: Run optional game audio feedback tests
+        run: node --test tycoon-empire/test/audio-feedback.test.mjs
       - name: Run frontend save recovery tests
         run: node --test tycoon-empire/test/save-storage.test.mjs
       - name: Run shared achievement tests
