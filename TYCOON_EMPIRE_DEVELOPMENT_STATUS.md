@@ -404,4 +404,4 @@ Last updated: 2026-12-21 (UTC)
 - Limited retries to idempotent bot configuration calls; `sendMessage` now makes one attempt and returns an explicit failure if its outcome is ambiguous. This avoids the API process multiplying a potentially delivered message. A Telegram webhook retry after an ambiguous upstream result remains a separate distributed-delivery edge case and is not claimed to be fully eliminated.
 - Added a regression test that simulates a dropped `sendMessage` response and verifies the API does not issue repeated sends.
 - No player data, balances, Listing Points, referral attribution, database schema, authentication, secrets, or Render configuration changed.
-- CI and Render verification pending.
+- The first implementation commit exposed a missing retry-count declaration in CI run #822; corrected it immediately in commit `3061be7f71d33af31544880bbd66cf7c5ec40706`. Final CI run #823 (`51006460555`) passed every workflow step. Frontend deployment `dep-dcl2ts0n74is73cmddhg` and API deployment `dep-dcl2tron74is73cmdddg` both reached LIVE on the final code commit.
