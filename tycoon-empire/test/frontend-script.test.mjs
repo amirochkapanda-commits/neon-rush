@@ -813,6 +813,20 @@ test("0.9.30 matches the factory tap target to the factory illustration proporti
   assert.ok(html.includes("<strong>0.9.30</strong>"));
 });
 
+test("flagship factory artwork is a unified accessible industrial campus with no external asset dependencies", () => {
+  const svg = readFileSync(new URL("../assets/empire-factory.svg", import.meta.url), "utf8");
+  assert.match(svg, /viewBox="0 0 300 320"/);
+  assert.match(svg, /aria-labelledby="title desc"/);
+  assert.match(svg, /<title id="title">TYCOON EMPIRE/);
+  assert.match(svg, /<desc id="desc">[\s\S]*?unified premium isometric factory campus/);
+  for (const feature of ["id=\"front\"", "id=\"side\"", "id=\"steel\"", "id=\"glass\"", "id=\"gold\"", "Large connected silver exhaust pipes", "Two integrated exhaust stacks", "Safety railings", "Campus landscaping", "Front panoramic production glazing", "Front loading bay"]) {
+    assert.ok(svg.includes(feature), "missing flagship factory feature: " + feature);
+  }
+  assert.doesNotMatch(svg, /<image\b|https?:\/\//i, "factory artwork must remain self-contained");
+  assert.match(svg, /<filter id="shadow"/);
+  assert.match(svg, /<filter id="glow"/);
+});
+
 test("claimed daily quests disappear while completed-but-unclaimed quests remain available to collect", () => {
   assert.match(source,/const pending=qs\.filter\(q=>!state\.daily\.quests\[q\.id\]\)/);
   assert.match(source,/pending\.length\?pending\.map\(q=>/);
