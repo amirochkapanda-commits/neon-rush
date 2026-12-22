@@ -729,7 +729,7 @@ test("0.9.26 restores the factory illustration as the sole animated tap target",
   const end = html.indexOf('<section id="businessScreen"', start);
   const home = html.slice(start, end);
   assert.match(home, /<button class="tap-button mascot-button" id="tapButton"/);
-  assert.ok(home.includes('<img class="tap-mascot" src="./assets/empire-factory.svg"'));
+  assert.ok(home.includes('<img class="tap-mascot" src="./assets/empire-factory.svg?v=20261222-flagship1"'));
   assert.doesNotMatch(home, /capital-sigil/);
   assert.match(html, /@layer founderportrait0926/);
   assert.ok(html.includes("#homeScreen .tap-button.mascot-button.is-hit .tap-mascot{animation:founder-impact-0926"));
@@ -793,7 +793,7 @@ test("0.9.26 presents achievements as stateful empire milestones and keeps the f
 
 
 test("0.9.26 restores the factory illustration as the actual animated click target", () => {
-  assert.ok(html.includes('src="./assets/empire-factory.svg"'));
+  assert.ok(html.includes('src="./assets/empire-factory.svg?v=20261222-flagship1"'));
   assert.ok(html.includes('class="tap-mascot"'));
   assert.ok(html.includes("@layer founderportrait0926"));
   assert.ok(html.includes("#homeScreen .tap-button.mascot-button.is-hit .tap-mascot{animation:founder-impact-0926"));
@@ -807,7 +807,7 @@ test("0.9.30 matches the factory tap target to the factory illustration proporti
   assert.match(html, /aspect-ratio:15 \/ 16/);
   assert.match(html, /width:clamp\(196px,58vw,230px\)/);
   assert.match(html, /imperial-founder-impact-0928/);
-  assert.match(html, /src="\.\/assets\/empire-factory\.svg"/);
+  assert.match(html, /src="\.\/assets\/empire-factory\.svg\?v=20261222-flagship1"/);
   assert.match(source, /\$\("tapButton"\)\.addEventListener\("click",tap\)/);
   assert.match(source, /function tap\(\)/);
   assert.ok(html.includes("<strong>0.9.30</strong>"));
