@@ -343,7 +343,9 @@ async function route(req, res) {
   if (req.method === "POST" && url.pathname === "/api/v1/action") {
     const identity = authenticatedUser(req);
     const prepared = await prepareActionRequest(req);
-    await enforceRateLimit(identity.id, "action", 360, 60_000);
+    // Taps are intentionally uncapped; energy remains their only gameplay limiter.
+    // Other game actions retain the database-backed action throttle.
+    if (prepared.action.type !== "tap") await enforceRateLimit(identity.id, "action", 360, 60_000);
     const output = await withPlayer(
       identity,
       (rawState, context) => applyGameAction(rawState, prepared.action, Date.now(), context),

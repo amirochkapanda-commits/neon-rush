@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   createInitialState, applyGameAction, passiveIncomePerSecond, accrueOffline,
   businessRate, BUSINESS_CATALOG, GameError, offlineCapHours, sanitizeGameState, levelFromLifetime,
-  ENERGY_CAPACITY, ENERGY_REGEN_PER_SECOND, TAP_ENERGY_COST, energyCapacity, decodePersistedGameState, GAME_STATE_SCHEMA_VERSION
+  ENERGY_CAPACITY, ENERGY_REGEN_PER_SECOND, ENERGY_REGEN_PER_POWER_LEVEL, TAP_ENERGY_COST, energyCapacity, energyRegenerationPerSecond, decodePersistedGameState, GAME_STATE_SCHEMA_VERSION
 } from "../game.mjs";
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../../tycoon-empire/achievements.mjs";
 
@@ -18,13 +18,13 @@ test("tap awards the server-calculated reward and updates counters", () => {
   assert.equal(output.state.daily.taps, 1);
 });
 
-test("tap rate limit rejects repeated actions", () => {
+test("server accepts consecutive taps without a speed cooldown", () => {
   const now = at("2026-12-14");
   const once = applyGameAction(createInitialState(now), { type: "tap" }, now + 1000);
-  assert.throws(
-    () => applyGameAction(once.state, { type: "tap" }, now + 1050),
-    error => error instanceof GameError && error.code === "TAP_TOO_FAST" && error.status === 429
-  );
+  const twice = applyGameAction(once.state, { type: "tap" }, now + 1000);
+  const third = applyGameAction(twice.state, { type: "tap" }, now + 1001);
+  assert.equal(third.state.taps, 3);
+  assert.equal(third.state.coins, 103);
 });
 
 test("business purchase charges the correct price", () => {
@@ -394,7 +394,7 @@ test("clock rollback does not move the saved accrual watermark backwards or dupl
   assert.ok(Math.abs(afterClockCatchesUp.earned - 0.35 * 60 * 60) < 1e-8);
 });
 
-test("future last-tap timestamp is preserved and cannot be bypassed by clock rollback", () => {
+test("legacy future last-tap timestamps do not impose a speed limit", () => {
   const savedTapAt = at("2026-12-14") + 60 * 60 * 1000;
   const rolledBackNow = savedTapAt - 10_000;
   const state = {
@@ -403,10 +403,8 @@ test("future last-tap timestamp is preserved and cannot be bypassed by clock rol
   };
   const clean = sanitizeGameState(state, rolledBackNow);
   assert.equal(clean.lastTapAt, savedTapAt);
-  assert.throws(
-    () => applyGameAction(clean, { type: "tap" }, rolledBackNow),
-    error => error instanceof GameError && error.code === "TAP_TOO_FAST"
-  );
+  const tapped = applyGameAction(clean, { type: "tap" }, rolledBackNow);
+  assert.equal(tapped.state.taps, 1);
 });
 
 
@@ -444,7 +442,7 @@ test("tap consumes one energy and energy regenerates deterministically", () => {
   const regenerated = accrueOffline(first.state, now + 11_000);
   assert.equal(regenerated.state.energy, ENERGY_CAPACITY);
   assert.equal(regenerated.state.energyAt, now + 11_000);
-  assert.equal(ENERGY_REGEN_PER_SECOND, 3);
+  assert.equal(ENERGY_REGEN_PER_SECOND, 10);
 });
 
 test("energy cannot become negative and depleted taps are rejected", () => {
@@ -473,14 +471,14 @@ test("energy regeneration is capped and clock rollback cannot move its watermark
   assert.equal(recovered.state.energy, 580);
 });
 
-test("older persisted saves migrate to schema v2 without losing gameplay progress", () => {
+test("older persisted saves migrate to schema v3 and scale the legacy energy reserve", () => {
   const now = at("2026-12-14");
   const legacyState = createInitialState(now);
   legacyState.coins = 9876;
   legacyState.taps = 321;
   legacyState.businesses.kiosk = 7;
   const decoded = decodePersistedGameState({ schemaVersion: 1, state: legacyState }, now + 5000);
-  assert.equal(GAME_STATE_SCHEMA_VERSION, 2);
+  assert.equal(GAME_STATE_SCHEMA_VERSION, 3);
   assert.equal(decoded.needsMigration, true);
   assert.equal(decoded.state.coins, 9876);
   assert.equal(decoded.state.taps, 321);
@@ -490,17 +488,19 @@ test("older persisted saves migrate to schema v2 without losing gameplay progres
 });
 
 
-test("energy research increases reserve capacity in small server-validated steps", () => {
+test("energy reserve is 10,000 and power research improves regeneration instead of raising the cap", () => {
   const now = at("2026-12-14");
-  const state = { ...createInitialState(now), coins: 10_000, lifetime: 3_000 };
-  assert.equal(energyCapacity(state), 1000);
+  const state = { ...createInitialState(now), coins: 10_000, lifetime: 3_000, energy: 5_000 };
+  assert.equal(energyCapacity(state), 10_000);
+  assert.equal(energyRegenerationPerSecond(state), ENERGY_REGEN_PER_SECOND);
   const upgraded = applyGameAction(state, { type: "research", id: "power" }, now + 1000);
   assert.equal(upgraded.state.research.power, 1);
-  assert.equal(energyCapacity(upgraded.state), 1200);
+  assert.equal(energyCapacity(upgraded.state), 10_000);
+  assert.equal(energyRegenerationPerSecond(upgraded.state), ENERGY_REGEN_PER_SECOND + ENERGY_REGEN_PER_POWER_LEVEL);
   assert.equal(upgraded.state.coins, 9400);
   const regenerated = accrueOffline(upgraded.state, now + 61_000);
-  assert.equal(regenerated.state.energy, 1180);
-  assert.equal(energyCapacity(regenerated.state), 1200);
+  assert.equal(regenerated.state.energy, 5_730);
+  assert.equal(energyCapacity(regenerated.state), 10_000);
 });
 
 

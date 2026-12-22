@@ -1,6 +1,5 @@
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../tycoon-empire/achievements.mjs";
 import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, sanitizeSavedTimestamp, utcDate } from "../tycoon-empire/daily-rules.mjs";
-import { isTapAllowed } from "../tycoon-empire/tap-rules.mjs";
 import { calculateBusinessSynergies } from "../tycoon-empire/business-synergies.mjs";
 import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultiplier } from "../tycoon-empire/business-doctrines.mjs";
 import { calculateProductionChains } from "../tycoon-empire/production-chains.mjs";
@@ -40,9 +39,9 @@ const MAX_SAFE = Number.MAX_SAFE_INTEGER;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Energy is server-owned. A generous reserve keeps short sessions uninterrupted.
-export const ENERGY_CAPACITY = 1000;
-export const ENERGY_REGEN_PER_SECOND = 3;
-export const ENERGY_CAPACITY_PER_POWER_LEVEL = 200;
+export const ENERGY_CAPACITY = 10_000;
+export const ENERGY_REGEN_PER_SECOND = 10;
+export const ENERGY_REGEN_PER_POWER_LEVEL = 2;
 export const TAP_ENERGY_COST = 1;
 
 export class GameError extends Error {
@@ -131,7 +130,15 @@ export function sanitizeGameState(raw, timestamp = Date.now()) {
 }
 
 
-export const GAME_STATE_SCHEMA_VERSION = 2;
+export const GAME_STATE_SCHEMA_VERSION = 3;
+
+function migrateLegacyEnergyReserve(state, rawState) {
+  const oldPowerLevel = Math.min(3, Math.floor(safeNumber(rawState?.research?.power)));
+  const oldCapacity = 1000 + oldPowerLevel * 200;
+  const oldEnergy = safeNumber(rawState?.energy ?? oldCapacity);
+  state.energy = Math.min(ENERGY_CAPACITY, oldEnergy / oldCapacity * ENERGY_CAPACITY);
+  return state;
+}
 
 export function decodePersistedGameState(raw, timestamp = Date.now()) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
@@ -141,7 +148,7 @@ export function decodePersistedGameState(raw, timestamp = Date.now()) {
   // Pre-versioned database rows stored the game state directly. Keep them readable
   // and mark them for a one-time, transactional migration on the next player write.
   if (!Object.hasOwn(raw, "schemaVersion")) {
-    return { state: sanitizeGameState(raw, timestamp), needsMigration: true };
+    return { state: migrateLegacyEnergyReserve(sanitizeGameState(raw, timestamp), raw), needsMigration: true };
   }
 
   if (!Number.isSafeInteger(raw.schemaVersion) || raw.schemaVersion < 0 ||
@@ -158,10 +165,9 @@ export function decodePersistedGameState(raw, timestamp = Date.now()) {
 
   // Older envelopes are normalized through the current sanitizer. Missing energy
   // fields receive a full reserve once, without changing coins or business progress.
-  return {
-    state: sanitizeGameState(raw.state, timestamp),
-    needsMigration: raw.schemaVersion !== GAME_STATE_SCHEMA_VERSION
-  };
+  const state = sanitizeGameState(raw.state, timestamp);
+  if (raw.schemaVersion < 3) migrateLegacyEnergyReserve(state, raw.state);
+  return { state, needsMigration: raw.schemaVersion !== GAME_STATE_SCHEMA_VERSION };
 }
 
 export function encodePersistedGameState(state) {
@@ -181,8 +187,9 @@ export function researchLevel(state, id) {
   const item = RESEARCH_CATALOG.find(entry => entry.id === id);
   return Math.min(item?.max ?? 0, Math.max(0, Math.floor(safeNumber(state.research[id]))));
 }
-export function energyCapacity(state) {
-  return ENERGY_CAPACITY + researchLevel(state, "power") * ENERGY_CAPACITY_PER_POWER_LEVEL;
+export function energyCapacity() { return ENERGY_CAPACITY; }
+export function energyRegenerationPerSecond(state) {
+  return ENERGY_REGEN_PER_SECOND + researchLevel(state, "power") * ENERGY_REGEN_PER_POWER_LEVEL;
 }
 export function businessCost(state, item) {
   return Math.ceil(item.base * Math.pow(1.16, ownedCount(state, item.id)));
@@ -235,7 +242,7 @@ function refreshDaily(state, timestamp) {
 function refreshEnergy(state, timestamp) {
   const elapsedMs = Math.max(0, timestamp - state.energyAt);
   if (elapsedMs > 0) {
-    state.energy = Math.min(energyCapacity(state), state.energy + elapsedMs * ENERGY_REGEN_PER_SECOND / 1000);
+    state.energy = Math.min(energyCapacity(state), state.energy + elapsedMs * energyRegenerationPerSecond(state) / 1000);
   }
   // A clock rollback never moves the server-owned regeneration watermark backwards.
   state.energyAt = Math.max(state.energyAt, timestamp);
@@ -341,7 +348,6 @@ export function applyGameAction(rawState, action, timestamp = Date.now(), contex
 
   switch (type) {
     case "tap": {
-      if (!isTapAllowed(state.lastTapAt, timestamp)) throw new GameError("TAP_TOO_FAST", "Слишком быстро. Попробуй ещё раз.", 429);
       if (state.energy < TAP_ENERGY_COST) throw new GameError("ENERGY_DEPLETED", "Энергия восстанавливается. Попробуй немного позже.", 429);
       state.energy = Math.max(0, state.energy - TAP_ENERGY_COST);
       const reward = tapReward(state);

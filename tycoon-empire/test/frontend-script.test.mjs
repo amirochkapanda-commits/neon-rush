@@ -70,7 +70,6 @@ test("save recovery details stay out of the normal player interface", () => {
 test("frontend daily state uses shared UTC rules and counts offline income", () => {
   assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.6/);
   assert.match(match[1], /passive-accrual\.mjs\?v=0\.7\.7/);
-  assert.match(match[1], /tap-rules\.mjs\?v=0\.4\.9/);
   assert.match(match[1], /business-synergies\.mjs\?v=0\.4\.9/);
   assert.match(source, /calculateBusinessSynergies\(state\.businesses\)/);
   assert.match(source, /function renderSynergies\(\)/);
@@ -79,8 +78,9 @@ test("frontend daily state uses shared UTC rules and counts offline income", () 
   assert.match(source, /addMoney\(accrual\.earned,false\)/);
   assert.match(source, /accrual\.dailyEarned/);
   assert.match(source, /calculatePassiveAccrual/);
-  assert.match(source, /isTapAllowed\(state\.lastTapAt,now\)/);
-  assert.match(source, /state\.lastTapAt=now/);
+  assert.doesNotMatch(source, /isTapAllowed\(state\.lastTapAt,now\)/);
+  assert.match(source, /function energyCapacity\(\)\{return 10000;\}/);
+  assert.match(source, /function energyRegenPerSecond\(\)\{return 10\+researchLevel\("power"\)\*2;\}/);
   assert.match(source, /s\.lastAt=sanitizeSavedTimestamp\(raw\.lastAt,now\)/);
   assert.match(source, /s\.lastTapAt=sanitizeSavedTimestamp\(raw\.lastTapAt,0\)/);
   assert.match(source, /state\.lastAt=Math\.max\(state\.lastAt,now\)/);
@@ -216,10 +216,11 @@ test("save failures are visible and imports only replace progress after a succes
 });
 
 
-test("frontend preserves future save timestamps across clock rollback", () => {
+test("frontend preserves future save timestamps while taps remain cooldown-free", () => {
   assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.6/);
   assert.match(source, /sanitizeSavedTimestamp\(raw\.lastAt,now\)/);
   assert.match(source, /sanitizeSavedTimestamp\(raw\.lastTapAt,0\)/);
+  assert.doesNotMatch(source, /isTapAllowed\(state\.lastTapAt,now\)/);
   assert.equal((source.match(/state\.lastAt=Math\.max\(state\.lastAt,now\)/g) || []).length, 2);
 });
 

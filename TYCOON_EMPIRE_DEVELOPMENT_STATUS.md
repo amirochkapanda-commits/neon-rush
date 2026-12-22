@@ -1,3 +1,13 @@
+## Continuation cycle — 10,000 energy reserve and unrestricted tap speed (2026-12-22)
+
+- Removed the 160 ms server-side tap cooldown. Consecutive taps, including taps with identical server timestamps, are accepted while player energy is available.
+- Removed the shared 360-actions/minute API limiter from tap actions only. Purchases, upgrades, claims and other non-tap actions retain the database-backed action limit; authentication, request validation, idempotency and transactional player-state updates remain active.
+- Increased server-owned energy capacity from 1,000 to exactly 10,000. Base regeneration is now 10 energy/second; existing Power research adds 2 energy/second per level instead of raising the cap.
+- Bumped persisted game-state schema to v3. Existing v1/v2 saves are migrated by preserving their energy percentage against the old 1,000–1,600 capacity and mapping it to the new 10,000 reserve; balances, businesses and other progress remain unchanged.
+- Updated browser fallback energy display, capacity and regeneration. Removed the client tap cooldown check so the UI does not silently discard rapid clicks.
+- Added/updated executable regressions for rapid repeated taps, legacy future tap timestamps, schema migration, the 10,000 cap, regeneration and Power research.
+- CI and Render verification pending. No player records were directly edited and no database migration or infrastructure change was required; existing saves migrate transactionally through the established game-state envelope on their next server write.
+
 ## Continuation cycle — restricted WebView storage fallback verified (2026-12-22)
 
 - Completed the guarded storage adapter and explicit persistence status. The adapter catches access errors both when obtaining `window.localStorage` and when its methods fail later; it falls back to in-memory storage for the active page and marks it as non-persistent.
