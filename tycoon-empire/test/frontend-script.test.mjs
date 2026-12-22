@@ -922,11 +922,12 @@ test("Telegram server mode never accrues passive income against the local mirror
   assert.ok(timerStart >= 0 && timerEnd > timerStart, "main economy timer must exist");
   assert.match(timer, /if\(serverGameMode\)\{/);
   assert.match(timer, /if\(now-lastServerRefreshAt>=30000\)refreshAuthoritativeSnapshot\(\)/);
-  const refreshStart=source.indexOf("function refreshAuthoritativeSnapshot({force=false}={})");
-  const refreshEnd=source.indexOf("// Keep economy accrual at 1 Hz",refreshStart);
-  assert.match(source.slice(refreshStart,refreshEnd), /serverGameClient\.refreshSnapshot\(\)/);
+  const refreshStart=source.indexOf("const authoritativeSnapshotRefresh=createSnapshotRefreshCoordinator({");
+  const refreshEnd=source.indexOf("function refreshAuthoritativeSnapshot(options)",refreshStart);
+  const refresh=source.slice(refreshStart,refreshEnd);
+  assert.match(refresh, /serverGameClient\.refreshSnapshot\(\)/);
   assert.doesNotMatch(timer, /serverGameClient\.openSession\(\)/);
-  assert.match(source.slice(refreshStart,refreshEnd), /state=sanitizeState\(session\.state\)/);
+  assert.match(refresh, /state=sanitizeState\(session\.state\)/);
   assert.ok(timer.indexOf("if(serverGameMode){") < timer.indexOf("calculatePassiveAccrual("), "server mode must exit before client-side accrual");
   assert.match(source, /lastServerRefreshAt=Date\.now\(\)/);
 });
@@ -963,7 +964,8 @@ test("the Leaders tab refreshes after server actions without hammering leaderboa
 
 test("malformed optional referral configuration cannot break launch or recovery timestamps", () => {
   assert.ok(source.includes("buildTelegramReferralLink({") && source.includes("startParam:tokenPayload?.startParam"));
-  assert.match(source, /state=sanitizeState\(session\.state\);lastServerRefreshAt=Date\.now\(\);serverRefreshFailureCount=0;nextServerRefreshAt=0;leaderboardDirty=true/);
+  assert.equal((source.match(/authoritativeSnapshotRefresh\.reset\(\)/g)||[]).length, 3,
+    "session open, action success, and conflict recovery reset stale polling backoff");
 });
 
 
@@ -1002,13 +1004,10 @@ test("server revision markers follow successful local mirrors and are cleared fo
 
 
 test("periodic and resume snapshot failures use bounded exponential backoff", () => {
-  assert.match(source, /serverRefreshFailureCount=0,\s*nextServerRefreshAt=0/);
-  const refreshStart=source.indexOf("function refreshAuthoritativeSnapshot({force=false}={})");
-  const refreshEnd=source.indexOf("// Keep economy accrual at 1 Hz",refreshStart);
-  const timer=source.slice(refreshStart,refreshEnd);
-  assert.match(timer, /serverRefreshFailureCount=Math\.min\(7,serverRefreshFailureCount\+1\)/);
-  assert.match(timer, /nextServerRefreshAt=Date\.now\(\)\+Math\.min\(60000,1000\*Math\.pow\(2,serverRefreshFailureCount-1\)\)/);
-  assert.match(timer, /serverRefreshFailureCount=0;nextServerRefreshAt=0/);
+  assert.match(match[1], /snapshot-refresh\.mjs\?v=0\.1\.0/);
+  assert.match(source, /createSnapshotRefreshCoordinator\(\{/);
+  assert.match(source, /function refreshAuthoritativeSnapshot\(options\)\{return authoritativeSnapshotRefresh\.request\(options\);\}/);
+  assert.doesNotMatch(source, /serverRefreshFailureCount|nextServerRefreshAt|serverRefreshForcePending/);
 });
 
 

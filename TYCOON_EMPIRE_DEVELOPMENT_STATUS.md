@@ -3,7 +3,7 @@
 - Replaced the inline resume/poll refresh state machine with a standalone coordinator used by the real frontend. It preserves the authenticated-session readiness gate, coalesces forced resume events behind an in-flight read, bypasses retry backoff only for forced resume refreshes, and keeps bounded exponential backoff for ordinary polling.
 - Added executable Node tests for the actual coordinator: repeated resume events produce exactly one follow-up snapshot, a failed read blocks ordinary polling while a forced resume bypasses backoff, and requests wait until the authoritative server session is ready.
 - Replaced the previous static-only assertions for pending-force variables with behavior-level tests. No gameplay writes, economy, player data, Listing Points, referral eligibility, database schema, auth rules, secrets, or Render configuration changed.
-- Verification and deployment for this cycle are pending CI and both existing Render services.
+- The first CI run (#786) correctly exposed three stale source-shape assertions that still expected the old inline refresh variables. Updated the regressions to verify the coordinator wiring and the new executable behavior tests; no runtime behavior was weakened. Follow-up CI and final deployment verification are pending.
 
 ## Continuation cycle — queue forced resume refreshes behind in-flight snapshots (2026-12-22)
 
