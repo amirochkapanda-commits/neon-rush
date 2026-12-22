@@ -9,10 +9,13 @@ const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
 assert.ok(match, "the main module script must exist");
 const source = match[1].replace(/^\s*import\s+.*?;\s*$/gm, "");
 
-test("locale initialization reuses the guarded storage handle when WebView storage is unavailable", () => {
-  assert.match(source, /let audioStorage=null;try\{audioStorage=window\.localStorage;\}catch\(e\)\{\}/);
+test("locale and game persistence share the guarded storage adapter in restricted WebViews", () => {
+  assert.ok(source.includes("safe-storage.mjs?v=0.1.0"));
+  assert.match(source, /const localStorage=createSafeStorage\(\(\)=>window\.localStorage\)/);
+  assert.match(source, /const audioStorage=localStorage/);
   assert.match(source, /createLocaleController\(\{telegramLanguage:tg\?\.initDataUnsafe\?\.user\?\.language_code,browserLanguage:window\.navigator\?\.language,storage:audioStorage\}\)/);
   assert.doesNotMatch(source, /createLocaleController\(\{[^}]*storage:window\.localStorage/);
+  assert.doesNotMatch(source, /let audioStorage=null;try/);
 });
 
 

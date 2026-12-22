@@ -61,6 +61,8 @@ jobs:
           node --check tycoon-api/test/revision.test.mjs
           node --check tycoon-api/test/database-ready.test.mjs
           node --check tycoon-api/test/schema.test.mjs
+          node --check tycoon-empire/safe-storage.mjs
+          node --check tycoon-empire/test/safe-storage.test.mjs
           node --check tycoon-empire/save-storage.mjs
           node --check tycoon-empire/achievements.mjs
           node --check tycoon-empire/daily-rules.mjs
@@ -105,6 +107,8 @@ jobs:
         run: node --test tycoon-empire/test/snapshot-refresh.test.mjs
       - name: Run optional game audio feedback tests
         run: node --test tycoon-empire/test/audio-feedback.test.mjs
+      - name: Run guarded browser storage tests
+        run: node --test tycoon-empire/test/safe-storage.test.mjs
       - name: Run frontend save recovery tests
         run: node --test tycoon-empire/test/save-storage.test.mjs
       - name: Run shared achievement tests

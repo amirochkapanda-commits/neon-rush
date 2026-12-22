@@ -1,3 +1,13 @@
+## Continuation cycle — guard all browser storage access in restricted Telegram WebViews (2026-12-22)
+
+- Follow-up audit found that the previous locale-only guard was incomplete: game save/recovery and server-revision code still accessed the global `localStorage` directly. A WebView that throws on the storage getter could therefore pass locale initialization and still fail when the game loaded.
+- Added a shared safe-storage adapter that catches both getter-level SecurityError and runtime storage failures. It falls back to an in-memory store for the current page lifetime, while exposing whether persistent storage is actually available.
+- Routed every existing game-save, revision-marker, locale and audio preference access through the same adapter. The save status now explicitly distinguishes persistent local storage from volatile in-memory fallback; it does not claim that volatile data survives closing the game.
+- Added executable tests for blocked storage getters, storage failures during writes, and normal persistent storage. CI includes syntax and runtime tests for the adapter.
+- This does not replace server-authoritative PostgreSQL progress. It only prevents optional browser storage from crashing the Mini App. If both browser persistence and authenticated server access are unavailable, guest/offline progress cannot survive closing the page; this limitation is surfaced in save status.
+- No database schema, player records, balances, Listing Points, referral eligibility, authentication rules, secrets, or Render configuration changed. CI and Render verification pending.
+- Previous verified branch head: `bcc5c9173328273a73905af655bae3489e51258e`; CI #790 passed and both existing Render services were LIVE on that commit.
+
 ## Continuation cycle — executable authoritative snapshot refresh coordinator (2026-12-22)
 
 - Replaced the inline resume/poll refresh state machine with a standalone coordinator used by the real frontend. It preserves the authenticated-session readiness gate, coalesces forced resume events behind an in-flight read, bypasses retry backoff only for forced resume refreshes, and keeps bounded exponential backoff for ordinary polling.
