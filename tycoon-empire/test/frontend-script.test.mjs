@@ -1197,3 +1197,18 @@ test("resuming a visible Telegram WebView immediately reconciles the authoritati
 test("the frontend uses the executable snapshot refresh coordinator", () => {
   assert.equal(typeof createSnapshotRefreshCoordinator, "function");
 });
+
+
+test("rapid factory taps reuse a bounded feedback node pool instead of creating timers and DOM nodes per tap", () => {
+  const start = source.indexOf("function playTapFeedback(");
+  const end = source.indexOf("function tap()", start);
+  assert.ok(start >= 0 && end > start, "the tap feedback function must remain present");
+  const feedback = source.slice(start, end);
+  assert.match(feedback, /if\(!tapFeedbackNodes\)/);
+  assert.match(feedback, /tapFeedbackNodes\.effect\.textContent/);
+  assert.match(feedback, /for\(const spark of tapFeedbackNodes\.sparks\)restartTapAnimation\(spark\)/);
+  assert.doesNotMatch(feedback, /setTimeout|document\.createElement/);
+  assert.match(feedback, /animationend/);
+  assert.match(html, /contain:layout;/);
+  assert.doesNotMatch(html, /contain:layout paint/);
+});
