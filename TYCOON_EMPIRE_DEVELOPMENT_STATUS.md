@@ -361,3 +361,5 @@ Last updated: 2026-12-21 (UTC)
 - This is a rendering efficiency improvement, not a benchmark claim. Real-device high-rate tap performance still requires physical iPhone/Android WebView profiling.
 
 - Follow-up CI #813 exposed two older source-shape assertions that still expected the previous per-node animation restart implementation. The actual new one-layout-pass implementation passed its dedicated regression test; updated the two legacy assertions to verify the shared class restart instead. No production-code change in this follow-up.
+
+- CI #814 revealed that the production HTML blob had not incorporated the first batched-animation edit because the tree was built on an outdated base tree. Re-applied the production edit against the current branch head and aligned the older assertions. The initial CI #813/#814 failures were caught before completion; the corrected run is the release gate.
