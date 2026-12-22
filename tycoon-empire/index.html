@@ -3636,7 +3636,7 @@ body{
         }
         state.lastAt=Math.max(state.lastAt,now);save();
       }
-      function setSaveStatus(saved,persistent=localStorage.persistent){const node=$("saveStatus");if(!node)return;const statusKey=!saved?"retry":persistent?"enabled":"volatile";node.textContent=localeController.t("save.status."+statusKey);node.classList.toggle("failed",!saved||!persistent);const ariaKey=!saved?"ariaRetry":persistent?"ariaEnabled":"ariaVolatile";node.setAttribute("aria-label",localeController.t("save.status."+ariaKey));}
+      function setSaveStatus(saved,persistent=localStorage.persistent){const node=$("saveStatus");if(!node)return;const statusKey=!saved?"save.status.retry":persistent?"save.status.enabled":"save.status.volatile";node.textContent=localeController.t(statusKey);node.classList.toggle("failed",!saved||!persistent);const ariaKey=!saved?"save.status.ariaRetry":persistent?"save.status.ariaEnabled":"save.status.ariaVolatile";node.setAttribute("aria-label",localeController.t(ariaKey));}
       function save(){try{saveStoredState(localStorage,storageKey,state);localSaveExists=true;setSaveStatus(true,localStorage.persistent);saveFailureAnnounced=false;return true;}catch(e){setSaveStatus(false);if(!saveFailureAnnounced){showToast(localeController.t("save.failed"));saveFailureAnnounced=true;}return false;}}
       const BACKUP_FORMAT="TYCOON_EMPIRE_SAVE";
       function downloadBackup(){

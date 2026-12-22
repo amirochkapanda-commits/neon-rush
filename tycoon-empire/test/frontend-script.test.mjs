@@ -10,7 +10,7 @@ assert.ok(match, "the main module script must exist");
 const source = match[1].replace(/^\s*import\s+.*?;\s*$/gm, "");
 
 test("locale and game persistence share the guarded storage adapter in restricted WebViews", () => {
-  assert.ok(source.includes("safe-storage.mjs?v=0.1.0"));
+  assert.ok(html.includes("./safe-storage.mjs?v=0.1.0"));
   assert.match(source, /const localStorage=createSafeStorage\(\(\)=>window\.localStorage\)/);
   assert.match(source, /const audioStorage=localStorage/);
   assert.match(source, /createLocaleController\(\{telegramLanguage:tg\?\.initDataUnsafe\?\.user\?\.language_code,browserLanguage:window\.navigator\?\.language,storage:audioStorage\}\)/);
@@ -63,7 +63,7 @@ test("save recovery details stay out of the normal player interface", () => {
   assert.ok(source.includes('localeController.t("profile.saveCopy")'));
   assert.ok(source.includes('localeController.t("profile.saveFootnote")'));
   assert.ok(source.includes('localeController.t("profile.saveModeAuto")'));
-  assert.match(source, /function setSaveStatus\(saved\).*save\.status\.ariaEnabled/);
+  assert.match(source, /function setSaveStatus\(saved,persistent=localStorage\.persistent\).*save\.status\.ariaEnabled/);
   assert.match(html, /profile-save-details \.archive-ledger,.profile-save-details \.archive-local-tag\{display:none!important\}/);
 });
 
@@ -202,9 +202,9 @@ test("home screen prioritizes capital, passive income, level progress and one re
 test("save failures are visible and imports only replace progress after a successful write", () => {
   assert.match(match[1], /save-storage\.mjs\?v=0\.7\.6/);
   assert.match(html, /id="saveStatus"/);
-  assert.ok(source.includes('node.textContent=localeController.t(saved?"save.status.enabled":"save.status.retry")'));
-  assert.match(source, /function setSaveStatus\(saved\)/);
-  assert.match(source, /function save\(\)\{try\{saveStoredState\(localStorage,storageKey,state\);localSaveExists=true;setSaveStatus\(true\);/);
+  assert.ok(source.includes('node.textContent=localeController.t(statusKey)'));
+  assert.match(source, /function setSaveStatus\(saved,persistent=localStorage\.persistent\)/);
+  assert.match(source, /function save\(\)\{try\{saveStoredState\(localStorage,storageKey,state\);localSaveExists=true;setSaveStatus\(true,localStorage\.persistent\);/);
   assert.match(source, /catch\(e\)\{setSaveStatus\(false\);if\(!saveFailureAnnounced\)/);
   const persistAt = source.indexOf("saveStoredState(localStorage,storageKey,restored)");
   const applyAt = source.indexOf("state=restored;setSaveStatus(true)", persistAt);
@@ -1152,7 +1152,7 @@ test("resource market, production chains and synergies render through the active
 
 test("remaining player-facing runtime copy is resolved through the selected locale", () => {
   for (const key of [
-    "common.defaultPlayerName", "save.status.enabled", "save.importConfirm",
+    "common.defaultPlayerName", "save.status.enabled", "save.status.retry", "save.status.volatile", "save.status.ariaRetry", "save.status.ariaVolatile", "save.importConfirm",
     "business.max", "business.upgradeAria", "mine.citySummary", "mine.cityState.built",
     "mine.cityState.locked", "mine.cityState.available", "mine.cityCount.owned",
     "mine.districtAria", "mine.incomeUnit", "mine.levelPrefix", "mine.levelProgress",
