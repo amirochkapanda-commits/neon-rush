@@ -123,7 +123,7 @@ test("signed initData referral takes precedence over the forwarded header", () =
     resolveReferralIdentity(identity, conflictingHeader, botToken),
     { referralParamProvided: true, referrerId: "987654321" }
   );
-  assert.equal(verifySignedReferralStartParam(primary, botToken, identity.id), identity.referrerId);
+  assert.equal(verifySignedReferralStartParam(primary, botToken, identity.id), "987654321");
 });
 
 test("forwarded signed referral remains a fallback when initData has no start_param", () => {
