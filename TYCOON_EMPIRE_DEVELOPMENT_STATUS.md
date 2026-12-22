@@ -359,3 +359,5 @@ Last updated: 2026-12-21 (UTC)
 - Updated the frontend regression test to assert one-or-zero layout reads per tap feedback, bounded DOM creation, no per-tap timers, and both effect animation hooks.
 - No tap acceptance, reward, energy, server validation, idempotency, purchase/reward protection, player save, balance, Listing Points, referral, database, authentication or infrastructure behavior was changed.
 - This is a rendering efficiency improvement, not a benchmark claim. Real-device high-rate tap performance still requires physical iPhone/Android WebView profiling.
+
+- Follow-up CI #813 exposed two older source-shape assertions that still expected the previous per-node animation restart implementation. The actual new one-layout-pass implementation passed its dedicated regression test; updated the two legacy assertions to verify the shared class restart instead. No production-code change in this follow-up.
