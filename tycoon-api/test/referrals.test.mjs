@@ -30,16 +30,17 @@ test("exclusive referral businesses unlock at exactly 1, 2, 3, 5 and 10 referral
   assert.equal(referralProgress("not-a-count").count, 0);
 });
 
-test("signed referral attribution also works for an existing player with no prior inviter", async () => {
-  const calls = [];
-  const client = { query: async (...args) => { calls.push(args); return { rowCount: 1 }; } };
+test("existing players cannot receive retroactive referral attribution", async () => {
+  let calls = 0;
+  const client = { query: async () => { calls += 1; return { rowCount: 1 }; } };
 
   assert.equal(await recordReferralForAuthenticatedPlayer(client, {
+    playerId: "123456789", referrerId: "987654321", isNewPlayer: false
+  }), false);
+  assert.equal(await recordReferralForAuthenticatedPlayer(client, {
     playerId: "123456789", referrerId: "987654321"
-  }), true);
-  assert.equal(calls.length, 1);
-  assert.deepEqual(calls[0][1], ["987654321", "123456789"]);
-  assert.match(calls[0][0], /ON CONFLICT \(referred_user_id\) DO NOTHING/);
+  }), false);
+  assert.equal(calls, 0);
 });
 
 test("repeat attribution is ignored and invalid or self referrals never write", async () => {
@@ -52,10 +53,10 @@ test("repeat attribution is ignored and invalid or self referrals never write", 
   };
 
   assert.equal(await recordReferralForAuthenticatedPlayer(client, {
-    playerId: "123456789", referrerId: "987654321"
+    playerId: "123456789", referrerId: "987654321", isNewPlayer: true
   }), true);
   assert.equal(await recordReferralForAuthenticatedPlayer(client, {
-    playerId: "123456789", referrerId: "111111111"
+    playerId: "123456789", referrerId: "111111111", isNewPlayer: true
   }), false);
   assert.equal(await recordReferralForAuthenticatedPlayer(client, {
     playerId: "123456789", referrerId: "123456789"

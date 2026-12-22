@@ -50,7 +50,10 @@ export function referralProgress(count) {
  * when an account was created before referral links were tested); the unique
  * referred_user_id constraint still guarantees one inviter per account.
  */
-export async function recordReferralForAuthenticatedPlayer(client, { playerId, referrerId } = {}) {
+export async function recordReferralForAuthenticatedPlayer(client, { playerId, referrerId, isNewPlayer = false } = {}) {
+  // Referrals are acquisition credits, not retroactive rewards for existing accounts.
+  // The caller derives this flag from INSERT ... ON CONFLICT DO NOTHING RETURNING.
+  if (isNewPlayer !== true) return false;
   if (typeof playerId !== "string" || !/^[1-9][0-9]{0,18}$/.test(playerId)) {
     return false;
   }

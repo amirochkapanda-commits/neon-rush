@@ -63,7 +63,8 @@ test("referral survives the complete bot Start -> Mini App -> authenticated attr
   };
   assert.equal(await recordReferralForAuthenticatedPlayer(transactionClient, {
     playerId: referredId,
-    referrerId: verifiedReferrer
+    referrerId: verifiedReferrer,
+    isNewPlayer: true
   }), true);
   assert.deepEqual(inserted[0].values, [referrerId, referredId]);
 });
@@ -163,7 +164,8 @@ test("real signed Telegram initData carries the server-issued referral token thr
   };
   assert.equal(await recordReferralForAuthenticatedPlayer(client, {
     playerId: identity.id,
-    referrerId: resolved.referrerId
+    referrerId: resolved.referrerId,
+    isNewPlayer: true
   }), true);
   assert.deepEqual(writes[0].values, [referrerId, referredId]);
 });

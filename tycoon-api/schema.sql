@@ -127,7 +127,7 @@ ON CONFLICT DO NOTHING;
 
 
 -- A Telegram account can be attributed to one inviter only, on its first authenticated referral launch.
--- Existing player rows may be attributed if they have no prior inviter; only signed Telegram start parameters are accepted.
+-- Only a newly created player row may receive a referral attribution; signed Telegram start parameters are required.
 CREATE TABLE IF NOT EXISTS tycoon_referrals (
   referred_user_id BIGINT PRIMARY KEY REFERENCES tycoon_players(telegram_user_id) ON DELETE CASCADE,
   referrer_user_id BIGINT NOT NULL REFERENCES tycoon_players(telegram_user_id) ON DELETE CASCADE,

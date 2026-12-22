@@ -125,7 +125,8 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
     );
     const referralRecorded = await recordReferralForAuthenticatedPlayer(client, {
       playerId: identity.id,
-      referrerId: identity.referrerId
+      referrerId: identity.referrerId,
+      isNewPlayer: createdPlayer.rowCount === 1
     });
     const selected = await client.query(
       "SELECT game_state, revision, created_at, leaderboard_eligible FROM tycoon_players WHERE telegram_user_id = $1 FOR UPDATE",
