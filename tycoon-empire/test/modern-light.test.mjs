@@ -122,7 +122,7 @@ test("home brand header uses a light surface with readable brand and profile tex
 
 test("factory SVG keeps the building visible in iOS WebViews without an SVG group filter", () => {
   const svg = readFileSync(new URL("../assets/empire-factory.svg", import.meta.url), "utf8");
-  assert.doesNotMatch(svg, /<g\\s+filter=/, "the main building group must not depend on an SVG filter");
-  assert.match(css, /#homeScreen \.tap-mascot[\\s\\S]*?filter:\\s*drop-shadow/,
+  assert.doesNotMatch(svg, /<g\s+filter=/, "the main building group must not depend on an SVG filter");
+  assert.match(html, /#homeScreen \.tap-mascot\s*\{[^}]*filter:\s*drop-shadow/s,
     "the factory keeps its depth through the CSS image shadow");
 });
