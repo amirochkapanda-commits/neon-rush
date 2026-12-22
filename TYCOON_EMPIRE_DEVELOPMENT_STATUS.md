@@ -1,3 +1,11 @@
+## Continuation cycle — strict snapshot input validation (2026-12-22)
+
+- Hardened the authenticated snapshot read boundary: player IDs must be positive values within PostgreSQL BIGINT range, preventing invalid numeric identifiers from reaching a BIGINT query.
+- Database revisions now accept only canonical non-negative safe integers; null, malformed, non-canonical, and unsafe values fail closed instead of being silently coerced to revision zero.
+- Snapshot timestamps are checked against the JavaScript Date range before database access, preventing a successful read followed by an invalid ISO timestamp conversion.
+- Added regression coverage for identifier boundaries, date overflow, and malformed database revisions.
+- No player rows, game economy, referral records, Listing Points, schema, credentials, or service configuration changed. CI and Render verification pending.
+
 ## Continuation cycle — reject stale successful gameplay responses (2026-12-22)
 
 - Client/server synchronization audit found that action responses were checked for valid shape and balance but not for monotonic revision order. A malformed or unexpectedly stale HTTP-200 response could therefore replace a newer client snapshot with older state.

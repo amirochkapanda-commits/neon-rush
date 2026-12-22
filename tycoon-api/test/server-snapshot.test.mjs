@@ -53,6 +53,36 @@ test("game snapshot never projects more than five hours of offline income", asyn
   assert.equal(persisted.state.lastAt, savedAt);
 });
 
+
+test("game snapshot rejects player IDs outside the positive PostgreSQL BIGINT range before querying", async () => {
+  let queries = 0;
+  const pool = { query: async () => { queries += 1; return { rows: [] }; } };
+  for (const id of ["0", "00", "-1", "9223372036854775808", "12345678901234567890", " 123"]) {
+    await assert.rejects(getGameSnapshot(pool, id), TypeError, id);
+  }
+  assert.equal(queries, 0);
+});
+
+test("game snapshot rejects timestamps outside the JavaScript Date range", async () => {
+  let queries = 0;
+  const pool = { query: async () => { queries += 1; return { rows: [] }; } };
+  await assert.rejects(getGameSnapshot(pool, "123", 8_640_000_000_000_001), TypeError);
+  assert.equal(queries, 0);
+});
+
+test("game snapshot rejects null, non-canonical and unsafe database revisions", async () => {
+  const timestamp = Date.parse("2026-12-14T12:00:00.000Z");
+  const persisted = encodePersistedGameState(createInitialState(timestamp));
+  for (const revision of [null, undefined, "", "00", "-1", "1.0", "9007199254740992", Number.NaN]) {
+    const pool = { query: async () => ({ rows: [{ game_state: persisted, revision }] }) };
+    await assert.rejects(
+      getGameSnapshot(pool, "123", timestamp),
+      error => error instanceof GameError && error.code === "INVALID_REVISION",
+      String(revision)
+    );
+  }
+});
+
 test("game snapshot requires an existing player row", async () => {
   const pool = { query: async () => ({ rowCount: 0, rows: [] }) };
   await assert.rejects(
