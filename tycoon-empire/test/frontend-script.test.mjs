@@ -123,7 +123,7 @@ test("resource market UI uses shared quotes and validated trade actions",()=>{
   assert.match(html,/id="resourceMarketList"/);
   assert.match(source,/let lastFullRenderAt=Date\.now\(\)/);
   assert.match(source,/if\(now-lastFullRenderAt>=5000\)\{lastFullRenderAt=now;render\(\);\}/);
-  assert.match(source,/else\{lastFullRenderAt=Date\.now\(\);render\(\);\}/);
+  assert.match(source,/else\s*\{\s*lastFullRenderAt=Date\.now\(\);\s*render\(\);\s*refreshAuthoritativeSnapshot\(\);\s*\}/);
 });
 
 test("offline income is strictly capped at five hours and logistics only improves supply capacity", () => {
@@ -920,8 +920,10 @@ test("Telegram server mode never accrues passive income against the local mirror
   const timer = source.slice(timerStart, timerEnd);
   assert.ok(timerStart >= 0 && timerEnd > timerStart, "main economy timer must exist");
   assert.match(timer, /if\(serverGameMode\)\{/);
-  assert.match(timer, /now-lastServerRefreshAt>=30000&&now>=nextServerRefreshAt&&!serverRefreshInFlight/);
-  assert.match(timer, /serverGameClient\.refreshSnapshot\(\)/);
+  assert.match(timer, /if\(now-lastServerRefreshAt>=30000\)refreshAuthoritativeSnapshot\(\)/);
+  const refreshStart=source.indexOf("function refreshAuthoritativeSnapshot()");
+  const refreshEnd=source.indexOf("// Keep economy accrual at 1 Hz",refreshStart);
+  assert.match(source.slice(refreshStart,refreshEnd), /serverGameClient\.refreshSnapshot\(\)/);
   assert.doesNotMatch(timer, /serverGameClient\.openSession\(\)/);
   assert.match(timer, /state=sanitizeState\(session\.state\)/);
   assert.ok(timer.indexOf("if(serverGameMode){") < timer.indexOf("calculatePassiveAccrual("), "server mode must exit before client-side accrual");
@@ -998,11 +1000,11 @@ test("server revision markers follow successful local mirrors and are cleared fo
 });
 
 
-test("periodic snapshot failures use bounded exponential backoff", () => {
+test("periodic and resume snapshot failures use bounded exponential backoff", () => {
   assert.match(source, /serverRefreshFailureCount=0,\s*nextServerRefreshAt=0/);
-  const timerStart = source.indexOf("setInterval(()=>{", source.indexOf("let lastFullRenderAt"));
-  const timerEnd = source.indexOf("},1000);", timerStart);
-  const timer = source.slice(timerStart, timerEnd);
+  const refreshStart=source.indexOf("function refreshAuthoritativeSnapshot()");
+  const refreshEnd=source.indexOf("// Keep economy accrual at 1 Hz",refreshStart);
+  const timer=source.slice(refreshStart,refreshEnd);
   assert.match(timer, /serverRefreshFailureCount=Math\.min\(7,serverRefreshFailureCount\+1\)/);
   assert.match(timer, /nextServerRefreshAt=Date\.now\(\)\+Math\.min\(60000,1000\*Math\.pow\(2,serverRefreshFailureCount-1\)\)/);
   assert.match(timer, /serverRefreshFailureCount=0;nextServerRefreshAt=0/);
@@ -1177,5 +1179,5 @@ test("resuming a visible Telegram WebView immediately reconciles the authoritati
   const visibilityEnd = source.indexOf('window.addEventListener("pagehide"', visibilityStart);
   const visibility = source.slice(visibilityStart, visibilityEnd);
   assert.match(visibility, /else\{[\s\S]*?refreshAuthoritativeSnapshot\(\)/);
-  assert.match(visibility, /window\.addEventListener\("pageshow",event=>\{if\(event\.persisted\)[\s\S]*?refreshAuthoritativeSnapshot\(\)/);
+  assert.match(visibility, /window\.addEventListener\("pageshow",event=>\{\s*if\(event\.persisted\)\s*\{[\s\S]*?refreshAuthoritativeSnapshot\(\)/);
 });
