@@ -108,7 +108,7 @@ export function createTelegramBotService({ botToken, webAppUrl, fetchImpl = glob
         break;
       } catch (error) {
         lastNetworkError = error;
-        if (attempt < 2) {
+        if (attempt + 1 < maxAttempts) {
           await new Promise(resolve => setTimeout(resolve, 200 * (attempt + 1)));
         }
       }

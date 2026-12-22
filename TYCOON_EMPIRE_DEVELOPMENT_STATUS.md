@@ -396,3 +396,12 @@ Last updated: 2026-12-21 (UTC)
 - The reader now prioritizes Telegram's signed initData value, accepts only the referral-token shape currently supported by the API, rejects malformed query values, and continues to fall through to a valid referral value in another supported query key.
 - Added regression coverage for a malformed query preceding a valid referral, a valid but conflicting URL value versus signed initData, and arbitrary non-referral launch strings.
 - Referral attribution remains server-verified with the existing HMAC; no client-supplied inviter is trusted. No referral rows, player records, balances, Listing Points, PostgreSQL schema, bot token, or Render settings were modified.
+
+
+## Continuation cycle — avoid duplicate Telegram start messages after ambiguous network failures (2026-12-22)
+
+- Reliability review found that the shared Telegram Bot API retry loop retried every method after a network error, including `sendMessage`. If Telegram accepted a message but the response was lost, retrying the non-idempotent call could send duplicate Start messages.
+- Limited retries to idempotent bot configuration calls; `sendMessage` now makes one attempt and returns an explicit failure if its outcome is ambiguous. This avoids the API process multiplying a potentially delivered message. A Telegram webhook retry after an ambiguous upstream result remains a separate distributed-delivery edge case and is not claimed to be fully eliminated.
+- Added a regression test that simulates a dropped `sendMessage` response and verifies the API does not issue repeated sends.
+- No player data, balances, Listing Points, referral attribution, database schema, authentication, secrets, or Render configuration changed.
+- CI and Render verification pending.

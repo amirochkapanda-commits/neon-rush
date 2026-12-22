@@ -109,3 +109,21 @@ test("bot configuration retries transient Telegram network failures", async () =
   assert.equal(result.configured, true);
   assert.equal(attempts, 6);
 });
+
+
+test("sendMessage is not blindly retried after an ambiguous network failure", async () => {
+  let attempts = 0;
+  const service = createTelegramBotService({
+    botToken: token,
+    webAppUrl: appUrl,
+    fetchImpl: async () => {
+      attempts += 1;
+      throw new TypeError("connection dropped after request dispatch");
+    }
+  });
+  await assert.rejects(
+    service.handleUpdate({ message: { text: "/start", chat: { id: 42 } } }),
+    /Telegram Bot API network request failed: sendMessage/
+  );
+  assert.equal(attempts, 1, "a non-idempotent message must not be sent repeatedly by the same request");
+});
