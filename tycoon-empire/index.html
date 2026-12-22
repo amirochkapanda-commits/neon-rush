@@ -3447,7 +3447,7 @@ body{
       }
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
       let state=initial(), activeTab="home", toastTimer=null, toastAnnouncementFrame=null, saveFailureAnnounced=false, recommendedGoal=null;
-      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSaveConflict=false, serverSessionReady=false, serverRefreshInFlight=false, lastServerRefreshAt=0, serverRefreshFailureCount=0, nextServerRefreshAt=0, serverBootstrapInFlight=false, lastServerBootstrapAttemptAt=0;
+      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSaveConflict=false, serverSessionReady=false, serverRefreshInFlight=false, serverRefreshForcePending=false, lastServerRefreshAt=0, serverRefreshFailureCount=0, nextServerRefreshAt=0, serverBootstrapInFlight=false, lastServerBootstrapAttemptAt=0;
       let leaderboardRequestInFlight=null, lastLeaderboardLoadAt=0, leaderboardDirty=false, leaderboardChangeVersion=0;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let audioStorage=null;try{audioStorage=window.localStorage;}catch(e){}
@@ -4364,7 +4364,9 @@ body{
       // A Telegram WebView may suspend timers while backgrounded, so visibility restore
       // must not wait for the next 30-second polling interval.
       function refreshAuthoritativeSnapshot({force=false}={}){
-        if(!serverGameMode||!serverSessionReady||serverRefreshInFlight||(!force&&Date.now()<nextServerRefreshAt))return false;
+        if(!serverGameMode||!serverSessionReady)return false;
+        if(serverRefreshInFlight){if(force)serverRefreshForcePending=true;return false;}
+        if(!force&&Date.now()<nextServerRefreshAt)return false;
         serverRefreshInFlight=true;
         void serverGameClient.refreshSnapshot().then(session=>{
           state=sanitizeState(session.state);
@@ -4377,7 +4379,13 @@ body{
           // turning a failed resume into a burst of repeated requests.
           serverRefreshFailureCount=Math.min(7,serverRefreshFailureCount+1);
           nextServerRefreshAt=Date.now()+Math.min(60000,1000*Math.pow(2,serverRefreshFailureCount-1));
-        }).finally(()=>{serverRefreshInFlight=false;});
+        }).finally(()=>{
+          serverRefreshInFlight=false;
+          if(serverRefreshForcePending){
+            serverRefreshForcePending=false;
+            refreshAuthoritativeSnapshot({force:true});
+          }
+        });
         return true;
       }
       // Keep economy accrual at 1 Hz, but avoid rebuilding every business,

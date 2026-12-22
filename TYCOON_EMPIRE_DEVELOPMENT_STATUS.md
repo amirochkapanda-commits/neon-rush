@@ -1,3 +1,11 @@
+## Continuation cycle — queue forced resume refreshes behind in-flight snapshots (2026-12-22)
+
+- Concurrency review found a narrow stale-state case: if a periodic snapshot was already in flight when Telegram became visible again, the resume handler returned early because of the in-flight guard. The forced refresh was therefore discarded instead of running immediately after the older request completed.
+- Added a one-bit pending-force latch. A resume/BFCache refresh arriving during an in-flight snapshot is coalesced and runs once the current request settles; repeated visibility events do not create a burst of overlapping reads. The forced follow-up still bypasses retry backoff, while ordinary polling retains exponential backoff.
+- Extended the frontend regression test to assert the pending-force latch, in-flight coalescing, and post-settlement forced refresh. No gameplay writes, economy, player data, Listing Points, referral eligibility, database schema, auth, secrets, or infrastructure settings changed.
+- Verified base: CI #784 passed; both Render services were LIVE on commit `d1a71977e13ecc643254c6fee666f3e8d5b748a9`. This change is awaiting CI and Render verification.
+- Physical iOS/Android Telegram WebView testing and direct public HTTP checks remain unavailable from this environment.
+
 ## Continuation cycle — bypass stale retry backoff on app resume (2026-12-22)
 
 - Follow-up review found that the resume handler shared the periodic snapshot backoff gate. If a background/periodic refresh had just failed, returning to the visible app could skip the promised immediate PostgreSQL refresh until the backoff expired.

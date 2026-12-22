@@ -1171,10 +1171,13 @@ test("resuming a visible Telegram WebView immediately reconciles the authoritati
   const refreshEnd = source.indexOf("// Keep economy accrual at 1 Hz", refreshStart);
   assert.ok(refreshStart >= 0 && refreshEnd > refreshStart, "authoritative resume refresh must exist");
   const refresh = source.slice(refreshStart, refreshEnd);
-  assert.match(refresh, /!serverGameMode\|\|!serverSessionReady\|\|serverRefreshInFlight/);
+  assert.match(source, /serverRefreshForcePending=false/);
+  assert.match(refresh, /if\(!serverGameMode\|\|!serverSessionReady\)return false/);
+  assert.match(refresh, /if\(serverRefreshInFlight\)\{if\(force\)serverRefreshForcePending=true;return false;\}/);
   assert.match(refresh, /serverGameClient\.refreshSnapshot\(\)/);
   assert.match(refresh, /serverRefreshFailureCount=Math\.min\(7/);
   assert.match(refresh, /nextServerRefreshAt=Date\.now\(\)\+Math\.min\(60000/);
+  assert.match(refresh, /if\(serverRefreshForcePending\)\{\s*serverRefreshForcePending=false;\s*refreshAuthoritativeSnapshot\(\{force:true\}\);\s*\}/);
   const visibilityStart = source.indexOf('document.addEventListener("visibilitychange"');
   const visibilityEnd = source.indexOf('window.addEventListener("pagehide"', visibilityStart);
   const visibility = source.slice(visibilityStart, visibilityEnd);
