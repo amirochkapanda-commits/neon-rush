@@ -115,6 +115,41 @@ test("a malformed successful action response reconciles the authoritative snapsh
   assert.equal(client.getSnapshot().state.coins, 101);
 });
 
+test("a stale successful action response cannot rewind a newer authoritative snapshot", async () => {
+  const calls = [];
+  let actionCount = 0;
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    createIdempotencyKey: () => "stale-action-response-key",
+    fetchImpl: async (url) => {
+      calls.push(url);
+      if (url.endsWith("/api/v1/session")) {
+        return response({ state: { coins: 100 }, revision: 5 });
+      }
+      if (url.endsWith("/api/v1/action")) {
+        actionCount += 1;
+        return response({ state: { coins: 101 }, revision: 4, result: { type: "tap" } });
+      }
+      if (url.endsWith("/api/v1/snapshot")) {
+        return response({ state: { coins: 125 }, revision: 8 });
+      }
+      throw new Error("Unexpected request");
+    }
+  });
+
+  await client.openSession();
+  await assert.rejects(client.performAction({ type: "tap" }), error =>
+    error instanceof ServerGameClientError && error.code === "INVALID_ACTION_RESPONSE");
+  assert.equal(actionCount, 1, "a stale response must not trigger a duplicate write");
+  assert.deepEqual(calls, [
+    "https://tycoon-empire-api.onrender.com/api/v1/session",
+    "https://tycoon-empire-api.onrender.com/api/v1/action",
+    "https://tycoon-empire-api.onrender.com/api/v1/snapshot"
+  ]);
+  assert.equal(client.getSnapshot().revision, 8);
+  assert.equal(client.getSnapshot().state.coins, 125);
+});
+
 test("server game client opens an authenticated session and stores its revision", async () => {
   const calls = [];
   const client = createServerGameClient({

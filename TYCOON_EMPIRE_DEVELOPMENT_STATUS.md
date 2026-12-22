@@ -1,3 +1,10 @@
+## Continuation cycle — reject stale successful gameplay responses (2026-12-22)
+
+- Client/server synchronization audit found that action responses were checked for valid shape and balance but not for monotonic revision order. A malformed or unexpectedly stale HTTP-200 response could therefore replace a newer client snapshot with older state.
+- The client now rejects any action response whose revision is lower than the revision already held locally, performs one authoritative snapshot reconciliation, and surfaces the existing localized invalid-action-response path. It does not issue another gameplay write.
+- Added an executable regression that simulates a stale successful action response, verifies exactly one action write, confirms a final authoritative snapshot is fetched, and proves the client ends on the newer revision/balance.
+- No game economy, player data, PostgreSQL schema, referral eligibility, Listing Points, authentication, secrets, or Render configuration changed. CI and both existing Render deployments pending verification.
+
 ## Continuation cycle — 10,000 energy reserve and unrestricted tap speed (2026-12-22)
 
 - CI run #793 caught one stale regeneration expectation; corrected the expected 10 energy/second result and made the legacy-save fixture explicitly represent a full old 1,000-energy reserve. Follow-up CI #794 (`50994560352`) passed successfully. Both existing Render services reached LIVE on final commit `7c56f00f2c1033371c416690b5522eeae2508ce0`: frontend `dep-dcl1sjgn74is73cl1lt0`, API `dep-dcl1sjgn74is73cl1lp0`.

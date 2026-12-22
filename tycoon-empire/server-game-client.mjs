@@ -254,13 +254,13 @@ export function createServerGameClient({
         throw retryError;
       }
     }
-    if (!validSessionPayload(payload)) {
-      // A successful HTTP response can still be malformed after the server has
-      // committed the action. Reconcile from PostgreSQL before surfacing the
-      // invalid response, so the UI never keeps displaying a stale balance.
+    if (!validSessionPayload(payload) || payload.revision < revision) {
+      // A successful HTTP response can still be malformed or older than the
+      // latest known server revision. Never let it rewind the local snapshot.
+      // Reconcile from PostgreSQL before surfacing the invalid response.
       const invalidResponse = new ServerGameClientError(
         "INVALID_ACTION_RESPONSE",
-        "The game server action response is incomplete."
+        "The game server action response is incomplete or stale."
       );
       try {
         await refreshSnapshotNow();
