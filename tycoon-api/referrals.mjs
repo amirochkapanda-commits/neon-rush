@@ -45,10 +45,9 @@ export function referralProgress(count) {
 
 
 /**
- * Attribute a referral from Telegram's signed start_param the first time it
- * is observed for this player. The player row may already exist (for example,
- * when an account was created before referral links were tested); the unique
- * referred_user_id constraint still guarantees one inviter per account.
+ * Attribute a referral only during the transaction that creates the invited
+ * player's first server-side account row. The unique referred_user_id key is
+ * a second guard against duplicate attribution.
  */
 export async function recordReferralForAuthenticatedPlayer(client, { playerId, referrerId, isNewPlayer = false } = {}) {
   // Referrals are acquisition credits, not retroactive rewards for existing accounts.

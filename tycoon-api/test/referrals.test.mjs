@@ -59,13 +59,13 @@ test("repeat attribution is ignored and invalid or self referrals never write", 
     playerId: "123456789", referrerId: "111111111", isNewPlayer: true
   }), false);
   assert.equal(await recordReferralForAuthenticatedPlayer(client, {
-    playerId: "123456789", referrerId: "123456789"
+    playerId: "123456789", referrerId: "123456789", isNewPlayer: true
   }), false);
   assert.equal(await recordReferralForAuthenticatedPlayer(client, {
-    playerId: "0", referrerId: "987654321"
+    playerId: "0", referrerId: "987654321", isNewPlayer: true
   }), false);
   assert.equal(await recordReferralForAuthenticatedPlayer(client, {
-    playerId: "9223372036854775808", referrerId: "987654321"
+    playerId: "9223372036854775808", referrerId: "987654321", isNewPlayer: true
   }), false);
   assert.equal(insertCount, 2);
 });

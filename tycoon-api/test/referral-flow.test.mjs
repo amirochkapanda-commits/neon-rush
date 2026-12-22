@@ -95,11 +95,13 @@ test("invalid or self-referral identities never reach the database", async () =>
   const client = { async query() { calls++; return { rowCount: 1 }; } };
   assert.equal(await recordReferralForAuthenticatedPlayer(client, {
     playerId: "123456789",
-    referrerId: "123456789"
+    referrerId: "123456789",
+    isNewPlayer: true
   }), false);
   assert.equal(await recordReferralForAuthenticatedPlayer(client, {
     playerId: "not-a-telegram-id",
-    referrerId: "987654321"
+    referrerId: "987654321",
+    isNewPlayer: true
   }), false);
   assert.equal(calls, 0);
 });
