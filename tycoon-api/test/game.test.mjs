@@ -435,14 +435,32 @@ test("new saves start with a full server-owned energy reserve", () => {
   assert.equal(state.energyAt, now);
 });
 
-test("tap consumes one energy and energy regenerates deterministically", () => {
+test("tap consumes one energy and regeneration resumes two seconds after the last tap", () => {
   const now = at("2026-12-14");
-  const first = applyGameAction(createInitialState(now), { type: "tap" }, now + 1000);
-  assert.equal(first.state.energy, ENERGY_CAPACITY - TAP_ENERGY_COST);
-  const regenerated = accrueOffline(first.state, now + 11_000);
-  assert.equal(regenerated.state.energy, ENERGY_CAPACITY);
-  assert.equal(regenerated.state.energyAt, now + 11_000);
+  const starting = { ...createInitialState(now), energy: 5_000 };
+  const first = applyGameAction(starting, { type: "tap" }, now + 1000);
+  assert.equal(first.state.energy, 5_009); // One second of idle regeneration, then one tap.
+  const beforeGrace = accrueOffline(first.state, now + 2999);
+  assert.equal(beforeGrace.state.energy, 5_009);
+  const graceBoundary = accrueOffline(beforeGrace.state, now + 3000);
+  assert.equal(graceBoundary.state.energy, 5_009);
+  const oneSecond = accrueOffline(graceBoundary.state, now + 4000);
+  assert.equal(oneSecond.state.energy, 5_019);
   assert.equal(ENERGY_REGEN_PER_SECOND, 10);
+});
+
+test("every new tap restarts the two-second energy regeneration delay", () => {
+  const now = at("2026-12-14");
+  const starting = { ...createInitialState(now), energy: 5_000 };
+  const first = applyGameAction(starting, { type: "tap" }, now + 1000);
+  const second = applyGameAction(first.state, { type: "tap" }, now + 2500);
+  assert.equal(second.state.energy, 5_008); // 1.5s idle before second tap, then spend one.
+  const beforeGrace = accrueOffline(second.state, now + 4499);
+  assert.equal(beforeGrace.state.energy, 5_008);
+  const graceBoundary = accrueOffline(beforeGrace.state, now + 4500);
+  assert.equal(graceBoundary.state.energy, 5_008);
+  const oneSecond = accrueOffline(graceBoundary.state, now + 5500);
+  assert.equal(oneSecond.state.energy, 5_018);
 });
 
 test("energy cannot become negative and depleted taps are rejected", () => {

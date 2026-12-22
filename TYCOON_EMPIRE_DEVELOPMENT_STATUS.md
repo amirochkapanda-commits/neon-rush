@@ -279,3 +279,11 @@ Last updated: 2026-12-21 (UTC)
 - Public HTTP endpoint probing and physical iPhone/Android Telegram WebView verification remain unavailable from this environment; no direct endpoint or device-level success is claimed.
 - Next: continue auditing browser storage and session recovery paths, then add integration-level tests where the current CI harness permits.
 
+
+
+## Continuation cycle — pause energy regeneration while tapping (2026-12-22)
+
+- Changed authoritative server energy accrual so every tap starts a fresh two-second regeneration delay. Energy does not increase during active tapping or during the two seconds after the most recent tap; after that, it restores at 10 units/second (plus the existing Power research bonus), capped at 10,000.
+- Applied the same rule to the browser fallback and energy display, so the visible meter follows the server rule rather than showing premature regeneration.
+- Added server regression coverage for the exact two-second boundary, one second of subsequent regeneration, and repeated taps restarting the delay. Existing tap-speed behavior and non-tap rate limits are unchanged.
+- No player rows, balances, Listing Points, referral data, PostgreSQL schema, secrets, or Render infrastructure were modified. CI and both Render deployments must pass before this behavior is considered published.

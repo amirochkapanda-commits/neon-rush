@@ -240,11 +240,17 @@ function refreshDaily(state, timestamp) {
 }
 
 function refreshEnergy(state, timestamp) {
-  const elapsedMs = Math.max(0, timestamp - state.energyAt);
+  // Tapping pauses regeneration. The two-second grace period starts at the
+  // most recent tap; only elapsed time after that point can restore energy.
+  const regenerationStartsAt = Math.max(
+    state.energyAt,
+    state.lastTapAt > 0 ? state.lastTapAt + 2_000 : state.energyAt
+  );
+  const elapsedMs = Math.max(0, timestamp - regenerationStartsAt);
   if (elapsedMs > 0) {
     state.energy = Math.min(energyCapacity(state), state.energy + elapsedMs * energyRegenerationPerSecond(state) / 1000);
   }
-  // A clock rollback never moves the server-owned regeneration watermark backwards.
+  // Preserve monotonic time even if the device/server clock moves backwards.
   state.energyAt = Math.max(state.energyAt, timestamp);
 }
 
