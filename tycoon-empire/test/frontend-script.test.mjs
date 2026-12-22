@@ -921,7 +921,7 @@ test("Telegram server mode never accrues passive income against the local mirror
   assert.ok(timerStart >= 0 && timerEnd > timerStart, "main economy timer must exist");
   assert.match(timer, /if\(serverGameMode\)\{/);
   assert.match(timer, /if\(now-lastServerRefreshAt>=30000\)refreshAuthoritativeSnapshot\(\)/);
-  const refreshStart=source.indexOf("function refreshAuthoritativeSnapshot()");
+  const refreshStart=source.indexOf("function refreshAuthoritativeSnapshot({force=false}={})");
   const refreshEnd=source.indexOf("// Keep economy accrual at 1 Hz",refreshStart);
   assert.match(source.slice(refreshStart,refreshEnd), /serverGameClient\.refreshSnapshot\(\)/);
   assert.doesNotMatch(timer, /serverGameClient\.openSession\(\)/);
@@ -1002,7 +1002,7 @@ test("server revision markers follow successful local mirrors and are cleared fo
 
 test("periodic and resume snapshot failures use bounded exponential backoff", () => {
   assert.match(source, /serverRefreshFailureCount=0,\s*nextServerRefreshAt=0/);
-  const refreshStart=source.indexOf("function refreshAuthoritativeSnapshot()");
+  const refreshStart=source.indexOf("function refreshAuthoritativeSnapshot({force=false}={})");
   const refreshEnd=source.indexOf("// Keep economy accrual at 1 Hz",refreshStart);
   const timer=source.slice(refreshStart,refreshEnd);
   assert.match(timer, /serverRefreshFailureCount=Math\.min\(7,serverRefreshFailureCount\+1\)/);
@@ -1167,7 +1167,7 @@ test("Telegram BackButton is wired to the internal navigation history and is gua
 
 
 test("resuming a visible Telegram WebView immediately reconciles the authoritative snapshot", () => {
-  const refreshStart = source.indexOf("function refreshAuthoritativeSnapshot()");
+  const refreshStart = source.indexOf("function refreshAuthoritativeSnapshot({force=false}={})");
   const refreshEnd = source.indexOf("// Keep economy accrual at 1 Hz", refreshStart);
   assert.ok(refreshStart >= 0 && refreshEnd > refreshStart, "authoritative resume refresh must exist");
   const refresh = source.slice(refreshStart, refreshEnd);
