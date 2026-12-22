@@ -1,5 +1,7 @@
 ## Continuation cycle — 10,000 energy reserve and unrestricted tap speed (2026-12-22)
 
+- CI run #793 initially caught one stale regeneration expectation (the test still expected the former 3 energy/second rate). Updated the assertion to the new 10 energy/second behavior and made the legacy-save fixture explicitly represent a full old 1,000-energy reserve. The retry is pending.
+
 - Removed the 160 ms server-side tap cooldown. Consecutive taps, including taps with identical server timestamps, are accepted while player energy is available.
 - Removed the shared 360-actions/minute API limiter from tap actions only. Purchases, upgrades, claims and other non-tap actions retain the database-backed action limit; authentication, request validation, idempotency and transactional player-state updates remain active.
 - Increased server-owned energy capacity from 1,000 to exactly 10,000. Base regeneration is now 10 energy/second; existing Power research adds 2 energy/second per level instead of raising the cap.

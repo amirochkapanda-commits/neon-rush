@@ -468,7 +468,7 @@ test("energy regeneration is capped and clock rollback cannot move its watermark
   assert.equal(rollback.state.energy, 400);
   assert.equal(rollback.state.energyAt, now + 10_000);
   const recovered = accrueOffline(rollback.state, now + 10_000 + 60_000);
-  assert.equal(recovered.state.energy, 580);
+  assert.equal(recovered.state.energy, 1_000);
 });
 
 test("older persisted saves migrate to schema v3 and scale the legacy energy reserve", () => {
@@ -477,6 +477,7 @@ test("older persisted saves migrate to schema v3 and scale the legacy energy res
   legacyState.coins = 9876;
   legacyState.taps = 321;
   legacyState.businesses.kiosk = 7;
+  legacyState.energy = 1000; // Full reserve under the previous 1,000-capacity rules.
   const decoded = decodePersistedGameState({ schemaVersion: 1, state: legacyState }, now + 5000);
   assert.equal(GAME_STATE_SCHEMA_VERSION, 3);
   assert.equal(decoded.needsMigration, true);
