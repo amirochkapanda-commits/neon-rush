@@ -1211,6 +1211,9 @@ test("rapid factory taps reuse a bounded feedback node pool instead of creating 
   assert.doesNotMatch(feedback, /setTimeout/);
   assert.match(feedback, /if\(!tapFeedbackNodes\)\{[\s\S]*document\.createElement/);
   assert.match(feedback, /animationend/);
-  assert.match(html, /contain:layout;/);
-  assert.doesNotMatch(html, /contain:layout paint/);
+  const finalFactoryRuleStart = html.lastIndexOf("#homeScreen .tap-button.mascot-button {");
+  const finalFactoryRuleEnd = html.indexOf("}", finalFactoryRuleStart);
+  const finalFactoryRule = html.slice(finalFactoryRuleStart, finalFactoryRuleEnd);
+  assert.match(finalFactoryRule, /contain:layout;/);
+  assert.doesNotMatch(finalFactoryRule, /contain:layout paint/);
 });
