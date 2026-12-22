@@ -5,6 +5,7 @@
 - Returning to a visible document triggers an immediate read-only PostgreSQL snapshot refresh; BFCache restoration is also covered through `pageshow` when `event.persisted` is true. No gameplay write is retried and no client-side balance is promoted to server truth.
 - Added a frontend regression test for the resume hooks, shared refresh, and backoff behavior.
 - Initial CI run #779 exposed four stale source-shape assertions after the timer logic was correctly extracted into a shared helper; the new behavior test also assumed a single-line event handler. Updated those assertions to validate the shared helper and formatted event handlers rather than the old inline implementation. The first run stopped in the frontend regression suite on those outdated assertions; follow-up CI verification is pending.
+- Follow-up CI run #780 showed one remaining legacy assertion still expected the state adoption line inside the timer body; it now correctly lives in the shared refresh helper. Moved that assertion to the helper's source range. Follow-up CI verification is pending.
 - This is a read-only reliability change: no game economy, player data, balances, Listing Points, referral eligibility, PostgreSQL schema, auth, secrets, or infrastructure settings changed. CI and Render verification are pending.
 
 ## Continuation cycle — repair profile settings CSS selectors (2026-12-22)
