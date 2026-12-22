@@ -286,4 +286,17 @@ Last updated: 2026-12-21 (UTC)
 - Changed authoritative server energy accrual so every tap starts a fresh two-second regeneration delay. Energy does not increase during active tapping or during the two seconds after the most recent tap; after that, it restores at 10 units/second (plus the existing Power research bonus), capped at 10,000.
 - Applied the same rule to the browser fallback and energy display, so the visible meter follows the server rule rather than showing premature regeneration.
 - Added server regression coverage for the exact two-second boundary, one second of subsequent regeneration, and repeated taps restarting the delay. Existing tap-speed behavior and non-tap rate limits are unchanged.
-- No player rows, balances, Listing Points, referral data, PostgreSQL schema, secrets, or Render infrastructure were modified. CI and both Render deployments must pass before this behavior is considered published.
+- No player rows, balances, Listing Points, referral data, PostgreSQL schema, secrets, or Render infrastructure were modified.
+- GitHub Actions run #795 (50995155304) passed. Frontend deployment dep-dcl1ucm7bikc73amnmsg and API deployment dep-dcl1ucm7kps73amnmog both reached LIVE on ef205601c98a2bba5eda489d19ed02552685444.
+
+## Continuation cycle — screenshot-driven Mine screen polish (2026-12-22)
+
+- Reviewed the supplied iPhone Telegram Mini App screenshot against the actual deployed frontend source and CSS cascade.
+- Found that the general Modern Light button fill was also being applied to the factory image button. Added a more specific factory-only override so the SVG artwork remains transparent, without changing its tap target, hit animation, progression layers, or local gesture handling.
+- Restyled the top brand/profile row as a light, bordered surface with explicit readable text and profile-chip colors. Added a visible keyboard-focus treatment to the factory control.
+- Bumped the Modern Light stylesheet cache version to 0.1.5.
+- Added visual regression assertions for the final factory override and the top header contrast. The first CI attempt (#796) correctly caught that the test matched an earlier touch-action-only rule instead of the final override; tightened the test to inspect the last matching selector. GitHub Actions run #797 (50996541918) then passed all workflow stages.
+- Updated the RU/EN energy helper text to explain that regeneration begins two seconds after the last tap; added a localization regression test. GitHub Actions run #798 (50996727612) passed all workflow stages (26 successful job steps).
+- Final application/test commit: 6eacdbc4713416653657900e4b1d314513cfbd44. Both existing Render services reached LIVE on this commit: frontend dep-dcl22qbtqb8s738npf60, API dep-dcl22qbtqb8s738npf20.
+- No game balance, player saves, Listing Points, referrals, PostgreSQL schema/data, authentication, secrets, or Render infrastructure settings changed.
+- Public HTTP probing and physical iPhone/Android Telegram WebView verification remain unavailable from this environment; the screenshot-driven CSS fix is covered by source-level regression tests, but a fresh device screenshot is still needed to confirm its exact rendered appearance.
