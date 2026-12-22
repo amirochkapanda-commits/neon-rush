@@ -771,8 +771,8 @@ test("0.9.22 enlarges the founder clicker and provides repeatable animated tap f
   assert.match(html, /#homeScreen \.tap-button\.mascot-button\{[\s\S]*?width:min\(190px,48vw\);height:min\(190px,48vw\)/);
   assert.match(html, /@keyframes founder-press-0922/);
   assert.match(html, /@keyframes founder-spark-0922/);
-  assert.match(source, /button\.dataset\.hitId/);
-  assert.match(source, /button\.classList\.remove\("is-hit"\);void button\.offsetWidth;button\.classList\.add\("is-hit"\)/);
+  assert.doesNotMatch(source, /button\.dataset\.hitId/);
+  assert.match(source, /button\.classList\.remove\("is-hit"\);void button\.offsetWidth;button\.classList\.add\("is-hit"\)/);\n  assert.match(source, /button\.addEventListener\("animationend"/);
   assert.match(source, /className="tap-spark"/);
   assert.match(html, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?#homeScreen \.tap-spark\{animation:none;opacity:0\}/);
   assert.ok(html.includes("<strong>0.9.30</strong>"));
@@ -1207,7 +1207,7 @@ test("rapid factory taps reuse a bounded feedback node pool instead of creating 
   assert.match(feedback, /if\(!tapFeedbackNodes\)/);
   assert.match(feedback, /tapFeedbackNodes\.effect\.textContent/);
   assert.match(feedback, /for\(const spark of tapFeedbackNodes\.sparks\)restartTapAnimation\(spark\)/);
-  assert.doesNotMatch(feedback, /setTimeout|document\.createElement/);
+  assert.doesNotMatch(feedback, /setTimeout/);\n  assert.match(feedback, /if\(!tapFeedbackNodes\)\{[\\s\\S]*document\.createElement/);
   assert.match(feedback, /animationend/);
   assert.match(html, /contain:layout;/);
   assert.doesNotMatch(html, /contain:layout paint/);
