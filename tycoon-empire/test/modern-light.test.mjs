@@ -6,7 +6,7 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const css = readFileSync(new URL("../modern-light.css", import.meta.url), "utf8");
 
 test("Modern Light stylesheet is loaded as a versioned layer without changing gameplay modules", () => {
-  assert.match(html, /<link rel="stylesheet" href="\.\/modern-light\.css\?v=0\.1\.4">/);
+  assert.match(html, /<link rel="stylesheet" href="\.\/modern-light\.css\?v=0\.1\.5">/);
   assert.match(html, /name="theme-color" content="#f5f7f2"/);
   assert.match(html, /setHeaderColor\("#f5f7f2"\)/);
   assert.match(html, /setBackgroundColor\("#f4f7f2"\)/);
@@ -99,4 +99,20 @@ test("factory tap area blocks pinch zoom locally while the rest of the page rema
   assert.match(factoryRule[1], /touch-action:\s*pan-x\s+pan-y\s*!important/);
   assert.doesNotMatch(css, /(?:^|[},\s])(?:html|body|\.app)\s*\{[^}]*touch-action:\s*(?:none|pan-x\s+pan-y)/s);
   assert.doesNotMatch(html, /user-scalable\s*=\s*no|maximum-scale\s*=\s*1/i);
+});
+
+
+test("home factory control keeps its artwork transparent instead of inheriting the lime action-button fill", () => {
+  const factoryRule = css.match(/#homeScreen \.tap-button\.mascot-button\s*\{([^}]*)\}/);
+  assert.ok(factoryRule, "the factory needs its own visual treatment");
+  assert.match(factoryRule[1], /background:\s*transparent/);
+  assert.match(factoryRule[1], /box-shadow:\s*none/);
+  assert.match(factoryRule[1], /border:\s*0/);
+});
+
+test("home brand header uses a light surface with readable brand and profile text", () => {
+  assert.match(css, /\.top\s*\{[^}]*background:\s*#fff/s);
+  assert.match(css, /\.top \.brand-name\s*\{\s*color:\s*#1b2b20/);
+  assert.match(css, /\.top \.brand-sub\s*\{\s*color:\s*#586a5b/);
+  assert.match(css, /\.top \.profile-chip\s*\{[^}]*background:\s*#f4f7f2/s);
 });

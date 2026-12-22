@@ -434,3 +434,41 @@ input:focus-visible {
 #homeScreen .tap-button.mascot-button {
   touch-action: pan-x pan-y !important;
 }
+
+
+/* Screenshot-driven home polish: keep the brand legible and the factory art transparent. */
+.top {
+  color: #1b2b20;
+  padding: 12px 13px;
+  margin: 0 0 14px;
+  border: 1px solid #dce7dc;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(28, 54, 35, .045);
+}
+.top .brand-name { color: #1b2b20; }
+.top .brand-sub { color: #586a5b; }
+.top .profile-chip {
+  color: #1b2b20;
+  background: #f4f7f2;
+  border: 1px solid #dce7dc;
+  border-radius: 999px;
+  box-shadow: none;
+}
+#homeScreen .tap-button.mascot-button {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+#homeScreen .tap-button.mascot-button:hover {
+  background: transparent;
+  box-shadow: none;
+}
+#homeScreen .tap-button.mascot-button:focus-visible {
+  outline: 2px solid #267848;
+  outline-offset: 5px;
+  border-radius: 12px;
+}
