@@ -324,3 +324,16 @@ Last updated: 2026-12-21 (UTC)
 - Functional frontend commit: fd08c3966a857baa108a9662426914a6adfd373d. Final test-alignment commit: 152ea413848347a24875df1f6812e92cad0d59c0. Both Render services reached LIVE on the final commit: frontend dep-dcl29cqjnfac73bp7el0 and API dep-dcl29cijnfac73bp7e10.
 - No server tap policy, rewards, player saves, balances, energy rules, Listing Points, referrals, PostgreSQL schema/data, authentication, secrets, or Render infrastructure settings changed.
 - Actual high-speed clicker behavior still needs a device-side stress test; CI confirms the DOM feedback pool is bounded but cannot measure Telegram WebView performance on the user's iPhone.
+
+
+## Flagship factory art replacement (2026-12-22)
+
+- Replaced `tycoon-empire/assets/empire-factory.svg` in the existing game with a self-contained, detailed isometric industrial campus illustration. The new scene uses connected production halls, layered steel/concrete facades, illuminated panoramic and side windows, integrated exhaust stacks, silver connected pipework, rooftop HVAC/skylight equipment, safety rails, loading bay, tanks, landscaped platform and restrained warm industrial lighting.
+- Preserved the existing image path, 300×320 viewBox, tap target, hit animation, factory-stage overlays, server gameplay logic, and energy/tap rules. No HTML layout or gameplay/economy code changed.
+- Kept the asset vector-only and dependency-free (no external image URLs, fonts, scripts, or embedded raster image), suitable for responsive rendering and small transfer size.
+- Added a dedicated frontend regression test for the SVG viewBox, accessible title/description, key industrial scene components, filters, and self-contained asset constraint.
+- The first CI run #808 found a false-positive in the new test: it treated the required SVG XML namespace URL as an external asset. Narrowed the assertion to external image/href/src references. CI run #809 passed with all 26 steps successful.
+- Functional asset commit: 919c50af214e622a910f2060dfe658d9dcf290f5. Test commit: ec22588bbcc6406384fda94144f1d05bf3f4339d. Corrected test commit: 209218487d818b04a766b8a4727663b451a87019.
+- Render frontend deployment for the corrected test commit reached LIVE. API deployment was still updating when this entry was written; confirm final service state before claiming both are live.
+- This is a new production-oriented vector illustration, not a photorealistic 3D render. Actual appearance/performance verification in Telegram iOS/Android WebView remains necessary; automated tests do not replace device QA.
+- No database/player/economy/Listing Points/referral data, authentication, environment secrets, or Render infrastructure settings changed.
