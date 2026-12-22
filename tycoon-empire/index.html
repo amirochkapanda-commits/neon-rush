@@ -3052,40 +3052,10 @@ body{
       @media(prefers-reduced-motion:reduce){.referral-desk *{scroll-behavior:auto!important;transition:none!important}}
     }
 
-    /* Factory progression: visual milestones follow the existing player level. */
-    #homeScreen .factory-extension,#homeScreen .factory-stack{
-      position:absolute;z-index:2;display:block;pointer-events:none;opacity:0;
-      transition:opacity .28s ease,transform .28s ease;
-    }
-    #homeScreen .factory-extension{
-      right:4%;bottom:18%;width:24%;height:25%;
-      clip-path:polygon(0 28%,52% 0,100% 24%,100% 100%,0 100%);
-      background:linear-gradient(145deg,#aebd8d 0 12%,#526d43 13% 48%,#30452f 49% 100%);
-      filter:drop-shadow(0 5px 5px rgba(0,0,0,.25));
-      transform:translateY(7px) scale(.94);transform-origin:bottom right;
-    }
-    #homeScreen .factory-extension:after{
-      content:"";position:absolute;left:22%;right:18%;top:43%;height:27%;
-      background:repeating-linear-gradient(90deg,#d4ef9a 0 4px,transparent 4px 9px);
-      opacity:.8;
-    }
-    #homeScreen .factory-stack{
-      right:16%;top:14%;width:7%;height:24%;
-      border:2px solid #536c43;border-bottom:0;border-radius:3px 3px 0 0;
-      background:linear-gradient(90deg,#34482f,#8fa477 48%,#3b5135);
-      transform:translateY(5px);
-    }
-    #homeScreen .factory-stack:after{
-      content:"";position:absolute;left:-4px;right:-4px;top:-3px;height:5px;
-      border-radius:2px;background:#a6b58a;
-    }
-    #homeScreen .tap-button[data-factory-stage="2"] .factory-extension,
-    #homeScreen .tap-button[data-factory-stage="3"] .factory-extension,
-    #homeScreen .tap-button[data-factory-stage="3"] .factory-stack{opacity:1;transform:none}
+    /* Factory stages enhance the same authored illustration; never add detached duplicate geometry. */
     #homeScreen .tap-button[data-factory-stage="2"] .tap-mascot,
-    #homeScreen .tap-button[data-factory-stage="3"] .tap-mascot{filter:drop-shadow(0 14px 13px rgba(0,0,0,.36)) saturate(1.06)}
-    @media(prefers-reduced-motion:reduce){
-      #homeScreen .factory-extension,#homeScreen .factory-stack{transition:none}
+    #homeScreen .tap-button[data-factory-stage="3"] .tap-mascot{
+      filter:drop-shadow(0 14px 13px rgba(0,0,0,.36)) saturate(1.06);
     }
 
   </style>
@@ -3107,8 +3077,6 @@ body{
           </div>
           <button class="tap-button mascot-button" id="tapButton" type="button" aria-label="Нажать на фабрику и получить капитал" data-i18n-aria-label="mine.tap">
             <img class="tap-mascot" src="./assets/empire-factory.svg?v=20261222-flagship1" alt="" draggable="false" fetchpriority="high">
-            <span class="factory-extension" aria-hidden="true"></span>
-            <span class="factory-stack" aria-hidden="true"></span>
             <span class="tap-button-label" data-i18n="mine.tap">Нажать и получить капитал</span>
           </button>
           <div class="tap-hint" id="tapHint" data-i18n="mine.tapHint">За нажатие: +1 ◈</div>

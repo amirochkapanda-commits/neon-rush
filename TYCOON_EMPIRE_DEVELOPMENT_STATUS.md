@@ -337,3 +337,14 @@ Last updated: 2026-12-21 (UTC)
 - Render frontend deployment for the corrected test commit reached LIVE. API deployment was still updating when this entry was written; confirm final service state before claiming both are live.
 - This is a new production-oriented vector illustration, not a photorealistic 3D render. Actual appearance/performance verification in Telegram iOS/Android WebView remains necessary; automated tests do not replace device QA.
 - No database/player/economy/Listing Points/referral data, authentication, environment secrets, or Render infrastructure settings changed.
+
+
+## Factory composition correction — remove legacy duplicate overlays (2026-12-22)
+
+- Audited the live factory composition after the user reported that the deployed result did not match the intended visual. The current flagship SVG already contains its own complete production campus, including the elevated service wing, exhaust stacks, tanks, pipework and landscaped base.
+- Found that older HTML/CSS progression overlays were still layered over the new illustration: a separately drawn factory extension and chimney were added at player levels 3 and 7. These detached shapes duplicated architecture already present in the authored SVG and could make the final scene look unlike the approved source artwork.
+- Removed those obsolete overlay elements and their CSS. Kept the existing level-stage state and its subtle image treatment, so progression remains connected to player level without drawing extra geometry over the factory.
+- Updated the frontend regression test to assert that the full illustration remains the sole source of factory geometry and that level stages only enhance the image.
+- Current live branch head before this correction: 8e4b449001999d3fecb97418e306647a0e68b23c. The current CI run #811 passed; both Render services were LIVE on that commit before this change.
+- The SVG itself remains a stylized isometric vector illustration, not photorealistic 3D. This correction removes an identified composition mismatch; it does not claim that the art direction is now approved or final.
+- No server gameplay logic, player saves, balances, energy, Listing Points, referrals, PostgreSQL data, authentication, secrets or Render infrastructure settings were changed.
