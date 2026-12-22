@@ -1214,17 +1214,21 @@ test("the frontend uses the executable snapshot refresh coordinator", () => {
 });
 
 
-test("rapid factory taps reuse a bounded feedback node pool instead of creating timers and DOM nodes per tap", () => {
+test("rapid factory taps reuse one bounded feedback pool and restart all effects with one layout read", () => {
   const start = source.indexOf("function playTapFeedback(");
   const end = source.indexOf("function tap()", start);
   assert.ok(start >= 0 && end > start, "the tap feedback function must remain present");
   const feedback = source.slice(start, end);
   assert.match(feedback, /if\(!tapFeedbackNodes\)/);
   assert.match(feedback, /tapFeedbackNodes\.effect\.textContent/);
-  assert.match(feedback, /for\(const spark of tapFeedbackNodes\.sparks\)restartTapAnimation\(spark\)/);
-  assert.doesNotMatch(feedback, /setTimeout/);
+  assert.match(feedback, /button\.classList\.remove\("is-hit","feedback-active"\)/);
+  assert.equal((feedback.match(/offsetWidth/g) || []).length, 1, "all seven effects should restart after one layout read");
+  assert.match(feedback, /button\.classList\.add\("is-hit","feedback-active"\)/);
+  assert.doesNotMatch(feedback, /restartTapAnimation|setTimeout/);
   assert.match(feedback, /if\(!tapFeedbackNodes\)\{[\s\S]*document\.createElement/);
   assert.match(feedback, /animationend/);
+  assert.match(html, /feedback-active \.tap-feedback\{animation:capital-rise/);
+  assert.match(html, /feedback-active \.tap-spark\{animation:capital-spark/);
   const factoryAspectIndex = html.indexOf("aspect-ratio:15 / 16;");
   const finalFactoryRuleStart = html.lastIndexOf("#homeScreen .tap-button.mascot-button{", factoryAspectIndex);
   const finalFactoryRuleEnd = html.indexOf("}", factoryAspectIndex);

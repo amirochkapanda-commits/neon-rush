@@ -3058,6 +3058,16 @@ body{
       filter:drop-shadow(0 14px 13px rgba(0,0,0,.36)) saturate(1.06);
     }
 
+    /* Restart tap motion as one compositor/layout transaction instead of forcing seven reflows per hit. */
+    #homeScreen .tap-button.mascot-button .tap-feedback,
+    #homeScreen .tap-button.mascot-button .tap-spark{animation:none}
+    #homeScreen .tap-button.mascot-button.feedback-active .tap-feedback{animation:capital-rise .82s ease-out forwards}
+    #homeScreen .tap-button.mascot-button.feedback-active .tap-spark{animation:capital-spark .62s ease-out forwards}
+    @media(prefers-reduced-motion:reduce){
+      #homeScreen .tap-button.mascot-button.is-hit .tap-mascot{animation:none}
+      #homeScreen .tap-button.mascot-button.feedback-active .tap-feedback{animation:none;opacity:1;transform:translateX(-50%)}
+      #homeScreen .tap-button.mascot-button.feedback-active .tap-spark{animation:none;opacity:0}
+    }
   </style>
 </head>
 <body>
@@ -3793,13 +3803,9 @@ body{
         return localeController.t(messageKeys[code]||"save.actionFailed");
       }
       let tapFeedbackNodes=null;
-      function restartTapAnimation(node){node.style.animation="none";void node.offsetWidth;node.style.animation="";}
       function playTapFeedback(reward){
         const button=$("tapButton");if(!button)return;
         const reduceMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches===true;
-        if(!reduceMotion){
-          button.classList.remove("is-hit");void button.offsetWidth;button.classList.add("is-hit");
-        }
         if(!tapFeedbackNodes){
           const effect=document.createElement("span");effect.className="tap-feedback";effect.setAttribute("aria-hidden","true");
           const sparks=[];
@@ -3813,11 +3819,13 @@ body{
           button.append(effect,...sparks);tapFeedbackNodes={effect,sparks};
           button.addEventListener("animationend",event=>{
             if(event.target===button.querySelector(".tap-mascot"))button.classList.remove("is-hit");
+            if(event.target===tapFeedbackNodes?.effect)button.classList.remove("feedback-active");
           });
         }
         tapFeedbackNodes.effect.textContent="+"+fmt(reward)+" ◈";
-        restartTapAnimation(tapFeedbackNodes.effect);
-        for(const spark of tapFeedbackNodes.sparks)restartTapAnimation(spark);
+        button.classList.remove("is-hit","feedback-active");
+        if(!reduceMotion)void button.offsetWidth;
+        button.classList.add("is-hit","feedback-active");
       }
       function tap(){if(gameActionBlocked())return;const now=Date.now();if(serverGameMode){void applyServerAction({type:"tap"},result=>{const reward=Number(result.reward)||0;playTapFeedback(reward);if(state.taps===1)showToast(localeController.t("toast.firstTap",{reward}));});return;}const regenStart=Math.max(state.energyAt,state.lastTapAt>0?state.lastTapAt+2000:state.energyAt);const energy=Math.min(energyCapacity(),state.energy+Math.max(0,now-regenStart)*energyRegenPerSecond()/1000);if(energy<1){showToast(localeController.t("toast.energyRecover"));return;}state.energy=energy-1;state.energyAt=now;state.lastTapAt=now;const reward=tapReward();addMoney(reward);state.taps++;state.daily.taps++;save();render();playTapFeedback(reward);playActionSound("tap");if(state.taps===1)showToast(localeController.t("toast.firstTap",{reward}));}
       function buy(id){

@@ -348,3 +348,14 @@ Last updated: 2026-12-21 (UTC)
 - Current live branch head before this correction: 8e4b449001999d3fecb97418e306647a0e68b23c. The current CI run #811 passed; both Render services were LIVE on that commit before this change.
 - The SVG itself remains a stylized isometric vector illustration, not photorealistic 3D. This correction removes an identified composition mismatch; it does not claim that the art direction is now approved or final.
 - No server gameplay logic, player saves, balances, energy, Listing Points, referrals, PostgreSQL data, authentication, secrets or Render infrastructure settings were changed.
+
+
+## Tap feedback rendering optimization (2026-12-22)
+
+- Audited the rapid-tap visual feedback path after removing the tap cooldown and tap-specific request limiter.
+- Found that the bounded seven-node pool still forced a separate synchronous layout read for the reward label and each of six sparks on every tap. At high tap rates, repeated forced reflows could unnecessarily block the Telegram WebView main thread.
+- Changed the effect restart to toggle the shared hit/feedback classes and perform at most one layout read for the whole effect group. The reward label and six sparks are restarted together; the existing bounded node pool remains in place.
+- Added a dedicated feedback-active lifecycle: the class is cleared when the reward animation ends. Reduced-motion preferences remain respected.
+- Updated the frontend regression test to assert one-or-zero layout reads per tap feedback, bounded DOM creation, no per-tap timers, and both effect animation hooks.
+- No tap acceptance, reward, energy, server validation, idempotency, purchase/reward protection, player save, balance, Listing Points, referral, database, authentication or infrastructure behavior was changed.
+- This is a rendering efficiency improvement, not a benchmark claim. Real-device high-rate tap performance still requires physical iPhone/Android WebView profiling.
