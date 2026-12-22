@@ -1211,9 +1211,11 @@ test("rapid factory taps reuse a bounded feedback node pool instead of creating 
   assert.doesNotMatch(feedback, /setTimeout/);
   assert.match(feedback, /if\(!tapFeedbackNodes\)\{[\s\S]*document\.createElement/);
   assert.match(feedback, /animationend/);
-  const finalFactoryRuleStart = html.lastIndexOf("#homeScreen .tap-button.mascot-button {");
-  const finalFactoryRuleEnd = html.indexOf("}", finalFactoryRuleStart);
+  const factoryAspectIndex = html.indexOf("aspect-ratio:15 / 16;");
+  const finalFactoryRuleStart = html.lastIndexOf("#homeScreen .tap-button.mascot-button{", factoryAspectIndex);
+  const finalFactoryRuleEnd = html.indexOf("}", factoryAspectIndex);
   const finalFactoryRule = html.slice(finalFactoryRuleStart, finalFactoryRuleEnd);
+  assert.ok(finalFactoryRuleStart >= 0);
   assert.match(finalFactoryRule, /contain:layout;/);
   assert.doesNotMatch(finalFactoryRule, /contain:layout paint/);
 });
