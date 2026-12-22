@@ -4,9 +4,9 @@
 - Added a shared authoritative snapshot refresh routine with the existing in-flight guard and exponential retry backoff. The normal 30-second poll now uses the same routine.
 - Returning to a visible document triggers an immediate read-only PostgreSQL snapshot refresh; BFCache restoration is also covered through `pageshow` when `event.persisted` is true. No gameplay write is retried and no client-side balance is promoted to server truth.
 - Added a frontend regression test for the resume hooks, shared refresh, and backoff behavior.
-- Initial CI run #779 exposed four stale source-shape assertions after the timer logic was correctly extracted into a shared helper; the new behavior test also assumed a single-line event handler. Updated those assertions to validate the shared helper and formatted event handlers rather than the old inline implementation. The first run stopped in the frontend regression suite on those outdated assertions; follow-up CI verification is pending.
-- Follow-up CI run #780 showed one remaining legacy assertion still expected the state adoption line inside the timer body; it now correctly lives in the shared refresh helper. Moved that assertion to the helper's source range. Follow-up CI verification is pending.
-- This is a read-only reliability change: no game economy, player data, balances, Listing Points, referral eligibility, PostgreSQL schema, auth, secrets, or infrastructure settings changed. CI and Render verification are pending.
+- Initial CI run #779 and follow-up #780 caught only stale source-shape assertions after the refresh logic was extracted into a shared helper. Updated the regression suite to assert the helper's behavior and state adoption, and to accept formatted `pageshow` handlers. Final GitHub Actions run #781 (`50988710252`) completed successfully; the full workflow passed.
+- Both existing Render services reached LIVE on the final application/test commit `a74a9703c5f637a666112c7c6aa0346b3864b124`: frontend `dep-dcl1bkp42hec7396qesg`, API `dep-dcl1bkp42hec7396qeog`.
+- No physical iOS/Android Telegram WebView test was available, so device-specific resume behavior remains unverified. This is a read-only reliability change: no game economy, player data, balances, Listing Points, referral eligibility, PostgreSQL schema, auth, secrets, or infrastructure settings changed. CI and Render verification are pending.
 
 ## Continuation cycle — repair profile settings CSS selectors (2026-12-22)
 
