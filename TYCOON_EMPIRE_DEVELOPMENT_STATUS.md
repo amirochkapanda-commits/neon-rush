@@ -405,3 +405,11 @@ Last updated: 2026-12-21 (UTC)
 - Added a regression test that simulates a dropped `sendMessage` response and verifies the API does not issue repeated sends.
 - No player data, balances, Listing Points, referral attribution, database schema, authentication, secrets, or Render configuration changed.
 - The first implementation commit exposed a missing retry-count declaration in CI run #822; corrected it immediately in commit `3061be7f71d33af31544880bbd66cf7c5ec40706`. Final CI run #823 (`51006460555`) passed every workflow step. Frontend deployment `dep-dcl2ts0n74is73cmddhg` and API deployment `dep-dcl2tron74is73cmdddg` both reached LIVE on the final code commit.
+
+
+## Telegram webhook input validation — reject malformed chat identifiers (2026-12-22)
+
+- Hardened the bot command boundary so malformed Telegram-like update payloads cannot trigger outbound Bot API calls with empty, fractional, non-finite, zero, exponent-form, or unsafe-integer chat identifiers.
+- Preserved valid positive private-chat IDs and negative group/supergroup IDs within JavaScript's safe integer range, including integer-string representations.
+- Added regression coverage for malformed identifiers and valid private/group cases.
+- No player data, balances, Listing Points, referral records, schema, credentials, or Render settings changed. CI and both Render deployments are the release gate.

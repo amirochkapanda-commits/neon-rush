@@ -72,6 +72,19 @@ export function createTelegramStartMessage(webAppUrl, startParam = null) {
   };
 }
 
+function validTelegramChatId(value) {
+  if (typeof value === "number") {
+    return Number.isSafeInteger(value) && value !== 0;
+  }
+  if (typeof value !== "string" || !/^-?[1-9][0-9]*$/.test(value)) return false;
+  try {
+    const id = BigInt(value);
+    return id !== 0n && id >= -BigInt(Number.MAX_SAFE_INTEGER) && id <= BigInt(Number.MAX_SAFE_INTEGER);
+  } catch {
+    return false;
+  }
+}
+
 function commandFromText(text) {
   if (typeof text !== "string") return null;
   const match = text.trim().match(/^\/(start|game|help|about)(?:@[A-Za-z0-9_]+)?(?:\s|$)/i);
@@ -164,7 +177,7 @@ export function createTelegramBotService({ botToken, webAppUrl, fetchImpl = glob
     const message = update.message;
     const chatId = message?.chat?.id;
     const command = commandFromText(message?.text);
-    if ((typeof chatId !== "number" && typeof chatId !== "string") || !command) {
+    if (!validTelegramChatId(chatId) || !command) {
       return { handled: false };
     }
 

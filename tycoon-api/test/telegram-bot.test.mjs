@@ -127,3 +127,41 @@ test("sendMessage is not blindly retried after an ambiguous network failure", as
   );
   assert.equal(attempts, 1, "a non-idempotent message must not be sent repeatedly by the same request");
 });
+
+
+test("invalid Telegram chat identifiers are ignored before calling the Bot API", async () => {
+  let calls = 0;
+  const service = createTelegramBotService({
+    botToken: token,
+    webAppUrl: appUrl,
+    fetchImpl: async () => {
+      calls += 1;
+      return { ok: true, json: async () => ({ ok: true, result: true }) };
+    }
+  });
+  const invalidIds = [0, -0, 1.5, Number.NaN, Number.POSITIVE_INFINITY,
+    "", "0", "-0", "1.5", "1e3", "9007199254740992",
+    "-9007199254740992", null, {}, []];
+  for (const chatId of invalidIds) {
+    assert.deepEqual(
+      await service.handleUpdate({ message: { text: "/start", chat: { id: chatId } } }),
+      { handled: false }
+    );
+  }
+  assert.equal(calls, 0);
+});
+
+test("valid private and group chat identifiers remain supported", async () => {
+  const calls = [];
+  const service = createTelegramBotService({
+    botToken: token,
+    webAppUrl: appUrl,
+    fetchImpl: async (_url, options) => {
+      calls.push(JSON.parse(options.body).chat_id);
+      return { ok: true, json: async () => ({ ok: true, result: true }) };
+    }
+  });
+  assert.equal((await service.handleUpdate({ message: { text: "/start", chat: { id: 123456789 } } })).handled, true);
+  assert.equal((await service.handleUpdate({ message: { text: "/help", chat: { id: "-1001234567890" } } })).handled, true);
+  assert.deepEqual(calls, [123456789, "-1001234567890"]);
+});
