@@ -6,6 +6,7 @@ import {
   ENERGY_CAPACITY, ENERGY_REGEN_PER_SECOND, ENERGY_REGEN_PER_POWER_LEVEL, TAP_ENERGY_COST, energyCapacity, energyRegenerationPerSecond, decodePersistedGameState, GAME_STATE_SCHEMA_VERSION
 } from "../game.mjs";
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../../tycoon-empire/achievements.mjs";
+import { MAX_DATE_TIMESTAMP, sanitizeSavedTimestamp } from "../../tycoon-empire/daily-rules.mjs";
 
 const at = value => Date.parse(value + "T12:00:00.000Z");
 
@@ -120,7 +121,7 @@ test("offline income is capped at five hours regardless of logistics research", 
 test("offline accrual rejects invalid timestamps before mutating game state", () => {
   const now = at("2026-12-14");
   const state = { ...createInitialState(now), businesses: { kiosk: 1 }, lastAt: now };
-  for (const timestamp of [Number.NaN, Number.POSITIVE_INFINITY, now + 0.5, Number.MAX_SAFE_INTEGER + 1, -1]) {
+  for (const timestamp of [Number.NaN, Number.POSITIVE_INFINITY, now + 0.5, MAX_DATE_TIMESTAMP + 1, Number.MAX_SAFE_INTEGER, -1]) {
     assert.throws(
       () => accrueOffline(state, timestamp),
       error => error instanceof GameError && error.code === "INVALID_TIMESTAMP"
@@ -128,6 +129,14 @@ test("offline accrual rejects invalid timestamps before mutating game state", ()
   }
   assert.equal(state.lastAt, now);
   assert.equal(state.coins, 100);
+});
+
+
+test("saved timestamps stay inside the JavaScript date range without clamping valid future clock values", () => {
+  assert.equal(sanitizeSavedTimestamp(MAX_DATE_TIMESTAMP, 123), MAX_DATE_TIMESTAMP);
+  assert.equal(sanitizeSavedTimestamp(MAX_DATE_TIMESTAMP + 1, 123), 123);
+  assert.equal(sanitizeSavedTimestamp(Number.MAX_SAFE_INTEGER, 123), 123);
+  assert.equal(sanitizeSavedTimestamp(MAX_DATE_TIMESTAMP - 1000, 123), MAX_DATE_TIMESTAMP - 1000);
 });
 
 test("daily reward streak increases after a consecutive UTC day", () => {

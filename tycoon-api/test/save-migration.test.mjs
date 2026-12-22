@@ -20,6 +20,15 @@ test("legacy import sanitizes state and ignores client timestamps for offline ac
   assert.match(imported.sourceHash, /^[a-f0-9]{64}$/);
 });
 
+test("legacy import rejects timestamps outside the JavaScript date range", () => {
+  for (const timestamp of [Number.MAX_SAFE_INTEGER, 8_640_000_000_000_001]) {
+    assert.throws(
+      () => prepareLegacySaveImport({ businesses: {} }, timestamp),
+      { code: "INVALID_LEGACY_SAVE" }
+    );
+  }
+});
+
 test("legacy import rejects malformed save objects", () => {
   for (const raw of [null, [], {}, { businesses: [] }, { businesses: null }]) {
     assert.throws(() => prepareLegacySaveImport(raw, Date.UTC(2026, 11, 20)), { code: "INVALID_LEGACY_SAVE" });

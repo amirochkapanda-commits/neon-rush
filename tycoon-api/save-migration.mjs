@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { createInitialState, sanitizeGameState, encodePersistedGameState, decodePersistedGameState, GameError } from "./game.mjs";
+import { MAX_DATE_TIMESTAMP } from "../tycoon-empire/daily-rules.mjs";
 
 function stableJson(value) {
   if (Array.isArray(value)) return "[" + value.map(stableJson).join(",") + "]";
@@ -10,7 +11,7 @@ function stableJson(value) {
 }
 
 export function prepareLegacySaveImport(rawState, timestamp = Date.now()) {
-  if (!Number.isSafeInteger(timestamp) || timestamp < 0 ||
+  if (!Number.isSafeInteger(timestamp) || timestamp < 0 || timestamp > MAX_DATE_TIMESTAMP ||
       !rawState || typeof rawState !== "object" || Array.isArray(rawState) ||
       !rawState.businesses || typeof rawState.businesses !== "object" || Array.isArray(rawState.businesses)) {
     throw new GameError("INVALID_LEGACY_SAVE", "Файл старого сохранения имеет неверный формат.");

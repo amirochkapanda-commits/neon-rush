@@ -1,5 +1,5 @@
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../tycoon-empire/achievements.mjs";
-import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, sanitizeSavedTimestamp, utcDate } from "../tycoon-empire/daily-rules.mjs";
+import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, MAX_DATE_TIMESTAMP, sanitizeSavedTimestamp, utcDate } from "../tycoon-empire/daily-rules.mjs";
 import { calculateBusinessSynergies } from "../tycoon-empire/business-synergies.mjs";
 import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultiplier } from "../tycoon-empire/business-doctrines.mjs";
 import { calculateProductionChains } from "../tycoon-empire/production-chains.mjs";
@@ -255,7 +255,7 @@ function refreshEnergy(state, timestamp) {
 }
 
 export function accrueOffline(rawState, timestamp = Date.now()) {
-  if (!Number.isSafeInteger(timestamp) || timestamp < 0) {
+  if (!Number.isSafeInteger(timestamp) || timestamp < 0 || timestamp > MAX_DATE_TIMESTAMP) {
     throw new GameError("INVALID_TIMESTAMP", "Некорректное время игрового действия.");
   }
   const state = sanitizeGameState(rawState, timestamp);

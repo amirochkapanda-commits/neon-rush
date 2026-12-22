@@ -1,4 +1,5 @@
 const DAY_MS = 86_400_000;
+export const MAX_DATE_TIMESTAMP = 8_640_000_000_000_000;
 
 export function utcDate(timestamp = Date.now()) {
   const value = Number(timestamp);
@@ -60,6 +61,6 @@ export function sanitizeSavedTimestamp(value, fallback = 0) {
     ? fallbackValue
     : 0;
   const timestamp = Number(value);
-  if (!Number.isSafeInteger(timestamp) || timestamp <= 0) return safeFallback;
+  if (!Number.isSafeInteger(timestamp) || timestamp <= 0 || timestamp > MAX_DATE_TIMESTAMP) return safeFallback;
   return timestamp;
 }
