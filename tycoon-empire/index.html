@@ -3400,6 +3400,7 @@ body{
     import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs?v=0.7.6";
     import { createServerGameClient, shouldAdoptServerState } from "./server-game-client.mjs?v=0.1.7";
     import { createAudioFeedback } from "./audio-feedback.mjs?v=0.1.0";
+    import { createSnapshotRefreshCoordinator } from "./snapshot-refresh.mjs?v=0.1.0";
     import { buildTelegramReferralLink, readTelegramStartParam } from "./telegram-links.mjs?v=0.1.3";
     import { REFERRAL_BUSINESSES } from "./referral-businesses.mjs?v=0.1.0";
     import { createLocaleController } from "./i18n.mjs?v=0.1.3";
@@ -3447,7 +3448,7 @@ body{
       }
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
       let state=initial(), activeTab="home", toastTimer=null, toastAnnouncementFrame=null, saveFailureAnnounced=false, recommendedGoal=null;
-      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSaveConflict=false, serverSessionReady=false, serverRefreshInFlight=false, serverRefreshForcePending=false, lastServerRefreshAt=0, serverRefreshFailureCount=0, nextServerRefreshAt=0, serverBootstrapInFlight=false, lastServerBootstrapAttemptAt=0;
+      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSaveConflict=false, serverSessionReady=false, lastServerRefreshAt=0, serverBootstrapInFlight=false, lastServerBootstrapAttemptAt=0;
       let leaderboardRequestInFlight=null, lastLeaderboardLoadAt=0, leaderboardDirty=false, leaderboardChangeVersion=0;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let audioStorage=null;try{audioStorage=window.localStorage;}catch(e){}
@@ -3535,7 +3536,7 @@ body{
           const session=await serverGameClient.openSession();
           serverSessionReady=true;
           lastServerRefreshAt=Date.now();
-          serverRefreshFailureCount=0;nextServerRefreshAt=0;
+          authoritativeSnapshotRefresh.reset();
           const serverState=sanitizeState(session.state);
           serverBootstrapPending=false;
           if(shouldAdoptServerState({
@@ -3752,7 +3753,7 @@ body{
           const response=await serverGameClient.performAction(action);
           state=sanitizeState(response.state);
           lastServerRefreshAt=Date.now();
-          serverRefreshFailureCount=0;nextServerRefreshAt=0;
+          authoritativeSnapshotRefresh.reset();
           leaderboardDirty=true;leaderboardChangeVersion++;
           if(save())persistLocalServerRevision(response.revision);
           render();
@@ -3765,7 +3766,7 @@ body{
           if(["REVISION_CONFLICT","NETWORK_ERROR","REQUEST_TIMEOUT","INVALID_SERVER_RESPONSE","INVALID_ACTION_RESPONSE"].includes(error?.code)){
             try{
               const session=await serverGameClient.openSession();
-              state=sanitizeState(session.state);lastServerRefreshAt=Date.now();serverRefreshFailureCount=0;nextServerRefreshAt=0;leaderboardDirty=true;leaderboardChangeVersion++;
+              state=sanitizeState(session.state);lastServerRefreshAt=Date.now();authoritativeSnapshotRefresh.reset();leaderboardDirty=true;leaderboardChangeVersion++;
               if(save())persistLocalServerRevision(session.revision);
               render();refreshed=true;
               if(activeTab==="rating")void loadLeaderboard();
@@ -4363,31 +4364,21 @@ body{
       // Reconcile the visible game with PostgreSQL after app resume and periodically.
       // A Telegram WebView may suspend timers while backgrounded, so visibility restore
       // must not wait for the next 30-second polling interval.
-      function refreshAuthoritativeSnapshot({force=false}={}){
-        if(!serverGameMode||!serverSessionReady)return false;
-        if(serverRefreshInFlight){if(force)serverRefreshForcePending=true;return false;}
-        if(!force&&Date.now()<nextServerRefreshAt)return false;
-        serverRefreshInFlight=true;
-        void serverGameClient.refreshSnapshot().then(session=>{
+      const authoritativeSnapshotRefresh=createSnapshotRefreshCoordinator({
+        isReady:()=>serverGameMode&&serverSessionReady,
+        refresh:()=>serverGameClient.refreshSnapshot(),
+        onSuccess:session=>{
           state=sanitizeState(session.state);
           lastServerRefreshAt=Date.now();
-          serverRefreshFailureCount=0;nextServerRefreshAt=0;
           if(save())persistLocalServerRevision(session.revision);
           render();
-        }).catch(()=>{
-          // Exponential backoff prevents a backgrounded or offline client from
-          // turning a failed resume into a burst of repeated requests.
-          serverRefreshFailureCount=Math.min(7,serverRefreshFailureCount+1);
-          nextServerRefreshAt=Date.now()+Math.min(60000,1000*Math.pow(2,serverRefreshFailureCount-1));
-        }).finally(()=>{
-          serverRefreshInFlight=false;
-          if(serverRefreshForcePending){
-            serverRefreshForcePending=false;
-            refreshAuthoritativeSnapshot({force:true});
-          }
-        });
-        return true;
-      }
+        },
+        onFailure:()=>{
+          // The coordinator owns bounded exponential backoff and forced-resume coalescing.
+        }
+      });
+      function refreshAuthoritativeSnapshot(options){return authoritativeSnapshotRefresh.request(options);}
+
       // Keep economy accrual at 1 Hz, but avoid rebuilding every business,
       // research and market card on every tick. Full UI refresh runs at 0.2 Hz.
       let lastFullRenderAt=Date.now();

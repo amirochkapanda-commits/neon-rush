@@ -1,3 +1,10 @@
+## Continuation cycle — executable authoritative snapshot refresh coordinator (2026-12-22)
+
+- Replaced the inline resume/poll refresh state machine with a standalone coordinator used by the real frontend. It preserves the authenticated-session readiness gate, coalesces forced resume events behind an in-flight read, bypasses retry backoff only for forced resume refreshes, and keeps bounded exponential backoff for ordinary polling.
+- Added executable Node tests for the actual coordinator: repeated resume events produce exactly one follow-up snapshot, a failed read blocks ordinary polling while a forced resume bypasses backoff, and requests wait until the authoritative server session is ready.
+- Replaced the previous static-only assertions for pending-force variables with behavior-level tests. No gameplay writes, economy, player data, Listing Points, referral eligibility, database schema, auth rules, secrets, or Render configuration changed.
+- Verification and deployment for this cycle are pending CI and both existing Render services.
+
 ## Continuation cycle — queue forced resume refreshes behind in-flight snapshots (2026-12-22)
 
 - Concurrency review found a narrow stale-state case: if a periodic snapshot was already in flight when Telegram became visible again, the resume handler returned early because of the in-flight guard. The forced refresh was therefore discarded instead of running immediately after the older request completed.

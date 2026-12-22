@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { createSnapshotRefreshCoordinator } from "../snapshot-refresh.mjs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
@@ -1167,21 +1168,23 @@ test("Telegram BackButton is wired to the internal navigation history and is gua
 
 
 test("resuming a visible Telegram WebView immediately reconciles the authoritative snapshot", () => {
-  const refreshStart = source.indexOf("function refreshAuthoritativeSnapshot({force=false}={})");
-  const refreshEnd = source.indexOf("// Keep economy accrual at 1 Hz", refreshStart);
-  assert.ok(refreshStart >= 0 && refreshEnd > refreshStart, "authoritative resume refresh must exist");
+  const refreshStart = source.indexOf("const authoritativeSnapshotRefresh=createSnapshotRefreshCoordinator({");
+  const refreshEnd = source.indexOf("function refreshAuthoritativeSnapshot(options)", refreshStart);
+  assert.ok(refreshStart >= 0 && refreshEnd > refreshStart, "testable authoritative refresh coordinator must be wired");
   const refresh = source.slice(refreshStart, refreshEnd);
-  assert.match(source, /serverRefreshForcePending=false/);
-  assert.match(refresh, /if\(!serverGameMode\|\|!serverSessionReady\)return false/);
-  assert.match(refresh, /if\(serverRefreshInFlight\)\{if\(force\)serverRefreshForcePending=true;return false;\}/);
-  assert.match(refresh, /serverGameClient\.refreshSnapshot\(\)/);
-  assert.match(refresh, /serverRefreshFailureCount=Math\.min\(7/);
-  assert.match(refresh, /nextServerRefreshAt=Date\.now\(\)\+Math\.min\(60000/);
-  assert.match(refresh, /if\(serverRefreshForcePending\)\{\s*serverRefreshForcePending=false;\s*refreshAuthoritativeSnapshot\(\{force:true\}\);\s*\}/);
+  assert.match(match[1], /snapshot-refresh\.mjs\?v=0\.1\.0/);
+  assert.match(refresh, /isReady:\(\)=>serverGameMode&&serverSessionReady/);
+  assert.match(refresh, /refresh:\(\)=>serverGameClient\.refreshSnapshot\(\)/);
+  assert.match(refresh, /state=sanitizeState\(session\.state\)/);
+  assert.match(source, /function refreshAuthoritativeSnapshot\(options\)\{return authoritativeSnapshotRefresh\.request\(options\);\}/);
   const visibilityStart = source.indexOf('document.addEventListener("visibilitychange"');
   const visibilityEnd = source.indexOf('window.addEventListener("pagehide"', visibilityStart);
   const visibility = source.slice(visibilityStart, visibilityEnd);
   assert.match(visibility, /else\{[\s\S]*?refreshAuthoritativeSnapshot\(\{force:true\}\)/);
   assert.match(visibility, /window\.addEventListener\("pageshow",event=>\{\s*if\(event\.persisted\)\s*\{[\s\S]*?refreshAuthoritativeSnapshot\(\{force:true\}\)/);
-  assert.match(refresh, /!force&&Date\.now\(\)<nextServerRefreshAt/);
+  assert.match(source, /if\(now-lastServerRefreshAt>=30000\)refreshAuthoritativeSnapshot\(\)/);
+});
+
+test("the frontend uses the executable snapshot refresh coordinator", () => {
+  assert.equal(typeof createSnapshotRefreshCoordinator, "function");
 });
