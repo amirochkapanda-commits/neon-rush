@@ -115,7 +115,8 @@ test("signed initData referral takes precedence over the forwarded header", () =
   const conflictingHeader = createSignedReferralStartParam("111111111", botToken);
   const identity = {
     id: "123456789",
-    referrerId: "987654321",
+    referralStartParam: primary,
+    referrerId: null,
     referralParamProvided: true
   };
   assert.deepEqual(
