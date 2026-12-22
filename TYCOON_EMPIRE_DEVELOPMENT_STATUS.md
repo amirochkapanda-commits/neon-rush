@@ -1,3 +1,12 @@
+## Continuation cycle — repair profile settings CSS selectors (2026-12-22)
+
+- Inspected the latest `tycoon-empire` branch, current development status, CI run #777, and both Render services. Latest pre-change branch head: `588c09a714469d49f07524797a9c0b56bdc58c85`; CI #777 passed; frontend and API were LIVE on the preceding documentation commit.
+- Found two malformed selectors in the profile's inline stylesheet: `..sound-setting .sound-toggle` and `backup-panel` lacked valid class selectors. The checkbox styling rule was invalid, and the intended backup-panel top margin was being applied to an element selector rather than the class.
+- Corrected the selectors to `.sound-setting .sound-toggle` and `.backup-panel`. Added a frontend regression test to prevent either malformed selector from returning.
+- No gameplay logic, player state, economy, Listing Points, referrals, PostgreSQL schema, auth, secrets, or infrastructure settings changed.
+- CI and Render verification for this cycle are pending. The GitHub push should trigger the existing workflow and automatic Render deployments.
+- Next: verify CI and both Render deployments, then continue reliability/accessibility review from the current branch head.
+
 ## Continuation cycle — optional synthesized game audio (2026-12-22)
 
 - Added `tycoon-empire/audio-feedback.mjs`: short synthesized Web Audio tones for taps, purchases, upgrades, resource trades, doctrine unlocks, daily rewards, quests and achievements. No third-party sound files or external audio requests are used.

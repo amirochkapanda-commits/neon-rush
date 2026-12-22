@@ -8,6 +8,14 @@ const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
 assert.ok(match, "the main module script must exist");
 const source = match[1].replace(/^\s*import\s+.*?;\s*$/gm, "");
 
+
+test("profile sound and backup controls use valid class selectors", () => {
+  assert.match(html, /\.sound-setting \.sound-toggle\{/);
+  assert.match(html, /\.backup-panel\{margin-top:12px\}/);
+  assert.doesNotMatch(html, /\.\.sound-setting/);
+  assert.doesNotMatch(html, /\}backup-panel\{/);
+});
+
 test("Telegram referral links use signed bot start payloads when no Mini App short name is configured", () => {
   assert.ok(match[1].includes("telegram-links.mjs?v=0.1.3"));
   assert.ok(source.includes("buildTelegramReferralLink({"));
