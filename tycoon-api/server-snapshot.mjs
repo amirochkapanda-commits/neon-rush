@@ -4,7 +4,7 @@ const MAX_POSTGRES_BIGINT = 9_223_372_036_854_775_807n;
 const MAX_DATE_TIMESTAMP = 8_640_000_000_000_000;
 
 function isValidPlayerId(playerId) {
-  if (typeof playerId !== "string" || !/^[1-9]\\d{0,18}$/.test(playerId)) return false;
+  if (typeof playerId !== "string" || !/^[1-9]\d{0,18}$/.test(playerId)) return false;
   try {
     return BigInt(playerId) <= MAX_POSTGRES_BIGINT;
   } catch {
@@ -16,7 +16,7 @@ function parseRevision(value) {
   if (typeof value === "number") {
     return Number.isSafeInteger(value) && value >= 0 ? value : null;
   }
-  if (typeof value !== "string" || !/^(0|[1-9]\\d*)$/.test(value)) return null;
+  if (typeof value !== "string" || !/^(0|[1-9]\d*)$/.test(value)) return null;
   const parsed = Number(value);
   return Number.isSafeInteger(parsed) ? parsed : null;
 }
