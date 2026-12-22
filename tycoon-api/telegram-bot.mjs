@@ -98,7 +98,10 @@ export function createTelegramBotService({ botToken, webAppUrl, fetchImpl = glob
     // Render can restart overlapping instances during deploys. Retry transient
     // fetch failures so a brief Telegram/network interruption does not leave
     // bot commands or the webhook partially configured.
-    for (let attempt = 0; attempt < 3; attempt += 1) {
+    // Configuration calls are idempotent; sendMessage is not. Retrying a message
+    // after a lost response can create duplicate Telegram messages.
+    const maxAttempts = method === "sendMessage" ? 1 : 3;
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
       try {
         response = await fetchImpl(url, {
           ...options,
