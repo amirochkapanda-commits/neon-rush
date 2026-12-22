@@ -3453,7 +3453,7 @@ body{
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       let audioStorage=null;try{audioStorage=window.localStorage;}catch(e){}
       const audioFeedback=createAudioFeedback({storage:audioStorage,storageKey:"tycoon_empire_audio_v1"});
-      const localeController=createLocaleController({telegramLanguage:tg?.initDataUnsafe?.user?.language_code,browserLanguage:window.navigator?.language,storage:window.localStorage});
+      const localeController=createLocaleController({telegramLanguage:tg?.initDataUnsafe?.user?.language_code,browserLanguage:window.navigator?.language,storage:audioStorage});
       localeController.apply(document);
       const languageSelect=$("languageSelect");
       if(languageSelect){languageSelect.value=localeController.locale;languageSelect.addEventListener("change",()=>{localeController.setLanguage(languageSelect.value);localeController.apply(document);render();});}

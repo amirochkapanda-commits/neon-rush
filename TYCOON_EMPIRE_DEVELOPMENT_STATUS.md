@@ -233,3 +233,14 @@ Last updated: 2026-12-21 (UTC)
 1. Confirm CI for accessible progress indicators and verify both Render deploys.
 2. Continue semantic accessibility checks for non-text status and business/quest controls.
 3. Complete physical Telegram WebView and VoiceOver/TalkBack QA.
+
+
+## Continuation cycle — tolerate restricted WebView storage during locale startup (2026-12-22)
+
+- The startup audit found that audio preferences already obtained `window.localStorage` inside a guarded `try/catch`, but locale initialization accessed the same browser property directly. In privacy-restricted or sandboxed WebViews, that property getter can throw a `SecurityError` and abort the entire frontend module before the game can start.
+- Locale initialization now reuses the already guarded storage handle. If storage is unavailable, the locale controller's existing safe fallback still selects Telegram/browser language and continues to support an in-memory language switch for the current session.
+- Added a frontend regression test ensuring locale startup cannot reintroduce the unguarded storage getter.
+- This change does not alter server-authoritative game state, player saves, balances, Listing Points, referrals, PostgreSQL, authentication, secrets, or Render infrastructure.
+- Verification/deployment for this cycle: pending GitHub Actions and automatic Render deployments.
+- Next: continue auditing browser storage and session recovery paths, then verify the published frontend and API.
+

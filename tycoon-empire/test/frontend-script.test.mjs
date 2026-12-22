@@ -9,6 +9,12 @@ const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
 assert.ok(match, "the main module script must exist");
 const source = match[1].replace(/^\s*import\s+.*?;\s*$/gm, "");
 
+test("locale initialization reuses the guarded storage handle when WebView storage is unavailable", () => {
+  assert.match(source, /let audioStorage=null;try\\{audioStorage=window\\.localStorage;\\}catch\\(e\\)\\{\\}/);
+  assert.match(source, /createLocaleController\\(\\{telegramLanguage:tg\\?\\.initDataUnsafe\\?\\.user\\?\\.language_code,browserLanguage:window\\.navigator\\?\\.language,storage:audioStorage\\}\\)/);
+  assert.doesNotMatch(source, /createLocaleController\\(\\{[^}]*storage:window\\.localStorage/);
+});
+
 
 test("profile sound and backup controls use valid class selectors", () => {
   assert.match(html, /\.sound-setting \.sound-toggle\{/);
