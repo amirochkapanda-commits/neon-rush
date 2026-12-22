@@ -1,3 +1,13 @@
+## Continuation cycle — restricted WebView storage fallback verified (2026-12-22)
+
+- Completed the guarded storage adapter and explicit persistence status. The adapter catches access errors both when obtaining `window.localStorage` and when its methods fail later; it falls back to in-memory storage for the active page and marks it as non-persistent.
+- The frontend now uses the same adapter for game save/recovery, server revision hints, language preference, and sound preferences. The Profile autosave status distinguishes persistent storage, volatile in-memory fallback, and a failed save.
+- Added three executable adapter tests: blocked storage getter, runtime write failure, and normal persistent storage. Updated frontend regressions to assert the shared adapter is actually wired into the main app and that volatile status copy is localized.
+- CI run #791 caught four stale source-shape/locale-key assertions after the implementation changed. Those assertions were updated to verify the new explicit status-key mapping and adapter import; no runtime behavior was weakened. Final CI run #792 (`50993878940`) passed all workflow stages, including all 93 frontend regression tests and the three new storage tests.
+- Application/test commit: `87751042b3ea9d5c9b9200855ba174fa4e58a39f`. Frontend Render deployment `dep-dcl1qk3tqb8s738ncp20` and API deployment `dep-dcl1qk3tqb8s738ncou0` both reached LIVE on this commit.
+- No PostgreSQL schema/data, player records, balances, Listing Points, referral eligibility, authentication rules, secrets, or Render configuration changed. The in-memory fallback is not a replacement for server persistence: if a guest has neither browser storage nor authenticated server access, that guest's progress cannot survive closing the page; the UI now reports this honestly.
+- Direct public HTTP probing and physical Telegram WebView/device QA remain unavailable from this environment; no such tests are claimed. Next: continue auditing server-session bootstrap and fallback behavior under storage denial, then arrange real iOS/Android Telegram testing.
+
 ## Continuation cycle — guard all browser storage access in restricted Telegram WebViews (2026-12-22)
 
 - Follow-up audit found that the previous locale-only guard was incomplete: game save/recovery and server-revision code still accessed the global `localStorage` directly. A WebView that throws on the storage getter could therefore pass locale initialization and still fail when the game loaded.
