@@ -1,6 +1,6 @@
 ## Continuation cycle — 10,000 energy reserve and unrestricted tap speed (2026-12-22)
 
-- CI run #793 initially caught one stale regeneration expectation (the test still expected the former 3 energy/second rate). Updated the assertion to the new 10 energy/second behavior and made the legacy-save fixture explicitly represent a full old 1,000-energy reserve. The retry is pending.
+- CI run #793 caught one stale regeneration expectation; corrected the expected 10 energy/second result and made the legacy-save fixture explicitly represent a full old 1,000-energy reserve. Follow-up CI #794 (`50994560352`) passed successfully. Both existing Render services reached LIVE on final commit `7c56f00f2c1033371c416690b5522eeae2508ce0`: frontend `dep-dcl1sjgn74is73cl1lt0`, API `dep-dcl1sjgn74is73cl1lp0`.
 
 - Removed the 160 ms server-side tap cooldown. Consecutive taps, including taps with identical server timestamps, are accepted while player energy is available.
 - Removed the shared 360-actions/minute API limiter from tap actions only. Purchases, upgrades, claims and other non-tap actions retain the database-backed action limit; authentication, request validation, idempotency and transactional player-state updates remain active.
@@ -8,7 +8,7 @@
 - Bumped persisted game-state schema to v3. Existing v1/v2 saves are migrated by preserving their energy percentage against the old 1,000–1,600 capacity and mapping it to the new 10,000 reserve; balances, businesses and other progress remain unchanged.
 - Updated browser fallback energy display, capacity and regeneration. Removed the client tap cooldown check so the UI does not silently discard rapid clicks.
 - Added/updated executable regressions for rapid repeated taps, legacy future tap timestamps, schema migration, the 10,000 cap, regeneration and Power research.
-- CI and Render verification pending. No player records were directly edited and no database migration or infrastructure change was required; existing saves migrate transactionally through the established game-state envelope on their next server write.
+- No player records were directly edited and no database migration or infrastructure change was required; existing saves migrate transactionally through the established game-state envelope on their next server write. Physical iPhone/Android Telegram WebView testing and direct public HTTP verification were not available in this cycle.
 
 ## Continuation cycle — restricted WebView storage fallback verified (2026-12-22)
 
