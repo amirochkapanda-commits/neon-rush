@@ -103,11 +103,13 @@ test("factory tap area blocks pinch zoom locally while the rest of the page rema
 
 
 test("home factory control keeps its artwork transparent instead of inheriting the lime action-button fill", () => {
-  const factoryRule = css.match(/#homeScreen \.tap-button\.mascot-button\s*\{([^}]*)\}/);
-  assert.ok(factoryRule, "the factory needs its own visual treatment");
-  assert.match(factoryRule[1], /background:\s*transparent/);
-  assert.match(factoryRule[1], /box-shadow:\s*none/);
-  assert.match(factoryRule[1], /border:\s*0/);
+  const factoryRuleStart = css.lastIndexOf("#homeScreen .tap-button.mascot-button {");
+  assert.ok(factoryRuleStart >= 0, "the factory needs its own visual treatment");
+  const factoryRuleEnd = css.indexOf("}", factoryRuleStart);
+  const factoryRule = css.slice(factoryRuleStart, factoryRuleEnd);
+  assert.match(factoryRule, /background:\s*transparent/);
+  assert.match(factoryRule, /box-shadow:\s*none/);
+  assert.match(factoryRule, /border:\s*0/);
 });
 
 test("home brand header uses a light surface with readable brand and profile text", () => {
