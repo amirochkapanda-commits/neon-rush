@@ -241,6 +241,9 @@ Last updated: 2026-12-21 (UTC)
 - Locale initialization now reuses the already guarded storage handle. If storage is unavailable, the locale controller's existing safe fallback still selects Telegram/browser language and continues to support an in-memory language switch for the current session.
 - Added a frontend regression test ensuring locale startup cannot reintroduce the unguarded storage getter.
 - This change does not alter server-authoritative game state, player saves, balances, Listing Points, referrals, PostgreSQL, authentication, secrets, or Render infrastructure.
-- Verification/deployment for this cycle: pending GitHub Actions and automatic Render deployments.
-- Next: continue auditing browser storage and session recovery paths, then verify the published frontend and API.
+- Regression-test correction: the first two CI attempts exposed over-escaped test regexes (not an application-code failure); corrected the assertions and reran the complete workflow.
+- GitHub Actions run #790 (`50992955893`) passed: syntax checks and all 22 test stages, including API, client recovery, snapshot coordinator, frontend regressions, navigation/accessibility, and visual foundation.
+- Final application/test commit: `54b8bd2f63daf416d77d14eca08ff1760559f754`. Both existing Render services reached LIVE on that commit: frontend `dep-dcl1nvbtqb8s738n9j10`, API `dep-dcl1nvbfqqfc738fqlf0`.
+- Public HTTP endpoint probing and physical iPhone/Android Telegram WebView verification remain unavailable from this environment; no direct endpoint or device-level success is claimed.
+- Next: continue auditing browser storage and session recovery paths, then add integration-level tests where the current CI harness permits.
 
