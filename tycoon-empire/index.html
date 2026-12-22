@@ -4360,6 +4360,26 @@ body{
         if(window.confirm(localeController.t("save.confirmReset"))){try{const fresh=initial();const backupCleared=resetStoredState(localStorage,storageKey,fresh);clearLocalServerRevision();localSaveExists=true;state=fresh;setSaveStatus(true);saveFailureAnnounced=false;render();showToast(localeController.t(backupCleared?"save.reset":"save.resetOldCopy"));}catch(e){setSaveStatus(false);showToast(localeController.t("save.resetFailed"));}}
       });
       load();render();loadReferralDesk();
+      // Reconcile the visible game with PostgreSQL after app resume and periodically.
+      // A Telegram WebView may suspend timers while backgrounded, so visibility restore
+      // must not wait for the next 30-second polling interval.
+      function refreshAuthoritativeSnapshot(){
+        if(!serverGameMode||!serverSessionReady||serverRefreshInFlight||Date.now()<nextServerRefreshAt)return false;
+        serverRefreshInFlight=true;
+        void serverGameClient.refreshSnapshot().then(session=>{
+          state=sanitizeState(session.state);
+          lastServerRefreshAt=Date.now();
+          serverRefreshFailureCount=0;nextServerRefreshAt=0;
+          if(save())persistLocalServerRevision(session.revision);
+          render();
+        }).catch(()=>{
+          // Exponential backoff prevents a backgrounded or offline client from
+          // turning a failed resume into a burst of repeated requests.
+          serverRefreshFailureCount=Math.min(7,serverRefreshFailureCount+1);
+          nextServerRefreshAt=Date.now()+Math.min(60000,1000*Math.pow(2,serverRefreshFailureCount-1));
+        }).finally(()=>{serverRefreshInFlight=false;});
+        return true;
+      }
       // Keep economy accrual at 1 Hz, but avoid rebuilding every business,
       // research and market card on every tick. Full UI refresh runs at 0.2 Hz.
       let lastFullRenderAt=Date.now();
@@ -4368,22 +4388,9 @@ body{
         renderEnergyMeter();
         if(serverGameMode){
           if(activeTab==="rating"&&leaderboardDirty&&now-lastLeaderboardLoadAt>=10000&&!leaderboardRequestInFlight)void loadLeaderboard();
-          // PostgreSQL is authoritative in Telegram mode; refresh its state instead
-          // of accruing passive income against the browser's mirrored copy.
-          if(now-lastServerRefreshAt>=30000&&now>=nextServerRefreshAt&&!serverRefreshInFlight){
-            serverRefreshInFlight=true;
-            void serverGameClient.refreshSnapshot().then(session=>{
-              state=sanitizeState(session.state);
-              lastServerRefreshAt=Date.now();
-              serverRefreshFailureCount=0;nextServerRefreshAt=0;
-              if(save())persistLocalServerRevision(session.revision);
-              render();
-            }).catch(()=>{
-              // Exponential backoff keeps an outage from causing one request per second.
-              serverRefreshFailureCount=Math.min(7,serverRefreshFailureCount+1);
-              nextServerRefreshAt=Date.now()+Math.min(60000,1000*Math.pow(2,serverRefreshFailureCount-1));
-            }).finally(()=>{serverRefreshInFlight=false;});
-          }
+          // PostgreSQL is authoritative; periodic refresh remains a fallback when
+          // visibility events are unavailable or the WebView stays in the foreground.
+          if(now-lastServerRefreshAt>=30000)refreshAuthoritativeSnapshot();
           if(now-lastFullRenderAt>=5000){lastFullRenderAt=now;render();}
           return;
         }
@@ -4408,7 +4415,17 @@ body{
       setInterval(save,5000);
       document.addEventListener("visibilitychange",()=>{
         if(document.visibilityState==="hidden")save();
-        else{lastFullRenderAt=Date.now();render();}
+        else{
+          lastFullRenderAt=Date.now();
+          render();
+          refreshAuthoritativeSnapshot();
+        }
+      });
+      window.addEventListener("pageshow",event=>{
+        if(event.persisted){
+          lastFullRenderAt=Date.now();
+          refreshAuthoritativeSnapshot();
+        }
       });
       window.addEventListener("pagehide",save);
     })();

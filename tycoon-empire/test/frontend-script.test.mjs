@@ -1162,3 +1162,20 @@ test("Telegram BackButton is wired to the internal navigation history and is gua
   assert.ok(source.includes("go(previous,{recordHistory:false})"));
   assert.ok(source.includes("tabScrollPositions={home:0,business:0,tasks:0,friends:0,rating:0,profile:0}"));
 });
+
+
+test("resuming a visible Telegram WebView immediately reconciles the authoritative snapshot", () => {
+  const refreshStart = source.indexOf("function refreshAuthoritativeSnapshot()");
+  const refreshEnd = source.indexOf("// Keep economy accrual at 1 Hz", refreshStart);
+  assert.ok(refreshStart >= 0 && refreshEnd > refreshStart, "authoritative resume refresh must exist");
+  const refresh = source.slice(refreshStart, refreshEnd);
+  assert.match(refresh, /!serverGameMode\|\|!serverSessionReady\|\|serverRefreshInFlight/);
+  assert.match(refresh, /serverGameClient\.refreshSnapshot\(\)/);
+  assert.match(refresh, /serverRefreshFailureCount=Math\.min\(7/);
+  assert.match(refresh, /nextServerRefreshAt=Date\.now\(\)\+Math\.min\(60000/);
+  const visibilityStart = source.indexOf('document.addEventListener("visibilitychange"');
+  const visibilityEnd = source.indexOf('window.addEventListener("pagehide"', visibilityStart);
+  const visibility = source.slice(visibilityStart, visibilityEnd);
+  assert.match(visibility, /else\{[\s\S]*?refreshAuthoritativeSnapshot\(\)/);
+  assert.match(visibility, /window\.addEventListener\("pageshow",event=>\{if\(event\.persisted\)[\s\S]*?refreshAuthoritativeSnapshot\(\)/);
+});

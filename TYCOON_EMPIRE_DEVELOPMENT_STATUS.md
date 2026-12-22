@@ -1,3 +1,11 @@
+## Continuation cycle — immediate authoritative refresh after Telegram WebView resume (2026-12-22)
+
+- Reliability review found that Telegram may suspend JavaScript timers while the Mini App is backgrounded. The existing 30-second PostgreSQL snapshot poll could therefore leave the visible balance and energy state stale until the timer resumed and fired.
+- Added a shared authoritative snapshot refresh routine with the existing in-flight guard and exponential retry backoff. The normal 30-second poll now uses the same routine.
+- Returning to a visible document triggers an immediate read-only PostgreSQL snapshot refresh; BFCache restoration is also covered through `pageshow` when `event.persisted` is true. No gameplay write is retried and no client-side balance is promoted to server truth.
+- Added a frontend regression test for the resume hooks, shared refresh, and backoff behavior.
+- This is a read-only reliability change: no game economy, player data, balances, Listing Points, referral eligibility, PostgreSQL schema, auth, secrets, or infrastructure settings changed. CI and Render verification are pending.
+
 ## Continuation cycle — repair profile settings CSS selectors (2026-12-22)
 
 - Inspected the latest `tycoon-empire` branch, current development status, CI run #777, and both Render services. Latest pre-change branch head: `588c09a714469d49f07524797a9c0b56bdc58c85`; CI #777 passed; frontend and API were LIVE on the preceding documentation commit.
