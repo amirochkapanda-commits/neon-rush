@@ -311,3 +311,16 @@ Last updated: 2026-12-21 (UTC)
 - Functional commit: e2b5806829f1d29edecc4c8b86dd93b0687e67e4. Both existing Render services reached LIVE: frontend dep-dcl262gu01pc73en5r20 and API dep-dcl2628u01pc73en5qtg.
 - No player data, balances, energy, Listing Points, referrals, PostgreSQL schema, secrets, or infrastructure settings changed.
 - A new Telegram WebView screenshot is still needed to confirm the actual iPhone rendering; CI validates source behavior but does not replace physical-device visual QA.
+
+
+## Continuation cycle — bounded factory tap feedback (2026-12-22)
+
+- Reviewed the latest iPhone screenshot: the full factory body, roof, windows, progression overlays, and shadow are now visible in Telegram's iOS WebView. The SVG compatibility fix is visually confirmed on the user's device.
+- Audited the high-frequency tap feedback path because tap cooldowns and tap-specific rate limits have intentionally been removed. Previously, every accepted tap created one reward element, six spark elements, and seven removal timers. Under an aggressive clicker this caused avoidable DOM allocation and timer churn.
+- Reworked the feedback renderer to lazily create one reward element and a fixed six-spark pool, then restart their CSS animations on subsequent taps. The factory hit class now clears on the image animationend event instead of scheduling a timeout for every tap.
+- Respects the reduced-motion preference by skipping the hit animation. Changed the final factory button containment from `layout paint` to `layout`, preserving layout isolation without clipping the floating reward and spark effects outside the button bounds.
+- Added frontend regression coverage for bounded node reuse, no per-tap timers, animation-end cleanup, reduced-motion handling, and the final factory containment rule.
+- The first three CI attempts exposed test-maintenance issues (an obsolete dataset assertion, escaped newlines in the test edit, and a selector that matched an earlier CSS rule). Those assertions were corrected. GitHub Actions run #806 (50999101232) passed with all 26 steps successful.
+- Functional frontend commit: fd08c3966a857baa108a9662426914a6adfd373d. Final test-alignment commit: 152ea413848347a24875df1f6812e92cad0d59c0. Both Render services reached LIVE on the final commit: frontend dep-dcl29cqjnfac73bp7el0 and API dep-dcl29cijnfac73bp7e10.
+- No server tap policy, rewards, player saves, balances, energy rules, Listing Points, referrals, PostgreSQL schema/data, authentication, secrets, or Render infrastructure settings changed.
+- Actual high-speed clicker behavior still needs a device-side stress test; CI confirms the DOM feedback pool is bounded but cannot measure Telegram WebView performance on the user's iPhone.
