@@ -4363,8 +4363,8 @@ body{
       // Reconcile the visible game with PostgreSQL after app resume and periodically.
       // A Telegram WebView may suspend timers while backgrounded, so visibility restore
       // must not wait for the next 30-second polling interval.
-      function refreshAuthoritativeSnapshot(){
-        if(!serverGameMode||!serverSessionReady||serverRefreshInFlight||Date.now()<nextServerRefreshAt)return false;
+      function refreshAuthoritativeSnapshot({force=false}={}){
+        if(!serverGameMode||!serverSessionReady||serverRefreshInFlight||(!force&&Date.now()<nextServerRefreshAt))return false;
         serverRefreshInFlight=true;
         void serverGameClient.refreshSnapshot().then(session=>{
           state=sanitizeState(session.state);
@@ -4418,13 +4418,13 @@ body{
         else{
           lastFullRenderAt=Date.now();
           render();
-          refreshAuthoritativeSnapshot();
+          refreshAuthoritativeSnapshot({force:true});
         }
       });
       window.addEventListener("pageshow",event=>{
         if(event.persisted){
           lastFullRenderAt=Date.now();
-          refreshAuthoritativeSnapshot();
+          refreshAuthoritativeSnapshot({force:true});
         }
       });
       window.addEventListener("pagehide",save);

@@ -1178,6 +1178,6 @@ test("resuming a visible Telegram WebView immediately reconciles the authoritati
   const visibilityStart = source.indexOf('document.addEventListener("visibilitychange"');
   const visibilityEnd = source.indexOf('window.addEventListener("pagehide"', visibilityStart);
   const visibility = source.slice(visibilityStart, visibilityEnd);
-  assert.match(visibility, /else\{[\s\S]*?refreshAuthoritativeSnapshot\(\)/);
-  assert.match(visibility, /window\.addEventListener\("pageshow",event=>\{\s*if\(event\.persisted\)\s*\{[\s\S]*?refreshAuthoritativeSnapshot\(\)/);
+  assert.match(visibility, /else\{[\s\S]*?refreshAuthoritativeSnapshot\(\{force:true\}\)/);
+  assert.match(visibility, /window\.addEventListener\("pageshow",event=>\{\s*if\(event\.persisted\)\s*\{[\s\S]*?refreshAuthoritativeSnapshot\(\{force:true\}\)/);  assert.match(refresh, /!force&&Date\\.now\\(\\)<nextServerRefreshAt/);
 });
