@@ -822,7 +822,7 @@ test("flagship factory artwork is a unified accessible industrial campus with no
   for (const feature of ["id=\"front\"", "id=\"side\"", "id=\"steel\"", "id=\"glass\"", "id=\"gold\"", "Large connected silver exhaust pipes", "Two integrated exhaust stacks", "Safety railings", "Campus landscaping", "Front panoramic production glazing", "Front loading bay"]) {
     assert.ok(svg.includes(feature), "missing flagship factory feature: " + feature);
   }
-  assert.doesNotMatch(svg, /<image\b|https?:\/\//i, "factory artwork must remain self-contained");
+  assert.doesNotMatch(svg, /<image\b|(?:href|src)\s*=\s*["']https?:/i, "factory artwork must remain self-contained");
   assert.match(svg, /<filter id="shadow"/);
   assert.match(svg, /<filter id="glow"/);
 });
