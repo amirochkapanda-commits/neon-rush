@@ -36,7 +36,7 @@
   </defs>
 
   <ellipse cx="151" cy="294" rx="112" ry="14" fill="#050b07" opacity=".42"/>
-  <g filter="url(#shadow)">
+  <g>
     <!-- Rear production hall -->
     <path d="M91 125 157 91 224 125v116H91Z" fill="url(#steelSide)"/>
     <path d="M91 125 157 91 157 215 91 250Z" fill="#415735"/>
