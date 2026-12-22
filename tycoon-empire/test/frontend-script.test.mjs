@@ -772,7 +772,8 @@ test("0.9.22 enlarges the founder clicker and provides repeatable animated tap f
   assert.match(html, /@keyframes founder-press-0922/);
   assert.match(html, /@keyframes founder-spark-0922/);
   assert.doesNotMatch(source, /button\.dataset\.hitId/);
-  assert.match(source, /button\.classList\.remove\("is-hit"\);void button\.offsetWidth;button\.classList\.add\("is-hit"\)/);\n  assert.match(source, /button\.addEventListener\("animationend"/);
+  assert.match(source, /button\.classList\.remove\("is-hit"\);void button\.offsetWidth;button\.classList\.add\("is-hit"\)/);
+  assert.match(source, /button\.addEventListener\("animationend"/);
   assert.match(source, /className="tap-spark"/);
   assert.match(html, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?#homeScreen \.tap-spark\{animation:none;opacity:0\}/);
   assert.ok(html.includes("<strong>0.9.30</strong>"));
