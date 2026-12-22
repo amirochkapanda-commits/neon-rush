@@ -97,6 +97,7 @@ test("saved timestamps survive clock rollback instead of being clamped to now", 
   assert.equal(sanitizeSavedTimestamp(Number.NaN, now), now);
   assert.equal(sanitizeSavedTimestamp(now + 0.5, now), now);
   assert.equal(sanitizeSavedTimestamp(Number.MAX_SAFE_INTEGER + 1, now), now);
-  assert.equal(sanitizeSavedTimestamp(Number.MAX_SAFE_INTEGER, now), Number.MAX_SAFE_INTEGER);
+  assert.equal(sanitizeSavedTimestamp(8_640_000_000_000_000, now), 8_640_000_000_000_000);
+  assert.equal(sanitizeSavedTimestamp(Number.MAX_SAFE_INTEGER, now), now);
   assert.equal(sanitizeSavedTimestamp(now + 0.5, Number.NaN), 0);
 });
