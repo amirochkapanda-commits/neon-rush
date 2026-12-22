@@ -28,9 +28,13 @@ export function buildTelegramReferralLink({ botUsername, appShortName = null, st
 
 
 function validLaunchParam(value) {
-  return typeof value === "string" &&
-    value.length <= 64 &&
-    /^[A-Za-z0-9_-]{1,64}$/.test(value);
+  // The API currently accepts only server-signed referral payloads. Reject
+  // arbitrary URL values here so a junk query parameter cannot shadow a
+  // valid Telegram launch payload later in the candidate list.
+  if (typeof value !== "string" || value.length > 64) return false;
+  const match = /^ref_([1-9][0-9]{0,18})_([A-Za-z0-9_-]{32})$/.exec(value);
+  if (!match) return false;
+  try { return BigInt(match[1]) <= MAX_POSTGRES_BIGINT; } catch { return false; }
 }
 
 /**
@@ -45,10 +49,12 @@ export function readTelegramStartParam({ search = "", initDataStartParam = "" } 
     params = new URLSearchParams();
   }
   const candidates = [
+    // initData is covered by Telegram's signature; URL query values are
+    // untrusted and must never override it.
+    initDataStartParam,
     params.get("tgWebAppStartParam"),
     params.get("startapp"),
-    params.get("start"),
-    initDataStartParam
+    params.get("start")
   ];
   return candidates.find(validLaunchParam) || "";
 }

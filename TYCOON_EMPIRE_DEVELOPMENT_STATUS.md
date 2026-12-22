@@ -372,3 +372,12 @@ Last updated: 2026-12-21 (UTC)
 - Isolated the UI callback from the refresh result: a successful server read now resets backoff and records its success timestamp regardless of a presentation callback exception. Actual refresh failures still use the existing bounded backoff and failure callback.
 - Added a regression test that deliberately throws from `onSuccess` and verifies that the successful read is not reclassified, failure feedback is not emitted, and the next refresh remains available.
 - No game state, player records, balances, energy, Listing Points, referrals, PostgreSQL schema/data, authentication, secrets, or Render infrastructure changed. CI and both Render deployments are the release gate.
+
+
+## Telegram referral launch-source hardening (2026-12-22)
+
+- Continued the referral attribution audit and found that the launch-parameter reader accepted arbitrary short URL values and checked them before Telegram's signed `initData.start_param`.
+- A malformed or conflicting URL query parameter could therefore shadow a valid signed Telegram payload and cause a legitimate invitation to be missed.
+- The reader now prioritizes Telegram's signed initData value, accepts only the referral-token shape currently supported by the API, rejects malformed query values, and continues to fall through to a valid referral value in another supported query key.
+- Added regression coverage for a malformed query preceding a valid referral, a valid but conflicting URL value versus signed initData, and arbitrary non-referral launch strings.
+- Referral attribution remains server-verified with the existing HMAC; no client-supplied inviter is trusted. No referral rows, player records, balances, Listing Points, PostgreSQL schema, bot token, or Render settings were modified.
