@@ -18,7 +18,7 @@ import { readJsonRequest, RequestBodyError } from "./request-body.mjs";
 import { RevisionHeaderError, assertExpectedRevision, incrementRevision, RevisionConflictError, RevisionStateError } from "./revision.mjs";
 import { prepareActionRequest } from "./prepare-action-request.mjs";
 import { referralProgress, recordReferralForAuthenticatedPlayer } from "./referrals.mjs";
-import { createSignedReferralStartParam, verifySignedReferralStartParam } from "./referral-token.mjs";
+import { createSignedReferralStartParam, resolveReferralIdentity } from "./referral-token.mjs";
 import { getGameSnapshot } from "./server-snapshot.mjs";
 import { applyApiSecurityHeaders, sendApiPreflightResponse } from "./response-security.mjs";
 
@@ -100,13 +100,10 @@ function authenticatedUser(req) {
   const identity = verifyTelegramInitData(header.slice(4), BOT_TOKEN);
   // Direct-link startapp data is also exposed as tgWebAppStartParam by Telegram.
   // It is not accepted as a raw user claim: only server-issued HMAC tokens pass.
-  const launchParam = req.headers["x-telegram-start-param"];
-  const hasLaunchParam = typeof launchParam === "string" && launchParam.length > 0;
-  const signedReferrerId = verifySignedReferralStartParam(launchParam, BOT_TOKEN, identity.id);
+  const referral = resolveReferralIdentity(identity, req.headers["x-telegram-start-param"], BOT_TOKEN);
   return {
     ...identity,
-    referralParamProvided: hasLaunchParam,
-    referrerId: signedReferrerId || null
+    ...referral
   };
 }
 

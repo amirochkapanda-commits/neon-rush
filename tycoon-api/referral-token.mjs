@@ -32,6 +32,19 @@ export function createSignedReferralStartParam(referrerId, botToken) {
   return "ref_" + id + "_" + signatureFor(id, botToken);
 }
 
+export function resolveReferralIdentity(identity, headerParam, botToken) {
+  const headerProvided = typeof headerParam === "string" && headerParam.length > 0;
+  const headerReferrer = verifySignedReferralStartParam(headerParam, botToken, identity?.id ?? null);
+  const initDataReferrer = typeof identity?.referrerId === "string" ? identity.referrerId : null;
+
+  // Telegram initData is the primary signed source. The separately forwarded
+  // header is a compatibility fallback, and can never shadow signed initData.
+  return {
+    referralParamProvided: identity?.referralParamProvided === true || headerProvided,
+    referrerId: initDataReferrer || headerReferrer || null
+  };
+}
+
 export function verifySignedReferralStartParam(value, botToken, playerId = null) {
   if (typeof value !== "string" || value.length > 64) return null;
   const match = /^ref_([1-9][0-9]{0,18})_([A-Za-z0-9_-]{32})$/.exec(value);

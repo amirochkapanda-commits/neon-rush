@@ -86,6 +86,7 @@ export function verifyTelegramInitData(initData, botToken, now = Date.now(), max
     id: String(user.id),
     firstName: safeTelegramName(user.first_name, "Предприниматель"),
     username: safeTelegramUsername(user.username),
+    referralParamProvided: typeof values.get("start_param") === "string" && values.get("start_param").length > 0,
     referrerId: parseReferralStartParam(values.get("start_param") || null, String(user.id))
   };
 }

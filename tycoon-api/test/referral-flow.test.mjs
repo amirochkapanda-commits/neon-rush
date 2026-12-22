@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createTelegramBotService } from "../telegram-bot.mjs";
-import { createSignedReferralStartParam, verifySignedReferralStartParam } from "../referral-token.mjs";
+import { createSignedReferralStartParam, resolveReferralIdentity, verifySignedReferralStartParam } from "../referral-token.mjs";
 import { recordReferralForAuthenticatedPlayer } from "../referrals.mjs";
 import { readTelegramStartParam } from "../../tycoon-empire/telegram-links.mjs";
 
@@ -89,4 +89,32 @@ test("referral chain rejects self-invites and tampered launch parameters", () =>
   assert.equal(verifySignedReferralStartParam(signedParam, botToken, "123456789"), null);
   const tampered = signedParam.replace(/.$/, signedParam.endsWith("a") ? "b" : "a");
   assert.equal(verifySignedReferralStartParam(tampered, botToken, "123456788"), null);
+});
+
+
+test("signed initData referral takes precedence over the forwarded header", () => {
+  const primary = createSignedReferralStartParam("987654321", botToken);
+  const conflictingHeader = createSignedReferralStartParam("111111111", botToken);
+  const identity = {
+    id: "123456789",
+    referrerId: "987654321",
+    referralParamProvided: true
+  };
+  assert.deepEqual(
+    resolveReferralIdentity(identity, conflictingHeader, botToken),
+    { referralParamProvided: true, referrerId: "987654321" }
+  );
+  assert.equal(verifySignedReferralStartParam(primary, botToken, identity.id), identity.referrerId);
+});
+
+test("forwarded signed referral remains a fallback when initData has no start_param", () => {
+  const forwarded = createSignedReferralStartParam("987654321", botToken);
+  assert.deepEqual(
+    resolveReferralIdentity({ id: "123456789", referrerId: null, referralParamProvided: false }, forwarded, botToken),
+    { referralParamProvided: true, referrerId: "987654321" }
+  );
+  assert.deepEqual(
+    resolveReferralIdentity({ id: "123456789", referrerId: null, referralParamProvided: false }, "", botToken),
+    { referralParamProvided: false, referrerId: null }
+  );
 });
