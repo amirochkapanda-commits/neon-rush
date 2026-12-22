@@ -1208,7 +1208,8 @@ test("rapid factory taps reuse a bounded feedback node pool instead of creating 
   assert.match(feedback, /if\(!tapFeedbackNodes\)/);
   assert.match(feedback, /tapFeedbackNodes\.effect\.textContent/);
   assert.match(feedback, /for\(const spark of tapFeedbackNodes\.sparks\)restartTapAnimation\(spark\)/);
-  assert.doesNotMatch(feedback, /setTimeout/);\n  assert.match(feedback, /if\(!tapFeedbackNodes\)\{[\\s\\S]*document\.createElement/);
+  assert.doesNotMatch(feedback, /setTimeout/);
+  assert.match(feedback, /if\(!tapFeedbackNodes\)\{[\s\S]*document\.createElement/);
   assert.match(feedback, /animationend/);
   assert.match(html, /contain:layout;/);
   assert.doesNotMatch(html, /contain:layout paint/);
