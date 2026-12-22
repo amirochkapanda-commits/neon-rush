@@ -113,3 +113,29 @@ test("a successful session or action can reset the polling backoff", async () =>
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(calls, 2);
 });
+
+
+test("a UI success-callback error does not turn a completed server refresh into a failed read", async () => {
+  let calls = 0;
+  let failures = 0;
+  const coordinator = createSnapshotRefreshCoordinator({
+    isReady: () => true,
+    refresh: async () => ({ revision: ++calls }),
+    onSuccess: () => { throw new Error("render callback failed"); },
+    onFailure: () => { failures += 1; }
+  });
+
+  assert.equal(coordinator.request(), true);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(calls, 1);
+  assert.equal(failures, 0);
+  assert.equal(coordinator.getState().failureCount, 0);
+  assert.equal(coordinator.getState().nextAllowedAt, 0);
+  assert.equal(coordinator.getState().lastSuccessAt > 0, true);
+
+  assert.equal(coordinator.request(), true, "a successful read must not be blocked by a UI callback error");
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(calls, 2);
+  assert.equal(failures, 0);
+  assert.equal(coordinator.getState().failureCount, 0);
+});

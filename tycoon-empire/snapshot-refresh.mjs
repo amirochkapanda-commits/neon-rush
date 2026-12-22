@@ -33,7 +33,7 @@ export function createSnapshotRefreshCoordinator({
         lastSuccessAt = now();
         failureCount = 0;
         nextAllowedAt = 0;
-        onSuccess(result);
+        try { onSuccess(result); } catch { /* A UI callback must not reclassify a successful server read as a network failure. */ }
       })
       .catch(error => {
         failureCount = Math.min(7, failureCount + 1);
