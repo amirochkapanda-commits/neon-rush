@@ -1,4 +1,5 @@
 import { GameError } from "./game.mjs";
+import { MAX_DATE_TIMESTAMP } from "../tycoon-empire/daily-rules.mjs";
 
 const CATEGORY_CAPS = Object.freeze({ activity: 40, empire: 25, strategy: 20, events: 15 });
 const MAX_POSTGRES_BIGINT = 9223372036854775807n;
@@ -14,6 +15,12 @@ function assertValidPlayerId(playerId) {
   }
 }
 
+function assertValidTimestamp(timestamp) {
+  if (!Number.isSafeInteger(timestamp) || timestamp < 0 || timestamp > MAX_DATE_TIMESTAMP) {
+    throw new TypeError("timestamp must be a valid Unix millisecond timestamp");
+  }
+}
+
 function safeDisplayName(value) {
   return String(value ?? "")
     .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ")
@@ -23,7 +30,7 @@ function safeDisplayName(value) {
 }
 
 export function getWeekStart(timestamp = Date.now()) {
-  if (!Number.isFinite(timestamp)) throw new TypeError("timestamp must be finite");
+  assertValidTimestamp(timestamp);
   const date = new Date(timestamp);
   const daysSinceMonday = (date.getUTCDay() + 6) % 7;
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - daysSinceMonday));
@@ -65,7 +72,7 @@ export async function recordLeaderboardAction(client, {
 } = {}) {
   if (!client || typeof client.query !== "function") throw new TypeError("transaction client is required");
   assertValidPlayerId(playerId);
-  if (!Number.isFinite(timestamp)) throw new TypeError("timestamp must be finite");
+  assertValidTimestamp(timestamp);
   const points = leaderboardPointsForAction(actionType);
   if (!points) return null;
 
@@ -200,7 +207,7 @@ export async function getLeaderboard(pool, {
   if (!pool || typeof pool.query !== "function") throw new TypeError("database pool is required");
   assertValidPlayerId(playerId);
   if (!["weekly", "all-time"].includes(period)) throw new TypeError("period must be weekly or all-time");
-  if (!Number.isFinite(timestamp)) throw new TypeError("timestamp must be finite");
+  assertValidTimestamp(timestamp);
 
   const player = await pool.query(
     "SELECT created_at, leaderboard_eligible FROM tycoon_players WHERE telegram_user_id = $1",

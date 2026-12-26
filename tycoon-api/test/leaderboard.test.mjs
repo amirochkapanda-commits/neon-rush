@@ -11,6 +11,20 @@ test("weekly windows begin Monday at 00:00 UTC", () => {
   assert.equal(getWeekStart(Date.parse("2026-12-13T23:59:59Z")).toISOString(), "2026-12-07T00:00:00.000Z");
 });
 
+test("leaderboard time inputs reject fractional, negative and out-of-Date-range timestamps", async () => {
+  const invalid = [-1, 1.5, Number.MAX_SAFE_INTEGER, 8_640_000_000_000_001, Number.POSITIVE_INFINITY];
+  for (const timestamp of invalid) {
+    assert.throws(() => getWeekStart(timestamp), TypeError);
+    await assert.rejects(recordLeaderboardAction({ query: async () => ({ rows: [] }) }, {
+      playerId: "12345", createdAt: "2026-12-01", actionType: "tap", timestamp
+    }), TypeError);
+    await assert.rejects(getLeaderboard({ query: async () => ({ rowCount: 1, rows: [{ created_at: "2026-12-01", leaderboard_eligible: true }] }) }, {
+      playerId: "12345", period: "weekly", timestamp
+    }), TypeError);
+  }
+  assert.equal(getWeekStart(8_640_000_000_000_000).getTime() <= 8_640_000_000_000_000, true);
+});
+
 test("weekly leagues separate new, developing and established accounts", () => {
   const monday = "2026-12-14T00:00:00Z";
   assert.equal(getLeaderboardLeague("2026-12-10T00:00:00Z", monday), "rookie");
