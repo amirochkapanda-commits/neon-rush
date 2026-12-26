@@ -756,6 +756,54 @@ test("legacy save migration is authenticated, serialized, and updates the client
   });
 });
 
+test("legacy save migration rejects a different state at the current revision", async () => {
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    fetchImpl: async url => url.endsWith("/api/v1/session")
+      ? response({ state: { coins: 100 }, revision: 4 })
+      : response({
+          state: { coins: 900 },
+          revision: 4,
+          alreadyImported: true,
+          leaderboardTpImported: false,
+          leaderboardEligible: false
+        })
+  });
+  await client.openSession();
+  await assert.rejects(client.migrateLocalSave({
+    format: "TYCOON_EMPIRE_SAVE",
+    schemaVersion: 1,
+    state: { coins: 900 }
+  }), error => error instanceof ServerGameClientError && error.code === "INVALID_MIGRATION_RESPONSE");
+  assert.equal(client.getSnapshot().revision, 4);
+  assert.equal(client.getSnapshot().state.coins, 100);
+});
+
+test("an idempotent legacy migration may replay the exact same state and revision", async () => {
+  const migratedState = { coins: 900, businesses: { kiosk: 2 } };
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    fetchImpl: async url => url.endsWith("/api/v1/session")
+      ? response({ state: migratedState, revision: 5 })
+      : response({
+          state: migratedState,
+          revision: 5,
+          alreadyImported: true,
+          leaderboardTpImported: false,
+          leaderboardEligible: false
+        })
+  });
+  await client.openSession();
+  const result = await client.migrateLocalSave({
+    format: "TYCOON_EMPIRE_SAVE",
+    schemaVersion: 1,
+    state: migratedState
+  });
+  assert.equal(result.alreadyImported, true);
+  assert.equal(result.revision, 5);
+  assert.equal(client.getSnapshot().state.coins, 900);
+});
+
 test("legacy save migration rejects malformed responses without changing the client state", async () => {
   const client = createServerGameClient({
     getInitData: () => "signed-init-data",

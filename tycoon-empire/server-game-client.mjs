@@ -337,6 +337,7 @@ export function createServerGameClient({
         }
         const payload = await request("/api/v1/migrate-local-save", { method: "POST", body: backup });
         if (!validSessionPayload(payload) || payload.revision < revision ||
+            (payload.revision === revision && !statesMatch(payload.state, state)) ||
             typeof payload.alreadyImported !== "boolean" || payload.leaderboardTpImported !== false || payload.leaderboardEligible !== false) {
           throw new ServerGameClientError("INVALID_MIGRATION_RESPONSE", "The save migration response is incomplete.");
         }
