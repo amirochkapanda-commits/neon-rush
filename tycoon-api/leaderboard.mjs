@@ -63,7 +63,7 @@ export async function recordLeaderboardAction(client, {
   // Read the prior category totals under a row lock so the ledger records only
   // the points actually credited before each weekly category cap is reached.
   const priorResult = await client.query(
-    "SELECT activity_tp, empire_tp, strategy_tp, event_tp FROM tycoon_weekly_scores " +
+    "SELECT weekly_tp, activity_tp, empire_tp, strategy_tp, event_tp FROM tycoon_weekly_scores " +
     "WHERE telegram_user_id = $1 AND week_start = $2 FOR UPDATE",
     [playerId, weekKey]
   );
@@ -78,6 +78,21 @@ export async function recordLeaderboardAction(client, {
     const award = Number.isFinite(item.award) && item.award > 0 ? item.award : 0;
     return { category: item.category, credited: Math.max(0, Math.min(item.cap, current + award) - current) };
   });
+  // Taps are frequent. Once every category has reached its weekly cap,
+  // keep the score read-only instead of issuing a no-op aggregate upsert.
+  if (categoryDeltas.every(delta => delta.credited <= 0)) {
+    const activity = Math.min(CATEGORY_CAPS.activity, Math.max(0, Number(prior.activity_tp ?? 0) || 0));
+    const empire = Math.min(CATEGORY_CAPS.empire, Math.max(0, Number(prior.empire_tp ?? 0) || 0));
+    const strategy = Math.min(CATEGORY_CAPS.strategy, Math.max(0, Number(prior.strategy_tp ?? 0) || 0));
+    const events = Math.min(CATEGORY_CAPS.events, Math.max(0, Number(prior.event_tp ?? 0) || 0));
+    return Object.freeze({
+      weekly_tp: activity + empire + strategy + events,
+      activity_tp: activity,
+      empire_tp: empire,
+      strategy_tp: strategy,
+      event_tp: events
+    });
+  }
   const values = [
     playerId, weekKey, league,
     points.activity ?? 0, points.empire ?? 0, points.strategy ?? 0, points.events ?? 0
