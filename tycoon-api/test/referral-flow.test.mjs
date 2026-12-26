@@ -173,7 +173,7 @@ test("real signed Telegram initData carries the server-issued referral token thr
   assert.deepEqual(writes[0].values, [referrerId, referredId]);
 });
 
-test("legacy numeric start_param cannot bypass server-issued referral signatures", () => {
+test("legacy numeric start_param cannot bypass server-issued referral signatures", async () => {
   const identity = {
     id: "123456789",
     referralStartParam: "ref_987654321",
