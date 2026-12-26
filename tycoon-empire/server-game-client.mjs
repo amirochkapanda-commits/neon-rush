@@ -254,9 +254,10 @@ export function createServerGameClient({
         throw retryError;
       }
     }
-    if (!validSessionPayload(payload) || payload.revision < revision) {
-      // A successful HTTP response can still be malformed or older than the
-      // latest known server revision. Never let it rewind the local snapshot.
+    if (!validSessionPayload(payload) || payload.revision < revision ||
+        (payload.revision === revision && !statesMatch(payload.state, state))) {
+      // A revision identifies one immutable state. A same-revision response
+      // with different contents is inconsistent just like a stale response.
       // Reconcile from PostgreSQL before surfacing the invalid response.
       const invalidResponse = new ServerGameClientError(
         "INVALID_ACTION_RESPONSE",
@@ -291,6 +292,9 @@ export function createServerGameClient({
     if (Number.isSafeInteger(revision) && revision >= 0 && payload.revision < revision) {
       throw new ServerGameClientError("STALE_SESSION", "The game server returned an older session snapshot.");
     }
+    if (payload.revision === revision && state !== null && !statesMatch(payload.state, state)) {
+      throw new ServerGameClientError("INCONSISTENT_SESSION", "The game server returned different state for the same revision.");
+    }
     state = payload.state;
     revision = payload.revision;
     return Object.freeze({ state, revision, offlineEarned: nonNegativeFiniteNumber(payload.offlineEarned), player: payload.player ?? null });
@@ -306,6 +310,9 @@ export function createServerGameClient({
     }
     if (payload.revision < revision) {
       throw new ServerGameClientError("STALE_SNAPSHOT", "The game server returned an older snapshot.");
+    }
+    if (payload.revision === revision && !statesMatch(payload.state, state)) {
+      throw new ServerGameClientError("INCONSISTENT_SNAPSHOT", "The game server returned different state for the same revision.");
     }
     state = payload.state;
     revision = payload.revision;
@@ -333,6 +340,7 @@ export function createServerGameClient({
         }
         const payload = await request("/api/v1/migrate-local-save", { method: "POST", body: backup });
         if (!validSessionPayload(payload) || payload.revision < revision ||
+            (payload.revision === revision && !statesMatch(payload.state, state)) ||
             typeof payload.alreadyImported !== "boolean" || payload.leaderboardTpImported !== false || payload.leaderboardEligible !== false) {
           throw new ServerGameClientError("INVALID_MIGRATION_RESPONSE", "The save migration response is incomplete.");
         }

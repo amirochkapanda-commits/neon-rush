@@ -890,3 +890,60 @@ test("a stale reopened session cannot rewind a newer authoritative client snapsh
   assert.equal(client.getSnapshot().revision, 14);
   assert.equal(client.getSnapshot().state.coins, 140);
 });
+
+
+test("a same-revision session with different state is rejected without replacing the snapshot", async () => {
+  let sessionCount = 0;
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    fetchImpl: async () => {
+      sessionCount += 1;
+      return sessionCount === 1
+        ? response({ state: { coins: 100 }, revision: 6 })
+        : response({ state: { coins: 150 }, revision: 6 });
+    }
+  });
+
+  await client.openSession();
+  await assert.rejects(client.openSession(), error =>
+    error instanceof ServerGameClientError && error.code === "INCONSISTENT_SESSION");
+  assert.equal(client.getSnapshot().revision, 6);
+  assert.equal(client.getSnapshot().state.coins, 100);
+});
+
+test("a same-revision snapshot with different state is rejected without replacing the snapshot", async () => {
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    fetchImpl: async url => url.endsWith("/api/v1/session")
+      ? response({ state: { coins: 100 }, revision: 8 })
+      : response({ state: { coins: 180 }, revision: 8 })
+  });
+
+  await client.openSession();
+  await assert.rejects(client.refreshSnapshot(), error =>
+    error instanceof ServerGameClientError && error.code === "INCONSISTENT_SNAPSHOT");
+  assert.equal(client.getSnapshot().revision, 8);
+  assert.equal(client.getSnapshot().state.coins, 100);
+});
+
+test("a same-revision action response with changed state is rejected and reconciled safely", async () => {
+  const calls = [];
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    createIdempotencyKey: () => "same-revision-action-key",
+    fetchImpl: async (url) => {
+      calls.push(url);
+      if (url.endsWith("/api/v1/session")) return response({ state: { coins: 100 }, revision: 9 });
+      if (url.endsWith("/api/v1/action")) return response({ state: { coins: 199 }, revision: 9, result: { type: "tap" } });
+      if (url.endsWith("/api/v1/snapshot")) return response({ state: { coins: 100 }, revision: 9 });
+      throw new Error("Unexpected request");
+    }
+  });
+
+  await client.openSession();
+  await assert.rejects(client.performAction({ type: "tap" }), error =>
+    error instanceof ServerGameClientError && error.code === "INVALID_ACTION_RESPONSE");
+  assert.deepEqual(calls.map(url => url.split("/api/v1/")[1]), ["session", "action", "snapshot"]);
+  assert.equal(client.getSnapshot().revision, 9);
+  assert.equal(client.getSnapshot().state.coins, 100);
+});
