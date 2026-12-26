@@ -165,3 +165,24 @@ test("valid private and group chat identifiers remain supported", async () => {
   assert.equal((await service.handleUpdate({ message: { text: "/help", chat: { id: "-1001234567890" } } })).handled, true);
   assert.deepEqual(calls, [123456789, "-1001234567890"]);
 });
+
+
+test("bot refuses referral payloads whose inviter ID exceeds PostgreSQL BIGINT", async () => {
+  const calls = [];
+  const service = createTelegramBotService({
+    botToken: token,
+    webAppUrl: appUrl,
+    fetchImpl: async (url, options) => {
+      calls.push({ method: url.split("/").pop(), payload: JSON.parse(options.body) });
+      return { ok: true, json: async () => ({ ok: true, result: { message_id: 1 } }) };
+    }
+  });
+  const oversized = "ref_9223372036854775808_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef";
+  const result = await service.handleUpdate({
+    message: { text: "/start " + oversized, chat: { id: 42 } }
+  });
+  assert.deepEqual(result, { handled: true, command: "start" });
+  const launchUrl = new URL(calls[0].payload.reply_markup.inline_keyboard[0][0].web_app.url);
+  assert.equal(launchUrl.searchParams.has("tgWebAppStartParam"), false);
+  assert.match(calls[0].payload.text, /Нажми кнопку ниже/);
+});

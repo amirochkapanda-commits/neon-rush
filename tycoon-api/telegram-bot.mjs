@@ -18,12 +18,20 @@ function validHttpsUrl(value) {
   }
 }
 
+const MAX_POSTGRES_BIGINT = 9223372036854775807n;
+
 function validReferralStartParam(value) {
-  return typeof value === "string" &&
-    value.length <= 64 &&
-    /^ref_[1-9][0-9]{0,18}_[A-Za-z0-9_-]{32}$/.test(value)
-    ? value
-    : null;
+  if (typeof value !== "string" || value.length > 64) return null;
+  const match = /^ref_([1-9][0-9]{0,18})_([A-Za-z0-9_-]{32})$/.exec(value);
+  if (!match) return null;
+  try {
+    // Keep bot-side payload forwarding consistent with the API's Telegram ID
+    // and PostgreSQL BIGINT validation; malformed IDs never reach a player.
+    if (BigInt(match[1]) > MAX_POSTGRES_BIGINT) return null;
+  } catch {
+    return null;
+  }
+  return value;
 }
 
 function startPayloadFromText(text) {
