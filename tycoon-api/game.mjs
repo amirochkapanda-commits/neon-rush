@@ -433,7 +433,8 @@ export function applyGameAction(rawState, action, timestamp = Date.now(), contex
           INVALID_QUANTITY: ["INVALID_TRADE_QUANTITY","Некорректное количество."],
           WAREHOUSE_FULL: ["WAREHOUSE_FULL","На складе недостаточно места."],
           INSUFFICIENT_FUNDS: ["INSUFFICIENT_FUNDS","Не хватает игрового капитала."],
-          INSUFFICIENT_STOCK: ["INSUFFICIENT_STOCK","Недостаточно ресурсов для продажи."]
+          INSUFFICIENT_STOCK: ["INSUFFICIENT_STOCK","Недостаточно ресурсов для продажи."],
+          BALANCE_CAP: ["BALANCE_CAP","Баланс достиг максимума. Освободи место в балансе перед продажей."]
         };
         const [code,message] = errors[trade.reason] ?? ["TRADE_REJECTED","Сделка отклонена."];
         throw new GameError(code,message);

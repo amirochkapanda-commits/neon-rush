@@ -33,3 +33,22 @@ test("market rejects invalid side, quantity, resource and insufficient funds",()
   assert.equal(calculateResourceTrade({...input,id:"unknown"}).reason,"UNKNOWN_RESOURCE");
   assert.equal(calculateResourceTrade(input).reason,"INSUFFICIENT_FUNDS");
 });
+
+test("selling resources is rejected before inventory changes when the coin balance would overflow",()=>{
+  const quote=getResourceMarketQuote("alloys",day);
+  const resources={alloys:100};
+  const result=calculateResourceTrade({
+    resources,businesses:{},research:{},coins:Number.MAX_SAFE_INTEGER-quote.sellPrice+1,
+    id:"alloys",side:"sell",quantity:1,timestamp:day
+  });
+  assert.equal(result.ok,false);
+  assert.equal(result.reason,"BALANCE_CAP");
+  assert.equal(result.total,quote.sellPrice);
+  assert.deepEqual(resources,{alloys:100});
+  const exact=calculateResourceTrade({
+    resources,businesses:{},research:{},coins:Number.MAX_SAFE_INTEGER-quote.sellPrice,
+    id:"alloys",side:"sell",quantity:1,timestamp:day
+  });
+  assert.equal(exact.ok,true);
+  assert.equal(exact.coinDelta,quote.sellPrice);
+});

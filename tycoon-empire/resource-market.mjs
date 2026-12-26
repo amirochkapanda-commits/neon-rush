@@ -4,6 +4,7 @@ import { utcDate } from "./daily-rules.mjs";
 const BASE_PRICES = Object.freeze({ food:4, components:12, data:28, alloys:55 });
 export const MAX_RESOURCE_TRADE = 10000;
 const MAX_TRADE = MAX_RESOURCE_TRADE;
+const MAX_BALANCE = Number.MAX_SAFE_INTEGER;
 function validResource(id) { return RESOURCE_NETWORKS.some(item => item.id === id); }
 function daySeed(day, id) {
   let hash = 2166136261;
@@ -39,6 +40,9 @@ export function calculateResourceTrade({ resources, businesses, research, coins,
     return { ok:true, id, side, quantity, unitPrice, total, resources:inventory, coinDelta:-total, quote, capacity };
   }
   if (inventory[id] < quantity) return { ok:false, reason:"INSUFFICIENT_STOCK", quote, stock:inventory[id] };
+  if (!Number.isFinite(coins) || coins < 0 || total > MAX_BALANCE - coins) {
+    return { ok:false, reason:"BALANCE_CAP", quote, total };
+  }
   inventory[id] -= quantity;
   return { ok:true, id, side, quantity, unitPrice, total, resources:inventory, coinDelta:total, quote, capacity };
 }
