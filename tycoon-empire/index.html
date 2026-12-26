@@ -3384,6 +3384,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
     import { REFERRAL_BUSINESSES } from "./referral-businesses.mjs?v=0.1.0";
     import { createLocaleController } from "./i18n.mjs?v=0.1.3";
     import { createSafeStorage } from "./safe-storage.mjs?v=0.1.0";
+    import { fetchReferralJson } from "./referral-fetch.mjs?v=0.1.0";
     import { createTabHistory } from "./tab-history.mjs?v=0.1.0";
     (function(){
       "use strict";
@@ -3458,16 +3459,6 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
       });
       const serverGameClient=createServerGameClient({apiBase:API_BASE,getInitData:()=>tg?.initData||"",getStartParam:()=>telegramStartParam});
       let referralCount=0,referralLink="";
-      async function fetchReferralJson(url,options={}){
-        const controller=typeof AbortController==="function"?new AbortController():null;
-        const timeoutId=controller?setTimeout(()=>controller.abort(),5000):null;
-        try{
-          const response=await fetch(url,{...options,...(controller?{signal:controller.signal}:{})});
-          let payload=null;
-          try{payload=await response.json();}catch(error){if(response.ok)throw error;}
-          return {response,payload};
-        }finally{if(timeoutId!==null)clearTimeout(timeoutId);}
-      }
       function renderReferralRewards(data){
         const node=$("referralRewards"),count=$("referralCount");if(!node||!count)return;
         const countValue=Number.isSafeInteger(data?.count)&&data.count>=0?data.count:null;
