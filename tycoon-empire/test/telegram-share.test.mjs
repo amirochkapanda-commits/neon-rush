@@ -6,18 +6,20 @@ const referralLink = "https://t.me/Tycoon_empire_bot?start=ref_123_ABCDEFGHIJKLM
 
 test("referral sharing prefers Telegram deep-link sharing", async () => {
   const calls = [];
+  const notices = [];
   const result = await shareReferralLink({
     referralLink,
     shareText: "Join my empire",
     telegram: { openTelegramLink: async url => calls.push(url) },
-    clipboard: { writeText: async () => assert.fail("clipboard should not be used") }
+    clipboard: { writeText: async () => assert.fail("clipboard should not be used") },
+    notify: key => notices.push(key)
   });
   assert.deepEqual(result, { method: "telegram" });
   const url = new URL(calls[0]);
   assert.equal(url.origin + url.pathname, "https://t.me/share/url");
   assert.equal(url.searchParams.get("url"), referralLink);
   assert.equal(url.searchParams.get("text"), "Join my empire");
-  assert.deepEqual(calls.length, 1);
+  assert.deepEqual(notices, ["linkShared"]);
 });
 
 test("referral sharing falls back to clipboard when Telegram bridge throws", async () => {
