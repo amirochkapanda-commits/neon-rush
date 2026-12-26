@@ -1,3 +1,16 @@
+const MAX_POSTGRES_BIGINT = 9223372036854775807n;
+
+function assertValidPlayerId(playerId) {
+  if (typeof playerId !== "string" || !/^[1-9][0-9]{0,18}$/.test(playerId)) {
+    throw new TypeError("playerId must be a positive PostgreSQL BIGINT");
+  }
+  try {
+    if (BigInt(playerId) > MAX_POSTGRES_BIGINT) throw new TypeError("playerId must be a positive PostgreSQL BIGINT");
+  } catch {
+    throw new TypeError("playerId must be a positive PostgreSQL BIGINT");
+  }
+}
+
 export async function consumeDatabaseRateLimit(pool, {
   playerId,
   scope,
@@ -5,7 +18,7 @@ export async function consumeDatabaseRateLimit(pool, {
   windowMs
 } = {}) {
   if (!pool || typeof pool.query !== "function") throw new TypeError("pool.query is required");
-  if (typeof playerId !== "string" || !/^\d{1,20}$/.test(playerId)) throw new TypeError("playerId must be a numeric Telegram ID");
+  assertValidPlayerId(playerId);
   if (typeof scope !== "string" || !/^[a-z][a-z0-9_-]{0,31}$/.test(scope)) throw new TypeError("scope is invalid");
   if (!Number.isSafeInteger(limit) || limit < 1) throw new TypeError("limit must be a positive safe integer");
   if (!Number.isSafeInteger(windowMs) || windowMs < 1) throw new TypeError("windowMs must be a positive safe integer");

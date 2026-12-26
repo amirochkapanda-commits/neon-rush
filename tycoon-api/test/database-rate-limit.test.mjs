@@ -59,7 +59,9 @@ test("database rate limit validates identity, scope, limits and window", async (
   const pool = fakePool();
   const valid = { playerId: "42", scope: "action", limit: 10, windowMs: 1000 };
   for (const patch of [
-    { playerId: "42x" }, { scope: "bad scope" }, { limit: 0 },
+    { playerId: "42x" }, { playerId: "0" }, { playerId: "01" },
+    { playerId: "9223372036854775808" }, { playerId: "99999999999999999999" },
+    { scope: "bad scope" }, { limit: 0 },
     { windowMs: 0 }, { windowMs: 1.5 }
   ]) {
     await assert.rejects(consumeDatabaseRateLimit(pool, { ...valid, ...patch }), TypeError);
