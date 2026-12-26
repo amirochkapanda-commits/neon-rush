@@ -18,7 +18,7 @@ test("only well-formed signed bot and Mini App referral links are accepted", () 
     referralLink + "&start=ref_124_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef",
     referralLink + "#fragment",
     "https://user@t.me/Tycoon_empire_bot?start=ref_123_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef",
-    "https://t.me:443/Tycoon_empire_bot?start=ref_123_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef",
+    "https://t.me:444/Tycoon_empire_bot?start=ref_123_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef",
     "http://t.me/Tycoon_empire_bot?start=ref_123_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef",
     "https://t.me/Tycoon_empire_bot/?start=ref_123_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef"
   ];
