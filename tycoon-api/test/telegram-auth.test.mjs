@@ -65,9 +65,10 @@ test("duplicate initData fields are rejected", () => {
   );
 });
 
-test("valid signed referral start_param is returned as a referrer ID", () => {
+test("unsigned numeric referral start_param is never trusted as an inviter identity", () => {
   const user = verifyTelegramInitData(signedInitData({ start_param: "ref_987654321" }), token, now);
-  assert.equal(user.referrerId, "987654321");
+  assert.equal(user.referrerId, null);
+  assert.equal(user.referralStartParam, "ref_987654321");
   assert.equal(user.referralParamProvided, true);
 });
 

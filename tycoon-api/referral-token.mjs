@@ -40,17 +40,12 @@ export function resolveReferralIdentity(identity, headerParam, botToken) {
     botToken,
     identity?.id ?? null
   );
-  // Keep the older numeric start_param format working for already-issued
-  // Telegram links. New links must pass the server-issued HMAC token check.
-  const legacyInitDataReferrer = typeof identity?.referrerId === "string"
-    ? identity.referrerId
-    : null;
-
-  // Telegram initData is the primary source. The forwarded header is only a
-  // compatibility fallback and cannot override a valid signed initData token.
+  // Telegram initData proves who launched the app, not that an arbitrary
+  // numeric referrer ID was issued by this server. Accept only server HMACs.
+  // The forwarded header is a compatibility transport for the same signed token.
   return {
     referralParamProvided: identity?.referralParamProvided === true || headerProvided,
-    referrerId: initDataReferrer || legacyInitDataReferrer || headerReferrer || null
+    referrerId: initDataReferrer || headerReferrer || null
   };
 }
 
