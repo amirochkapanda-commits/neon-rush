@@ -36,10 +36,17 @@ export function getWeekStart(timestamp = Date.now()) {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - daysSinceMonday));
 }
 
+function validatedDateTimestamp(value) {
+  const timestamp = value instanceof Date ? value.getTime() : new Date(value).getTime();
+  if (!Number.isSafeInteger(timestamp) || timestamp < 0 || timestamp > MAX_DATE_TIMESTAMP) {
+    throw new TypeError("valid account and week dates are required");
+  }
+  return timestamp;
+}
+
 export function getLeaderboardLeague(createdAt, weekStart) {
-  const created = new Date(createdAt).getTime();
-  const start = new Date(weekStart).getTime();
-  if (!Number.isFinite(created) || !Number.isFinite(start)) throw new TypeError("valid account and week dates are required");
+  const created = validatedDateTimestamp(createdAt);
+  const start = validatedDateTimestamp(weekStart);
   const ageDays = Math.max(0, Math.floor((start - created) / 86_400_000));
   if (ageDays < 14) return "rookie";
   if (ageDays < 60) return "rising";

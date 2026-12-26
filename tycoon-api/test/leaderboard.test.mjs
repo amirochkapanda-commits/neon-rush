@@ -25,6 +25,14 @@ test("leaderboard time inputs reject fractional, negative and out-of-Date-range 
   assert.equal(getWeekStart(8_640_000_000_000_000).getTime() <= 8_640_000_000_000_000, true);
 });
 
+test("weekly leagues reject invalid, negative and out-of-Date-range account dates", () => {
+  const validWeek = "2026-12-14T00:00:00Z";
+  for (const invalid of ["not-a-date", -1, 8_640_000_000_000_001, Number.POSITIVE_INFINITY]) {
+    assert.throws(() => getLeaderboardLeague(invalid, validWeek), TypeError);
+    assert.throws(() => getLeaderboardLeague("2026-12-01T00:00:00Z", invalid), TypeError);
+  }
+});
+
 test("weekly leagues separate new, developing and established accounts", () => {
   const monday = "2026-12-14T00:00:00Z";
   assert.equal(getLeaderboardLeague("2026-12-10T00:00:00Z", monday), "rookie");
