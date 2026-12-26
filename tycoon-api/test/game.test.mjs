@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   createInitialState, applyGameAction, passiveIncomePerSecond, accrueOffline,
   businessRate, BUSINESS_CATALOG, GameError, offlineCapHours, sanitizeGameState, levelFromLifetime,
-  ENERGY_CAPACITY, ENERGY_REGEN_PER_SECOND, ENERGY_REGEN_PER_POWER_LEVEL, TAP_ENERGY_COST, energyCapacity, energyRegenerationPerSecond, decodePersistedGameState, GAME_STATE_SCHEMA_VERSION
+  ENERGY_CAPACITY, ENERGY_REGEN_PER_SECOND, ENERGY_REGEN_PER_POWER_LEVEL, TAP_ENERGY_COST, energyCapacity, energyRegenerationPerSecond, decodePersistedGameState, GAME_STATE_SCHEMA_VERSION, requiresReferralCount
 } from "../game.mjs";
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../../tycoon-empire/achievements.mjs";
 import { MAX_DATE_TIMESTAMP, sanitizeSavedTimestamp } from "../../tycoon-empire/daily-rules.mjs";
@@ -545,5 +545,17 @@ test("referral businesses have faster base payback than comparable ordinary busi
     const ordinary = BUSINESS_CATALOG.find(item => item.id === ordinaryId);
     assert.ok(referral.base / referral.rate < ordinary.base / ordinary.rate,
       referralId + " should pay back faster than " + ordinaryId);
+  }
+});
+
+test("referral count is needed only for purchases of referral-gated businesses", () => {
+  assert.equal(requiresReferralCount({ type: "tap" }), false);
+  assert.equal(requiresReferralCount({ type: "upgrade", id: "partner_pavilion" }), false);
+  assert.equal(requiresReferralCount({ type: "buy", id: "kiosk" }), false);
+  assert.equal(requiresReferralCount({ type: "buy", id: "unknown_business" }), false);
+  const gated = BUSINESS_CATALOG.filter(item => item.referralRequired > 0);
+  assert.ok(gated.length > 0);
+  for (const business of gated) {
+    assert.equal(requiresReferralCount({ type: "buy", id: business.id }), true, business.id);
   }
 });

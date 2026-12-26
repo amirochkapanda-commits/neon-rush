@@ -35,3 +35,12 @@ test("periodic snapshot endpoint is authenticated, rate limited and read-only", 
   assert.match(route, /getGameSnapshot\(pool, identity\.id, Date\.now\(\)\)/);
   assert.doesNotMatch(route, /withPlayer|UPDATE|INSERT|DELETE/);
 });
+
+test("referral count SQL is skipped for sessions and ordinary actions", () => {
+  const withPlayerStart = serverSource.indexOf("async function withPlayer(");
+  const routeStart = serverSource.indexOf("async function route(");
+  const withPlayer = serverSource.slice(withPlayerStart, routeStart);
+  assert.match(withPlayer, /if \(needsReferralCount\) \{[\s\S]*?SELECT COUNT\(\*\)::bigint AS count FROM tycoon_referrals/);
+  assert.match(serverSource, /requiresReferralCount\(prepared\.action\)/);
+  assert.match(serverSource, /function withPlayer\([^)]*needsReferralCount = false\)/);
+});

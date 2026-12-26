@@ -7,7 +7,7 @@ import { applyCors } from "./cors-response.mjs";
 import { readFile } from "node:fs/promises";
 import { Pool } from "pg";
 import { createDatabasePoolConfig } from "./database-pool-config.mjs";
-import { createInitialState, accrueOffline, applyGameAction, validateGameAction, decodePersistedGameState, encodePersistedGameState, GameError } from "./game.mjs";
+import { createInitialState, accrueOffline, applyGameAction, validateGameAction, decodePersistedGameState, encodePersistedGameState, GameError, requiresReferralCount } from "./game.mjs";
 import { verifyTelegramInitData, TelegramAuthError } from "./telegram-auth.mjs";
 import { consumeDatabaseRateLimit } from "./database-rate-limit.mjs";
 import { getLeaderboard, getListingPointsSummary, recordEligibleLeaderboardAction } from "./leaderboard.mjs";
@@ -113,7 +113,7 @@ async function requireDatabase() {
   }
 }
 
-async function withPlayer(identity, operation, idempotencyKey = null, actionHash = null, expectedRevision = null) {
+async function withPlayer(identity, operation, idempotencyKey = null, actionHash = null, expectedRevision = null, needsReferralCount = false) {
   await requireDatabase();
   const client = await pool.connect();
   try {
@@ -171,14 +171,17 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
 
     if (expectedRevision !== null) assertExpectedRevision(expectedRevision, currentRevision);
 
-    const referralCountResult = await client.query(
-      "SELECT COUNT(*)::bigint AS count FROM tycoon_referrals WHERE referrer_user_id = $1",
-      [identity.id]
-    );
-    const referralCountRaw = Number(referralCountResult.rows[0]?.count ?? 0);
-    const referralCount = Number.isSafeInteger(referralCountRaw) && referralCountRaw >= 0
-      ? referralCountRaw
-      : Number.MAX_SAFE_INTEGER;
+    let referralCount = 0;
+    if (needsReferralCount) {
+      const referralCountResult = await client.query(
+        "SELECT COUNT(*)::bigint AS count FROM tycoon_referrals WHERE referrer_user_id = $1",
+        [identity.id]
+      );
+      const referralCountRaw = Number(referralCountResult.rows[0]?.count ?? 0);
+      referralCount = Number.isSafeInteger(referralCountRaw) && referralCountRaw >= 0
+        ? referralCountRaw
+        : Number.MAX_SAFE_INTEGER;
+    }
     const output = await operation(decodedSave.state, { referralCount });
     const updated = await client.query(
       "UPDATE tycoon_players SET first_name = $2, username = $3, game_state = $4::jsonb, " +
@@ -349,7 +352,8 @@ async function route(req, res) {
       (rawState, context) => applyGameAction(rawState, prepared.action, Date.now(), context),
       prepared.idempotencyKey,
       prepared.actionHash,
-      prepared.expectedRevision
+      prepared.expectedRevision,
+      requiresReferralCount(prepared.action)
     );
     return json(res, 200, {
       state: output.state,

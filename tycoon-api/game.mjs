@@ -342,6 +342,12 @@ export function validateGameAction(action) {
   return action;
 }
 
+export function requiresReferralCount(action) {
+  if (!action || action.type !== "buy" || typeof action.id !== "string") return false;
+  const business = BUSINESS_CATALOG.find(item => item.id === action.id);
+  return Number.isSafeInteger(business?.referralRequired) && business.referralRequired > 0;
+}
+
 export function applyGameAction(rawState, action, timestamp = Date.now(), context = {}) {
   validateGameAction(action);
   const accrued = accrueOffline(rawState, timestamp);
