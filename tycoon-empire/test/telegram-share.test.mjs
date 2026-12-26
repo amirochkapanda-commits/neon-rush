@@ -1,8 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { shareReferralLink } from "../telegram-share.mjs";
+import { isValidTelegramReferralLink, shareReferralLink } from "../telegram-share.mjs";
 
 const referralLink = "https://t.me/Tycoon_empire_bot?start=ref_123_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef";
+
+test("only well-formed signed bot and Mini App referral links are accepted", () => {
+  const validBotLink = referralLink;
+  const validMiniAppLink = "https://t.me/Tycoon_empire_bot/empire?startapp=ref_123_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef";
+  assert.equal(isValidTelegramReferralLink(validBotLink), true);
+  assert.equal(isValidTelegramReferralLink(validMiniAppLink), true);
+
+  const invalidLinks = [
+    "https://t.me/some_channel",
+    "https://t.me/Tycoon_empire_bot?start=hello",
+    "https://t.me/Tycoon_empire_bot?start=ref_9223372036854775808_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef",
+    referralLink + "&extra=1",
+    referralLink + "&start=ref_124_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef",
+    referralLink + "#fragment",
+    "https://user@t.me/Tycoon_empire_bot?start=ref_123_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef",
+    "https://t.me:443/Tycoon_empire_bot?start=ref_123_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef",
+    "http://t.me/Tycoon_empire_bot?start=ref_123_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef",
+    "https://t.me/Tycoon_empire_bot/?start=ref_123_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef"
+  ];
+  for (const value of invalidLinks) assert.equal(isValidTelegramReferralLink(value), false, value);
+});
 
 test("referral sharing prefers Telegram deep-link sharing", async () => {
   const calls = [];
