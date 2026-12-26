@@ -208,14 +208,14 @@ test("ineligible migrated players are excluded from both leaderboard periods", a
   assert.equal(pool.calls.length, 2, "ineligible players must not trigger ranking queries");
 });
 
-test("actions after all weekly Listing Points caps are reached do not write no-op aggregates", async () => {
+test("taps stop writing leaderboard aggregates once the activity cap is reached", async () => {
   const calls = [];
   const client = { async query(sql) {
     calls.push(sql);
     if (sql.includes("SELECT weekly_tp")) {
       return {
         rowCount: 1,
-        rows: [{ weekly_tp: "100", activity_tp: "40", empire_tp: "25", strategy_tp: "20", event_tp: "15" }]
+        rows: [{ weekly_tp: "40", activity_tp: "40", empire_tp: "0", strategy_tp: "0", event_tp: "0" }]
       };
     }
     throw new Error("No write should be necessary after all caps are reached");
@@ -227,11 +227,11 @@ test("actions after all weekly Listing Points caps are reached do not write no-o
     timestamp: Date.parse("2026-12-14T12:00:00Z")
   });
   assert.deepEqual(result, {
-    weekly_tp: 100,
+    weekly_tp: 40,
     activity_tp: 40,
-    empire_tp: 25,
-    strategy_tp: 20,
-    event_tp: 15
+    empire_tp: 0,
+    strategy_tp: 0,
+    event_tp: 0
   });
   assert.equal(calls.length, 1);
   assert.match(calls[0], /FOR UPDATE/);
