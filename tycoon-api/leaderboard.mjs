@@ -135,22 +135,30 @@ export async function recordLeaderboardAction(client, {
 
 export async function getListingPointsSummary(pool, { playerId, limit = 20 } = {}) {
   if (!pool || typeof pool.query !== "function") throw new TypeError("database pool is required");
-  if (typeof playerId !== "string" || !/^\d{1,20}$/.test(playerId)) throw new TypeError("playerId is invalid");
+  if (typeof playerId !== "string" || !/^\\d{1,20}$/.test(playerId)) throw new TypeError("playerId is invalid");
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 50) throw new TypeError("limit must be between 1 and 50");
 
-  const balanceResult = await pool.query(
-    "SELECT COALESCE(SUM(points), 0)::text AS balance FROM tycoon_listing_points_ledger WHERE telegram_user_id = $1",
-    [playerId]
-  );
-  const balance = Number(balanceResult.rows?.[0]?.balance ?? 0);
-  if (!Number.isFinite(balance) || balance < 0) throw new Error("Listing Points balance is invalid");
-
-  const historyResult = await pool.query(
-    "SELECT action_type, category, points, week_start, created_at FROM tycoon_listing_points_ledger " +
-    "WHERE telegram_user_id = $1 ORDER BY ledger_id DESC LIMIT $2",
+  // Read balance and history from one PostgreSQL statement snapshot so a concurrent
+  // award cannot make the displayed balance disagree with the returned history.
+  const result = await pool.query(
+    "WITH balance AS (" +
+      "SELECT COALESCE(SUM(points), 0)::text AS balance " +
+      "FROM tycoon_listing_points_ledger WHERE telegram_user_id = $1" +
+    "), history AS (" +
+      "SELECT ledger_id, action_type, category, points, week_start, created_at " +
+      "FROM tycoon_listing_points_ledger WHERE telegram_user_id = $1 " +
+      "ORDER BY ledger_id DESC LIMIT $2" +
+    ") " +
+    "SELECT balance.balance, history.action_type, history.category, history.points, " +
+      "history.week_start, history.created_at " +
+    "FROM balance LEFT JOIN history ON TRUE ORDER BY history.ledger_id DESC",
     [playerId, limit]
   );
-  const entries = (historyResult.rows ?? []).map(row => {
+  const rows = result.rows ?? [];
+  const balance = Number(rows[0]?.balance ?? 0);
+  if (!Number.isFinite(balance) || balance < 0) throw new Error("Listing Points balance is invalid");
+
+  const entries = rows.filter(row => row.action_type !== null && row.action_type !== undefined).map(row => {
     const points = Number(row.points);
     const createdAt = new Date(row.created_at);
     if (!Number.isFinite(points) || points <= 0 || !Number.isFinite(createdAt.getTime()) ||

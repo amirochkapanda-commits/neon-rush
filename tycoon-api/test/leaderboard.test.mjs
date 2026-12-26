@@ -73,13 +73,12 @@ test("a category already at its weekly cap creates no additional Listing Points 
   assert.equal(calls.filter(call => call.sql.includes("INSERT INTO tycoon_listing_points_ledger")).length, 0);
 });
 
-test("Listing Points summary returns an exact balance and newest-first history", async () => {
+test("Listing Points summary reads balance and newest-first history from one snapshot", async () => {
   const calls = [];
   const pool = { async query(sql, values) {
     calls.push({ sql, values });
-    if (sql.includes("SUM(points)")) return { rows: [{ balance: "12.75" }] };
     return { rows: [{
-      action_type: "research", category: "strategy", points: "0.5",
+      balance: "12.75", action_type: "research", category: "strategy", points: "0.5",
       week_start: "2026-12-14", created_at: "2026-12-21T07:00:00.000Z"
     }] };
   }};
@@ -89,10 +88,20 @@ test("Listing Points summary returns an exact balance and newest-first history",
     actionType: "research", category: "strategy", points: 0.5,
     weekStart: "2026-12-14", createdAt: "2026-12-21T07:00:00.000Z"
   }]);
-  assert.deepEqual(calls[0].values, ["12345"]);
-  assert.deepEqual(calls[1].values, ["12345", 20]);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].values, ["12345", 20]);
+  assert.match(calls[0].sql, /WITH balance AS/);
+  assert.match(calls[0].sql, /LEFT JOIN history ON TRUE/);
   await assert.rejects(getListingPointsSummary(pool, { playerId: "invalid" }), TypeError);
   await assert.rejects(getListingPointsSummary(pool, { playerId: "12345", limit: 51 }), TypeError);
+});
+
+test("Listing Points summary returns a zero balance and empty history for a new player", async () => {
+  const pool = { async query() {
+    return { rows: [{ balance: "0", action_type: null, category: null, points: null, week_start: null, created_at: null }] };
+  }};
+  const result = await getListingPointsSummary(pool, { playerId: "12345" });
+  assert.deepEqual(result, { balance: 0, entries: [] });
 });
 
 
