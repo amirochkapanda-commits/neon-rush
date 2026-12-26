@@ -3265,7 +3265,7 @@ body{
           <div class="referral-desk-head"><div><span class="referral-kicker" data-i18n="friends.network">РАСШИРЯЙ КРУГ ИМПЕРИИ</span><h2 id="referralDeskTitle" data-i18n="friends.networkTitle">Партнёрская сеть</h2><p data-i18n="friends.networkCopy">Приглашай новых игроков и открывай особые предприятия.</p></div><div class="referral-seal" aria-hidden="true">✦</div></div>
           <div class="referral-countline"><strong id="referralCount">—</strong><span data-i18n="friends.invited">приглашённых предпринимателей</span></div>
           <div class="referral-rewards" id="referralRewards"><div class="referral-loading" data-i18n="friends.loading">Проверяем партнёрскую сеть…</div></div>
-          <div class="referral-share"><div><strong data-i18n="friends.link">Твоя личная ссылка</strong><span id="referralStatus" data-i18n="friends.telegramRequired">Доступна после подключения Telegram</span></div><button class="referral-share-btn" id="referralShare" type="button" disabled data-i18n="friends.invite">Пригласить</button></div>
+          <div class="referral-share"><div><strong data-i18n="friends.link">Твоя личная ссылка</strong><span id="referralStatus" role="status" aria-live="polite" aria-atomic="true" data-i18n="friends.telegramRequired">Доступна после подключения Telegram</span></div><button class="referral-share-btn" id="referralShare" type="button" disabled data-i18n="friends.invite">Пригласить</button></div>
         </div>
       </section>
 
@@ -3380,6 +3380,7 @@ body{
     import { createAudioFeedback } from "./audio-feedback.mjs?v=0.1.0";
     import { createSnapshotRefreshCoordinator } from "./snapshot-refresh.mjs?v=0.1.0";
     import { buildTelegramReferralLink, readTelegramStartParam } from "./telegram-links.mjs?v=0.1.3";
+import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
     import { REFERRAL_BUSINESSES } from "./referral-businesses.mjs?v=0.1.0";
     import { createLocaleController } from "./i18n.mjs?v=0.1.3";
     import { createSafeStorage } from "./safe-storage.mjs?v=0.1.0";
@@ -3565,10 +3566,13 @@ body{
       }
       $("referralShare")?.addEventListener("click",()=>{
         if(!referralLink)return;
-        const shareUrl="https://t.me/share/url?url="+encodeURIComponent(referralLink)+"&text="+encodeURIComponent(localeController.t("friends.shareText"));
-        if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);
-        else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(referralLink).then(()=>showToast(localeController.t("friends.linkCopied")),()=>showToast(localeController.t("friends.copyFailed")));
-        else showToast(localeController.t("friends.shareTelegramRequired"));
+        void shareReferralLink({
+          referralLink,
+          shareText:localeController.t("friends.shareText"),
+          telegram:tg,
+          clipboard:navigator.clipboard,
+          notify:key=>showToast(localeController.t("friends."+key))
+        });
       });
       const storageKey="tycoon_empire_v1_"+((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) ? tg.initDataUnsafe.user.id : "guest");
       const serverRevisionStorageKey=storageKey+"_server_revision";
