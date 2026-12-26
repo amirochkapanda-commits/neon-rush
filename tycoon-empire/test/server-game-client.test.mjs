@@ -869,3 +869,24 @@ test("malformed JSON action responses reconcile and retry once with the same ide
     "session", "action", "snapshot", "action"
   ]);
 });
+
+
+test("a stale reopened session cannot rewind a newer authoritative client snapshot", async () => {
+  let sessionCount = 0;
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    fetchImpl: async (url) => {
+      if (!url.endsWith("/api/v1/session")) throw new Error("Unexpected request");
+      sessionCount += 1;
+      return sessionCount === 1
+        ? response({ state: { coins: 140 }, revision: 14 })
+        : response({ state: { coins: 100 }, revision: 10 });
+    }
+  });
+
+  await client.openSession();
+  await assert.rejects(client.openSession(), error =>
+    error instanceof ServerGameClientError && error.code === "STALE_SESSION");
+  assert.equal(client.getSnapshot().revision, 14);
+  assert.equal(client.getSnapshot().state.coins, 140);
+});

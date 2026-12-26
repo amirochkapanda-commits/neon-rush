@@ -286,6 +286,11 @@ export function createServerGameClient({
     if (!validSessionPayload(payload)) {
       throw new ServerGameClientError("INVALID_SESSION", "The game server session is incomplete.");
     }
+    // Reopening a session must never roll the client back behind a revision
+    // already observed from an action or snapshot in this page lifetime.
+    if (Number.isSafeInteger(revision) && revision >= 0 && payload.revision < revision) {
+      throw new ServerGameClientError("STALE_SESSION", "The game server returned an older session snapshot.");
+    }
     state = payload.state;
     revision = payload.revision;
     return Object.freeze({ state, revision, offlineEarned: nonNegativeFiniteNumber(payload.offlineEarned), player: payload.player ?? null });
