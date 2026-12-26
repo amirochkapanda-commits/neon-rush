@@ -7,6 +7,7 @@ import {
 } from "../game.mjs";
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../../tycoon-empire/achievements.mjs";
 import { MAX_DATE_TIMESTAMP, sanitizeSavedTimestamp } from "../../tycoon-empire/daily-rules.mjs";
+import { getResourceMarketQuote } from "../../tycoon-empire/resource-market.mjs";
 
 const at = value => Date.parse(value + "T12:00:00.000Z");
 
@@ -558,4 +559,21 @@ test("referral count is needed only for purchases of referral-gated businesses",
   for (const business of gated) {
     assert.equal(requiresReferralCount({ type: "buy", id: business.id }), true, business.id);
   }
+});
+
+test("server action rejects a resource sale that would overflow coins without consuming inventory", () => {
+  const now = at("2026-12-14");
+  const quote = getResourceMarketQuote("alloys", now);
+  const state = {
+    ...createInitialState(now),
+    coins: Number.MAX_SAFE_INTEGER - quote.sellPrice + 1,
+    resources: { alloys: 5 },
+    lastAt: now
+  };
+  const before = structuredClone(state);
+  assert.throws(
+    () => applyGameAction(state, { type: "trade_resource", id: "alloys", side: "sell", quantity: 1 }, now),
+    error => error instanceof GameError && error.code === "BALANCE_CAP"
+  );
+  assert.deepEqual(state, before);
 });
