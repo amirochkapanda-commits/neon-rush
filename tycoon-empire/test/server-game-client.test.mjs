@@ -911,21 +911,6 @@ test("a same-revision session with different state is rejected without replacing
   assert.equal(client.getSnapshot().state.coins, 100);
 });
 
-test("a same-revision snapshot with different state is rejected without replacing the snapshot", async () => {
-  const client = createServerGameClient({
-    getInitData: () => "signed",
-    fetchImpl: async url => url.endsWith("/api/v1/session")
-      ? response({ state: { coins: 100 }, revision: 8 })
-      : response({ state: { coins: 180 }, revision: 8 })
-  });
-
-  await client.openSession();
-  await assert.rejects(client.refreshSnapshot(), error =>
-    error instanceof ServerGameClientError && error.code === "INCONSISTENT_SNAPSHOT");
-  assert.equal(client.getSnapshot().revision, 8);
-  assert.equal(client.getSnapshot().state.coins, 100);
-});
-
 test("a same-revision action response with changed state is rejected and reconciled safely", async () => {
   const calls = [];
   const client = createServerGameClient({
@@ -946,4 +931,29 @@ test("a same-revision action response with changed state is rejected and reconci
   assert.deepEqual(calls.map(url => url.split("/api/v1/")[1]), ["session", "action", "snapshot"]);
   assert.equal(client.getSnapshot().revision, 9);
   assert.equal(client.getSnapshot().state.coins, 100);
+});
+
+
+test("a same-revision action replay may return persisted state after an offline projection", async () => {
+  const calls = [];
+  const client = createServerGameClient({
+    getInitData: () => "signed",
+    createIdempotencyKey: () => "projected-replay-action-key",
+    fetchImpl: async url => {
+      calls.push(url);
+      if (url.endsWith("/api/v1/session")) return response({ state: { coins: 100 }, revision: 10 });
+      if (url.endsWith("/api/v1/snapshot")) return response({ state: { coins: 125 }, revision: 10, offlineEarned: 25 });
+      if (url.endsWith("/api/v1/action")) return response({ state: { coins: 100 }, revision: 10, replayed: true, result: { type: "tap" } });
+      throw new Error("Unexpected request");
+    }
+  });
+
+  await client.openSession();
+  const projected = await client.refreshSnapshot();
+  assert.equal(projected.state.coins, 125);
+  const replay = await client.performAction({ type: "tap" });
+  assert.equal(replay.replayed, true);
+  assert.equal(replay.revision, 10);
+  assert.equal(replay.state.coins, 100);
+  assert.deepEqual(calls.map(url => url.split("/api/v1/")[1]), ["session", "snapshot", "action"]);
 });

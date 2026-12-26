@@ -3799,7 +3799,7 @@ body{
         };
         if(code==="AUTH_REQUIRED"||code==="SESSION_REQUIRED"||code==="INVALID_SESSION")return localeController.t("save.telegramSession");
         if(code==="REQUEST_TIMEOUT")return localeController.t("save.requestTimeout");
-        if(["NETWORK_ERROR","INVALID_SERVER_RESPONSE","INVALID_ACTION_RESPONSE","INVALID_SNAPSHOT","STALE_SESSION","STALE_SNAPSHOT","INCONSISTENT_SESSION","INCONSISTENT_SNAPSHOT","INVALID_MIGRATION_RESPONSE","SERVER_ERROR","AUTH_NOT_CONFIGURED","DATABASE_NOT_READY","INTERNAL_ERROR","ORIGIN_NOT_ALLOWED","BODY_TOO_LARGE","NOT_FOUND"].includes(code))return localeController.t("save.serverUnavailable");
+        if(["NETWORK_ERROR","INVALID_SERVER_RESPONSE","INVALID_ACTION_RESPONSE","INVALID_SNAPSHOT","STALE_SESSION","STALE_SNAPSHOT","INCONSISTENT_SESSION","INVALID_MIGRATION_RESPONSE","SERVER_ERROR","AUTH_NOT_CONFIGURED","DATABASE_NOT_READY","INTERNAL_ERROR","ORIGIN_NOT_ALLOWED","BODY_TOO_LARGE","NOT_FOUND"].includes(code))return localeController.t("save.serverUnavailable");
         return localeController.t(messageKeys[code]||"save.actionFailed");
       }
       let tapFeedbackNodes=null;
