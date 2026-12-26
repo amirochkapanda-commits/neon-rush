@@ -95,6 +95,8 @@ test("Listing Points summary reads balance and newest-first history from one sna
   assert.ok(calls[0].sql.includes("FROM tycoon_weekly_scores s"));
   assert.ok(calls[0].sql.includes("JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id"));
   assert.ok(calls[0].sql.includes("WHERE s.telegram_user_id = $1 AND p.leaderboard_eligible = TRUE"));
+  assert.ok(calls[0].sql.includes("FROM tycoon_listing_points_ledger l"));
+  assert.ok(calls[0].sql.includes("WHERE l.telegram_user_id = $1 AND p.leaderboard_eligible = TRUE"));
   assert.match(calls[0].sql, /LEFT JOIN history ON TRUE/);
   await assert.rejects(getListingPointsSummary(pool, { playerId: "invalid" }), TypeError);
   await assert.rejects(getListingPointsSummary(pool, { playerId: "12345", limit: 51 }), TypeError);

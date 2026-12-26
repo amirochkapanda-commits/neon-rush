@@ -149,9 +149,11 @@ export async function getListingPointsSummary(pool, { playerId, limit = 20 } = {
       "JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id " +
       "WHERE s.telegram_user_id = $1 AND p.leaderboard_eligible = TRUE" +
     "), history AS (" +
-      "SELECT ledger_id, action_type, category, points, week_start, created_at " +
-      "FROM tycoon_listing_points_ledger WHERE telegram_user_id = $1 " +
-      "ORDER BY ledger_id DESC LIMIT $2" +
+      "SELECT l.ledger_id, l.action_type, l.category, l.points, l.week_start, l.created_at " +
+      "FROM tycoon_listing_points_ledger l " +
+      "JOIN tycoon_players p ON p.telegram_user_id = l.telegram_user_id " +
+      "WHERE l.telegram_user_id = $1 AND p.leaderboard_eligible = TRUE " +
+      "ORDER BY l.ledger_id DESC LIMIT $2" +
     ") " +
     "SELECT balance.balance, history.action_type, history.category, history.points, " +
       "history.week_start, history.created_at " +
