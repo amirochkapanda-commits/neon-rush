@@ -17,6 +17,7 @@ test("referral sharing prefers Telegram deep-link sharing", async () => {
   assert.equal(url.origin + url.pathname, "https://t.me/share/url");
   assert.equal(url.searchParams.get("url"), referralLink);
   assert.equal(url.searchParams.get("text"), "Join my empire");
+  assert.deepEqual(calls.length, 1);
 });
 
 test("referral sharing falls back to clipboard when Telegram bridge throws", async () => {

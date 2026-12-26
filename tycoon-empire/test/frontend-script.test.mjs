@@ -875,6 +875,8 @@ test("0.9.30 adds a Telegram referral desk with signed referral count and privat
   assert.ok(sessionReady>=0&&enableInvite>sessionReady,"invite link must remain disabled until the inviter's authenticated server session exists");
   assert.ok(source.includes("shareReferralLink({"), "referral sharing must use the tested resilient Telegram/clipboard helper");
   assert.match(friends,/id="referralStatus" role="status" aria-live="polite"/);
+  assert.ok(source.includes('status.textContent=localeController.t("friends.sharingLink")'), "sharing progress must update the accessible status");
+  assert.ok(source.includes('status.textContent=message'), "share results must update the accessible status");
   assert.match(source,/function renderReferralRewards\(data\)/);
   const renderer=source.slice(source.indexOf("function renderReferralRewards(data)"),source.indexOf("async function loadReferralDesk()"));
   assert.match(renderer,/document\.createDocumentFragment\(\)/);

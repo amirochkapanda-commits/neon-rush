@@ -21,6 +21,7 @@ export async function shareReferralLink({
   if (typeof telegram?.openTelegramLink === "function") {
     try {
       await telegram.openTelegramLink(shareUrl);
+      notify("linkShared");
       return { method: "telegram" };
     } catch {
       // Telegram's bridge can be unavailable in embedded or restricted contexts.

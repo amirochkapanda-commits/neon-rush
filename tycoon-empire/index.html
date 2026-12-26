@@ -3566,12 +3566,18 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
       }
       $("referralShare")?.addEventListener("click",()=>{
         if(!referralLink)return;
+        const status=$("referralStatus");
+        if(status)status.textContent=localeController.t("friends.sharingLink");
         void shareReferralLink({
           referralLink,
           shareText:localeController.t("friends.shareText"),
           telegram:tg,
           clipboard:navigator.clipboard,
-          notify:key=>showToast(localeController.t("friends."+key))
+          notify:key=>{
+            const message=localeController.t("friends."+key);
+            if(status)status.textContent=message;
+            showToast(message);
+          }
         });
       });
       const storageKey="tycoon_empire_v1_"+((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) ? tg.initDataUnsafe.user.id : "guest");
