@@ -180,8 +180,14 @@ test("legacy numeric start_param cannot bypass server-issued referral signatures
     referrerId: "987654321",
     referralParamProvided: true
   };
-  assert.deepEqual(
-    resolveReferralIdentity(identity, "", botToken),
-    { referralParamProvided: true, referrerId: null }
-  );
+  const resolved = resolveReferralIdentity(identity, "", botToken);
+  assert.deepEqual(resolved, { referralParamProvided: true, referrerId: null });
+  let databaseWrites = 0;
+  const client = { async query() { databaseWrites += 1; return { rowCount: 1 }; } };
+  assert.equal(await recordReferralForAuthenticatedPlayer(client, {
+    playerId: identity.id,
+    referrerId: resolved.referrerId,
+    isNewPlayer: true
+  }), false);
+  assert.equal(databaseWrites, 0, "unsigned legacy IDs must never reach referral insertion");
 });
