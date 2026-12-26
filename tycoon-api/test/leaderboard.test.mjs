@@ -183,6 +183,14 @@ test("all-time leaderboard sums weekly TP", async () => {
 });
 
 test("leaderboard rejects invalid input and requires an existing player", async () => {
+  const invalidIds = ["0", "00", "01", "9223372036854775808", "99999999999999999999", "", 1, null];
+  for (const playerId of invalidIds) {
+    await assert.rejects(getLeaderboard({ query: async () => ({ rowCount: 0, rows: [] }) }, { playerId }), TypeError);
+    await assert.rejects(getListingPointsSummary({ query: async () => ({ rows: [] }) }, { playerId }), TypeError);
+    await assert.rejects(recordLeaderboardAction({ query: async () => ({ rows: [] }) }, {
+      playerId, createdAt: "2026-12-01", actionType: "tap"
+    }), TypeError);
+  }
   await assert.rejects(getLeaderboard({}, { playerId: "1" }), TypeError);
   const pool = { query: async () => ({ rowCount: 0, rows: [] }) };
   await assert.rejects(getLeaderboard(pool, { playerId: "1" }), error =>

@@ -1,6 +1,18 @@
 import { GameError } from "./game.mjs";
 
 const CATEGORY_CAPS = Object.freeze({ activity: 40, empire: 25, strategy: 20, events: 15 });
+const MAX_POSTGRES_BIGINT = 9223372036854775807n;
+
+function assertValidPlayerId(playerId) {
+  if (typeof playerId !== "string" || !/^[1-9][0-9]{0,18}$/.test(playerId)) {
+    throw new TypeError("playerId is invalid");
+  }
+  try {
+    if (BigInt(playerId) > MAX_POSTGRES_BIGINT) throw new TypeError("playerId is invalid");
+  } catch {
+    throw new TypeError("playerId is invalid");
+  }
+}
 
 function safeDisplayName(value) {
   return String(value ?? "")
@@ -52,7 +64,7 @@ export async function recordLeaderboardAction(client, {
   playerId, createdAt, actionType, timestamp = Date.now()
 } = {}) {
   if (!client || typeof client.query !== "function") throw new TypeError("transaction client is required");
-  if (typeof playerId !== "string" || !/^\d{1,20}$/.test(playerId)) throw new TypeError("playerId is invalid");
+  assertValidPlayerId(playerId);
   if (!Number.isFinite(timestamp)) throw new TypeError("timestamp must be finite");
   const points = leaderboardPointsForAction(actionType);
   if (!points) return null;
@@ -135,7 +147,7 @@ export async function recordLeaderboardAction(client, {
 
 export async function getListingPointsSummary(pool, { playerId, limit = 20 } = {}) {
   if (!pool || typeof pool.query !== "function") throw new TypeError("database pool is required");
-  if (typeof playerId !== "string" || !/^\d{1,20}$/.test(playerId)) throw new TypeError("playerId is invalid");
+  assertValidPlayerId(playerId);
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 50) throw new TypeError("limit must be between 1 and 50");
 
   // Read balance and history from one PostgreSQL statement snapshot so a concurrent
@@ -186,7 +198,7 @@ export async function getLeaderboard(pool, {
   playerId, period = "weekly", timestamp = Date.now()
 } = {}) {
   if (!pool || typeof pool.query !== "function") throw new TypeError("database pool is required");
-  if (typeof playerId !== "string" || !/^\d{1,20}$/.test(playerId)) throw new TypeError("playerId is invalid");
+  assertValidPlayerId(playerId);
   if (!["weekly", "all-time"].includes(period)) throw new TypeError("period must be weekly or all-time");
   if (!Number.isFinite(timestamp)) throw new TypeError("timestamp must be finite");
 
