@@ -144,8 +144,10 @@ export async function getListingPointsSummary(pool, { playerId, limit = 20 } = {
     "WITH balance AS (" +
       // Weekly aggregates are the leaderboard source of truth and have one row per player/week.
       // Summing them avoids scanning an ever-growing append-only history ledger on every profile read.
-      "SELECT COALESCE(SUM(weekly_tp), 0)::text AS balance " +
-      "FROM tycoon_weekly_scores WHERE telegram_user_id = $1" +
+      "SELECT COALESCE(SUM(s.weekly_tp), 0)::text AS balance " +
+      "FROM tycoon_weekly_scores s " +
+      "JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id " +
+      "WHERE s.telegram_user_id = $1 AND p.leaderboard_eligible = TRUE" +
     "), history AS (" +
       "SELECT ledger_id, action_type, category, points, week_start, created_at " +
       "FROM tycoon_listing_points_ledger WHERE telegram_user_id = $1 " +
