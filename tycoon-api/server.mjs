@@ -140,11 +140,8 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
       throw new RevisionStateError();
     }
     if (idempotencyKey) {
-      // Keep at most 24 hours of receipts; this cleanup runs within the player lock.
-      await client.query(
-        "DELETE FROM tycoon_action_receipts WHERE telegram_user_id = $1 AND created_at < NOW() - INTERVAL '24 hours'",
-        [identity.id]
-      );
+      // Receipt pruning is batched after each 100 newly inserted receipts.
+      // Replays still remain protected by the unique key and request fingerprint.
       const prior = await client.query(
         "SELECT request_hash, response FROM tycoon_action_receipts WHERE telegram_user_id = $1 AND idempotency_key = $2",
         [identity.id, idempotencyKey]
@@ -196,17 +193,21 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
     }
 
     if (idempotencyKey) {
-      await client.query(
-        "INSERT INTO tycoon_action_receipts (telegram_user_id, idempotency_key, request_hash, response) VALUES ($1, $2, $3, $4::jsonb)",
+      const receiptInsert = await client.query(
+        "INSERT INTO tycoon_action_receipts (telegram_user_id, idempotency_key, request_hash, response) " +
+        "VALUES ($1, $2, $3, $4::jsonb) RETURNING (receipt_id % 100 = 0) AS should_prune",
         [identity.id, idempotencyKey, actionHash, JSON.stringify({ result: output.result })]
       );
-      // Bound receipt storage per player even if they generate many unique action IDs.
-      await client.query(
-        "DELETE FROM tycoon_action_receipts WHERE telegram_user_id = $1 AND idempotency_key NOT IN (" +
-        "SELECT idempotency_key FROM tycoon_action_receipts WHERE telegram_user_id = $1 " +
-        "ORDER BY receipt_id DESC LIMIT 1000)",
-        [identity.id]
-      );
+      // Prune expired and excess receipts in one bounded maintenance query per 100 actions.
+      if (receiptInsert.rows[0]?.should_prune === true) {
+        await client.query(
+          "DELETE FROM tycoon_action_receipts WHERE telegram_user_id = $1 AND (" +
+          "created_at < NOW() - INTERVAL '24 hours' OR idempotency_key NOT IN (" +
+          "SELECT idempotency_key FROM tycoon_action_receipts WHERE telegram_user_id = $1 " +
+          "ORDER BY receipt_id DESC LIMIT 1000))",
+          [identity.id]
+        );
+      }
     }
     await client.query("COMMIT");
     return { ...output, revision: nextRevision, replayed: false, referralRecorded };
