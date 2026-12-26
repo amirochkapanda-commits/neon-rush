@@ -91,6 +91,8 @@ test("Listing Points summary reads balance and newest-first history from one sna
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0].values, ["12345", 20]);
   assert.match(calls[0].sql, /WITH balance AS/);
+  assert.match(calls[0].sql, /SUM\\(weekly_tp\\)/);
+  assert.match(calls[0].sql, /FROM tycoon_weekly_scores WHERE telegram_user_id = \\$1/);
   assert.match(calls[0].sql, /LEFT JOIN history ON TRUE/);
   await assert.rejects(getListingPointsSummary(pool, { playerId: "invalid" }), TypeError);
   await assert.rejects(getListingPointsSummary(pool, { playerId: "12345", limit: 51 }), TypeError);
