@@ -31,7 +31,7 @@ test("recording a score writes capped aggregates and only the credited Listing P
   const calls = [];
   const client = { async query(sql, values) {
     calls.push({ sql, values });
-    if (sql.includes("SELECT activity_tp")) {
+    if (sql.includes("SELECT weekly_tp")) {
       return { rowCount: 1, rows: [{ activity_tp: "0", empire_tp: "0", strategy_tp: "19.5", event_tp: "0" }] };
     }
     if (sql.includes("INSERT INTO tycoon_weekly_scores")) {
@@ -57,7 +57,7 @@ test("a category already at its weekly cap creates no additional Listing Points 
   const calls = [];
   const client = { async query(sql, values) {
     calls.push({ sql, values });
-    if (sql.includes("SELECT activity_tp")) {
+    if (sql.includes("SELECT weekly_tp")) {
       return { rowCount: 1, rows: [{ activity_tp: "40", empire_tp: "0", strategy_tp: "0", event_tp: "0" }] };
     }
     if (sql.includes("INSERT INTO tycoon_weekly_scores")) {
@@ -172,7 +172,7 @@ test("unverified imported saves never earn leaderboard TP or ledger entries", as
   const calls = [];
   const client = { async query(sql) {
     calls.push(sql);
-    if (sql.includes("SELECT activity_tp")) return { rowCount: 0, rows: [] };
+    if (sql.includes("SELECT weekly_tp")) return { rowCount: 0, rows: [] };
     if (sql.includes("INSERT INTO tycoon_weekly_scores")) {
       return { rowCount: 1, rows: [{ weekly_tp: "2", activity_tp: "0", empire_tp: "2", strategy_tp: "0", event_tp: "0" }] };
     }
