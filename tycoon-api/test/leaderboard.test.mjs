@@ -27,7 +27,7 @@ test("leaderboard time inputs reject fractional, negative and out-of-Date-range 
 
 test("weekly leagues reject invalid, negative and out-of-Date-range account dates", () => {
   const validWeek = "2026-12-14T00:00:00Z";
-  for (const invalid of ["not-a-date", -1, 8_640_000_000_000_001, Number.POSITIVE_INFINITY]) {
+  for (const invalid of ["not-a-date", "", "   ", null, undefined, false, 0, -1, 8_640_000_000_000_001, Number.POSITIVE_INFINITY]) {
     assert.throws(() => getLeaderboardLeague(invalid, validWeek), TypeError);
     assert.throws(() => getLeaderboardLeague("2026-12-01T00:00:00Z", invalid), TypeError);
   }

@@ -37,6 +37,9 @@ export function getWeekStart(timestamp = Date.now()) {
 }
 
 function validatedDateTimestamp(value) {
+  if (!(value instanceof Date) && (typeof value !== "string" || value.trim() === "")) {
+    throw new TypeError("valid account and week dates are required");
+  }
   const timestamp = value instanceof Date ? value.getTime() : new Date(value).getTime();
   if (!Number.isSafeInteger(timestamp) || timestamp < 0 || timestamp > MAX_DATE_TIMESTAMP) {
     throw new TypeError("valid account and week dates are required");
