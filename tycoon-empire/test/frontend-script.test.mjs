@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { createSnapshotRefreshCoordinator } from "../snapshot-refresh.mjs";
+import { readFileSync as readReferralFetchSource } from "node:fs";
+
+const referralFetchSource = readReferralFetchSource(new URL("../referral-fetch.mjs", import.meta.url), "utf8");
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
@@ -980,10 +983,12 @@ test("referral configuration loads in parallel and cannot delay the authenticate
   assert.ok(referralStatsAt > configAwaitAt, "referral stats remain a separate post-session request");
   assert.match(source, /catch\(error\)\{return \{\};\}/);
   assert.doesNotMatch(source, /if\(!configResponse\.ok\)throw new Error\("config"\)/);
-  const fetchHelper=source.slice(source.indexOf("async function fetchReferralJson"),source.indexOf("function renderReferralRewards"));
-  assert.match(fetchHelper,/setTimeout\(\(\)=>controller\.abort\(\),5000\)/);
-  assert.match(fetchHelper,/await response\.json\(\)/);
-  assert.match(fetchHelper,/clearTimeout\(timeoutId\)/);
+  assert.ok(match[1].includes("referral-fetch.mjs?v=0.1.0"));
+  assert.match(referralFetchSource,/Promise\.race\(\[operation, timeout\]\)/);
+  assert.match(referralFetchSource,/setTimeout\(/);
+  assert.match(referralFetchSource,/controller\?\.abort\(\)/);
+  assert.match(referralFetchSource,/await response\.json\(\)/);
+  assert.match(referralFetchSource,/clearTimeout\(timeoutId\)/);
   assert.match(source,/fetchReferralJson\(API_BASE\+"\/api\/v1\/referral-config"/);
 });
 
