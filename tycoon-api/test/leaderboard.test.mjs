@@ -91,7 +91,7 @@ test("Listing Points summary reads balance and newest-first history from one sna
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0].values, ["12345", 20]);
   assert.match(calls[0].sql, /WITH balance AS/);
-  assert.ok(calls[0].sql.includes("SUM(weekly_tp)"));
+  assert.ok(calls[0].sql.includes("SUM(s.weekly_tp)"));
   assert.ok(calls[0].sql.includes("FROM tycoon_weekly_scores s"));
   assert.ok(calls[0].sql.includes("JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id"));
   assert.ok(calls[0].sql.includes("WHERE s.telegram_user_id = $1 AND p.leaderboard_eligible = TRUE"));
