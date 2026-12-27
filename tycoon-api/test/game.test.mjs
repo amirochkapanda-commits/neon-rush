@@ -577,3 +577,27 @@ test("server action rejects a resource sale that would overflow coins without co
   );
   assert.deepEqual(state, before);
 });
+
+
+test("portfolio passive income reuses the same business-rate rules across chains and synergies", () => {
+  const now = at("2026-12-14");
+  const state = {
+    ...createInitialState(now),
+    lifetime: 250_000,
+    businesses: {
+      kiosk: 2, market: 3, workshop: 2, restaurant: 2,
+      factory: 2, tech: 2, tower: 1, space: 1
+    },
+    upgrades: { kiosk: 2, restaurant: 1, factory: 3, tech: 2 },
+    research: { automation: 2, logistics: 2, marketing: 1, power: 1 },
+    resources: { food: 120, components: 80, data: 60, alloys: 40 },
+    doctrine: "industrial"
+  };
+  const expected = BUSINESS_CATALOG.reduce(
+    (sum, item) => sum + state.businesses[item.id] * businessRate(state, item),
+    0
+  );
+  const actual = passiveIncomePerSecond(state);
+  assert.ok(Math.abs(actual - expected) < 1e-9);
+  assert.ok(actual > 0);
+});

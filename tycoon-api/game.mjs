@@ -206,9 +206,8 @@ export function offlineCapHours() {
 export function tapReward(state) {
   return 1 + Math.max(0, levelForState(state) - 1) + researchLevel(state, "marketing") * 2;
 }
-export function businessRate(state, item, resourceCoverage = calculateResourceCoverage(state.resources, state.businesses)) {
+function businessRateWithContext(state, item, resourceCoverage, chainData, synergyMultiplier) {
   const network = RESOURCE_NETWORKS.find(entry => entry.targetId === item.id);
-  const chainData = calculateProductionChains(state.businesses, state.research);
   const chain = chainData.multipliers[item.id] ?? 1;
   const chainEntry = chainData.items.find(entry => entry.targetId === item.id);
   const chainFactor = network
@@ -218,12 +217,27 @@ export function businessRate(state, item, resourceCoverage = calculateResourceCo
     * (1 + Math.max(0, levelForState(state) - 1) * 0.025)
     * (1 + upgradeLevel(state, item.id) * 0.45)
     * (1 + researchLevel(state, "automation") * 0.1)
-    * calculateBusinessSynergies(state.businesses).multiplier
+    * synergyMultiplier
     * businessDoctrineMultiplier(state.doctrine, item.id)
     * chainFactor;
 }
+
+export function businessRate(state, item, resourceCoverage = calculateResourceCoverage(state.resources, state.businesses)) {
+  const chainData = calculateProductionChains(state.businesses, state.research);
+  const synergyMultiplier = calculateBusinessSynergies(state.businesses).multiplier;
+  return businessRateWithContext(state, item, resourceCoverage, chainData, synergyMultiplier);
+}
+
 export function passiveIncomePerSecond(state, resourceCoverage = calculateResourceCoverage(state.resources, state.businesses)) {
-  return BUSINESS_CATALOG.reduce((total, item) => total + ownedCount(state, item.id) * businessRate(state, item, resourceCoverage), 0);
+  // All businesses share the same portfolio, research, synergies and resource coverage.
+  // Compute those derived structures once instead of rebuilding them for every catalog item.
+  const chainData = calculateProductionChains(state.businesses, state.research);
+  const synergyMultiplier = calculateBusinessSynergies(state.businesses).multiplier;
+  return BUSINESS_CATALOG.reduce(
+    (total, item) => total + ownedCount(state, item.id) *
+      businessRateWithContext(state, item, resourceCoverage, chainData, synergyMultiplier),
+    0
+  );
 }
 
 function addMoney(state, amount, countTowardDaily = true) {
