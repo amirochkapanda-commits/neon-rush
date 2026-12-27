@@ -594,7 +594,7 @@ test("portfolio passive income reuses the same business-rate rules across chains
     doctrine: "industrial"
   };
   const expected = BUSINESS_CATALOG.reduce(
-    (sum, item) => sum + state.businesses[item.id] * businessRate(state, item),
+    (sum, item) => sum + (state.businesses[item.id] ?? 0) * businessRate(state, item),
     0
   );
   const actual = passiveIncomePerSecond(state);
