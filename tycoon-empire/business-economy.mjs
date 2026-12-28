@@ -1,4 +1,5 @@
 const MAX_SAFE = Number.MAX_SAFE_INTEGER;
+export const BUSINESS_COST_GROWTH = 1.3;
 
 function safeCount(value, maximum = MAX_SAFE) {
   const number = Number(value);
@@ -13,7 +14,7 @@ export function boundedGameCost(value) {
 
 export function businessCost(state, item) {
   const owned = safeCount(state?.businesses?.[item?.id]);
-  return boundedGameCost(item.base * Math.pow(1.16, owned));
+  return boundedGameCost(item.base * Math.pow(BUSINESS_COST_GROWTH, owned));
 }
 
 export function businessUpgradeCost(state, item) {

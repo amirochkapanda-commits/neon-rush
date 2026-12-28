@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { BUSINESS_CATALOG, RESEARCH_CATALOG } from "../game-catalog.mjs";
-import { boundedGameCost, businessCost, businessUpgradeCost, researchCost } from "../business-economy.mjs";
+import { BUSINESS_COST_GROWTH, boundedGameCost, businessCost, businessUpgradeCost, researchCost } from "../business-economy.mjs";
 import { BUSINESS_CATALOG as SERVER_BUSINESSES, RESEARCH_CATALOG as SERVER_RESEARCH } from "../../tycoon-api/game.mjs";
 import { readFileSync } from "node:fs";
 
@@ -33,7 +33,8 @@ test("business, upgrade and research prices share one bounded server/client form
   const kiosk = BUSINESS_CATALOG.find(item => item.id === "kiosk");
   const automation = RESEARCH_CATALOG.find(item => item.id === "automation");
   assert.equal(businessCost({ businesses: { kiosk: 0 } }, kiosk), 25);
-  assert.equal(businessCost({ businesses: { kiosk: 1 } }, kiosk), 29);
+  assert.equal(BUSINESS_COST_GROWTH, 1.3);
+  assert.equal(businessCost({ businesses: { kiosk: 1 } }, kiosk), 33.75);
   assert.equal(businessUpgradeCost({ businesses: { kiosk: 1 }, upgrades: { kiosk: 0 } }, kiosk), 34);
   assert.equal(businessUpgradeCost({ businesses: { kiosk: 1 }, upgrades: { kiosk: 1 } }, kiosk), 70);
   assert.equal(researchCost({ research: { automation: 0 } }, automation), 500);
