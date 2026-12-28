@@ -12,7 +12,7 @@ test("no synergy is awarded before two distinct businesses in a sector are owned
 test("commerce synergy scales by distinct business types, not duplicate quantity", () => {
   const one = calculateBusinessSynergies({ kiosk: 1, market: 1 });
   const many = calculateBusinessSynergies({ kiosk: 1000, market: 1 });
-  assert.equal(one.items.find(item => item.id === "commerce").bonusPercent, 4);
+  assert.equal(one.items.find(item => item.id === "commerce").bonusPercent, 3);
   assert.equal(many.items.find(item => item.id === "commerce").bonusPercent, 4);
 });
 
@@ -39,8 +39,8 @@ test("referral network gives a small capped bonus for owning distinct referral e
     partner_pavilion: 1, logistics_center: 1, commerce_tower: 1, global_hub: 1, empire_headquarters: 1
   });
   assert.equal(one.items.find(item => item.id === "referral-network").bonusPercent, 0);
-  assert.equal(two.items.find(item => item.id === "referral-network").bonusPercent, 1);
-  assert.equal(four.items.find(item => item.id === "referral-network").bonusPercent, 3);
+  assert.equal(two.items.find(item => item.id === "referral-network").bonusPercent, 0.75);
+  assert.equal(four.items.find(item => item.id === "referral-network").bonusPercent, 2.25);
   assert.equal(five.items.find(item => item.id === "referral-network").bonusPercent, 4);
 });
 

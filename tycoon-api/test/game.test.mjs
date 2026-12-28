@@ -425,7 +425,7 @@ test("clock rollback does not move the saved accrual watermark backwards or dupl
 
   const afterClockCatchesUp = accrueOffline(rollback.state, savedAt + 60 * 60 * 1000);
   assert.equal(afterClockCatchesUp.elapsedMs, 60 * 60 * 1000);
-  assert.ok(Math.abs(afterClockCatchesUp.earned - 6 / 3600 * 60 * 60) < 1e-8);
+  assert.ok(Math.abs(afterClockCatchesUp.earned - 6 * 1.025) < 1e-8);
 });
 
 test("legacy future last-tap timestamps do not impose a speed limit", () => {

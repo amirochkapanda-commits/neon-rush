@@ -31,8 +31,8 @@ export const BUSINESS_SYNERGIES = Object.freeze([
     name: "Партнёрская сеть",
     icon: "🤝",
     businessIds: Object.freeze(["partner_pavilion", "logistics_center", "commerce_tower", "global_hub", "empire_headquarters"]),
-    percentPerAdditionalType: 1,
-    maxPercent: 4,
+    percentPerAdditionalType: 0.75,
+    maxPercent: 3,
     description: "Предприятия партнёрской сети усиливают общий пассивный доход."
   })
 ]);

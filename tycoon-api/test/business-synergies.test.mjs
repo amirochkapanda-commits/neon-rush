@@ -41,7 +41,7 @@ test("server passive income applies the referral-network bonus without changing 
   state.businesses.kiosk = 1;
   state.businesses.partner_pavilion = 1;
   state.businesses.logistics_center = 1;
-  const expected = (6 / 3600 + 9 / 3600 + 32 / 3600) * 1.01;
+  const expected = (6 / 3600 + 9 / 3600 + 32 / 3600) * 1.0075;
   assert.ok(Math.abs(passiveIncomePerSecond(state) - expected) < 1e-10);
 });
 
