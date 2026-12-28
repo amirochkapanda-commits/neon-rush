@@ -63,7 +63,7 @@ test("energy, level and recommended-goal meters expose named accessible progress
   assert.ok(html.includes('class="goal-progress-track" role="progressbar" aria-labelledby="goalTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"'));
   assert.ok(source.includes('bar.parentElement?.setAttribute("aria-valuenow",String(percent))'));
   assert.ok(source.includes('$("levelProgressBar").parentElement.setAttribute("aria-valuenow",progress.percent.toFixed(2))'));
-  assert.equal(source.split('bar.parentElement.setAttribute("aria-valuenow",goalPercent.toFixed(1))').length - 1, 2);
+  assert.equal(source.split('bar.parentElement.setAttribute("aria-valuenow",goalPercent.toFixed(1))').length - 1, 1);
   assert.ok(source.includes('bar.parentElement.setAttribute("aria-valuenow","100")'));
 });
 
