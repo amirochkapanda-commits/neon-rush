@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { findNextAvailableBusiness, rankInvestmentCandidates } from "../progression-goals.mjs";
 import { businessCost, businessUpgradeCost } from "../business-economy.mjs";
+import { BUSINESS_CATALOG } from "../game-catalog.mjs";
+import { calculatePlayerLevel } from "../achievements.mjs";
+import { applyGameAction, createInitialState, passiveIncomePerSecond } from "../../tycoon-api/game.mjs";
 
 const catalog = [
   { id: "kiosk", base: 20, incomePerHour: 6, unlock: 1 },
@@ -43,6 +46,45 @@ test("after three kiosks their first upgrade is better than a fourth kiosk or th
   assert.equal(candidates[1].id, "market");
   assert.ok(candidates[0].paybackSeconds < candidates[1].paybackSeconds);
   assert.ok(candidates[1].paybackSeconds < candidates.find(item => item.type === "buy" && item.id === "kiosk").paybackSeconds);
+});
+
+test("real server economy ranks three-kiosk upgrade ahead of a fourth kiosk and verifies marginal income", () => {
+  const timestamp = Date.UTC(2026, 11, 28, 12);
+  const state = createInitialState(timestamp);
+  state.lifetime = 100;
+  state.coins = 1_000;
+  state.businesses.kiosk = 3;
+  const level = calculatePlayerLevel(state.lifetime);
+  assert.equal(level, 2);
+
+  const candidates = rankInvestmentCandidates(BUSINESS_CATALOG, {
+    level,
+    businesses: state.businesses,
+    upgrades: state.upgrades,
+    referralCount: 0,
+    purchaseCost: item => businessCost(state, item),
+    upgradeCost: item => businessUpgradeCost(state, item),
+    incomeFor: (businesses, upgrades) => passiveIncomePerSecond({
+      ...state, businesses, upgrades
+    })
+  });
+
+  assert.deepEqual(candidates.slice(0, 3).map(item => [item.type, item.id]), [
+    ["upgrade", "kiosk"],
+    ["buy", "market"],
+    ["buy", "kiosk"]
+  ]);
+
+  for (const candidate of candidates.slice(0, 3)) {
+    const action = { type: candidate.type, id: candidate.id };
+    const applied = applyGameAction(state, action, timestamp, { referralCount: 0 });
+    const actualGain = passiveIncomePerSecond(applied.state) - passiveIncomePerSecond(state);
+    assert.ok(Math.abs(candidate.gainPerSecond - actualGain) < 1e-12,
+      candidate.type + " " + candidate.id + " must use the authoritative server income delta");
+  }
+
+  assert.ok(candidates[0].paybackSeconds < candidates[1].paybackSeconds);
+  assert.ok(candidates[1].paybackSeconds < candidates[2].paybackSeconds);
 });
 
 test("referral enterprises are excluded until their verified invitation gate is met", () => {
