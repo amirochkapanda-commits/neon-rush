@@ -118,11 +118,14 @@ function simulatePlayer({ name, tapsPerDay, referralCount, days = 14 }) {
     let investment = invest(state, sessionEnd, referralCount, tapsPerDay);
     state = investment.state;
 
-    if (state.daily.buys >= 3 && !state.daily.quests.buy3) {
-      state = safelyApply(state, { type: "claim_quest", id: "buy3" }, sessionEnd, referralCount) ?? state;
-      investment = invest(state, sessionEnd, referralCount, tapsPerDay);
-      state = investment.state;
+    for (const questId of ["buy3", "upgrade1"]) {
+      const completed = questId === "buy3" ? state.daily.buys >= 3 : state.daily.upgrades >= 1;
+      if (completed && !state.daily.quests[questId]) {
+        state = safelyApply(state, { type: "claim_quest", id: questId }, sessionEnd, referralCount) ?? state;
+      }
     }
+    investment = invest(state, sessionEnd, referralCount, tapsPerDay);
+    state = investment.state;
 
     state = applyAchievements(state, sessionEnd, referralCount);
     investment = invest(state, sessionEnd, referralCount);
@@ -176,8 +179,8 @@ test("14-day economy audit simulates realistic daily sessions against authoritat
     assert.ok(scenario.final.businesses >= 0);
   }
 
-  console.log("[economy-audit] " + JSON.stringify(scenarios.map(({ name, tapsPerDay, referralCount, firstReached, final }) => ({
-    name, tapsPerDay, referralCount, firstReached, final
+  console.log("[economy-audit] " + JSON.stringify(scenarios.map(({ name, tapsPerDay, referralCount, firstReached, final, history }) => ({
+    name, tapsPerDay, referralCount, firstReached, checkpoints: history.filter(day => [1, 2, 3, 4, 5, 7, 10, 14].includes(day.day)), final
   }))));
 
   // This is a diagnostic baseline, not a balance promise: a real player may
