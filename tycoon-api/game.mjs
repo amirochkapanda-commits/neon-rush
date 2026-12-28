@@ -11,19 +11,19 @@ import { businessCost, businessUpgradeCost, researchCost } from "../tycoon-empir
 export { BUSINESS_CATALOG, RESEARCH_CATALOG, businessCost, businessUpgradeCost, researchCost };
 
 export const DAILY_QUESTS = Object.freeze([
-  { id: "tap10", target: 10, reward: 40 },
-  { id: "buy3", target: 3, reward: 100 },
-  { id: "upgrade1", target: 1, reward: 125 },
-  { id: "earn500", target: 500, reward: 75 }
+  { id: "tap10", target: 10, reward: 5 },
+  { id: "buy3", target: 3, reward: 15 },
+  { id: "upgrade1", target: 1, reward: 15 },
+  { id: "earn500", target: 250, reward: 10 }
 ]);
 
 const MAX_SAFE = Number.MAX_SAFE_INTEGER;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Energy is server-owned. A generous reserve keeps short sessions uninterrupted.
-export const ENERGY_CAPACITY = 10_000;
-export const ENERGY_REGEN_PER_SECOND = 10;
-export const ENERGY_REGEN_PER_POWER_LEVEL = 2;
+export const ENERGY_CAPACITY = 500;
+export const ENERGY_REGEN_PER_SECOND = 0.5;
+export const ENERGY_REGEN_PER_POWER_LEVEL = 0.1;
 export const TAP_ENERGY_COST = 1;
 
 export class GameError extends Error {
@@ -112,11 +112,20 @@ export function sanitizeGameState(raw, timestamp = Date.now()) {
 }
 
 
-export const GAME_STATE_SCHEMA_VERSION = 3;
+export const GAME_STATE_SCHEMA_VERSION = 4;
 
-function migrateLegacyEnergyReserve(state, rawState) {
+function rebaseLegacyCurrency(value) {
+  return Math.min(MAX_SAFE, Math.round(Math.sqrt(safeNumber(value) * 100)));
+}
+
+function migrateLegacyEconomy(state, rawState, sourceSchemaVersion = 0) {
+  // Shrink the old runaway balance curve while preserving relative progress.
+  state.coins = rebaseLegacyCurrency(rawState?.coins);
+  state.lifetime = rebaseLegacyCurrency(rawState?.lifetime);
+  state.daily.earned = rebaseLegacyCurrency(rawState?.daily?.earned);
+
   const oldPowerLevel = Math.min(3, Math.floor(safeNumber(rawState?.research?.power)));
-  const oldCapacity = 1000 + oldPowerLevel * 200;
+  const oldCapacity = sourceSchemaVersion >= 3 ? 10_000 : 1000 + oldPowerLevel * 200;
   const oldEnergy = safeNumber(rawState?.energy ?? oldCapacity);
   state.energy = Math.min(ENERGY_CAPACITY, oldEnergy / oldCapacity * ENERGY_CAPACITY);
   return state;
@@ -130,7 +139,7 @@ export function decodePersistedGameState(raw, timestamp = Date.now()) {
   // Pre-versioned database rows stored the game state directly. Keep them readable
   // and mark them for a one-time, transactional migration on the next player write.
   if (!Object.hasOwn(raw, "schemaVersion")) {
-    return { state: migrateLegacyEnergyReserve(sanitizeGameState(raw, timestamp), raw), needsMigration: true };
+    return { state: migrateLegacyEconomy(sanitizeGameState(raw, timestamp), raw, 0), needsMigration: true };
   }
 
   if (!Number.isSafeInteger(raw.schemaVersion) || raw.schemaVersion < 0 ||
@@ -145,10 +154,10 @@ export function decodePersistedGameState(raw, timestamp = Date.now()) {
     );
   }
 
-  // Older envelopes are normalized through the current sanitizer. Missing energy
-  // fields receive a full reserve once, without changing coins or business progress.
   const state = sanitizeGameState(raw.state, timestamp);
-  if (raw.schemaVersion < 3) migrateLegacyEnergyReserve(state, raw.state);
+  if (raw.schemaVersion < GAME_STATE_SCHEMA_VERSION) {
+    migrateLegacyEconomy(state, raw.state, raw.schemaVersion);
+  }
   return { state, needsMigration: raw.schemaVersion !== GAME_STATE_SCHEMA_VERSION };
 }
 
@@ -177,7 +186,7 @@ export function offlineCapHours() {
   return OFFLINE_CAP_HOURS;
 }
 export function tapReward(state) {
-  return 1 + Math.max(0, levelForState(state) - 1) + researchLevel(state, "marketing") * 2;
+  return 1 + Math.floor(Math.max(0, levelForState(state) - 1) / 3) + researchLevel(state, "marketing");
 }
 function businessRateWithContext(state, item, resourceCoverage, chainData, synergyMultiplier) {
   const network = RESOURCE_NETWORKS.find(entry => entry.targetId === item.id);
@@ -186,7 +195,7 @@ function businessRateWithContext(state, item, resourceCoverage, chainData, syner
   const chainFactor = network
     ? resourceAdjustedChainMultiplier(chain, resourceCoverage[network.id], chainEntry?.coverage ?? 0)
     : chain;
-  return item.rate
+  return (item.incomePerHour / 3600)
     * (1 + Math.max(0, levelForState(state) - 1) * 0.025)
     * (1 + upgradeLevel(state, item.id) * 0.45)
     * (1 + researchLevel(state, "automation") * 0.1)

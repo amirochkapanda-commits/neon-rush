@@ -26,8 +26,8 @@ export function getDailyStreak(lastDailyClaim, streak, timestamp = Date.now()) {
 export function getDailyRewardInfo(streak) {
   const value = Number.isFinite(Number(streak)) ? Math.max(1, Math.floor(Number(streak))) : 1;
   const cycleDay = ((value - 1) % 7) + 1;
-  const baseReward = 75 + Math.min(5, Math.max(0, cycleDay - 1)) * 25;
-  const milestoneBonus = value === 14 ? 250 : value === 30 ? 700 : 0;
+  const baseReward = 10 + Math.min(5, Math.max(0, cycleDay - 1)) * 3;
+  const milestoneBonus = value === 14 ? 30 : value === 30 ? 60 : 0;
   return Object.freeze({
     streak: value,
     cycleDay,

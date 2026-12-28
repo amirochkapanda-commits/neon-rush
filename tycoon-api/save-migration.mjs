@@ -16,7 +16,7 @@ export function prepareLegacySaveImport(rawState, timestamp = Date.now()) {
       !rawState.businesses || typeof rawState.businesses !== "object" || Array.isArray(rawState.businesses)) {
     throw new GameError("INVALID_LEGACY_SAVE", "Файл старого сохранения имеет неверный формат.");
   }
-  const state = sanitizeGameState(rawState, timestamp);
+  const state = decodePersistedGameState(rawState, timestamp).state;
   // Imported client timestamps must never create retroactive offline income.
   state.lastAt = timestamp;
   state.lastTapAt = 0;
