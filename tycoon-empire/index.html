@@ -3819,7 +3819,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         const item=researchCatalog.find(x=>x.id===id);if(!item)return;
         if(level()<item.unlock){showToast(localeController.t("toast.researchUnlock",{level:item.unlock}));return;}
         const tier=researchLevel(id);if(tier>=item.max){showToast(localeController.t("toast.researchMax"));return;}
-        const price=researchCost(item);if(state.coins<price){showToast(localeController.t("toast.needResearchCapital"));return;}
+        const price=researchCost(state,item);if(state.coins<price){showToast(localeController.t("toast.needResearchCapital"));return;}
         if(serverGameMode){void applyServerAction({type:"research",id},()=>showToast(localeController.t("toast.researchDone",{name:localeController.t("research."+id+".name")})));return;}
         state.coins-=price;state.research[id]=tier+1;state.daily.researches=(state.daily.researches||0)+1;save();render();playActionSound("research");showToast(localeController.t("toast.researchDone",{name:localeController.t("research."+id+".name")}));
       }
