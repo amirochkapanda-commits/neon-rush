@@ -197,7 +197,7 @@ function businessRateWithContext(state, item, resourceCoverage, chainData, syner
     : chain;
   return (item.incomePerHour / 3600)
     * (1 + Math.max(0, levelForState(state) - 1) * 0.025)
-    * (1 + upgradeLevel(state, item.id) * 0.45)
+    * (1 + upgradeLevel(state, item.id) * 0.35)
     * (1 + researchLevel(state, "automation") * 0.1)
     * synergyMultiplier
     * businessDoctrineMultiplier(state.doctrine, item.id)

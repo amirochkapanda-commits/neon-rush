@@ -12,7 +12,7 @@ test("lifetime and level achievements use the same level curve as the game", () 
   assert.equal(getAchievementProgress({ lifetime: 100 }, "first").unlocked, true);
   assert.equal(getAchievementProgress({ lifetime: 9999 }, "million").unlocked, false);
   assert.equal(getAchievementProgress({ lifetime: 10000 }, "million").unlocked, true);
-  const targetLifetime = 1000 * (10 ** (9 / 2.1) - 1);
+  const targetLifetime = 100 * (2 ** 9 - 1);
   assert.equal(calculatePlayerLevel(targetLifetime), 10);
   assert.equal(getAchievementProgress({ lifetime: targetLifetime }, "magnate").unlocked, true);
   assert.equal(getAchievementProgress({ lifetime: targetLifetime - 1 }, "magnate").unlocked, false);

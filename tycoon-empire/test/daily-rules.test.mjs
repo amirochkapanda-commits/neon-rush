@@ -27,20 +27,20 @@ test("same-day retry does not increase streak and streak has a safe cap", () => 
 });
 
 test("daily reward repeats a seven-day cycle and adds 14- and 30-day milestones", () => {
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map(getDailyReward), [75, 100, 125, 150, 175, 200, 200]);
-  assert.deepEqual([8, 9, 10, 11, 12, 13, 14].map(getDailyReward), [75, 100, 125, 150, 175, 200, 450]);
-  assert.equal(getDailyReward(15), 75);
-  assert.equal(getDailyReward(30), 800);
-  assert.equal(getDailyReward(31), 125);
-  assert.equal(getDailyReward(999), 175);
-  assert.equal(getDailyReward(1001), 200);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map(getDailyReward), [10, 13, 16, 19, 22, 25, 25]);
+  assert.deepEqual([8, 9, 10, 11, 12, 13, 14].map(getDailyReward), [10, 13, 16, 19, 22, 25, 55]);
+  assert.equal(getDailyReward(15), 10);
+  assert.equal(getDailyReward(30), 73);
+  assert.equal(getDailyReward(31), 16);
+  assert.equal(getDailyReward(999), 22);
+  assert.equal(getDailyReward(1001), 25);
 });
 
 test("daily reward info exposes only the intended milestone bonus", () => {
   const day14 = getDailyRewardInfo(14);
-  assert.deepEqual(day14, { streak: 14, cycleDay: 7, baseReward: 200, milestoneBonus: 250, reward: 450 });
+  assert.deepEqual(day14, { streak: 14, cycleDay: 7, baseReward: 25, milestoneBonus: 30, reward: 55 });
   const day30 = getDailyRewardInfo(30);
-  assert.deepEqual(day30, { streak: 30, cycleDay: 2, baseReward: 100, milestoneBonus: 700, reward: 800 });
+  assert.deepEqual(day30, { streak: 30, cycleDay: 2, baseReward: 13, milestoneBonus: 60, reward: 73 });
   assert.equal(getDailyRewardInfo(15).milestoneBonus, 0);
 });
 

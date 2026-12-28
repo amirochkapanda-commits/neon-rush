@@ -172,7 +172,7 @@ function simulatePlayer({ name, tapsPerDay, referralCount, days = 14 }) {
 test("14-day economy audit simulates short daily sessions against authoritative game actions", () => {
   const scenarios = [
     simulatePlayer({ name: "casual-no-referrals", tapsPerDay: 180, referralCount: 0 }),
-    simulatePlayer({ name: "active-no-referrals", tapsPerDay: 600, referralCount: 0 }),
+    simulatePlayer({ name: "active-no-referrals", tapsPerDay: 360, referralCount: 0 }),
     simulatePlayer({ name: "casual-five-referrals", tapsPerDay: 180, referralCount: 5 }),
     simulatePlayer({ name: "casual-ten-referrals", tapsPerDay: 180, referralCount: 10 })
   ];

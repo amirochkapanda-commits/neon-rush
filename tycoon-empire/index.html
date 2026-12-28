@@ -2917,7 +2917,7 @@ body{
 
   
     @layer imperialatelier0928 {
-      /* 0.9.30 — correct the founder portrait's real aspect ratio and give each screen a clear visual role. */
+      /* 0.10.0 — correct the founder portrait's real aspect ratio and give each screen a clear visual role. */
       :root{
         --bg:#11170f;--panel:#20291f;--panel2:#2b3628;--line:rgba(222,198,150,.2);
         --text:#f2ead8;--muted:#b7b29c;--cyan:#d4df9b;--cyan2:#a9bd79;
@@ -3036,7 +3036,7 @@ body{
     }
 
   
-    /* 0.9.30 — keep the home recommendation as navigation, while every purchase remains in Business. */
+    /* 0.10.0 — keep the home recommendation as navigation, while every purchase remains in Business. */
     #homeScreen .goal-cta{display:grid;justify-items:stretch;align-content:center;gap:8px;flex:0 0 108px;min-width:0}
     #homeScreen .goal-cta .goal-status{max-width:none;padding:0 0 7px;border-left:0;border-bottom:1px solid rgba(201,243,107,.2);text-align:center}
     #homeScreen .goal-cta .goal-action{width:100%;min-width:0;max-width:none;min-height:40px;padding:8px 7px;font-size:10px}
@@ -3312,7 +3312,7 @@ body{
             <div class="dossier-ledger archive-ledger">
               <div class="dossier-ledger-row"><span data-i18n="profile.saveModeLabel">Режим хранения</span><strong id="saveMode" data-i18n="profile.saveModeAuto">Автоматически</strong></div>
               <div class="dossier-ledger-row"><span data-i18n="profile.saveStatusLabel">Автосохранение</span><strong id="saveStatus" class="save-status" role="status" data-i18n="save.checking">Проверяется…</strong></div>
-              <div class="dossier-ledger-row dossier-ledger-last"><span data-i18n="profile.clientVersion">Версия клиента</span><strong>0.9.30</strong></div>
+              <div class="dossier-ledger-row dossier-ledger-last"><span data-i18n="profile.clientVersion">Версия клиента</span><strong>0.10.0</strong></div>
             </div>
     
             <div class="backup-register">
@@ -3673,7 +3673,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         const network=RESOURCE_NETWORKS.find(entry=>entry.targetId===item.id);
         const chainFactor=network?resourceAdjustedChainMultiplier(chain,context.coverage[network.id]??0,chainEntry?.coverage??0):chain;
         const tier=Math.max(0,Math.min(5,Math.floor(Number(context.upgrades[item.id])||0)));
-        return (item.incomePerHour/3600)*(1+Math.max(0,level()-1)*0.025)*(1+tier*0.45)*(1+researchLevel("automation")*0.1)*context.synergyMultiplier*businessDoctrineMultiplier(state.doctrine,item.id)*chainFactor;
+        return (item.incomePerHour/3600)*(1+Math.max(0,level()-1)*0.025)*(1+tier*0.35)*(1+researchLevel("automation")*0.1)*context.synergyMultiplier*businessDoctrineMultiplier(state.doctrine,item.id)*chainFactor;
       }
       function totalIncomeFor(businesses,upgrades=state.upgrades){
         const context=createBusinessIncomeContext(businesses,upgrades);

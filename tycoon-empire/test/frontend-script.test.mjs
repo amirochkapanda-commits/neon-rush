@@ -49,8 +49,8 @@ test("frontend business, upgrade and research prices use the same safe numeric c
   assert.match(source, /function upgradeCost\(item\)\{return businessUpgradeCost\(state,item\);\}/);
   assert.equal((source.match(/researchCost\(state,item\)/g) || []).length, 2);
   assert.doesNotMatch(source, /researchCost\(item\)/);
-  assert.ok(html.includes("./game-catalog.mjs?v=0.1.1"));
-  assert.match(html, /\.\/business-economy\.mjs\?v=0\.1\.4/);
+  assert.ok(html.includes("./game-catalog.mjs?v=0.1.2"));
+  assert.match(html, /\.\/business-economy\.mjs\?v=0\.2\.0/);
   assert.match(source, /const catalog = BUSINESS_CATALOG/);
   assert.match(source, /const researchCatalog = RESEARCH_CATALOG/);
   assert.match(source, /function cost\(item\)\{return businessCost\(state,item\);\}/);
@@ -109,7 +109,7 @@ test("frontend daily state uses shared UTC rules and counts offline income", () 
   assert.match(source, /accrual\.dailyEarned/);
   assert.match(source, /calculatePassiveAccrual/);
   assert.doesNotMatch(source, /isTapAllowed\(state\.lastTapAt,now\)/);
-  assert.match(source, /function energyCapacity\(\)\{return 10000;\}/);
+  assert.match(source, /function energyCapacity\(\)\{return 500;\}/);
   assert.match(source, /function energyRegenPerSecond\(\)\{return 10\+researchLevel\("power"\)\*2;\}/);
   assert.match(source, /s\.lastAt=sanitizeSavedTimestamp\(raw\.lastAt,now\)/);
   assert.match(source, /s\.lastTapAt=sanitizeSavedTimestamp\(raw\.lastTapAt,0\)/);
@@ -121,7 +121,7 @@ test("frontend daily state uses shared UTC rules and counts offline income", () 
 test("frontend tracks the daily upgrade quest and resets it with daily state", () => {
   assert.match(source, /upgrades:Math\.floor\(safeNumber\(d\.upgrades\)\)/);
   assert.match(source, /state\.daily\.upgrades=\(state\.daily\.upgrades\|\|0\)\+1/);
-  assert.match(source, /id:"upgrade1".*target:1,value:state\.daily\.upgrades\|\|0,reward:125/);
+  assert.match(source, /id:"upgrade1".*target:1,value:state\.daily\.upgrades\|\|0,reward:15/);
   assert.match(source, /researches:Math\.floor\(safeNumber\(d\.researches\)\)/);
   assert.match(source, /state\.daily\.researches=\(state\.daily\.researches\|\|0\)\+1/);
   assert.doesNotMatch(source, /id:"research1"/);
@@ -212,7 +212,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.doesNotMatch(home,/id="lifetime"/);
   assert.doesNotMatch(home,/id="incomeMinute"/);
   assert.match(source,/function renderGoal\(\)/);
-  assert.match(source,/findNextAvailableBusiness\(catalog,\{level:level\(\),businesses:state\.businesses,referralCount\}\)/);
+  assert.match(source,/rankInvestmentCandidates\(catalog/);
   assert.doesNotMatch(source,/button\.dataset\.action=available\?"buy":"tap"/);
   assert.match(source,/status\.textContent=available\?localeController\.t\("business\.action\.open"\):localeController\.t\("goal\.saveCapital"\)/);
   assert.match(source,/function openRecommendedBusiness\(\)/);
@@ -305,7 +305,7 @@ test("0.8.3 renders bespoke sector seals and preserves portfolio folio indexing"
   assert.ok(html.includes("businessEmblem(item.id)"));
   assert.ok(html.includes(".business .biz-icon:after"));
   assert.ok(html.includes(".business .biz-icon svg"));
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 
@@ -352,7 +352,7 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
   assert.ok(profile.includes("Серверная синхронизация для этого сохранения ещё не включена"));
   assert.ok(html.includes("#profileScreen .dossier-ledger-row"));
   assert.ok(html.includes("#profileScreen .backup-register"));
-  assert.ok(html.includes('<strong>0.9.30</strong>'));
+  assert.ok(html.includes('<strong>0.10.0</strong>'));
 });
 
 
@@ -378,7 +378,7 @@ test("0.9.7 gives the business portfolio an Empire Holdings register and readabl
   assert.ok(html.includes('class="biz-state"'));
   assert.ok(html.includes('#businessScreen .business-list{counter-reset:portfolio-entry;display:grid;gap:0'));
   assert.ok(html.includes('#businessScreen .portfolio-register-ledger'));
-  assert.ok(html.includes('<strong>0.9.30</strong>'));
+  assert.ok(html.includes('<strong>0.10.0</strong>'));
 });
 
 
@@ -480,7 +480,7 @@ test("0.9.7 turns the business catalogue into a city district list with clear af
   assert.match(source, /localeController\.t\('business\.payback'\)/);
   assert.ok(html.includes("ТВОЙ ГОРОД"));
   assert.ok(html.includes("Город растёт"));
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 test("0.9.7 preserves readable mobile controls and reduced-motion behavior in the business list", () => {
@@ -500,7 +500,7 @@ test("0.9.7 gives daily quests visible progress and restores their individual ga
   assert.ok(html.includes("#tasksScreen .quest:before{content:none}"));
   assert.ok(html.includes("Монеты за возвращение"));
   assert.ok(html.includes("Каждый день — шаг вперёд"));
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 test("0.9.7 unifies daily goals and leaderboard screens with the City Districts visual language", () => {
@@ -601,7 +601,7 @@ test("0.9.9 preserves all research mechanics, IDs and level progression", () => 
   assert.doesNotMatch(source, /researchCost\(item\)/);
   assert.ok(source.includes("state.research[id]=tier+1"));
   assert.ok(source.includes('researchBtn.dataset.research'));
-  assert.ok(html.includes('<strong>0.9.30</strong>'));
+  assert.ok(html.includes('<strong>0.10.0</strong>'));
 });
 
 
@@ -638,7 +638,7 @@ test("0.9.10 daily reward uses a true responsive two-column layout", () => {
   assert.match(html, /#tasksScreen \.daily-card>div:last-child\{display:grid;justify-items:end;align-content:center;gap:8px/);
   assert.match(html, /#tasksScreen \.daily-card \.primary-btn\{width:100%;min-width:0;white-space:nowrap\}/);
   assert.match(html, /@media\(max-width:390px\)[\s\S]*?#tasksScreen \.daily-card\{grid-template-columns:minmax\(0,1fr\) 104px/);
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 
@@ -650,7 +650,7 @@ test("0.9.10 loads every typography family used by the Empire Arcade design syst
     assert.equal(html.includes(unloaded), false, "unloaded font family remains referenced: " + unloaded);
   }
   assert.match(html, /body\{font-family:"Outfit","Manrope",sans-serif/);
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 test("0.9.10 uses the original skyline emblem as the TYCOON EMPIRE brand signature", () => {
@@ -673,7 +673,7 @@ test("0.9.15 provides consistent accessible touch targets and brand-native keybo
   assert.match(html, /summary\{min-height:44px\}/);
   assert.match(html, /:where\(button,summary,a,input,select,textarea,\[tabindex\]\):focus-visible\{[\s\S]*?outline:2px solid #d7f58d/);
   assert.match(html, /@media\(forced-colors:active\)[\s\S]*?outline:2px solid Highlight/);
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 
@@ -688,7 +688,7 @@ test("0.9.15 numbers all eight business plots as one coherent city district regi
   for (const id of ["kiosk","market","workshop","restaurant","factory","tech","tower","space"]) {
     assert.ok(script.includes(id + ":"), "missing district artwork: " + id);
   }
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 test("0.9.15 keeps district numbering in the Business register after removing home purchase previews", () => {
@@ -698,7 +698,7 @@ test("0.9.15 keeps district numbering in the Business register after removing ho
   assert.match(html, /#homeScreen #homeBusinesses \.business\.biz-kiosk\{--biz-accent:#e3bd78\}/);
   assert.match(html, /#homeScreen #homeBusinesses \.business\.biz-space\{--biz-accent:#b9a8df\}/);
   assert.doesNotMatch(html, /renderBusiness\("homeBusinesses",3\)/);
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 
@@ -713,7 +713,7 @@ test("0.9.15 renders a connected city parcel plan with truthful ownership densit
   assert.match(source, /localeController\.t\("mine\.cityState\.locked",\{level:item\.unlock\}\)/);
   assert.match(source, /renderDistrictAtlas\(\);renderBusiness\("allBusinesses"\)/);
   assert.doesNotMatch(source, /renderBusiness\("homeBusinesses"/);
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
   assert.match(html, /@media\(max-width:390px\)/);
   assert.match(html, /@media\(max-width:340px\)/);
 });
@@ -726,7 +726,7 @@ test("0.9.18 keeps district names readable and raises compact UI text above micr
   assert.match(html, /#businessScreen \.research \.research-btn \.buy-cost\{font-size:9px/);
   assert.match(html, /#ratingScreen \.ranking-sheet \.badge\{font-size:8px/);
   assert.match(html, /#tasksScreen \.claim-btn\{font-size:9px/);
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 
@@ -741,7 +741,7 @@ test("0.9.18 keeps the clicker first and routes the Next Step action to Business
   assert.match(source,/status\.textContent=available\?localeController\.t\("business\.action\.open"\):localeController\.t\("goal\.saveCapital"\)/);
   assert.match(source, /function openRecommendedBusiness\(\)/);
   assert.match(source, /\$\("tapButton"\)\.addEventListener\("click",tap\)/);
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 
@@ -783,7 +783,7 @@ test("0.9.21 gives bottom navigation a clear selected marker and restrained touc
   assert.match(html, /\.nav-btn:active\{transform:translateY\(1px\) scale\(\.97\)/);
   assert.match(html, /@media\(prefers-reduced-motion:reduce\)\{[\s\S]*?\.nav-btn:active\{transform:none\}/);
   assert.match(html, /font-size:clamp\(8px,2\.3vw,9px\)/);
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 
@@ -799,7 +799,7 @@ test("0.9.22 enlarges the founder clicker and provides repeatable animated tap f
   assert.match(source, /button\.addEventListener\("animationend"/);
   assert.match(source, /className="tap-spark"/);
   assert.match(html, /@media\(prefers-reduced-motion:reduce\)[\s\S]*?#homeScreen \.tap-spark\{animation:none;opacity:0\}/);
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 
@@ -810,7 +810,7 @@ test("0.9.26 presents achievements as stateful empire milestones and keeps the f
   assert.match(html, /\.achievement\.is-claimed:before/);
   assert.match(html, /\.achievement\.is-ready:before/);
   assert.ok(html.includes("Нажимай на фабрику, чтобы пополнять капитал."));
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 
@@ -822,18 +822,18 @@ test("0.9.26 restores the factory illustration as the actual animated click targ
   assert.ok(html.includes("#homeScreen .tap-button.mascot-button.is-hit .tap-mascot{animation:founder-impact-0926"));
   assert.ok(source.includes('$("tapButton").addEventListener("click",tap)'));
   assert.ok(source.includes('button.classList.add("is-hit","feedback-active")'));
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 
-test("0.9.30 matches the factory tap target to the factory illustration proportions and keeps gameplay logic untouched", () => {
+test("0.10.0 matches the factory tap target to the factory illustration proportions and keeps gameplay logic untouched", () => {
   assert.match(html, /aspect-ratio:15 \/ 16/);
   assert.match(html, /width:clamp\(196px,58vw,230px\)/);
   assert.match(html, /imperial-founder-impact-0928/);
   assert.match(html, /src="\.\/assets\/empire-factory\.svg\?v=20261222-flagship1"/);
   assert.match(source, /\$\("tapButton"\)\.addEventListener\("click",tap\)/);
   assert.match(source, /function tap\(\)/);
-  assert.ok(html.includes("<strong>0.9.30</strong>"));
+  assert.ok(html.includes("<strong>0.10.0</strong>"));
 });
 
 test("flagship factory artwork is a unified accessible industrial campus with no external asset dependencies", () => {
@@ -875,7 +875,7 @@ test("Next Step can buy the recommended business or upgrade directly when afford
   assert.match(source,/\$\("goalAction"\)\.addEventListener\("click",buyRecommendedGoal\)/);
 });
 
-test("0.9.30 adds a Telegram referral desk with signed referral count and private invite link handling", () => {
+test("0.10.0 adds a Telegram referral desk with signed referral count and private invite link handling", () => {
   const friendsStart=html.indexOf('<section id="friendsScreen"');
   const friendsEnd=html.indexOf('</section>',friendsStart);
   const friends=html.slice(friendsStart,friendsEnd);
@@ -1312,7 +1312,7 @@ test("profile upgrade statistic counts business upgrade tiers rather than hidden
 
 test("recommended next business excludes referral-gated enterprises until the referral requirement is met", () => {
   const goal = source.slice(source.indexOf("function renderGoal()"), source.indexOf("function openRecommendedBusiness()"));
-  assert.match(goal,/findNextAvailableBusiness\(catalog,\{level:level\(\),businesses:state\.businesses,referralCount\}\)/);
+  assert.match(goal,/rankInvestmentCandidates\(catalog/);
   assert.doesNotMatch(goal,/catalog\.find\(item=>level\(\)>=item\.unlock&&!owned\(item\.id\)\)/);
 });
 

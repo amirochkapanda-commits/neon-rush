@@ -50,8 +50,8 @@ test("business purchase charges the correct price", () => {
   const now = at("2026-12-14");
   const state = { ...createInitialState(now), coins: 1000 };
   const output = applyGameAction(state, { type: "buy", id: "kiosk" }, now + 1000);
-  assert.equal(output.result.price, 25);
-  assert.equal(output.state.coins, 975);
+  assert.equal(output.result.price, 20);
+  assert.equal(output.state.coins, 980);
   assert.equal(output.state.businesses.kiosk, 1);
   assert.equal(output.state.buys, 1);
 });
@@ -79,11 +79,11 @@ test("referral businesses are gated by verified referral counts and produce pass
     assert.equal(purchased.state.businesses[item.id], 1);
     assert.equal(purchased.state.coins, 100_000_000 - item.base);
     assert.ok(passiveIncomePerSecond(purchased.state) > 0);
-    assert.ok(Math.abs(businessRate(purchased.state, item) - item.rate) < 1e-10);
+    assert.ok(Math.abs(businessRate(purchased.state, item) - item.incomePerHour / 3600) < 1e-10);
   }
 });
 
-test("business upgrade increases effective income by 45 percent", () => {
+test("business upgrade increases effective income by 35 percent", () => {
   const now = at("2026-12-14");
   const state = { ...createInitialState(now), coins: 10000, businesses: { kiosk: 1 } };
   const item = BUSINESS_CATALOG.find(entry => entry.id === "kiosk");
@@ -91,7 +91,7 @@ test("business upgrade increases effective income by 45 percent", () => {
   const output = applyGameAction(state, { type: "upgrade", id: "kiosk" }, now + 1000);
   const after = businessRate(output.state, item);
   assert.equal(output.state.upgrades.kiosk, 1);
-  assert.ok(Math.abs(after / before - 1.45) < 1e-10);
+  assert.ok(Math.abs(after / before - 1.35) < 1e-10);
 });
 
 test("insufficient funds do not mutate the stored balance", () => {
@@ -109,9 +109,9 @@ test("marketing research is checked and changes tap reward", () => {
   const state = { ...createInitialState(now), coins: 10000, lifetime: 3000 };
   const output = applyGameAction(state, { type: "research", id: "marketing" }, now + 1000);
   assert.equal(output.state.research.marketing, 1);
-  assert.equal(output.state.coins, 9650);
+  assert.equal(output.state.coins, 9900);
   const tap = applyGameAction(output.state, { type: "tap" }, now + 2000);
-  assert.equal(tap.result.reward, 4);
+  assert.equal(tap.result.reward, 3);
 });
 
 test("automation research boosts passive income by ten percent", () => {
@@ -160,10 +160,10 @@ test("saved timestamps stay inside the JavaScript date range without clamping va
 test("daily reward streak increases after a consecutive UTC day", () => {
   const firstDay = at("2026-12-13");
   const claimed = applyGameAction(createInitialState(firstDay), { type: "claim_daily" }, firstDay + 1000);
-  assert.equal(claimed.result.reward, 75);
+  assert.equal(claimed.result.reward, 10);
   const nextDay = applyGameAction(claimed.state, { type: "claim_daily" }, at("2026-12-14") + 1000);
   assert.equal(nextDay.result.streak, 2);
-  assert.equal(nextDay.result.reward, 100);
+  assert.equal(nextDay.result.reward, 13);
 });
 
 test("daily quest cannot be claimed before completion or twice", () => {
@@ -175,7 +175,7 @@ test("daily quest cannot be claimed before completion or twice", () => {
   );
   state.daily.taps = 10;
   const claimed = applyGameAction(state, { type: "claim_quest", id: "tap10" }, now + 2000);
-  assert.equal(claimed.result.reward, 40);
+  assert.equal(claimed.result.reward, 5);
   assert.throws(
     () => applyGameAction(claimed.state, { type: "claim_quest", id: "tap10" }, now + 3000),
     error => error instanceof GameError && error.code === "QUEST_ALREADY_CLAIMED"
@@ -199,8 +199,8 @@ test("achievement reward is granted once after its server-side condition is met"
   state.lifetime = 100;
   const before = state.coins;
   const claimed = applyGameAction(state, { type: "claim_achievement", id: "first" }, now + 1000);
-  assert.equal(claimed.result.reward, 75);
-  assert.equal(claimed.state.coins, before + 75);
+  assert.equal(claimed.result.reward, 20);
+  assert.equal(claimed.state.coins, before + 20);
   assert.equal(claimed.state.achievementClaims.first, true);
   assert.throws(
     () => applyGameAction(claimed.state, { type: "claim_achievement", id: "first" }, now + 2000),
@@ -255,7 +255,7 @@ test("offline income counts toward the daily earn quest on the server", () => {
   assert.ok(accrued.earned >= 500);
   assert.equal(accrued.state.daily.earned, accrued.earned);
   const claimed = applyGameAction(state, { type: "claim_quest", id: "earn500" }, now + 1000);
-  assert.equal(claimed.result.reward, 75);
+  assert.equal(claimed.result.reward, 10);
   assert.equal(claimed.state.daily.quests.earn500, true);
 });
 
@@ -265,7 +265,7 @@ test("daily claim reward and streak use shared UTC rules at the midnight boundar
   const nextDay = Date.parse("2026-12-15T00:00:01.000Z");
   const second = applyGameAction(first.state, { type: "claim_daily" }, nextDay);
   assert.equal(second.result.streak, 2);
-  assert.equal(second.result.reward, 100);
+  assert.equal(second.result.reward, 13);
 });
 
 test("offline income crossing UTC midnight counts only today's portion toward daily quests", () => {
@@ -333,7 +333,7 @@ test("daily upgrade quest tracks a purchased upgrade and can be claimed once", (
   const upgraded = applyGameAction(state, { type: "upgrade", id: "kiosk" }, now + 1000);
   assert.equal(upgraded.state.daily.upgrades, 1);
   const claimed = applyGameAction(upgraded.state, { type: "claim_quest", id: "upgrade1" }, now + 2000);
-  assert.equal(claimed.result.reward, 125);
+  assert.equal(claimed.result.reward, 15);
   assert.equal(claimed.state.daily.quests.upgrade1, true);
   assert.throws(
     () => applyGameAction(claimed.state, { type: "claim_quest", id: "upgrade1" }, now + 3000),
@@ -471,16 +471,16 @@ test("new saves start with a full server-owned energy reserve", () => {
 
 test("tap consumes one energy and regeneration resumes two seconds after the last tap", () => {
   const now = at("2026-12-14");
-  const starting = { ...createInitialState(now), energy: 5_000 };
+  const starting = { ...createInitialState(now), energy: 250 };
   const first = applyGameAction(starting, { type: "tap" }, now + 1000);
-  assert.equal(first.state.energy, 5_009); // One second of idle regeneration, then one tap.
+  assert.equal(first.state.energy, 249.5); // One second of idle regeneration, then one tap.
   const beforeGrace = accrueOffline(first.state, now + 2999);
-  assert.equal(beforeGrace.state.energy, 5_009);
+  assert.equal(beforeGrace.state.energy, 249.5);
   const graceBoundary = accrueOffline(beforeGrace.state, now + 3000);
-  assert.equal(graceBoundary.state.energy, 5_009);
+  assert.equal(graceBoundary.state.energy, 249.5);
   const oneSecond = accrueOffline(graceBoundary.state, now + 4000);
-  assert.equal(oneSecond.state.energy, 5_019);
-  assert.equal(ENERGY_REGEN_PER_SECOND, 10);
+  assert.equal(oneSecond.state.energy, 250);
+  assert.equal(ENERGY_REGEN_PER_SECOND, 0.5);
 });
 
 test("every new tap restarts the two-second energy regeneration delay", () => {
@@ -488,13 +488,13 @@ test("every new tap restarts the two-second energy regeneration delay", () => {
   const starting = { ...createInitialState(now), energy: 5_000 };
   const first = applyGameAction(starting, { type: "tap" }, now + 1000);
   const second = applyGameAction(first.state, { type: "tap" }, now + 2500);
-  assert.equal(second.state.energy, 5_008); // 1.5s idle before second tap, then spend one.
+  assert.equal(second.state.energy, 248.5); // The two-second delay prevents regeneration.
   const beforeGrace = accrueOffline(second.state, now + 4499);
-  assert.equal(beforeGrace.state.energy, 5_008);
+  assert.equal(beforeGrace.state.energy, 248.5);
   const graceBoundary = accrueOffline(beforeGrace.state, now + 4500);
-  assert.equal(graceBoundary.state.energy, 5_008);
+  assert.equal(graceBoundary.state.energy, 248.5);
   const oneSecond = accrueOffline(graceBoundary.state, now + 5500);
-  assert.equal(oneSecond.state.energy, 5_018);
+  assert.equal(oneSecond.state.energy, 249);
 });
 
 test("energy cannot become negative and depleted taps are rejected", () => {
@@ -515,15 +515,15 @@ test("energy cannot become negative and depleted taps are rejected", () => {
 
 test("energy regeneration is capped and clock rollback cannot move its watermark backwards", () => {
   const now = at("2026-12-14");
-  const state = { ...createInitialState(now), energy: 400, energyAt: now + 10_000 };
+  const state = { ...createInitialState(now), energy: 480, energyAt: now + 10_000 };
   const rollback = accrueOffline(state, now + 5_000);
-  assert.equal(rollback.state.energy, 400);
+  assert.equal(rollback.state.energy, 480);
   assert.equal(rollback.state.energyAt, now + 10_000);
   const recovered = accrueOffline(rollback.state, now + 10_000 + 60_000);
-  assert.equal(recovered.state.energy, 1_000);
+  assert.equal(recovered.state.energy, 500);
 });
 
-test("older persisted saves migrate to schema v3 and scale the legacy energy reserve", () => {
+test("older persisted saves migrate to schema v4 and scale the legacy economy and energy", () => {
   const now = at("2026-12-14");
   const legacyState = createInitialState(now);
   legacyState.coins = 9876;
@@ -531,9 +531,9 @@ test("older persisted saves migrate to schema v3 and scale the legacy energy res
   legacyState.businesses.kiosk = 7;
   legacyState.energy = 1000; // Full reserve under the previous 1,000-capacity rules.
   const decoded = decodePersistedGameState({ schemaVersion: 1, state: legacyState }, now + 5000);
-  assert.equal(GAME_STATE_SCHEMA_VERSION, 3);
+  assert.equal(GAME_STATE_SCHEMA_VERSION, 4);
   assert.equal(decoded.needsMigration, true);
-  assert.equal(decoded.state.coins, 9876);
+  assert.equal(decoded.state.coins, 994);
   assert.equal(decoded.state.taps, 321);
   assert.equal(decoded.state.businesses.kiosk, 7);
   assert.equal(decoded.state.energy, ENERGY_CAPACITY);
@@ -541,19 +541,29 @@ test("older persisted saves migrate to schema v3 and scale the legacy energy res
 });
 
 
-test("energy reserve is 10,000 and power research improves regeneration instead of raising the cap", () => {
+test("schema v3 balances and half-full 10,000 energy reserves migrate to the compact economy", () => {
   const now = at("2026-12-14");
-  const state = { ...createInitialState(now), coins: 10_000, lifetime: 3_000, energy: 5_000 };
-  assert.equal(energyCapacity(state), 10_000);
+  const legacyState = { ...createInitialState(now), coins: 10_000, lifetime: 40_000, energy: 5_000 };
+  const decoded = decodePersistedGameState({ schemaVersion: 3, state: legacyState }, now + 1000);
+  assert.equal(decoded.needsMigration, true);
+  assert.equal(decoded.state.coins, 1_000);
+  assert.equal(decoded.state.lifetime, 2_000);
+  assert.equal(decoded.state.energy, 250);
+});
+
+test("energy reserve is 500 and power research improves regeneration instead of raising the cap", () => {
+  const now = at("2026-12-14");
+  const state = { ...createInitialState(now), coins: 10_000, lifetime: 3_000, energy: 250 };
+  assert.equal(energyCapacity(state), 500);
   assert.equal(energyRegenerationPerSecond(state), ENERGY_REGEN_PER_SECOND);
   const upgraded = applyGameAction(state, { type: "research", id: "power" }, now + 1000);
   assert.equal(upgraded.state.research.power, 1);
-  assert.equal(energyCapacity(upgraded.state), 10_000);
+  assert.equal(energyCapacity(upgraded.state), 500);
   assert.equal(energyRegenerationPerSecond(upgraded.state), ENERGY_REGEN_PER_SECOND + ENERGY_REGEN_PER_POWER_LEVEL);
-  assert.equal(upgraded.state.coins, 9400);
+  assert.equal(upgraded.state.coins, 9880);
   const regenerated = accrueOffline(upgraded.state, now + 61_000);
-  assert.equal(regenerated.state.energy, 5_730);
-  assert.equal(energyCapacity(regenerated.state), 10_000);
+  assert.equal(regenerated.state.energy, 286.5);
+  assert.equal(energyCapacity(regenerated.state), 500);
 });
 
 
@@ -568,8 +578,8 @@ test("referral businesses keep a controlled 15% payback advantage over same-tier
   for (const [referralId, ordinaryId] of pairs) {
     const referral = BUSINESS_CATALOG.find(item => item.id === referralId);
     const ordinary = BUSINESS_CATALOG.find(item => item.id === ordinaryId);
-    const referralPayback = businessCost({ businesses: {} }, referral) / referral.rate;
-    const ordinaryPayback = businessCost({ businesses: {} }, ordinary) / ordinary.rate;
+    const referralPayback = businessCost({ businesses: {} }, referral) / referral.incomePerHour;
+    const ordinaryPayback = businessCost({ businesses: {} }, ordinary) / ordinary.incomePerHour;
     const relativePayback = referralPayback / ordinaryPayback;
     assert.ok(relativePayback >= 0.79 && relativePayback <= 0.81,
       referralId + " must remain about 15% faster to pay back than " + ordinaryId +

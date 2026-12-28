@@ -13,7 +13,8 @@ test("legacy import sanitizes state and ignores client timestamps for offline ac
     lastAt: now - 100 * 60 * 60 * 1000, lastTapAt: now
   };
   const imported = prepareLegacySaveImport(raw, now);
-  assert.equal(imported.state.coins, 12345);
+  assert.equal(imported.state.coins, Math.round(Math.sqrt(12345 * 100)));
+  assert.equal(imported.state.lifetime, Math.round(Math.sqrt(20000 * 100)));
   assert.equal(imported.state.businesses.kiosk, 3);
   assert.equal(imported.state.lastAt, now);
   assert.equal(imported.state.lastTapAt, 0);
@@ -51,7 +52,7 @@ function fakePool({ gameState = createInitialState(Date.UTC(2026, 11, 20)), revi
       if (sql === "BEGIN" || sql === "COMMIT" || sql === "ROLLBACK") return { rowCount: null, rows: [] };
       if (sql.startsWith("INSERT INTO tycoon_players")) return { rowCount: 1, rows: [] };
       if (sql.startsWith("SELECT game_state, revision")) return {
-        rowCount: 1, rows: [{ game_state: { schemaVersion: 1, state: gameState }, revision }]
+        rowCount: 1, rows: [{ game_state: { schemaVersion: 4, state: gameState }, revision }]
       };
       if (sql.startsWith("SELECT source_hash")) return priorHash === null
         ? { rowCount: 0, rows: [] }
@@ -73,7 +74,7 @@ test("migration is one-time, transactional, and does not import leaderboard TP",
   }, now);
   assert.equal(result.revision, 2);
   assert.equal(result.alreadyImported, false);
-  assert.equal(result.state.coins, 900);
+  assert.equal(result.state.coins, 300);
   assert.ok(pool.calls.some(call => call.sql.startsWith("INSERT INTO tycoon_save_migrations")));
   const saveUpdate = pool.calls.find(call => call.sql.startsWith("UPDATE tycoon_players"));
   assert.match(saveUpdate.sql, /leaderboard_eligible = FALSE/);
