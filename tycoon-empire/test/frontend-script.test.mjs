@@ -95,7 +95,6 @@ test("frontend daily state uses shared UTC rules and counts offline income", () 
   assert.match(match[1], /business-synergies\.mjs\?v=0\.4\.9/);
   assert.match(source, /calculateBusinessSynergies\(state\.businesses\)/);
   assert.match(source, /function renderSynergies\(\)/);
-  assert.match(html, /id="synergyList"/);
   assert.match(source, /const today = \(\) => utcDate\(Date\.now\(\)\)/);
   assert.match(source, /addMoney\(accrual\.earned,false\)/);
   assert.match(source, /accrual\.dailyEarned/);
@@ -141,7 +140,6 @@ test("resource economy is integrated into saves, accrual, income and business UI
   assert.match(source, /s\.resources=sanitizeResources\(raw\.resources\)/);
   assert.equal((source.match(/simulateResourceEconomy\(state\.resources,state\.businesses,state\.research,accrual\.elapsedMs\)/g)||[]).length, 2);
   assert.match(source, /function renderResourceInventory\(\)/);
-  assert.match(html, /id="resourceList"/);
   assert.match(html, /0\.6\.1/);
 });
 
@@ -152,7 +150,6 @@ test("resource market UI uses shared quotes and validated trade actions",()=>{
   assert.match(source,/function renderResourceMarket\(\)/);
   assert.match(source,/data-market-buy/);
   assert.match(source,/data-market-sell/);
-  assert.match(html,/id="resourceMarketList"/);
   assert.match(source,/let lastFullRenderAt=Date\.now\(\)/);
   assert.match(source,/if\(now-lastFullRenderAt>=5000\)\{lastFullRenderAt=now;render\(\);\}/);
   assert.match(source,/else\s*\{\s*lastFullRenderAt=Date\.now\(\);\s*render\(\);\s*refreshAuthoritativeSnapshot\(\{force:true\}\);\s*\}/);
@@ -166,13 +163,12 @@ test("offline income is strictly capped at five hours and logistics only improve
   assert.ok(html.includes('<span data-i18n="mine.offline">Пока тебя нет — до</span> <strong data-i18n="mine.offlineCap">5 часов</strong>'));
 });
 
-test("advanced business systems are collapsed by default to keep the main view clear", () => {
-  assert.match(html, /<details class="advanced-group">/);
-  assert.match(html, /id="resourceList"/);
-  assert.match(html, /id="resourceMarketList"/);
-  assert.match(html, /id="productionList"/);
-  assert.match(html, /id="doctrineList"/);
-  assert.match(html, /id="synergyList"/);
+test("removed advanced business panels stay out of the player interface", () => {
+  const start = html.indexOf('id="businessScreen"');
+  const end = html.indexOf('id="tasksScreen"', start);
+  const business = html.slice(start, end);
+  assert.match(business, /id="allBusinesses"/);
+  assert.doesNotMatch(business, /advanced-group|researchList|resourceList|resourceMarketList|productionList|doctrineList|synergyList|business\.advice/);
 });
 
 test("leaderboard copy and live data containers are confined to the leaders tab", () => {
@@ -350,22 +346,13 @@ test("0.8.7 gives the Profile tab an original Owner's Dossier while preserving e
 });
 
 
-test("0.8.7 gives corporate research a distinct register and visible three-tier progress without changing research actions", () => {
-  const sectionStart=html.indexOf('<section class="research-register"');
-  const sectionEnd=html.indexOf('</section>',sectionStart);
-  const section=html.slice(sectionStart,sectionEnd);
-  assert.ok(section.includes('id="researchRegisterTitle"'));
-  assert.ok(section.includes('id="researchList"'));
-  assert.ok(section.includes("УЛУЧШЕНИЯ"));
-  assert.ok(html.includes("@layer foundation, ledger, folio, identity, sectors, progression, ranking, dossier, portfolio, research, arcade, researchstudio, gamefeel, homeworld, ventures, holdingart, venturepolish, dailyplay, profileworld, navigation, leaderboard, districtindex, cityatlas, accessibility, empireart, founderportrait0926, empirestudio0927, imperialatelier0928;"));
-  assert.ok(html.includes("@layer research {"));
-  assert.ok(html.includes('class="research-track"'));
-  assert.ok(source.includes('localeController.t("research.levelAria"'));
-  assert.match(html, /data-research="\x27\+item\.id\+\x27"/);
-  assert.match(source, /localeController\.t\('research\.state\.complete'\)/);
-  assert.ok(html.includes("#businessScreen .research-register"));
-  assert.ok(html.includes("#businessScreen .research-track span.is-filled"));
-  assert.ok(html.includes('<strong>0.9.30</strong>'));
+test("removed research register is not rendered in the business tab", () => {
+  const start = html.indexOf('id="businessScreen"');
+  const end = html.indexOf('id="tasksScreen"', start);
+  const business = html.slice(start, end);
+  assert.match(business, /id="allBusinesses"/);
+  assert.doesNotMatch(business, /research-register|researchRegisterTitle|researchList/);
+  assert.match(source, /function renderResearch\(\)/);
 });
 
 test("0.9.7 gives the business portfolio an Empire Holdings register and readable asset states", () => {
