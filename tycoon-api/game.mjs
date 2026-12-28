@@ -31,7 +31,6 @@ export const DAILY_QUESTS = Object.freeze([
   { id: "tap10", target: 10, reward: 40 },
   { id: "buy3", target: 3, reward: 100 },
   { id: "upgrade1", target: 1, reward: 125 },
-  { id: "research1", target: 1, reward: 150 },
   { id: "earn500", target: 500, reward: 75 }
 ]);
 
@@ -297,7 +296,6 @@ function questValue(state, id) {
   if (id === "tap10") return state.daily.taps;
   if (id === "buy3") return state.daily.buys;
   if (id === "upgrade1") return state.daily.upgrades;
-  if (id === "research1") return state.daily.researches;
   if (id === "earn500") return state.daily.earned;
   return -1;
 }

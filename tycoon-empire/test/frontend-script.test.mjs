@@ -115,7 +115,7 @@ test("frontend tracks the daily upgrade quest and resets it with daily state", (
   assert.match(source, /id:"upgrade1".*target:1,value:state\.daily\.upgrades\|\|0,reward:125/);
   assert.match(source, /researches:Math\.floor\(safeNumber\(d\.researches\)\)/);
   assert.match(source, /state\.daily\.researches=\(state\.daily\.researches\|\|0\)\+1/);
-  assert.match(source, /id:"research1".*target:1,value:state\.daily\.researches\|\|0,reward:150/);
+  assert.doesNotMatch(source, /id:"research1"/);
   assert.match(html, /id="questProgress">0 \/ 5/);
 });
 
@@ -1290,4 +1290,9 @@ test("business refresh does not invoke removed research, warehouse, market, chai
   }
   assert.match(renderBody, /renderBusiness\("allBusinesses"\)/);
   assert.match(renderBody, /renderQuests\(\)/);
+});
+
+
+test("profile upgrade statistic counts business upgrade tiers rather than hidden research", () => {
+  assert.match(source, /\$\("profileResearch"\)\.textContent=catalog\.reduce\(\(sum,item\)=>sum\+upgradeLevel\(item\.id\),0\)\+" \/ "\+\(catalog\.length\*5\)/);
 });
