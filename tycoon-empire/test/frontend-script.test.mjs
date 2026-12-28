@@ -1316,3 +1316,24 @@ test("business cards show total portfolio income and per-business income separat
   assert.match(render, /business\.portfolioPerSecond/);
   assert.match(render, /fmtRate\(rate\).*business\.perBusinessPerSecond/);
 });
+
+
+test("business income derivations share one portfolio context per render instead of recalculating it per card", () => {
+  const start = source.indexOf("function renderBusiness(containerId,limit)");
+  const end = source.indexOf("function renderDistrictAtlas()", start);
+  const render = source.slice(start, end);
+  assert.match(render, /const rateContext=createBusinessIncomeContext\(\)/);
+  assert.match(render, /const portfolioIncome=catalog\.reduce/);
+  assert.match(render, /effectiveRate\(item,rateContext\)/);
+  assert.match(render, /investmentInsights\(item,portfolioIncome\)/);
+  assert.doesNotMatch(render, /effectiveRate\(item\)/);
+});
+
+test("business income and payback share the same rate context and hide upgrades that cannot be bought", () => {
+  const context = source.slice(source.indexOf("function createBusinessIncomeContext"), source.indexOf("function ensureDaily()"));
+  assert.match(context, /function incomePerSecond\(coverage\)\{const context=createBusinessIncomeContext/);
+  assert.match(context, /function totalIncomeFor\(businesses,upgrades=state\.upgrades\)\{const context=createBusinessIncomeContext/);
+  assert.match(context, /upgradeAvailable=owned\(item\.id\)>0&&upgradeLevel\(item\.id\)<5/);
+  assert.match(context, /upgrade=upgradeAvailable\?calculateInvestmentPayback/);
+  assert.match(context, /formatPayback\(upgrade\?\.seconds,localeController\.locale\)/);
+});
