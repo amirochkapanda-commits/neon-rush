@@ -39,9 +39,9 @@ test("referral network gives a small capped bonus for owning distinct referral e
     partner_pavilion: 1, logistics_center: 1, commerce_tower: 1, global_hub: 1, empire_headquarters: 1
   });
   assert.equal(one.items.find(item => item.id === "referral-network").bonusPercent, 0);
-  assert.equal(two.items.find(item => item.id === "referral-network").bonusPercent, 3);
-  assert.equal(four.items.find(item => item.id === "referral-network").bonusPercent, 9);
-  assert.equal(five.items.find(item => item.id === "referral-network").bonusPercent, 12);
+  assert.equal(two.items.find(item => item.id === "referral-network").bonusPercent, 1);
+  assert.equal(four.items.find(item => item.id === "referral-network").bonusPercent, 3);
+  assert.equal(five.items.find(item => item.id === "referral-network").bonusPercent, 4);
 });
 
 test("invalid and inherited-looking values cannot activate a synergy", () => {

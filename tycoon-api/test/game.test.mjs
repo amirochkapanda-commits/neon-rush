@@ -425,7 +425,7 @@ test("clock rollback does not move the saved accrual watermark backwards or dupl
 
   const afterClockCatchesUp = accrueOffline(rollback.state, savedAt + 60 * 60 * 1000);
   assert.equal(afterClockCatchesUp.elapsedMs, 60 * 60 * 1000);
-  assert.ok(Math.abs(afterClockCatchesUp.earned - 0.35 * 60 * 60) < 1e-8);
+  assert.ok(Math.abs(afterClockCatchesUp.earned - 6 / 3600 * 60 * 60) < 1e-8);
 });
 
 test("legacy future last-tap timestamps do not impose a speed limit", () => {
@@ -567,7 +567,7 @@ test("energy reserve is 500 and power research improves regeneration instead of 
 });
 
 
-test("referral businesses keep a controlled 20% payback advantage over same-tier ordinary businesses", () => {
+test("referral businesses keep a controlled 10% payback advantage over same-tier ordinary businesses", () => {
   const pairs = [
     ["partner_pavilion", "workshop"],
     ["logistics_center", "restaurant"],
@@ -581,8 +581,8 @@ test("referral businesses keep a controlled 20% payback advantage over same-tier
     const referralPayback = businessCost({ businesses: {} }, referral) / referral.incomePerHour;
     const ordinaryPayback = businessCost({ businesses: {} }, ordinary) / ordinary.incomePerHour;
     const relativePayback = referralPayback / ordinaryPayback;
-    assert.ok(relativePayback >= 0.79 && relativePayback <= 0.81,
-      referralId + " must remain about 15% faster to pay back than " + ordinaryId +
+    assert.ok(relativePayback >= 0.89 && relativePayback <= 0.91,
+      referralId + " must remain about 10% faster to pay back than " + ordinaryId +
       "; got " + relativePayback);
   }
 });

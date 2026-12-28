@@ -57,7 +57,7 @@ test("localizes dynamic daily quests, achievement copy, and interpolation in bot
   assert.equal(controller.t("tasks.streakDays", { count: 4 }), "🔥 Серия: 4 дней");
   controller.setLanguage("en");
   assert.equal(controller.t("quest.tap10.title"), "Active entrepreneur");
-  assert.equal(controller.t("quest.earn500.description"), "Earn 500 coins today");
+  assert.equal(controller.t("quest.earn500.description"), "Earn 250 coins today");
   assert.equal(controller.t("achievement.first.title"), "First steps");
   assert.equal(controller.t("tasks.streakDays", { count: 4 }), "🔥 Streak: 4 days");
   assert.equal(controller.t("tasks.dailyNextReward", { reward: 125 }), "Your next login reward: 125 ◈.");
@@ -412,11 +412,11 @@ test("business portfolio headings avoid a stale fixed business count", () => {
 
 test("business income labels distinguish portfolio totals from per-business rates in both locales", () => {
   const locale = createLocaleController({ defaultLocale: "ru" });
-  assert.equal(locale.t("business.portfolioPerSecond"), "всего / сек");
-  assert.equal(locale.t("business.perBusinessPerSecond"), "за бизнес / сек");
+  assert.equal(locale.t("business.portfolioPerSecond"), "всего / ч");
+  assert.equal(locale.t("business.perBusinessPerSecond"), "за бизнес / ч");
   locale.setLanguage("en");
-  assert.equal(locale.t("business.portfolioPerSecond"), "portfolio / sec");
-  assert.equal(locale.t("business.perBusinessPerSecond"), "per business / sec");
+  assert.equal(locale.t("business.portfolioPerSecond"), "total / hr");
+  assert.equal(locale.t("business.perBusinessPerSecond"), "per business / hr");
 });
 
 test("localizes every business synergy in Russian and English", () => {

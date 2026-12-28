@@ -16,8 +16,8 @@ test("legacy unversioned player saves migrate without losing progress", () => {
 
   const decoded = decodePersistedGameState(legacy, timestamp);
   assert.equal(decoded.needsMigration, true);
-  assert.equal(decoded.state.coins, 12345);
-  assert.equal(decoded.state.lifetime, 54321);
+  assert.equal(decoded.state.coins, Math.round(Math.sqrt(12345 * 100)));
+  assert.equal(decoded.state.lifetime, Math.round(Math.sqrt(54321 * 100)));
   assert.equal(decoded.state.taps, 321);
   assert.equal(decoded.state.streak, 9);
   assert.equal(decoded.state.businesses.kiosk, 7);
@@ -43,7 +43,7 @@ test("older envelope versions are upgraded to the current schema", () => {
   state.coins = 777;
   const decoded = decodePersistedGameState({ schemaVersion: 0, state }, timestamp);
   assert.equal(decoded.needsMigration, true);
-  assert.equal(decoded.state.coins, 777);
+  assert.equal(decoded.state.coins, Math.round(Math.sqrt(777 * 100)));
 });
 
 test("future or malformed save versions fail closed instead of resetting progress", () => {

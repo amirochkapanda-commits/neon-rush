@@ -46,7 +46,7 @@ test("game snapshot never projects more than five hours of offline income", asyn
 
   const timestamp = savedAt + 24 * 60 * 60 * 1000;
   const snapshot = await getGameSnapshot(pool, "123456789", timestamp);
-  const expected = 0.35 * 10 * 5 * 60 * 60;
+  const expected = 6 / 3600 * 10 * 5 * 60 * 60;
   assert.ok(Math.abs(snapshot.offlineEarned - expected) < 1e-8);
   assert.equal(snapshot.state.lastAt, timestamp);
   assert.equal(snapshot.revision, 4);
