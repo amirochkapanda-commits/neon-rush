@@ -191,14 +191,21 @@ export function energyCapacity() { return ENERGY_CAPACITY; }
 export function energyRegenerationPerSecond(state) {
   return ENERGY_REGEN_PER_SECOND + researchLevel(state, "power") * ENERGY_REGEN_PER_POWER_LEVEL;
 }
+function boundedGameCost(value) {
+  // Prices must stay finite and representable by the server's safe-integer balance.
+  // At extreme progression levels, saturate instead of leaking Infinity into JSON/UI.
+  if (!Number.isFinite(value) || value >= MAX_SAFE) return MAX_SAFE;
+  return Math.max(1, Math.ceil(value));
+}
+
 export function businessCost(state, item) {
-  return Math.ceil(item.base * Math.pow(1.16, ownedCount(state, item.id)));
+  return boundedGameCost(item.base * Math.pow(1.16, ownedCount(state, item.id)));
 }
 export function businessUpgradeCost(state, item) {
-  return Math.ceil(item.base * (0.9 + ownedCount(state, item.id) * 0.45) * Math.pow(2.05, upgradeLevel(state, item.id)));
+  return boundedGameCost(item.base * (0.9 + ownedCount(state, item.id) * 0.45) * Math.pow(2.05, upgradeLevel(state, item.id)));
 }
 export function researchCost(state, item) {
-  return Math.ceil(item.base * Math.pow(2.4, researchLevel(state, item.id)));
+  return boundedGameCost(item.base * Math.pow(2.4, researchLevel(state, item.id)));
 }
 export function offlineCapHours() {
   return OFFLINE_CAP_HOURS;

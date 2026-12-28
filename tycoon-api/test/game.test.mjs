@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  createInitialState, applyGameAction, passiveIncomePerSecond, accrueOffline,
+  createInitialState, applyGameAction, passiveIncomePerSecond, accrueOffline, businessCost, businessUpgradeCost, researchCost, RESEARCH_CATALOG,
   businessRate, BUSINESS_CATALOG, GameError, offlineCapHours, sanitizeGameState, levelFromLifetime,
   ENERGY_CAPACITY, ENERGY_REGEN_PER_SECOND, ENERGY_REGEN_PER_POWER_LEVEL, TAP_ENERGY_COST, energyCapacity, energyRegenerationPerSecond, decodePersistedGameState, GAME_STATE_SCHEMA_VERSION, requiresReferralCount
 } from "../game.mjs";
@@ -27,6 +27,21 @@ test("server accepts consecutive taps without a speed cooldown", () => {
   const third = applyGameAction(twice.state, { type: "tap" }, now + 1001);
   assert.equal(third.state.taps, 3);
   assert.equal(third.state.coins, 103);
+});
+
+test("all game prices remain finite safe integers at extreme progression", () => {
+  const state = createInitialState(at("2026-12-14"));
+  state.businesses.kiosk = 1_000_000;
+  state.upgrades.kiosk = 5;
+  const kiosk = BUSINESS_CATALOG.find(item => item.id === "kiosk");
+  assert.equal(businessCost(state, kiosk), Number.MAX_SAFE_INTEGER);
+  assert.equal(businessUpgradeCost(state, kiosk), Number.MAX_SAFE_INTEGER);
+
+  const research = RESEARCH_CATALOG.find(item => item.id === "automation");
+  state.research.automation = research.max;
+  const researchPrice = researchCost(state, research);
+  assert.ok(Number.isSafeInteger(researchPrice));
+  assert.ok(researchPrice > 0);
 });
 
 test("business purchase charges the correct price", () => {
