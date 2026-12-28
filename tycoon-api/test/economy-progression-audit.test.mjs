@@ -169,6 +169,42 @@ function simulatePlayer({ name, tapsPerDay, referralCount, days = 14 }) {
   };
 }
 
+test("30-day and 60-day progression remains finite, monotonic and referral-bounded", () => {
+  const scenarios = [
+    simulatePlayer({ name: "30-day-casual", tapsPerDay: 180, referralCount: 0, days: 30 }),
+    simulatePlayer({ name: "60-day-casual", tapsPerDay: 180, referralCount: 0, days: 60 }),
+    simulatePlayer({ name: "60-day-active", tapsPerDay: 360, referralCount: 0, days: 60 }),
+    simulatePlayer({ name: "60-day-referral", tapsPerDay: 180, referralCount: 10, days: 60 })
+  ];
+
+  for (const scenario of scenarios) {
+    assert.equal(scenario.history.length, scenario.name.startsWith("30-") ? 30 : 60);
+    assert.ok(scenario.final.level >= 1);
+    assert.ok(Number.isFinite(scenario.final.lifetime) && scenario.final.lifetime >= 0);
+    assert.ok(Number.isFinite(scenario.final.coins) && scenario.final.coins >= 0);
+    assert.ok(Number.isFinite(scenario.final.passivePerSecond) && scenario.final.passivePerSecond >= 0);
+    for (let index = 1; index < scenario.history.length; index += 1) {
+      assert.ok(scenario.history[index].level >= scenario.history[index - 1].level,
+        scenario.name + " level must never move backwards");
+    }
+  }
+
+  const casual30 = scenarios.find(scenario => scenario.name === "30-day-casual");
+  const casual60 = scenarios.find(scenario => scenario.name === "60-day-casual");
+  const active60 = scenarios.find(scenario => scenario.name === "60-day-active");
+  const referral60 = scenarios.find(scenario => scenario.name === "60-day-referral");
+  assert.ok(casual60.final.lifetime >= casual30.final.lifetime,
+    "60-day progress must not be below the same 30-day profile");
+  assert.ok(active60.final.lifetime >= casual60.final.lifetime,
+    "more legitimate daily taps must not reduce 60-day earnings");
+  assert.ok(referral60.final.lifetime <= casual60.final.lifetime * 1.5,
+    "referrals must not create an uncontrolled 60-day earnings advantage");
+
+  console.log("[economy-audit-30-60] " + JSON.stringify(scenarios.map(({ name, final, firstReached }) => ({
+    name, firstReached, final
+  }))));
+});
+
 test("14-day economy audit simulates short daily sessions against authoritative game actions", () => {
   const scenarios = [
     simulatePlayer({ name: "casual-no-referrals", tapsPerDay: 180, referralCount: 0 }),
