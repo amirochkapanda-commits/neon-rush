@@ -1,5 +1,5 @@
 const MAX_SAFE = Number.MAX_SAFE_INTEGER;
-export const BUSINESS_COST_GROWTH = 1.3;
+export const BUSINESS_COST_GROWTH = 1.5;
 
 function safeCount(value, maximum = MAX_SAFE) {
   const number = Number(value);
