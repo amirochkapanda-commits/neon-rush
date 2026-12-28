@@ -398,3 +398,13 @@ test("every locale key referenced by shipped HTML exists in both RU and EN dicti
     assert.ok(enKeys.has(key), `missing English dictionary entry: ${key}`);
   }
 });
+
+
+test("business portfolio headings avoid a stale fixed business count", () => {
+  const locale = createLocaleController({ defaultLocale: "ru" });
+  assert.equal(locale.t("business.slots"), "ПОРТФЕЛЬ ПРЕДПРИЯТИЙ");
+  assert.equal(locale.t("business.count"), "ВСЕ НАПРАВЛЕНИЯ");
+  locale.setLanguage("en");
+  assert.equal(locale.t("business.slots"), "BUSINESS PORTFOLIO");
+  assert.equal(locale.t("business.count"), "ALL BUSINESS TYPES");
+});
