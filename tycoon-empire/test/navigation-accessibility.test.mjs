@@ -92,11 +92,9 @@ test("daily quest progress and claim controls identify the specific quest", () =
 });
 
 
-test("passive business dashboards do not announce their full contents after every game render", () => {
+test("removed business dashboards are absent while concise gameplay feedback remains accessible", () => {
   for (const id of ["resourceList", "resourceMarketList", "productionList", "doctrineList", "synergyList"]) {
-    const element = html.match(new RegExp(`<([a-z][\\w-]*)\\b(?=[^>]*\\bid="${id}")[^>]*>`, "i"));
-    assert.ok(element, `${id} container must exist`);
-    assert.doesNotMatch(element[0], /\baria-live=/, `${id} must remain navigable content, not a repeatedly announced live region`);
+    assert.doesNotMatch(html, new RegExp(`\\\\bid="${id}"`), `${id} must not be rendered in the simplified business tab`);
   }
   assert.match(html, /<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">/);
 });
