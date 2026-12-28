@@ -1,4 +1,4 @@
-import { REFERRAL_BUSINESSES } from "./referral-businesses.mjs";
+import { REFERRAL_BUSINESSES } from "./referral-businesses.mjs?v=0.1.1";
 
 export const BUSINESS_CATALOG = Object.freeze([
   { id: "kiosk", name: "Кофейный киоск", icon: "☕", base: 25, rate: 0.35, unlock: 1, desc: "Первый шаг в большом бизнесе" },

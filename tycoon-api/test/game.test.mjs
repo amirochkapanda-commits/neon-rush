@@ -62,7 +62,7 @@ test("referral businesses are gated by verified referral counts and produce pass
   assert.deepEqual(referralBusinesses.map(item => item.referralRequired), [1, 2, 3, 5, 10]);
 
   for (const item of referralBusinesses) {
-    const state = { ...createInitialState(now), coins: 1_000_000 };
+    const state = { ...createInitialState(now), coins: 100_000_000 };
     assert.throws(
       () => applyGameAction(state, { type: "buy", id: item.id }, now + 1000, {
         referralCount: item.referralRequired - 1
@@ -77,7 +77,7 @@ test("referral businesses are gated by verified referral counts and produce pass
       { referralCount: item.referralRequired }
     );
     assert.equal(purchased.state.businesses[item.id], 1);
-    assert.equal(purchased.state.coins, 1_000_000 - item.base);
+    assert.equal(purchased.state.coins, 100_000_000 - item.base);
     assert.ok(passiveIncomePerSecond(purchased.state) > 0);
     assert.ok(Math.abs(businessRate(purchased.state, item) - item.rate) < 1e-10);
   }
