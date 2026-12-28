@@ -84,7 +84,7 @@ test("reset is blocked while local and server saves conflict, preserving the onl
 test("backup restore during a server conflict explicitly warns that PostgreSQL will remain unchanged", () => {
   assert.match(source, /const restorePrompt=localeController\.t\(serverSaveConflict\?"save\.restorePromptConflict":"save\.restorePromptNormal"\)/);
   assert.match(source, /showToast\(localeController\.t\(serverSaveConflict\?"save\.restoredConflict":"save\.restored"\)\)/);
-  assert.match(source, /gameVersion:"0\.9\.30"/);
+  assert.match(source, /gameVersion:"0\.10\.0"/);
   assert.doesNotMatch(source, /gameVersion:"0\.7\.7"/);
 });
 
@@ -1077,7 +1077,7 @@ test("backup export writes the current state and includes an explicit format ver
   assert.ok(start >= 0 && end > start, "backup export function must exist");
   const block = source.slice(start, end);
   assert.match(block, /const saved=save()/);
-  assert.match(block, /format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0\.9\.30"/);
+  assert.match(block, /format:BACKUP_FORMAT,schemaVersion:1,gameVersion:"0\.10\.0"/);
   assert.match(block, /state:state/);
   assert.match(block, /application\/json/);
   assert.match(block, /URL\.revokeObjectURL\(url\)/);

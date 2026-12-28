@@ -35,7 +35,7 @@ test("copy prices grow gradually and an early upgrade becomes better than a four
   assert.equal(businessCost({ businesses: { kiosk: 0 } }, kiosk), 20);
   assert.equal(businessCost({ businesses: { kiosk: 1 } }, kiosk), 31);
   assert.equal(businessCost({ businesses: { kiosk: 2 } }, kiosk), 49);
-  assert.equal(businessCost({ businesses: { kiosk: 3 } }, kiosk), 77);
+  assert.equal(businessCost({ businesses: { kiosk: 3 } }, kiosk), 75);
   assert.equal(businessUpgradeCost({ businesses: { kiosk: 3 }, upgrades: { kiosk: 0 } }, kiosk), 47);
   assert.ok(47 / (3 * 6 * 0.35) < 75 / 8,
     "three kiosks' first upgrade should pay back before the next unlocked market purchase");

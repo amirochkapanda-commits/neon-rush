@@ -277,8 +277,8 @@ test("offline income crossing UTC midnight counts only today's portion toward da
   const accrued = accrueOffline(state, afterMidnight);
   assert.equal(accrued.elapsedMs, 5 * 60 * 60 * 1000);
   assert.equal(accrued.todayElapsedMs, 2 * 60 * 60 * 1000);
-  assert.ok(Math.abs(accrued.earned - 0.35 * 5 * 60 * 60) < 1e-8);
-  assert.ok(Math.abs(accrued.state.daily.earned - 0.35 * 2 * 60 * 60) < 1e-8);
+  assert.ok(Math.abs(accrued.earned - 6 / 3600 * 5 * 60 * 60) < 1e-8);
+  assert.ok(Math.abs(accrued.state.daily.earned - 6 / 3600 * 2 * 60 * 60) < 1e-8);
 });
 
 test("game actions reject unknown types and extra fields before mutating player state", () => {
@@ -485,7 +485,7 @@ test("tap consumes one energy and regeneration resumes two seconds after the las
 
 test("every new tap restarts the two-second energy regeneration delay", () => {
   const now = at("2026-12-14");
-  const starting = { ...createInitialState(now), energy: 5_000 };
+  const starting = { ...createInitialState(now), energy: 250 };
   const first = applyGameAction(starting, { type: "tap" }, now + 1000);
   const second = applyGameAction(first.state, { type: "tap" }, now + 2500);
   assert.equal(second.state.energy, 248.5); // The two-second delay prevents regeneration.
@@ -567,7 +567,7 @@ test("energy reserve is 500 and power research improves regeneration instead of 
 });
 
 
-test("referral businesses keep a controlled 15% payback advantage over same-tier ordinary businesses", () => {
+test("referral businesses keep a controlled 20% payback advantage over same-tier ordinary businesses", () => {
   const pairs = [
     ["partner_pavilion", "workshop"],
     ["logistics_center", "restaurant"],
