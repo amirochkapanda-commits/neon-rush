@@ -8,6 +8,7 @@ import { readFileSync as readReferralFetchSource } from "node:fs";
 const referralFetchSource = readReferralFetchSource(new URL("../referral-fetch.mjs", import.meta.url), "utf8");
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const catalogSource = readFileSync(new URL("../game-catalog.mjs", import.meta.url), "utf8");
 const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
 assert.ok(match, "the main module script must exist");
 const source = match[1].replace(/^\s*import\s+.*?;\s*$/gm, "");
@@ -44,7 +45,8 @@ test("Telegram referral links use signed bot start payloads when no Mini App sho
 });
 
 test("frontend business, upgrade and research prices use the same safe numeric cap as the server", () => {
-  assert.match(source, /function boundedGameCost\(value\)\{if\(!Number\.isFinite\(value\)\|\|value>=Number\.MAX_SAFE_INTEGER\)return Number\.MAX_SAFE_INTEGER/);
+  assert.match(source, /function cost\(item\)\{return businessCost\(state,item\);\}/);
+  assert.match(source, /function upgradeCost\(item\)\{return businessUpgradeCost\(state,item\);\}/);
   assert.match(html, /\.\/game-catalog\.mjs\?v=0\.1\.0/);
   assert.match(html, /\.\/business-economy\.mjs\?v=0\.1\.0/);
   assert.match(source, /const catalog = BUSINESS_CATALOG/);
@@ -163,7 +165,7 @@ test("resource market UI uses shared quotes and validated trade actions",()=>{
 test("offline income is strictly capped at five hours and logistics only improves supply capacity", () => {
   assert.ok(source.includes("function offlineCapHours(){return OFFLINE_CAP_HOURS;}"));
   assert.match(match[1], /offline-rules\.mjs\?v=0\.7\.6/);
-  assert.ok(source.includes('effect:"+1 поставка на поставщика за уровень"'));
+  assert.match(catalogSource, /effect: "\+1 поставка на поставщика за уровень"/);
   assert.doesNotMatch(source, /офлайн-дохода за уровень/);
   assert.ok(html.includes('<span data-i18n="mine.offline">Пока тебя нет — до</span> <strong data-i18n="mine.offlineCap">5 часов</strong>'));
 });
@@ -588,7 +590,8 @@ test("research progression logic remains intact without the removed business pan
 });
 
 test("0.9.9 preserves all research mechanics, IDs and level progression", () => {
-  assert.ok(source.includes('const researchCatalog = ['));
+  assert.match(source, /const researchCatalog = RESEARCH_CATALOG/);
+  assert.match(catalogSource, /id: "automation"/);
   for (const id of ["automation","marketing","logistics"]) assert.ok(source.includes('id:"'+id+'"'));
   assert.ok(source.includes("function buyResearch(id)"));
   assert.ok(source.includes('const price=researchCost(item)'));
