@@ -27,9 +27,10 @@ test("logistics and business portfolio expand warehouse capacity", () => {
   assert.equal(warehouseCapacity({market:2},{logistics:2}),1100);
 });
 
-test("inventory cannot exceed warehouse capacity and no-demand resources accumulate", () => {
+test("legacy over-capacity stock is grandfathered without allowing new production growth", () => {
   const result=simulateResourceEconomy({food:1000000},{market:1},{},60*60*1000);
-  assert.equal(result.resources.food,result.capacity);
+  assert.equal(result.resources.food,1000000);
+  assert.equal(Object.values(result.resources).reduce((sum,value)=>sum+value,0),1000000);
   assert.equal(calculateResourceCoverage({food:0},{market:1}).food,1);
 });
 
