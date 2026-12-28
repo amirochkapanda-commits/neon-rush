@@ -10,7 +10,7 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 test("frontend and authoritative API use the exact same business and research catalog objects", () => {
   assert.strictEqual(SERVER_BUSINESSES, BUSINESS_CATALOG);
   assert.strictEqual(SERVER_RESEARCH, RESEARCH_CATALOG);
-  assert.match(html, /business-economy\.mjs\?v=0\.1\.2/);
+  assert.match(html, /business-economy\.mjs\?v=0\.1\.3/);
   assert.match(html, /import \{ BUSINESS_CATALOG, RESEARCH_CATALOG \} from "\.\/game-catalog\.mjs\?v=0\.1\.0"/);
   assert.doesNotMatch(html, /const catalog = \[/);
   assert.doesNotMatch(html, /const researchCatalog = \[/);
@@ -34,10 +34,11 @@ test("business, upgrade and research prices share one bounded server/client form
   const kiosk = BUSINESS_CATALOG.find(item => item.id === "kiosk");
   const automation = RESEARCH_CATALOG.find(item => item.id === "automation");
   assert.equal(businessCost({ businesses: { kiosk: 0 } }, kiosk), 25);
-  assert.equal(businessCost({ businesses: { workshop: 0 } }, BUSINESS_CATALOG.find(item => item.id === "workshop")), 975);
-  assert.equal(businessCost({ businesses: { space: 0 } }, BUSINESS_CATALOG.find(item => item.id === "space")), 55_297_278);
+  assert.equal(businessCost({ businesses: { workshop: 0 } }, BUSINESS_CATALOG.find(item => item.id === "workshop")), 1170);
+  assert.equal(businessCost({ businesses: { space: 0 } }, BUSINESS_CATALOG.find(item => item.id === "space")), 493_036_084);
+  assert.equal(businessUpgradeCost({ businesses: { space: 1 }, upgrades: { space: 0 } }, BUSINESS_CATALOG.find(item => item.id === "space")), 665_598_714);
   assert.equal(BUSINESS_COST_GROWTH, 1.5);
-  assert.equal(BUSINESS_UNLOCK_COST_GROWTH, 1.25);
+  assert.equal(BUSINESS_UNLOCK_COST_GROWTH, 1.5);
   assert.equal(businessCost({ businesses: { kiosk: 1 } }, kiosk), 38);
   assert.equal(businessUpgradeCost({ businesses: { kiosk: 1 }, upgrades: { kiosk: 0 } }, kiosk), 34);
   assert.equal(businessUpgradeCost({ businesses: { kiosk: 1 }, upgrades: { kiosk: 1 } }, kiosk), 70);

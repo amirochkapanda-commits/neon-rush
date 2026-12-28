@@ -1,6 +1,6 @@
 const MAX_SAFE = Number.MAX_SAFE_INTEGER;
 export const BUSINESS_COST_GROWTH = 1.5;
-export const BUSINESS_UNLOCK_COST_GROWTH = 1.25;
+export const BUSINESS_UNLOCK_COST_GROWTH = 1.5;
 
 function safeCount(value, maximum = MAX_SAFE) {
   const number = Number(value);
@@ -22,7 +22,8 @@ export function businessCost(state, item) {
 export function businessUpgradeCost(state, item) {
   const owned = safeCount(state?.businesses?.[item?.id]);
   const tier = safeCount(state?.upgrades?.[item?.id], 5);
-  return boundedGameCost(item.base * (0.9 + owned * 0.45) * Math.pow(2.05, tier));
+  const unlockTier = Math.max(0, safeCount(item?.unlock) - 1);
+  return boundedGameCost(item.base * Math.pow(BUSINESS_UNLOCK_COST_GROWTH, unlockTier) * (0.9 + owned * 0.45) * Math.pow(2.05, tier));
 }
 
 export function researchCost(state, item) {
