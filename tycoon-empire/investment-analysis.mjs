@@ -12,8 +12,9 @@ export function calculateInvestmentPayback(cost, currentIncome, projectedIncome,
     return Object.freeze({ seconds: null, gainPerSecond: 0 });
   }
   const gainPerSecond = projected - current;
-  // Convert productive accrual time into calendar time. Offline income is
-  // capped, so a one-session-per-day estimate must not assume 24h accrual.
+  // Convert productive accrual time into calendar time. The server caps each
+  // gap between actions, not the whole calendar day. This default is therefore
+  // an explicit one-session-per-day estimate, not a universal daily ceiling.
   const seconds = (price / gainPerSecond) * (24 / dailyHours);
   return Object.freeze({
     seconds: Number.isFinite(seconds) ? seconds : null,

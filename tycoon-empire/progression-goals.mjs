@@ -55,8 +55,8 @@ export function rankInvestmentCandidates(catalog, {
     const gainPerSecond = after - before;
     if (!Number.isSafeInteger(price) || price <= 0 ||
         !Number.isFinite(after) || gainPerSecond <= 0) return;
-    // Estimate calendar payback using the configured daily accrual window,
-    // not continuous 24-hour production that the five-hour offline cap forbids.
+    // Estimate calendar payback using an explicit session-frequency assumption.
+    // The server caps each idle gap, not the sum of all idle gaps in one day.
     const paybackSeconds = (price / gainPerSecond) * (24 / accrualHoursPerDay);
     if (!Number.isFinite(paybackSeconds) || paybackSeconds <= 0) return;
     candidates.push(Object.freeze({
