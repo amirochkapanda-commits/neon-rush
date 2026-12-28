@@ -3739,7 +3739,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
           leaderboardDirty=true;leaderboardChangeVersion++;
           if(save())persistLocalServerRevision(response.revision);
           render();
-          playActionSound(action?.type);
+          if(action?.type!=="tap")playActionSound(action?.type);
           if(typeof onSuccess==="function")onSuccess(response.result||{});
           if(activeTab==="rating")void loadLeaderboard();
           return true;
@@ -3824,12 +3824,12 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
             if(event.target===tapFeedbackNodes?.effect)button.classList.remove("feedback-active");
           });
         }
-        tapFeedbackNodes.effect.textContent="+"+fmt(reward)+" ◈";
+        tapFeedbackNodes.effect.textContent=Number.isFinite(reward)?"+"+fmt(reward)+" ◈":"";
         button.classList.remove("is-hit","feedback-active");
         if(!reduceMotion)void button.offsetWidth;
         button.classList.add("is-hit","feedback-active");
       }
-      function tap(){if(gameActionBlocked())return;const now=Date.now();if(serverGameMode){void applyServerAction({type:"tap"},result=>{const reward=Number(result.reward)||0;playTapFeedback(reward);if(state.taps===1)showToast(localeController.t("toast.firstTap",{reward}));});return;}const regenStart=Math.max(state.energyAt,state.lastTapAt>0?state.lastTapAt+2000:state.energyAt);const energy=Math.min(energyCapacity(),state.energy+Math.max(0,now-regenStart)*energyRegenPerSecond()/1000);if(energy<1){showToast(localeController.t("toast.energyRecover"));return;}state.energy=energy-1;state.energyAt=now;state.lastTapAt=now;const reward=tapReward();addMoney(reward);state.taps++;state.daily.taps++;save();render();playTapFeedback(reward);playActionSound("tap");if(state.taps===1)showToast(localeController.t("toast.firstTap",{reward}));}
+      function tap(){if(gameActionBlocked())return;const now=Date.now();if(serverGameMode){playTapFeedback(null);playActionSound("tap");void applyServerAction({type:"tap"},result=>{const reward=Number(result.reward)||0;if(state.taps===1)showToast(localeController.t("toast.firstTap",{reward}));});return;}const regenStart=Math.max(state.energyAt,state.lastTapAt>0?state.lastTapAt+2000:state.energyAt);const energy=Math.min(energyCapacity(),state.energy+Math.max(0,now-regenStart)*energyRegenPerSecond()/1000);if(energy<1){showToast(localeController.t("toast.energyRecover"));return;}state.energy=energy-1;state.energyAt=now;state.lastTapAt=now;const reward=tapReward();addMoney(reward);state.taps++;state.daily.taps++;save();render();playTapFeedback(reward);playActionSound("tap");if(state.taps===1)showToast(localeController.t("toast.firstTap",{reward}));}
       function buy(id){
         if(gameActionBlocked())return;
         const item=catalog.find(x=>x.id===id);if(!item)return;

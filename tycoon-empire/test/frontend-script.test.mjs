@@ -1254,3 +1254,20 @@ test("rapid factory taps reuse one bounded feedback pool and restart all effects
   assert.match(finalFactoryRule, /contain:layout;/);
   assert.doesNotMatch(finalFactoryRule, /contain:layout paint/);
 });
+
+
+test("server-authoritative factory taps animate and play sound before the API response", () => {
+  const tapStart = source.indexOf("function tap(){");
+  const tapEnd = source.indexOf("\n      function buy(", tapStart);
+  assert.ok(tapStart >= 0 && tapEnd > tapStart, "tap handler must exist");
+  const tapHandler = source.slice(tapStart, tapEnd);
+  const serverBranchStart = tapHandler.indexOf('if(serverGameMode){');
+  const serverBranchEnd = tapHandler.indexOf("return;}", serverBranchStart);
+  const serverBranch = tapHandler.slice(serverBranchStart, serverBranchEnd);
+  assert.ok(serverBranch.indexOf("playTapFeedback(null)") >= 0);
+  assert.ok(serverBranch.indexOf('playActionSound("tap")') >= 0);
+  assert.ok(serverBranch.indexOf("playTapFeedback(null)") < serverBranch.indexOf("applyServerAction("));
+  assert.ok(serverBranch.indexOf('playActionSound("tap")') < serverBranch.indexOf("applyServerAction("));
+  assert.doesNotMatch(serverBranch, /playTapFeedback\(reward\)/);
+  assert.match(source, /if\(action\?\.type!=="tap"\)playActionSound\(action\?\.type\);/);
+});
