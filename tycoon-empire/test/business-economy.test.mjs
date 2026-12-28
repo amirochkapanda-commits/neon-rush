@@ -10,7 +10,7 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 test("frontend and authoritative API use the exact same business and research catalog objects", () => {
   assert.strictEqual(SERVER_BUSINESSES, BUSINESS_CATALOG);
   assert.strictEqual(SERVER_RESEARCH, RESEARCH_CATALOG);
-  assert.match(html, /business-economy\.mjs\?v=0\.1\.1/);
+  assert.match(html, /business-economy\.mjs\?v=0\.1\.2/);
   assert.match(html, /import \{ BUSINESS_CATALOG, RESEARCH_CATALOG \} from "\.\/game-catalog\.mjs\?v=0\.1\.0"/);
   assert.doesNotMatch(html, /const catalog = \[/);
   assert.doesNotMatch(html, /const researchCatalog = \[/);
