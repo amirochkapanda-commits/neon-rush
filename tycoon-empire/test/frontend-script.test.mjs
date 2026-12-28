@@ -592,7 +592,7 @@ test("research progression logic remains intact without the removed business pan
 test("0.9.9 preserves all research mechanics, IDs and level progression", () => {
   assert.match(source, /const researchCatalog = RESEARCH_CATALOG/);
   assert.match(catalogSource, /id: "automation"/);
-  for (const id of ["automation","marketing","logistics"]) assert.ok(source.includes('id:"'+id+'"'));
+  for (const id of ["automation","marketing","logistics"]) assert.ok(catalogSource.includes('id: "'+id+'"'));
   assert.ok(source.includes("function buyResearch(id)"));
   assert.ok(source.includes('const price=researchCost(item)'));
   assert.ok(source.includes("state.research[id]=tier+1"));
