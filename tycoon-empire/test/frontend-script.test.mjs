@@ -1278,3 +1278,15 @@ test("business screen contains only the business portfolio without research, war
   assert.match(business, /id="allBusinesses"/);
   assert.doesNotMatch(business, /Новые возможности|researchRegisterTitle|researchList|Складские запасы|resourceList|resourceMarketList|productionList|doctrineList|synergyList|business\.advice/);
 });
+
+
+test("business refresh does not invoke removed research, warehouse, market, chain or strategy renderers", () => {
+  const renderStart = source.indexOf("function render(){");
+  const renderEnd = source.indexOf("\n      }", renderStart);
+  const renderBody = source.slice(renderStart, renderEnd);
+  for (const name of ["renderResearch", "renderResourceInventory", "renderResourceMarket", "renderProductionChains", "renderDoctrines", "renderSynergies"]) {
+    assert.doesNotMatch(renderBody, new RegExp(name + "\\("));
+  }
+  assert.match(renderBody, /renderBusiness\("allBusinesses"\)/);
+  assert.match(renderBody, /renderQuests\(\)/);
+});

@@ -4153,7 +4153,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         $("migrationNote").hidden=true;
         $("importSave").title=localeController.t(serverGameMode?"save.importTitleDisabled":serverBootstrapPending?"save.importTitleWait":"save.importTitleRestore");
         $("resetButton").disabled=serverGameMode||serverBootstrapPending||serverSaveConflict;$("resetButton").title=localeController.t(serverSaveConflict?"save.resetTitleConflict":"save.resetTitle");
-        renderDistrictAtlas();renderBusiness("allBusinesses");renderResearch();renderResourceInventory();renderResourceMarket();renderProductionChains();renderDoctrines();renderSynergies();renderQuests();
+        renderDistrictAtlas();renderBusiness("allBusinesses");renderQuests();
       }
       function formatTp(value){
         return Math.max(0,Number(value)||0).toLocaleString(localeController.locale,{maximumFractionDigits:2});
