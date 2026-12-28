@@ -229,7 +229,7 @@ test("every research level matches server pricing and applies its documented sta
 });
 
 test("logistics research increases chain coverage without exceeding full coverage", () => {
-  const businesses = { market: 2, restaurant: 5, workshop: 1, factory: 5, tech: 1, tower: 4, kiosk: 1, space: 0 };
+  const businesses = { market: 1, restaurant: 5, workshop: 1, factory: 5, tech: 1, tower: 4, kiosk: 1, space: 0 };
   const coverage = [0, 1, 2, 3].map(logistics => {
     const result = calculateProductionChains(businesses, { logistics });
     return result.items.map(item => item.coverage);
@@ -254,8 +254,8 @@ test("corporate doctrine eligibility and multipliers are limited to supported bu
   assert.equal(canChooseBusinessDoctrine("consumer", state.businesses, levelFromLifetime(state.lifetime)), true);
   assert.equal(canChooseBusinessDoctrine("industrial", state.businesses, levelFromLifetime(state.lifetime)), false);
   assert.equal(canChooseBusinessDoctrine("consumer", state.businesses, 4), false);
-  assert.equal(businessDoctrineMultiplier("consumer", "kiosk"), 1.14);
-  assert.equal(businessDoctrineMultiplier("consumer", "market"), 1.14);
+  assert.ok(Math.abs(businessDoctrineMultiplier("consumer", "kiosk") - 1.14) < 1e-12);
+  assert.ok(Math.abs(businessDoctrineMultiplier("consumer", "market") - 1.14) < 1e-12);
   assert.equal(businessDoctrineMultiplier("consumer", "factory"), 1);
   assert.equal(businessDoctrineMultiplier("unknown", "kiosk"), 1);
 
