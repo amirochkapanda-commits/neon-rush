@@ -263,7 +263,7 @@ test("corporate doctrine eligibility and multipliers are limited to supported bu
   assert.equal(applied.state.doctrine, "consumer");
   assert.throws(
     () => applyGameAction(state, { type: "choose_doctrine", id: "industrial" }, START, { referralCount: 0 }),
-    error => error?.code === "DOCTRINE_LOCKED"
+    error => error?.code === "DOCTRINE_REQUIREMENT"
   );
 });
 
