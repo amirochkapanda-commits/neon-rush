@@ -85,10 +85,10 @@ function investmentCandidates(state, timestamp, referralCount, tapsPerDay) {
   return candidates;
 }
 
-function invest(state, timestamp, referralCount, tapsPerDay) {
+function invest(state, timestamp, referralCount, tapsPerDay, maxPurchases = 100) {
   let purchases = 0;
   state = bestDoctrine(state, timestamp, referralCount);
-  while (purchases < 100) {
+  while (purchases < maxPurchases) {
     const candidates = investmentCandidates(state, timestamp, referralCount, tapsPerDay);
     const best = candidates
       .filter(candidate => candidate.cost <= state.coins)
@@ -115,8 +115,12 @@ function simulatePlayer({ name, tapsPerDay, referralCount, days = 14 }) {
 
     const sessionEnd = dayStart + SESSION_MS;
     state = applyClaims(state, sessionEnd, referralCount);
-    let investment = invest(state, sessionEnd, referralCount, tapsPerDay);
+    // Model a short daily play session: the player can make at most five
+    // investment actions (businesses, upgrades or research) across the day.
+    let investmentBudget = 5;
+    let investment = invest(state, sessionEnd, referralCount, tapsPerDay, investmentBudget);
     state = investment.state;
+    investmentBudget -= investment.purchases;
 
     for (const questId of ["buy3", "upgrade1"]) {
       const completed = questId === "buy3" ? state.daily.buys >= 3 : state.daily.upgrades >= 1;
@@ -124,11 +128,12 @@ function simulatePlayer({ name, tapsPerDay, referralCount, days = 14 }) {
         state = safelyApply(state, { type: "claim_quest", id: questId }, sessionEnd, referralCount) ?? state;
       }
     }
-    investment = invest(state, sessionEnd, referralCount, tapsPerDay);
+    investment = invest(state, sessionEnd, referralCount, tapsPerDay, investmentBudget);
     state = investment.state;
+    investmentBudget -= investment.purchases;
 
     state = applyAchievements(state, sessionEnd, referralCount);
-    investment = invest(state, sessionEnd, referralCount);
+    investment = invest(state, sessionEnd, referralCount, tapsPerDay, investmentBudget);
     state = investment.state;
 
     const level = levelFromLifetime(state.lifetime);
@@ -164,7 +169,7 @@ function simulatePlayer({ name, tapsPerDay, referralCount, days = 14 }) {
   };
 }
 
-test("14-day economy audit simulates realistic daily sessions against authoritative game actions", () => {
+test("14-day economy audit simulates short daily sessions against authoritative game actions", () => {
   const scenarios = [
     simulatePlayer({ name: "casual-no-referrals", tapsPerDay: 180, referralCount: 0 }),
     simulatePlayer({ name: "active-no-referrals", tapsPerDay: 600, referralCount: 0 }),
@@ -187,4 +192,13 @@ test("14-day economy audit simulates realistic daily sessions against authoritat
   // make less efficient purchases or miss days. The test only protects the
   // simulation contract and ensures the real server rules remain executable.
   assert.ok(scenarios.some(scenario => scenario.final.lifetime > 100));
+  const baseline = scenarios.find(scenario => scenario.name === "casual-no-referrals");
+  const fiveReferrals = scenarios.find(scenario => scenario.name === "casual-five-referrals");
+  const tenReferrals = scenarios.find(scenario => scenario.name === "casual-ten-referrals");
+  assert.ok(fiveReferrals.final.lifetime <= baseline.final.lifetime * 1.5,
+    "five referrals must not increase 14-day lifetime earnings by more than 50%");
+  assert.ok(tenReferrals.final.lifetime <= baseline.final.lifetime * 1.5,
+    "ten referrals must not increase 14-day lifetime earnings by more than 50%");
+  assert.ok(tenReferrals.final.passivePerSecond <= baseline.final.passivePerSecond * 1.5,
+    "ten referrals must not increase 14-day passive income by more than 50%");
 });
