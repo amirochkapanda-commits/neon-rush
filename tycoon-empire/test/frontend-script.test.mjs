@@ -596,7 +596,8 @@ test("0.9.9 preserves all research mechanics, IDs and level progression", () => 
   assert.match(catalogSource, /id: "automation"/);
   for (const id of ["automation","marketing","logistics"]) assert.ok(catalogSource.includes('id: "'+id+'"'));
   assert.ok(source.includes("function buyResearch(id)"));
-  assert.ok(source.includes('const price=researchCost(item)'));
+  assert.equal((source.match(/researchCost\(state,item\)/g) || []).length, 2);
+  assert.doesNotMatch(source, /researchCost\(item\)/);
   assert.ok(source.includes("state.research[id]=tier+1"));
   assert.ok(source.includes('researchBtn.dataset.research'));
   assert.ok(html.includes('<strong>0.9.30</strong>'));
