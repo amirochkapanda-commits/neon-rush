@@ -49,7 +49,7 @@ test("frontend business, upgrade and research prices use the same safe numeric c
   assert.match(source, /function upgradeCost\(item\)\{return businessUpgradeCost\(state,item\);\}/);
   assert.equal((source.match(/researchCost\(state,item\)/g) || []).length, 2);
   assert.doesNotMatch(source, /researchCost\(item\)/);
-  assert.match(html, /\.\/game-catalog\\.mjs\\?v=0\\.1\\.1/);
+  assert.ok(html.includes("./game-catalog.mjs?v=0.1.1"));
   assert.match(html, /\.\/business-economy\.mjs\?v=0\.1\.4/);
   assert.match(source, /const catalog = BUSINESS_CATALOG/);
   assert.match(source, /const researchCatalog = RESEARCH_CATALOG/);
