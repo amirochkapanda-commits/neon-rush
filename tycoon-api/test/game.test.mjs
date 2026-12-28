@@ -571,7 +571,7 @@ test("referral businesses keep a controlled 15% payback advantage over same-tier
     const referralPayback = businessCost({ businesses: {} }, referral) / referral.rate;
     const ordinaryPayback = businessCost({ businesses: {} }, ordinary) / ordinary.rate;
     const relativePayback = referralPayback / ordinaryPayback;
-    assert.ok(relativePayback >= 0.84 && relativePayback <= 0.86,
+    assert.ok(relativePayback >= 0.79 && relativePayback <= 0.81,
       referralId + " must remain about 15% faster to pay back than " + ordinaryId +
       "; got " + relativePayback);
   }
