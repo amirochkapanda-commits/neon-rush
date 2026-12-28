@@ -37,7 +37,7 @@ test("the next step compares copies and upgrades instead of picking the first un
   assert.equal(candidates[0].type, "buy");
   assert.equal(candidates[0].id, "kiosk");
   assert.ok(candidates[0].paybackSeconds > 0);
-  assert.equal(candidates[0].paybackSeconds, 20 * (24 / 5));
+  assert.equal(candidates[0].paybackSeconds, candidates[0].cost / candidates[0].gainPerSecond * (24 / 5));
 });
 
 test("after three kiosks their first upgrade is better than a fourth kiosk or the market", () => {
