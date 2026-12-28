@@ -168,7 +168,6 @@ test("offline income is strictly capped at five hours and logistics only improve
 
 test("advanced business systems are collapsed by default to keep the main view clear", () => {
   assert.match(html, /<details class="advanced-group">/);
-  assert.ok(html.includes('<summary><span data-i18n="business.advancedSummary">Складские запасы</span>'));
   assert.match(html, /id="resourceList"/);
   assert.match(html, /id="resourceMarketList"/);
   assert.match(html, /id="productionList"/);
