@@ -214,7 +214,9 @@ test("every research level matches server pricing and applies its documented sta
       assert.equal(applied.result.price, expectedPrice, item.id + " tier " + (tier + 1) + " price");
       assert.equal(applied.state.research[item.id], tier + 1);
       if (item.id === "marketing") assert.equal(tapReward(applied.state), beforeTap + 1);
-      if (item.id === "power") assert.equal(energyRegenerationPerSecond(applied.state), beforeEnergy + 0.1);
+      if (item.id === "power") {
+        assert.ok(Math.abs(energyRegenerationPerSecond(applied.state) - (beforeEnergy + 0.1)) < 1e-12);
+      }
       if (item.id === "automation") {
         assert.ok(passiveIncomePerSecond(applied.state) > beforePassive,
           "automation must increase passive income");
