@@ -99,7 +99,7 @@ test("save recovery details stay out of the normal player interface", () => {
 });
 
 test("frontend daily state uses shared UTC rules and counts offline income", () => {
-  assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.6/);
+  assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.7/);
   assert.match(match[1], /passive-accrual\.mjs\?v=0\.7\.7/);
   assert.match(match[1], /business-synergies\.mjs\?v=0\.5\.0/);
   assert.match(source, /calculateBusinessSynergies\(state\.businesses\)/);
@@ -110,7 +110,7 @@ test("frontend daily state uses shared UTC rules and counts offline income", () 
   assert.match(source, /calculatePassiveAccrual/);
   assert.doesNotMatch(source, /isTapAllowed\(state\.lastTapAt,now\)/);
   assert.match(source, /function energyCapacity\(\)\{return 500;\}/);
-  assert.match(source, /function energyRegenPerSecond\(\)\{return 10\+researchLevel\("power"\)\*2;\}/);
+  assert.match(source, /function energyRegenPerSecond\(\)\{return 0\.5\+researchLevel\("power"\)\*0\.1;\}/);
   assert.match(source, /s\.lastAt=sanitizeSavedTimestamp\(raw\.lastAt,now\)/);
   assert.match(source, /s\.lastTapAt=sanitizeSavedTimestamp\(raw\.lastTapAt,0\)/);
   assert.match(source, /state\.lastAt=Math\.max\(state\.lastAt,now\)/);
@@ -193,7 +193,7 @@ test("leaderboard copy and live data containers are confined to the leaders tab"
   assert.match(rating, /id="allTimePlayerRank"/);
   assert.match(rating, /id="leaderboardOwnRank"/);
   assert.match(rating, /Подключи Telegram/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)<\/strong>/);
+  assert.match(html, /<strong>0\.10\.0<\/strong>/);
 });
 
 
@@ -214,15 +214,15 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.match(source,/function renderGoal\(\)/);
   assert.match(source,/rankInvestmentCandidates\(catalog/);
   assert.doesNotMatch(source,/button\.dataset\.action=available\?"buy":"tap"/);
-  assert.match(source,/status\.textContent=available\?localeController\.t\("business\.action\.open"\):localeController\.t\("goal\.saveCapital"\)/);
+  assert.match(source,/status\.textContent=available[\s\S]*?owned\(best\.id\)\?"business\.action\.more":"business\.action\.open"[\s\S]*?"goal\.saveCapital":"goal\.saveUpgrade"/);
   assert.match(source,/function openRecommendedBusiness\(\)/);
   assert.match(source,/\$\("goalAction"\)\.addEventListener\("click",buyRecommendedGoal\)/);
   assert.doesNotMatch(home,/id="homeBusinesses"/);
   assert.doesNotMatch(source,/renderBusiness\("homeBusinesses"/);
   assert.match(source,/\$\("tapButton"\)\.addEventListener\("click",tap\)/);
   assert.match(source,/if\(active\)el\.setAttribute\("aria-current","page"\)/);
-  assert.match(match[1],/achievements\.mjs\?v=0\.7\.6/);
-  assert.match(html,/<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)<\/strong>/);
+  assert.match(match[1],/achievements\.mjs\?v=0\.7\.7/);
+  assert.match(html,/<strong>0\.10\.0<\/strong>/);
 });
 
 
@@ -244,7 +244,7 @@ test("save failures are visible and imports only replace progress after a succes
 
 
 test("frontend preserves future save timestamps while taps remain cooldown-free", () => {
-  assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.6/);
+  assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.7/);
   assert.match(source, /sanitizeSavedTimestamp\(raw\.lastAt,now\)/);
   assert.match(source, /sanitizeSavedTimestamp\(raw\.lastTapAt,0\)/);
   assert.doesNotMatch(source, /isTapAllowed\(state\.lastTapAt,now\)/);
@@ -269,7 +269,7 @@ test("0.8.0 visual foundation remains available beneath the current game-first a
   assert.match(html, /\.nav/);
   assert.match(html, /EMPIRE ARCADE/);
   assert.match(html, /ИДЕЯ · ДЕЛО · РОСТ/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)<\/strong>/);
+  assert.match(html, /<strong>0\.10\.0<\/strong>/);
 });
 
 
@@ -279,7 +279,7 @@ test("0.8.1 gives business, research, daily tasks and achievements distinct ledg
   }
   assert.match(html, /DAILY\\A DISPATCH/);
   assert.match(html, /grid-template-columns:minmax\(0,1fr\) 116px/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)<\/strong>/);
+  assert.match(html, /<strong>0\.10\.0<\/strong>/);
 });
 
 
@@ -293,7 +293,7 @@ test("0.9.7 applies the new game palette to the native shell and brand", () => {
   assert.match(html, /tg\.setBackgroundColor\("#f4f7f2"\)/);
   assert.match(html, /daily-big" aria-hidden="true">◈/);
   assert.match(html, /ranking-empty \.big/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)<\/strong>/);
+  assert.match(html, /<strong>0\.10\.0<\/strong>/);
 });
 
 
@@ -316,7 +316,7 @@ test("0.8.7 organizes the design system into explicit cascade layers and gives u
   }
   assert.match(html, /\.business \.progress-wrap:after/);
   assert.match(html, /repeating-linear-gradient\([\s\S]*?20% - 1px[\s\S]*?20%/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)<\/strong>/);
+  assert.match(html, /<strong>0\.10\.0<\/strong>/);
 });
 
 
@@ -333,7 +333,7 @@ test("0.8.7 gives the Leaders screen an original Empire Register layout without 
   assert.match(html, /id="allTimeLeaderboard"/);
   assert.match(html, /#ratingScreen \.ranking-sheet/);
   assert.match(html, /#ratingScreen \.ranking-empty/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)<\/strong>/);
+  assert.match(html, /<strong>0\.10\.0<\/strong>/);
 });
 
 
@@ -391,7 +391,7 @@ test("0.9.7 replaces bureaucratic ledger styling with a distinctive game-first v
   assert.match(html, /Открывай новые места. Каждое приносит монеты/);
   assert.match(html, /#businessScreen/);
   assert.match(html, /prefers-reduced-motion:reduce/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)<\/strong>/);
+  assert.match(html, /<strong>0\.10\.0<\/strong>/);
 });
 
 
@@ -417,7 +417,7 @@ test("0.9.7 gives the Home screen a bespoke city centerpiece and clearer game-fi
   assert.match(html, /#homeScreen \.tap-button:active/);
   assert.match(html, /@media\(prefers-reduced-motion:reduce\)\{#homeScreen \.city-beacon/);
   assert.ok(home.includes('<span data-i18n="mine.offline">Пока тебя нет — до</span> <strong data-i18n="mine.offlineCap">5 часов</strong>'));
-  assert.match(source, /localeController\.t\("goal\.businessWait",\{amount:fmt\(remaining\)\}\)/);
+  assert.match(source, /localeController\.t\("goal\.bestInvestmentCopy",\{/);
 });
 
 
@@ -440,7 +440,7 @@ test("0.9.7 gives all eight businesses bespoke sector artwork and preserves thei
   assert.match(html, /#businessScreen \.business\.biz-space/);
   assert.match(html, /@media\(max-width:340px\)/);
   assert.match(html, /prefers-reduced-motion:reduce\)\{#businessScreen \.business/);
-  assert.match(html, /<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)<\/strong>/);
+  assert.match(html, /<strong>0\.10\.0<\/strong>/);
 });
 
 
@@ -458,7 +458,7 @@ test("0.9.7 upgrades the eight business illustrations into distinct miniature pl
   assert.match(source, /localeController\.t\('business\.status\.level'/);
   assert.match(source, /localeController\.t\('business\.status\.working'\)/);
   assert.match(source, /localeController\.t\('business\.status\.available'\)/);
-  assert.match(html,/<strong>0\.9\.(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30)<\/strong>/);
+  assert.match(html,/<strong>0\.10\.0<\/strong>/);
 });
 
 
@@ -864,8 +864,8 @@ test("Next Step can buy the recommended business or upgrade directly when afford
   const home=html.slice(homeStart,businessStart);
   assert.doesNotMatch(home,/data-buy=|data-upgrade=|homeBusinesses/);
   assert.match(home,/id="goalAction"/);
-  assert.match(source,/recommendedGoal=\{type:"buy",id:nextBusiness\.id\}/);
-  assert.match(source,/recommendedGoal=\{type:"upgrade",id:upgradeBusiness\.id\}/);
+  assert.match(source,/recommendedGoal=\{type:best\.type,id:best\.id,paybackSeconds:best\.paybackSeconds\}/);
+  assert.match(source,/recommendedGoal=\{type:best\.type,id:best\.id,paybackSeconds:best\.paybackSeconds\}/);
   assert.match(source,/function syncGoalAction\(\)[\s\S]*?action\.textContent=affordable\?localeController\.t\(recommendedGoal\.type==="buy"\?"toast\.goalBuy":"toast\.goalUpgrade"\):localeController\.t\("toast\.goalToObject"\)/);
   assert.match(source,/function buyRecommendedGoal\(\)[\s\S]*?if\(goal\.type==="buy"\)buy\(goal\.id\);[\s\S]*?buyUpgrade\(goal\.id\)/);
   assert.match(source,/function openRecommendedBusiness\(\)/);
@@ -1143,7 +1143,7 @@ test("primary navigation follows Mine, Business, Tasks, Friends, Leaders and pro
   assert.match(html, /class="referral-desk" aria-labelledby="referralDeskTitle"/);
   assert.match(html, /id="profileShortcut"/);
   assert.match(source, /\$\("profileShortcut"\)\?\.addEventListener\("click",\(\)=>go\("profile"\)\)/);
-  assert.match(match[1], /i18n\.mjs\?v=0\.1\.4/);
+  assert.match(match[1], /i18n\.mjs\?v=0\.1\.5/);
 });
 
 
@@ -1163,7 +1163,7 @@ test("gameplay toasts and recommended next-step copy use the shared locale dicti
   for (const key of [
     "toast.energyRecover", "toast.firstTap", "toast.buySuccess", "toast.upgradeSuccess", "toast.researchDone",
     "toast.questReward", "toast.achievementReward", "toast.dailyReward",
-    "goal.openBusiness", "goal.businessReady", "goal.businessWait",
+    "goal.openBusiness", "goal.businessReady", "goal.businessWait", "goal.bestInvestmentCopy",
     "goal.upgradeBusiness", "goal.upgradeReady", "goal.upgradeWait",
     "goal.empireGrowing", "goal.allUpgradesDone"
   ]) assert.ok(source.includes('localeController.t("'+key+'"'), "missing runtime translation: "+key);
@@ -1180,7 +1180,7 @@ test("save, strategy and resource-market feedback use the shared locale controll
 
 
 test("locale dictionary updates invalidate the cached module URL", () => {
-  assert.match(match[1], /i18n\.mjs\?v=0\.1\.4/);
+  assert.match(match[1], /i18n\.mjs\?v=0\.1\.5/);
 });
 
 
@@ -1330,9 +1330,9 @@ test("business cards show total portfolio income and per-business income separat
   const start = source.indexOf("function renderBusiness(containerId,limit)");
   const end = source.indexOf("function renderDistrictAtlas()", start);
   const render = source.slice(start, end);
-  assert.match(render, /fmtRate\(rate\*qty\)/);
+  assert.match(render, /fmtRate\(rate\*qty\*3600\)/);
   assert.match(render, /business\.portfolioPerSecond/);
-  assert.match(render, /fmtRate\(rate\).*business\.perBusinessPerSecond/);
+  assert.match(render, /fmtRate\(rate\*3600\).*business\.perBusinessPerSecond/);
 });
 
 

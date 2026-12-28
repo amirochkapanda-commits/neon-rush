@@ -4069,7 +4069,8 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         if(best){
           const price=best.cost,remaining=Math.max(0,price-state.coins),available=remaining<=0;
           recommendedGoal={type:best.type,id:best.id,paybackSeconds:best.paybackSeconds};
-          title.textContent=localeController.t(best.type==="buy"?"goal.openBusiness":"goal.upgradeBusiness",{
+          const goalTitleKey=best.type==="buy"?"goal.openBusiness":"goal.upgradeBusiness";
+          title.textContent=localeController.t(goalTitleKey,{
             name:localeController.t("business."+best.id+".name")
           });
           copy.textContent=localeController.t("goal.bestInvestmentCopy",{
@@ -4079,9 +4080,9 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
           const goalPercent=Math.min(100,state.coins/Math.max(1,price)*100);
           bar.style.width=goalPercent.toFixed(1)+"%";
           bar.parentElement.setAttribute("aria-valuenow",goalPercent.toFixed(1));
-          status.textContent=available
-            ? localeController.t(best.type==="buy"?(owned(best.id)?"business.action.more":"business.action.open"):"business.action.upgrade")
-            : localeController.t(best.type==="buy"?"goal.saveCapital":"goal.saveUpgrade");
+          const readyActionKey=best.type==="buy"?(owned(best.id)?"business.action.more":"business.action.open"):"business.action.upgrade";
+          const waitingActionKey=best.type==="buy"?"goal.saveCapital":"goal.saveUpgrade";
+          status.textContent=localeController.t(available?readyActionKey:waitingActionKey);
           syncGoalAction();
           return;
         }
