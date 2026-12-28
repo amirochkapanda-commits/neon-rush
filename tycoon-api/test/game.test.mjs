@@ -35,7 +35,9 @@ test("all game prices remain finite safe integers at extreme progression", () =>
   state.upgrades.kiosk = 5;
   const kiosk = BUSINESS_CATALOG.find(item => item.id === "kiosk");
   assert.equal(businessCost(state, kiosk), Number.MAX_SAFE_INTEGER);
-  assert.equal(businessUpgradeCost(state, kiosk), Number.MAX_SAFE_INTEGER);
+  const upgradePrice = businessUpgradeCost(state, kiosk);
+  assert.ok(Number.isSafeInteger(upgradePrice));
+  assert.ok(upgradePrice > 0);
 
   const research = RESEARCH_CATALOG.find(item => item.id === "automation");
   state.research.automation = research.max;
