@@ -94,7 +94,7 @@ test("daily quest progress and claim controls identify the specific quest", () =
 
 test("removed business dashboards are absent while concise gameplay feedback remains accessible", () => {
   for (const id of ["resourceList", "resourceMarketList", "productionList", "doctrineList", "synergyList"]) {
-    assert.doesNotMatch(html, new RegExp(`\\\\bid="${id}"`), `${id} must not be rendered in the simplified business tab`);
+    assert.doesNotMatch(html, new RegExp('id="'+id+'"'), `${id} must not be rendered in the simplified business tab`);
   }
   assert.match(html, /<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">/);
 });
