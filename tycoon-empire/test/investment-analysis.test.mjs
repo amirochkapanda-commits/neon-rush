@@ -14,11 +14,24 @@ test("payback safely handles zero gain and invalid inputs", () => {
   assert.equal(calculateInvestmentPayback(NaN, 10, 20).seconds, null);
 });
 
-test("payback formatter uses readable time units", () => {
+test("payback formatter uses readable Russian time units", () => {
   assert.equal(formatPayback(null), "—");
   assert.equal(formatPayback(30), "< 1 мин");
   assert.equal(formatPayback(61), "2 мин");
   assert.equal(formatPayback(7200), "2.0 ч");
   assert.equal(formatPayback(172800), "2.0 дн");
   assert.equal(formatPayback(60 * 86400), "2.0 мес");
+});
+
+test("payback formatter uses English time units when English is selected", () => {
+  assert.equal(formatPayback(null, "en"), "—");
+  assert.equal(formatPayback(30, "en"), "< 1 min");
+  assert.equal(formatPayback(61, "en"), "2 min");
+  assert.equal(formatPayback(7200, "en"), "2.0 hr");
+  assert.equal(formatPayback(172800, "en"), "2.0 days");
+  assert.equal(formatPayback(60 * 86400, "en"), "2.0 mo");
+});
+
+test("unknown locales safely fall back to Russian payback labels", () => {
+  assert.equal(formatPayback(61, "de"), "2 мин");
 });

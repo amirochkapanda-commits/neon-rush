@@ -3718,7 +3718,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         const purchase=calculateInvestmentPayback(cost(item),before,totalIncomeFor(nextBusinesses));
         const nextUpgrades={...state.upgrades,[item.id]:Math.min(5,upgradeLevel(item.id)+1)};
         const upgrade=calculateInvestmentPayback(upgradeCost(item),before,totalIncomeFor(state.businesses,nextUpgrades));
-        return {purchase:formatPayback(purchase.seconds),upgrade:formatPayback(upgrade.seconds)};
+        return {purchase:formatPayback(purchase.seconds,localeController.locale),upgrade:formatPayback(upgrade.seconds,localeController.locale)};
       }
       function ensureDaily(){if(state.daily.date!==today()){state.daily=emptyDaily();save();}}
       function level(){return calculatePlayerLevel(state.lifetime);}

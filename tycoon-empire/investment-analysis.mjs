@@ -15,11 +15,20 @@ export function calculateInvestmentPayback(cost, currentIncome, projectedIncome)
   });
 }
 
-export function formatPayback(seconds) {
+export function formatPayback(seconds, locale = "ru") {
   if (!Number.isFinite(seconds) || seconds < 0) return "—";
-  if (seconds < 60) return "< 1 мин";
-  if (seconds < 3600) return Math.ceil(seconds / 60) + " мин";
-  if (seconds < 86400) return (seconds / 3600).toFixed(1) + " ч";
-  if (seconds < 86400 * 30) return (seconds / 86400).toFixed(1) + " дн";
-  return (seconds / (86400 * 30)).toFixed(1) + " мес";
+  const english = locale === "en";
+  if (seconds < 60) return english ? "< 1 min" : "< 1 мин";
+  if (seconds < 3600) return english
+    ? Math.ceil(seconds / 60) + " min"
+    : Math.ceil(seconds / 60) + " мин";
+  if (seconds < 86400) return english
+    ? (seconds / 3600).toFixed(1) + " hr"
+    : (seconds / 3600).toFixed(1) + " ч";
+  if (seconds < 86400 * 30) return english
+    ? (seconds / 86400).toFixed(1) + " days"
+    : (seconds / 86400).toFixed(1) + " дн";
+  return english
+    ? (seconds / (86400 * 30)).toFixed(1) + " mo"
+    : (seconds / (86400 * 30)).toFixed(1) + " мес";
 }

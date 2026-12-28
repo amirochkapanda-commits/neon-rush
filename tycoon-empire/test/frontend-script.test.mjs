@@ -50,6 +50,11 @@ test("frontend business, upgrade and research prices use the same safe numeric c
   assert.match(source, /function researchCost\(item\)\{return boundedGameCost\(/);
 });
 
+test("investment payback labels follow the selected interface locale", () => {
+  assert.match(source, /formatPayback\(purchase\.seconds,localeController\.locale\)/);
+  assert.match(source, /formatPayback\(upgrade\.seconds,localeController\.locale\)/);
+});
+
 test("the complete inline frontend module parses as JavaScript", () => {
   assert.doesNotThrow(() => new vm.Script(source, { filename: "tycoon-empire/index.html#module" }));
 });
