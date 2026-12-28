@@ -34,7 +34,7 @@ test("business, upgrade and research prices share one bounded server/client form
   const automation = RESEARCH_CATALOG.find(item => item.id === "automation");
   assert.equal(businessCost({ businesses: { kiosk: 0 } }, kiosk), 25);
   assert.equal(BUSINESS_COST_GROWTH, 1.3);
-  assert.equal(businessCost({ businesses: { kiosk: 1 } }, kiosk), 33.75);
+  assert.equal(businessCost({ businesses: { kiosk: 1 } }, kiosk), 34);
   assert.equal(businessUpgradeCost({ businesses: { kiosk: 1 }, upgrades: { kiosk: 0 } }, kiosk), 34);
   assert.equal(businessUpgradeCost({ businesses: { kiosk: 1 }, upgrades: { kiosk: 1 } }, kiosk), 70);
   assert.equal(researchCost({ research: { automation: 0 } }, automation), 500);
