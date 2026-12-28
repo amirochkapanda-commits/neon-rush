@@ -56,7 +56,7 @@ function bestDoctrine(state, timestamp, referralCount) {
   return best?.state ?? state;
 }
 
-function investmentCandidates(state, timestamp, referralCount) {
+function investmentCandidates(state, timestamp, referralCount, tapsPerDay) {
   const beforePassive = passiveIncomePerSecond(state);
   const beforeTap = tapReward(state);
   const candidates = [];
@@ -75,7 +75,7 @@ function investmentCandidates(state, timestamp, referralCount) {
     const cost = Math.max(0, state.coins - next.coins);
     const passiveGain = Math.max(0, passiveIncomePerSecond(next) - beforePassive);
     const tapGain = Math.max(0, tapReward(next) - beforeTap);
-    const dailyBenefit = passiveGain * OFFLINE_CAP_HOURS * 3600 + tapGain * 180;
+    const dailyBenefit = passiveGain * OFFLINE_CAP_HOURS * 3600 + tapGain * tapsPerDay;
     if (cost <= 0 || dailyBenefit <= 0) continue;
     const paybackDays = cost / dailyBenefit;
     if (Number.isFinite(paybackDays) && paybackDays > 0) {
@@ -85,11 +85,11 @@ function investmentCandidates(state, timestamp, referralCount) {
   return candidates;
 }
 
-function invest(state, timestamp, referralCount) {
+function invest(state, timestamp, referralCount, tapsPerDay) {
   let purchases = 0;
   state = bestDoctrine(state, timestamp, referralCount);
   while (purchases < 100) {
-    const candidates = investmentCandidates(state, timestamp, referralCount);
+    const candidates = investmentCandidates(state, timestamp, referralCount, tapsPerDay);
     const best = candidates
       .filter(candidate => candidate.cost <= state.coins)
       .sort((a, b) => a.paybackDays - b.paybackDays)[0];
@@ -115,12 +115,12 @@ function simulatePlayer({ name, tapsPerDay, referralCount, days = 14 }) {
 
     const sessionEnd = dayStart + SESSION_MS;
     state = applyClaims(state, sessionEnd, referralCount);
-    let investment = invest(state, sessionEnd, referralCount);
+    let investment = invest(state, sessionEnd, referralCount, tapsPerDay);
     state = investment.state;
 
     if (state.daily.buys >= 3 && !state.daily.quests.buy3) {
       state = safelyApply(state, { type: "claim_quest", id: "buy3" }, sessionEnd, referralCount) ?? state;
-      investment = invest(state, sessionEnd, referralCount);
+      investment = invest(state, sessionEnd, referralCount, tapsPerDay);
       state = investment.state;
     }
 
@@ -165,7 +165,8 @@ test("14-day economy audit simulates realistic daily sessions against authoritat
   const scenarios = [
     simulatePlayer({ name: "casual-no-referrals", tapsPerDay: 180, referralCount: 0 }),
     simulatePlayer({ name: "active-no-referrals", tapsPerDay: 600, referralCount: 0 }),
-    simulatePlayer({ name: "casual-five-referrals", tapsPerDay: 180, referralCount: 5 })
+    simulatePlayer({ name: "casual-five-referrals", tapsPerDay: 180, referralCount: 5 }),
+    simulatePlayer({ name: "casual-ten-referrals", tapsPerDay: 180, referralCount: 10 })
   ];
 
   for (const scenario of scenarios) {
