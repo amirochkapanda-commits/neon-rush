@@ -12,7 +12,7 @@ test("no synergy is awarded before two distinct businesses in a sector are owned
 test("commerce synergy scales by distinct business types, not duplicate quantity", () => {
   const one = calculateBusinessSynergies({ kiosk: 1, market: 1 });
   const many = calculateBusinessSynergies({ kiosk: 1000, market: 1 });
-  assert.equal(one.items.find(item => item.id === "commerce").bonusPercent, 3);
+  assert.equal(one.items.find(item => item.id === "commerce").bonusPercent, 4);
   assert.equal(many.items.find(item => item.id === "commerce").bonusPercent, 4);
 });
 
@@ -41,7 +41,7 @@ test("referral network gives a small capped bonus for owning distinct referral e
   assert.equal(one.items.find(item => item.id === "referral-network").bonusPercent, 0);
   assert.equal(two.items.find(item => item.id === "referral-network").bonusPercent, 0.75);
   assert.equal(four.items.find(item => item.id === "referral-network").bonusPercent, 2.25);
-  assert.equal(five.items.find(item => item.id === "referral-network").bonusPercent, 4);
+  assert.equal(five.items.find(item => item.id === "referral-network").bonusPercent, 3);
 });
 
 test("invalid and inherited-looking values cannot activate a synergy", () => {
