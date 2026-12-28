@@ -14,6 +14,9 @@ import {
 import { ACHIEVEMENTS, getAchievementProgress } from "../../tycoon-empire/achievements.mjs";
 import { OFFLINE_CAP_HOURS } from "../../tycoon-empire/offline-rules.mjs";
 import { businessUpgradeCost, researchCost } from "../../tycoon-empire/business-economy.mjs";
+import { calculateProductionChains } from "../../tycoon-empire/production-chains.mjs";
+import { calculateBusinessSynergies } from "../../tycoon-empire/business-synergies.mjs";
+import { canChooseBusinessDoctrine, businessDoctrineMultiplier } from "../../tycoon-empire/business-doctrines.mjs";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SESSION_MS = 3 * 60 * 1000;
@@ -223,6 +226,59 @@ test("every research level matches server pricing and applies its documented sta
       }
     }
   }
+});
+
+test("logistics research increases chain coverage without exceeding full coverage", () => {
+  const businesses = { market: 2, restaurant: 5, workshop: 1, factory: 5, tech: 1, tower: 4, kiosk: 1, space: 0 };
+  const coverage = [0, 1, 2, 3].map(logistics => {
+    const result = calculateProductionChains(businesses, { logistics });
+    return result.items.map(item => item.coverage);
+  });
+  for (let tier = 1; tier < coverage.length; tier += 1) {
+    for (let chain = 0; chain < coverage[tier].length; chain += 1) {
+      assert.ok(coverage[tier][chain] >= coverage[tier - 1][chain],
+        "logistics must not reduce any production-chain coverage");
+      assert.ok(coverage[tier][chain] <= 1,
+        "production-chain coverage must never exceed 100%");
+    }
+  }
+  assert.ok(coverage[3][0] > coverage[0][0]);
+  assert.ok(coverage[3][1] > coverage[0][1]);
+  assert.ok(coverage[3][2] > coverage[0][2]);
+});
+
+test("corporate doctrine eligibility and multipliers are limited to supported businesses", () => {
+  const state = createInitialState(START);
+  state.lifetime = 100_000;
+  state.businesses.kiosk = 1;
+  assert.equal(canChooseBusinessDoctrine("consumer", state.businesses, levelFromLifetime(state.lifetime)), true);
+  assert.equal(canChooseBusinessDoctrine("industrial", state.businesses, levelFromLifetime(state.lifetime)), false);
+  assert.equal(canChooseBusinessDoctrine("consumer", state.businesses, 4), false);
+  assert.equal(businessDoctrineMultiplier("consumer", "kiosk"), 1.14);
+  assert.equal(businessDoctrineMultiplier("consumer", "market"), 1.14);
+  assert.equal(businessDoctrineMultiplier("consumer", "factory"), 1);
+  assert.equal(businessDoctrineMultiplier("unknown", "kiosk"), 1);
+
+  const applied = applyGameAction(state, { type: "choose_doctrine", id: "consumer" }, START, { referralCount: 0 });
+  assert.equal(applied.state.doctrine, "consumer");
+  assert.throws(
+    () => applyGameAction(state, { type: "choose_doctrine", id: "industrial" }, START, { referralCount: 0 }),
+    error => error?.code === "DOCTRINE_LOCKED"
+  );
+});
+
+test("business synergies stay within their declared caps", () => {
+  const allBusinesses = Object.fromEntries(BUSINESS_CATALOG.map(item => [item.id, 1]));
+  const result = calculateBusinessSynergies(allBusinesses);
+  for (const synergy of result.items) {
+    assert.ok(synergy.bonusPercent <= (synergy.id === "commerce" ? 8 :
+      synergy.id === "production" ? 6 : synergy.id === "innovation" ? 8 : 3));
+    assert.ok(synergy.bonusPercent >= 0);
+  }
+  assert.equal(result.items.find(item => item.id === "commerce").bonusPercent, 8);
+  assert.equal(result.items.find(item => item.id === "production").bonusPercent, 6);
+  assert.equal(result.items.find(item => item.id === "innovation").bonusPercent, 8);
+  assert.equal(result.items.find(item => item.id === "referral-network").bonusPercent, 3);
 });
 
 test("offline income is capped consistently at five hours, including long absences", () => {
