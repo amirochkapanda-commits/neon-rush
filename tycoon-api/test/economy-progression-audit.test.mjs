@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   createInitialState,
   applyGameAction,
+  accrueOffline,
+  energyRegenerationPerSecond,
   passiveIncomePerSecond,
   tapReward,
   levelFromLifetime,
@@ -11,6 +13,7 @@ import {
 } from "../game.mjs";
 import { ACHIEVEMENTS, getAchievementProgress } from "../../tycoon-empire/achievements.mjs";
 import { OFFLINE_CAP_HOURS } from "../../tycoon-empire/offline-rules.mjs";
+import { businessUpgradeCost, researchCost } from "../../tycoon-empire/business-economy.mjs";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SESSION_MS = 3 * 60 * 1000;
@@ -168,6 +171,70 @@ function simulatePlayer({ name, tapsPerDay, referralCount, days = 14 }) {
     history
   };
 }
+
+test("every business upgrade tier matches authoritative price and passive-income delta", () => {
+  const timestamp = START + 10 * DAY_MS;
+  const referralCount = 10;
+  for (const item of BUSINESS_CATALOG) {
+    for (const owned of [1, 3, 10]) {
+      for (let tier = 0; tier < 5; tier += 1) {
+        const state = createInitialState(timestamp);
+        state.lifetime = 10_000_000;
+        state.coins = Number.MAX_SAFE_INTEGER;
+        state.businesses[item.id] = owned;
+        state.upgrades[item.id] = tier;
+        const before = passiveIncomePerSecond(state);
+        const expectedPrice = businessUpgradeCost(state, item);
+        const applied = applyGameAction(state, { type: "upgrade", id: item.id }, timestamp, { referralCount });
+        const actualGain = passiveIncomePerSecond(applied.state) - before;
+        assert.equal(applied.result.price, expectedPrice, item.id + " tier " + (tier + 1) + " price");
+        assert.ok(Number.isFinite(actualGain) && actualGain > 0,
+          item.id + " tier " + (tier + 1) + " must increase passive income");
+        assert.equal(applied.state.upgrades[item.id], tier + 1);
+      }
+    }
+  }
+});
+
+test("every research level matches server pricing and applies its documented state change", () => {
+  const timestamp = START + 10 * DAY_MS;
+  for (const item of RESEARCH_CATALOG) {
+    for (let tier = 0; tier < item.max; tier += 1) {
+      const state = createInitialState(timestamp);
+      state.lifetime = 10_000_000;
+      state.coins = Number.MAX_SAFE_INTEGER;
+      state.businesses.kiosk = 5;
+      state.businesses.market = 2;
+      state.research[item.id] = tier;
+      const beforeTap = tapReward(state);
+      const beforeEnergy = energyRegenerationPerSecond(state);
+      const beforePassive = passiveIncomePerSecond(state);
+      const expectedPrice = researchCost(state, item);
+      const applied = applyGameAction(state, { type: "research", id: item.id }, timestamp, { referralCount: 10 });
+      assert.equal(applied.result.price, expectedPrice, item.id + " tier " + (tier + 1) + " price");
+      assert.equal(applied.state.research[item.id], tier + 1);
+      if (item.id === "marketing") assert.equal(tapReward(applied.state), beforeTap + 1);
+      if (item.id === "power") assert.equal(energyRegenerationPerSecond(applied.state), beforeEnergy + 0.1);
+      if (item.id === "automation") {
+        assert.ok(passiveIncomePerSecond(applied.state) > beforePassive,
+          "automation must increase passive income");
+      }
+    }
+  }
+});
+
+test("offline income is capped consistently at five hours, including long absences", () => {
+  const start = START;
+  const state = createInitialState(start);
+  state.businesses.kiosk = 3;
+  state.businesses.market = 2;
+  const fiveHours = accrueOffline(state, start + 5 * 60 * 60 * 1000);
+  const fullDay = accrueOffline(state, start + DAY_MS);
+  assert.equal(OFFLINE_CAP_HOURS, 5);
+  assert.equal(fiveHours.elapsedMs, 5 * 60 * 60 * 1000);
+  assert.equal(fullDay.elapsedMs, fiveHours.elapsedMs);
+  assert.equal(fullDay.earned, fiveHours.earned);
+});
 
 test("30-day and 60-day progression remains finite, monotonic and referral-bounded", () => {
   const scenarios = [
