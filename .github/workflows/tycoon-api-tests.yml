@@ -55,6 +55,7 @@ jobs:
           node --check tycoon-api/revision.mjs
           node --check tycoon-api/database-ready.mjs
           node --check tycoon-api/test/game.test.mjs
+          node --check tycoon-api/test/economy-progression-audit.test.mjs
           node --check tycoon-api/test/save-version.test.mjs
           node --check tycoon-api/test/telegram-auth.test.mjs
           node --check tycoon-api/test/rate-limit.test.mjs
@@ -111,6 +112,8 @@ jobs:
           node --check tycoon-empire/test/modern-light.test.mjs
       - name: Run API tests
         run: npm test --prefix tycoon-api
+      - name: Run player economy progression simulation
+        run: node --test tycoon-api/test/economy-progression-audit.test.mjs
       - name: Run revision-aware server game client tests
         run: node --test tycoon-empire/test/server-game-client.test.mjs
       - name: Run Telegram referral launch-link tests

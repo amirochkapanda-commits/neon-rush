@@ -1,0 +1,186 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  createInitialState,
+  applyGameAction,
+  passiveIncomePerSecond,
+  tapReward,
+  levelFromLifetime,
+  BUSINESS_CATALOG,
+  RESEARCH_CATALOG
+} from "../game.mjs";
+import { ACHIEVEMENTS, getAchievementProgress } from "../../tycoon-empire/achievements.mjs";
+import { OFFLINE_CAP_HOURS } from "../../tycoon-empire/offline-rules.mjs";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const SESSION_MS = 3 * 60 * 1000;
+const START = Date.parse("2026-01-01T12:00:00.000Z");
+const LEVEL_MILESTONES = [2, 3, 5, 7, 10, 13];
+
+function safelyApply(state, action, timestamp, referralCount) {
+  try {
+    return applyGameAction(state, action, timestamp, { referralCount }).state;
+  } catch {
+    return null;
+  }
+}
+
+function applyClaims(state, timestamp, referralCount) {
+  for (const id of ["claim_daily", "claim_quest:tap10", "claim_quest:earn500"]) {
+    const [type, questId] = id.split(":");
+    const action = type === "claim_daily" ? { type } : { type, id: questId };
+    state = safelyApply(state, action, timestamp, referralCount) ?? state;
+  }
+  return state;
+}
+
+function applyAchievements(state, timestamp, referralCount) {
+  for (const achievement of ACHIEVEMENTS) {
+    if (state.achievementClaims[achievement.id]) continue;
+    if (!getAchievementProgress(state, achievement.id)?.unlocked) continue;
+    state = safelyApply(state, { type: "claim_achievement", id: achievement.id }, timestamp, referralCount) ?? state;
+  }
+  return state;
+}
+
+function bestDoctrine(state, timestamp, referralCount) {
+  if (state.doctrine) return state;
+  const before = passiveIncomePerSecond(state);
+  let best = null;
+  for (const id of ["consumer", "industrial", "innovation"]) {
+    const candidate = safelyApply(state, { type: "choose_doctrine", id }, timestamp, referralCount);
+    if (!candidate) continue;
+    const gain = passiveIncomePerSecond(candidate) - before;
+    if (gain > (best?.gain ?? 0)) best = { state: candidate, gain };
+  }
+  return best?.state ?? state;
+}
+
+function investmentCandidates(state, timestamp, referralCount) {
+  const beforePassive = passiveIncomePerSecond(state);
+  const beforeTap = tapReward(state);
+  const candidates = [];
+
+  const actions = [
+    ...BUSINESS_CATALOG.map(item => ({ type: "buy", id: item.id })),
+    ...BUSINESS_CATALOG.filter(item => (state.businesses[item.id] ?? 0) > 0 && (state.upgrades[item.id] ?? 0) < 5)
+      .map(item => ({ type: "upgrade", id: item.id })),
+    ...RESEARCH_CATALOG.filter(item => item.id !== "power" && (state.research[item.id] ?? 0) < item.max)
+      .map(item => ({ type: "research", id: item.id }))
+  ];
+
+  for (const action of actions) {
+    const next = safelyApply(state, action, timestamp, referralCount);
+    if (!next) continue;
+    const cost = Math.max(0, state.coins - next.coins);
+    const passiveGain = Math.max(0, passiveIncomePerSecond(next) - beforePassive);
+    const tapGain = Math.max(0, tapReward(next) - beforeTap);
+    const dailyBenefit = passiveGain * OFFLINE_CAP_HOURS * 3600 + tapGain * 180;
+    if (cost <= 0 || dailyBenefit <= 0) continue;
+    const paybackDays = cost / dailyBenefit;
+    if (Number.isFinite(paybackDays) && paybackDays > 0) {
+      candidates.push({ action, state: next, cost, dailyBenefit, paybackDays });
+    }
+  }
+  return candidates;
+}
+
+function invest(state, timestamp, referralCount) {
+  let purchases = 0;
+  state = bestDoctrine(state, timestamp, referralCount);
+  while (purchases < 100) {
+    const candidates = investmentCandidates(state, timestamp, referralCount);
+    const best = candidates
+      .filter(candidate => candidate.cost <= state.coins)
+      .sort((a, b) => a.paybackDays - b.paybackDays)[0];
+    if (!best) break;
+    state = best.state;
+    purchases += 1;
+  }
+  return { state, purchases };
+}
+
+function simulatePlayer({ name, tapsPerDay, referralCount, days = 14 }) {
+  let state = createInitialState(START);
+  const history = [];
+  const firstReached = Object.fromEntries(LEVEL_MILESTONES.map(level => [level, null]));
+  let previousLevel = 1;
+
+  for (let day = 0; day < days; day += 1) {
+    const dayStart = START + day * DAY_MS;
+    for (let tap = 0; tap < tapsPerDay; tap += 1) {
+      const timestamp = dayStart + Math.floor((tap + 1) * SESSION_MS / tapsPerDay);
+      state = applyGameAction(state, { type: "tap" }, timestamp, { referralCount }).state;
+    }
+
+    const sessionEnd = dayStart + SESSION_MS;
+    state = applyClaims(state, sessionEnd, referralCount);
+    let investment = invest(state, sessionEnd, referralCount);
+    state = investment.state;
+
+    if (state.daily.buys >= 3 && !state.daily.quests.buy3) {
+      state = safelyApply(state, { type: "claim_quest", id: "buy3" }, sessionEnd, referralCount) ?? state;
+      investment = invest(state, sessionEnd, referralCount);
+      state = investment.state;
+    }
+
+    state = applyAchievements(state, sessionEnd, referralCount);
+    investment = invest(state, sessionEnd, referralCount);
+    state = investment.state;
+
+    const level = levelFromLifetime(state.lifetime);
+    assert.ok(level >= previousLevel, name + " level must never decrease");
+    previousLevel = level;
+    for (const milestone of LEVEL_MILESTONES) {
+      if (firstReached[milestone] === null && level >= milestone) firstReached[milestone] = day + 1;
+    }
+
+    const passive = passiveIncomePerSecond(state);
+    assert.ok(Number.isFinite(passive) && passive >= 0, name + " passive income must remain finite");
+    assert.ok(Number.isFinite(state.coins) && state.coins >= 0, name + " balance must remain valid");
+    history.push({
+      day: day + 1,
+      level,
+      lifetime: Math.round(state.lifetime),
+      coins: Math.round(state.coins),
+      passivePerSecond: Number(passive.toFixed(3)),
+      businesses: Object.values(state.businesses).reduce((sum, count) => sum + count, 0),
+      businessTypes: Object.values(state.businesses).filter(count => count > 0).length,
+      research: Object.values(state.research).reduce((sum, level) => sum + level, 0),
+      upgrades: Object.values(state.upgrades).reduce((sum, level) => sum + level, 0)
+    });
+  }
+
+  return {
+    name,
+    tapsPerDay,
+    referralCount,
+    firstReached,
+    final: history.at(-1),
+    history
+  };
+}
+
+test("14-day economy audit simulates realistic daily sessions against authoritative game actions", () => {
+  const scenarios = [
+    simulatePlayer({ name: "casual-no-referrals", tapsPerDay: 180, referralCount: 0 }),
+    simulatePlayer({ name: "active-no-referrals", tapsPerDay: 600, referralCount: 0 }),
+    simulatePlayer({ name: "casual-five-referrals", tapsPerDay: 180, referralCount: 5 })
+  ];
+
+  for (const scenario of scenarios) {
+    assert.equal(scenario.history.length, 14);
+    assert.ok(scenario.final.level >= 1);
+    assert.ok(scenario.final.passivePerSecond >= 0);
+    assert.ok(scenario.final.businesses >= 0);
+  }
+
+  console.log("[economy-audit] " + JSON.stringify(scenarios.map(({ name, tapsPerDay, referralCount, firstReached, final }) => ({
+    name, tapsPerDay, referralCount, firstReached, final
+  }))));
+
+  // This is a diagnostic baseline, not a balance promise: a real player may
+  // make less efficient purchases or miss days. The test only protects the
+  // simulation contract and ensures the real server rules remain executable.
+  assert.ok(scenarios.some(scenario => scenario.final.lifetime > 100));
+});
