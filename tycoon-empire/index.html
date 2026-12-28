@@ -3905,7 +3905,6 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         const portfolioIncome=catalog.reduce((sum,item)=>sum+owned(item.id)*effectiveRate(item,rateContext),0);
         node.innerHTML=arr.map(item=>{
           const qty=owned(item.id),levelLocked=level()<item.unlock,referralLocked=!!item.referralRequired&&referralCount<item.referralRequired,locked=levelLocked||referralLocked,price=cost(item),afford=state.coins>=price,tier=upgradeLevel(item.id),uPrice=upgradeCost(item),rate=effectiveRate(item,rateContext);
-          const insight=investmentInsights(item,portfolioIncome);
           const holdingStatus=levelLocked?localeController.t('business.status.level',{level:item.unlock}):referralLocked?localeController.t('business.status.referrals',{count:item.referralRequired}):(qty?localeController.t('business.status.working'):localeController.t('business.status.available'));
           const purchaseLabel=levelLocked?localeController.t('business.status.level',{level:item.unlock}):referralLocked?localeController.t('business.action.invite'):(qty?localeController.t('business.action.more'):afford?localeController.t('business.action.open'):localeController.t('business.action.save'));
           const purchaseAria=localeController.t("business.actionAria",{action:purchaseLabel,name:localeController.t("business."+item.id+".name")});
@@ -3920,8 +3919,21 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
           const progress=qty
             ? '<div class="biz-upgrade"><div class="biz-upgrade-meta"><span>'+localeController.t('business.upgradeLevel')+'</span><b>'+tier+' / 5</b></div><div class="progress-wrap" role="progressbar" aria-label="'+localeController.t("business.upgradeAria",{level:tier})+'" aria-valuemin="0" aria-valuemax="5" aria-valuenow="'+tier+'"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div>'
             : '';
-          return '<article data-business-id="'+item.id+'" class="business biz-'+item.id+' '+(locked?'locked ':'')+(qty?'owned':'available')+'"><div class="biz-scene" aria-hidden="true">'+businessScene(item.id)+'</div><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div class="biz-record"><div class="biz-record-top"><span class="biz-state">'+holdingStatus+'</span><span class="biz-owned">'+qty+' '+localeController.t('business.units')+'</span></div><div class="biz-heading"><div class="biz-name">'+localeController.t('business.'+item.id+'.name')+'</div></div><div class="biz-meta">'+localeController.t('business.'+item.id+'.desc')+'</div><div class="biz-income">+'+fmtRate(rate*qty)+' ◈ <span>'+localeController.t('business.portfolioPerSecond')+'</span><span>'+fmtRate(rate)+' ◈ '+localeController.t('business.perBusinessPerSecond')+'</span></div>'+progress+'<details class="biz-insights"><summary>'+localeController.t('business.payback')+'</summary><div class="biz-insight-grid"><div>'+localeController.t('business.purchase')+'<b>'+insight.purchase+'</b></div><div>'+localeController.t('business.upgradeCost')+'<b>'+insight.upgrade+'</b></div></div></details></div><div class="biz-actions">'+purchaseButton+upgradeAction+'</div></article>';
+          return '<article data-business-id="'+item.id+'" class="business biz-'+item.id+' '+(locked?'locked ':'')+(qty?'owned':'available')+'"><div class="biz-scene" aria-hidden="true">'+businessScene(item.id)+'</div><div class="biz-icon" aria-hidden="true">'+businessEmblem(item.id)+'</div><div class="biz-record"><div class="biz-record-top"><span class="biz-state">'+holdingStatus+'</span><span class="biz-owned">'+qty+' '+localeController.t('business.units')+'</span></div><div class="biz-heading"><div class="biz-name">'+localeController.t('business.'+item.id+'.name')+'</div></div><div class="biz-meta">'+localeController.t('business.'+item.id+'.desc')+'</div><div class="biz-income">+'+fmtRate(rate*qty)+' ◈ <span>'+localeController.t('business.portfolioPerSecond')+'</span><span>'+fmtRate(rate)+' ◈ '+localeController.t('business.perBusinessPerSecond')+'</span></div>'+progress+'<details class="biz-insights" data-insight-business="'+item.id+'"><summary>'+localeController.t('business.payback')+'</summary><div class="biz-insight-grid"><div>'+localeController.t('business.purchase')+'<b data-insight-purchase>—</b></div><div>'+localeController.t('business.upgradeCost')+'<b data-insight-upgrade>—</b></div></div></details></div><div class="biz-actions">'+purchaseButton+upgradeAction+'</div></article>';
         }).join("");
+        node.querySelectorAll("details.biz-insights").forEach(details=>{
+          details.addEventListener("toggle",()=>{
+            if(!details.open||details.dataset.ready==="true")return;
+            const item=catalog.find(entry=>entry.id===details.dataset.insightBusiness);
+            if(!item)return;
+            const insight=investmentInsights(item,portfolioIncome);
+            const purchaseNode=details.querySelector("[data-insight-purchase]");
+            const upgradeNode=details.querySelector("[data-insight-upgrade]");
+            if(purchaseNode)purchaseNode.textContent=insight.purchase;
+            if(upgradeNode)upgradeNode.textContent=insight.upgrade;
+            details.dataset.ready="true";
+          });
+        });
       }
       function renderDistrictAtlas(){
         const node=$("districtAtlas"),countNode=$("atlasCount"),subline=$("atlasSubline");
