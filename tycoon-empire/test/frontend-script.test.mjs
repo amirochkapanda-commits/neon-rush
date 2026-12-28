@@ -1327,7 +1327,8 @@ test("business income derivations share one portfolio context per render instead
   assert.match(render, /effectiveRate\(item,rateContext\)/);
   assert.match(render, /details\.addEventListener\("toggle"/);
   assert.match(render, /investmentInsights\(item,portfolioIncome\)/);
-  assert.doesNotMatch(render, /const insight=investmentInsights/);
+  const initialRender = render.slice(0, render.indexOf('node.querySelectorAll("details.biz-insights")'));
+  assert.doesNotMatch(initialRender, /investmentInsights\(/);
   assert.doesNotMatch(render, /effectiveRate\(item\)/);
 });
 
