@@ -738,7 +738,7 @@ test("0.9.18 keeps the clicker first and routes the Next Step action to Business
   assert.ok(home.indexOf('id="tapButton"') < home.indexOf('id="balance"'));
   assert.ok(home.includes('id="goalStatus"'));
   assert.match(home, /id="goalAction"/);
-  assert.match(source,/status\.textContent=localeController\.t\(available\?readyActionKey:waitingActionKey\)/);
+  assert.match(source,/status\.textContent=available[\s\S]*?localeController\.t\(readyActionKey\)[\s\S]*?best\.type==="buy"\?localeController\.t\("goal\.saveCapital"\):localeController\.t\("goal\.saveUpgrade"\)/);
   assert.match(source, /function openRecommendedBusiness\(\)/);
   assert.match(source, /\$\("tapButton"\)\.addEventListener\("click",tap\)/);
   assert.ok(html.includes("<strong>0.10.0</strong>"));

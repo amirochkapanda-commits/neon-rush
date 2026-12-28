@@ -551,6 +551,16 @@ test("schema v3 balances and half-full 10,000 energy reserves migrate to the com
   assert.equal(decoded.state.energy, 250);
 });
 
+test("schema v3 migration preserves a veteran's earned level after compacting lifetime totals", () => {
+  const now = at("2026-12-14");
+  const oldLifetime = 1_000_000_000;
+  const legacyLevel = 1 + Math.floor(Math.log10(1 + oldLifetime / 1000) * 2.1);
+  const legacyState = { ...createInitialState(now), lifetime: oldLifetime, coins: oldLifetime, energy: 5_000 };
+  const decoded = decodePersistedGameState({ schemaVersion: 3, state: legacyState }, now + 1000);
+  assert.equal(calculatePlayerLevel(decoded.state.lifetime), legacyLevel);
+  assert.ok(decoded.state.lifetime < oldLifetime);
+});
+
 test("energy reserve is 500 and power research improves regeneration instead of raising the cap", () => {
   const now = at("2026-12-14");
   const state = { ...createInitialState(now), coins: 10_000, lifetime: 3_000, energy: 250 };

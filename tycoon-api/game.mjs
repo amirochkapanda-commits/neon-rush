@@ -121,7 +121,10 @@ function rebaseLegacyCurrency(value) {
 function migrateLegacyEconomy(state, rawState, sourceSchemaVersion = 0) {
   // Shrink the old runaway balance curve while preserving relative progress.
   state.coins = rebaseLegacyCurrency(rawState?.coins);
-  state.lifetime = rebaseLegacyCurrency(rawState?.lifetime);
+  const oldLifetime = safeNumber(rawState?.lifetime);
+  const legacyLevel = 1 + Math.floor(Math.log10(1 + oldLifetime / 1000) * 2.1);
+  const minimumLifetimeForLegacyLevel = legacyLevel <= 1 ? 0 : 100 * (2 ** (legacyLevel - 1) - 1);
+  state.lifetime = Math.max(rebaseLegacyCurrency(oldLifetime), Math.ceil(minimumLifetimeForLegacyLevel));
   state.daily.earned = rebaseLegacyCurrency(rawState?.daily?.earned);
 
   const oldPowerLevel = Math.min(3, Math.floor(safeNumber(rawState?.research?.power)));
