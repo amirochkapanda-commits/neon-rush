@@ -561,13 +561,15 @@ test("0.9.7 repairs Profile statistics row semantics and preserves all dynamic v
 });
 
 
-test("0.9.9 gives the three research disciplines distinct visual identities and truthful progression states", () => {
+test("research progression logic remains intact without the removed business panel", () => {
   assert.ok(html.includes("@layer researchstudio {"));
   for (const id of ["automation","marketing","logistics"]) {
     assert.ok(html.includes("research-"+id));
     assert.ok(html.includes("research-"+id+"{border-left-color"));
   }
-  for (const label of ["МАСТЕРСКАЯ ГОРОДА","Новые возможности"]) assert.ok(html.includes(label));
+  const businessStart = html.indexOf('id="businessScreen"');
+  const businessEnd = html.indexOf('id="tasksScreen"', businessStart);
+  assert.doesNotMatch(html.slice(businessStart, businessEnd), /МАСТЕРСКАЯ ГОРОДА|Новые возможности/);
   assert.match(source, /localeController\.t\('research\.state\.available'\)/);
   assert.match(source, /localeController\.t\('research\.state\.complete'\)/);
   assert.match(source, /localeController\.t\('research\.state\.need'/);
