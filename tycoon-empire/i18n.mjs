@@ -461,6 +461,8 @@ const MESSAGES = Object.freeze({
     "synergy.production.desc": "Мастерская обеспечивает фабрику разработками и комплектующими.",
     "synergy.innovation.name": "Технологическая экосистема",
     "synergy.innovation.desc": "IT, недвижимость и космические проекты развивают общую инфраструктуру.",
+    "synergy.referral-network.name": "Партнёрская сеть",
+    "synergy.referral-network.desc": "Предприятия партнёрской сети усиливают общий пассивный доход.",
 
     "mine.goalAria": "Рекомендованная цель развития",
     "mine.atlasAria": "План восьми районов империи",
@@ -943,6 +945,8 @@ const MESSAGES = Object.freeze({
     "synergy.production.desc": "The workshop supplies the factory with designs and components.",
     "synergy.innovation.name": "Technology ecosystem",
     "synergy.innovation.desc": "IT, real estate and space projects share infrastructure.",
+    "synergy.referral-network.name": "Partner network",
+    "synergy.referral-network.desc": "Partner-network businesses increase your passive income.",
 
     "mine.goalAria": "Recommended progression goal",
     "mine.atlasAria": "Plan of the empire's eight districts",

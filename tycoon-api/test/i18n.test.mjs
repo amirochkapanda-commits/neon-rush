@@ -418,3 +418,18 @@ test("business income labels distinguish portfolio totals from per-business rate
   assert.equal(locale.t("business.portfolioPerSecond"), "portfolio / sec");
   assert.equal(locale.t("business.perBusinessPerSecond"), "per business / sec");
 });
+
+test("localizes every business synergy in Russian and English", () => {
+  const controller = createLocaleController({ defaultLocale: "ru" });
+  for (const id of ["commerce", "production", "innovation", "referral-network"]) {
+    for (const suffix of ["name", "desc"]) {
+      const key = `synergy.${id}.${suffix}`;
+      const russian = controller.t(key);
+      assert.ok(russian && russian !== key, `missing Russian synergy translation: ${key}`);
+      controller.setLanguage("en");
+      const english = controller.t(key);
+      assert.ok(english && english !== key && english !== russian, `missing English synergy translation: ${key}`);
+      controller.setLanguage("ru");
+    }
+  }
+});
