@@ -56,9 +56,7 @@ test("database initialization failure does not close or block the listening serv
     onInitializationError: error => { reported = error; }
   });
   onBound();
-  await Promise.resolve();
-  await Promise.resolve();
-  await Promise.resolve();
+  await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(events, ["bound"]);
   assert.strictEqual(reported, expected);
 });
