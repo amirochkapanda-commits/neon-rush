@@ -34,7 +34,10 @@ export function calculateResourceTrade({ resources, businesses, research, coins,
   const total = unitPrice * quantity;
   if (!Number.isSafeInteger(total)) return { ok:false, reason:"INVALID_TOTAL" };
   if (side === "buy") {
-    if (inventory[id] + quantity > capacity) return { ok:false, reason:"WAREHOUSE_FULL", quote, capacity, stock:inventory[id] };
+    const totalStock = RESOURCE_NETWORKS.reduce((sum, item) => sum + inventory[item.id], 0);
+    if (totalStock + quantity > capacity) {
+      return { ok:false, reason:"WAREHOUSE_FULL", quote, capacity, stock:totalStock, resourceStock:inventory[id] };
+    }
     if (!Number.isFinite(coins) || coins < total) return { ok:false, reason:"INSUFFICIENT_FUNDS", quote, total };
     inventory[id] += quantity;
     return { ok:true, id, side, quantity, unitPrice, total, resources:inventory, coinDelta:-total, quote, capacity };

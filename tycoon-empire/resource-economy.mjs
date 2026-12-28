@@ -54,6 +54,7 @@ export function simulateResourceEconomy(resources, businesses, research, elapsed
   while (remaining > 0) {
     const step = Math.min(STEP_MS, remaining);
     const hours = step / HOUR_MS;
+    const previousInventory = { ...inventory };
     for (const item of RESOURCE_NETWORKS) {
       const suppliers = count(businesses?.[item.sourceId]);
       const consumers = count(businesses?.[item.targetId]);
@@ -62,7 +63,21 @@ export function simulateResourceEconomy(resources, businesses, research, elapsed
       const available = inventory[item.id] + produced;
       const coverage = demand > 0 ? Math.min(1, available / demand) : 1;
       weightedCoverage[item.id] += coverage * step;
-      inventory[item.id] = Math.min(capacity, Math.max(0, available - Math.min(available, demand)));
+      inventory[item.id] = Math.max(0, available - Math.min(available, demand));
+    }
+    // Capacity is shared by the whole warehouse, not independently granted to
+    // every resource. Preserve previously stored stock and trim only net new
+    // production when it would exceed the shared limit.
+    const previousTotal = RESOURCE_NETWORKS.reduce((sum, item) => sum + previousInventory[item.id], 0);
+    const currentTotal = RESOURCE_NETWORKS.reduce((sum, item) => sum + inventory[item.id], 0);
+    const allowedTotal = previousTotal > capacity ? previousTotal : capacity;
+    let overflow = Math.max(0, currentTotal - allowedTotal);
+    for (let index = RESOURCE_NETWORKS.length - 1; index >= 0 && overflow > 0; index--) {
+      const id = RESOURCE_NETWORKS[index].id;
+      const producedSurplus = Math.max(0, inventory[id] - previousInventory[id]);
+      const removed = Math.min(overflow, producedSurplus);
+      inventory[id] -= removed;
+      overflow -= removed;
     }
     remaining -= step;
   }

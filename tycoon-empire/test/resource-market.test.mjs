@@ -16,6 +16,25 @@ test("buying resources charges capital and respects warehouse capacity",()=>{
   const full=calculateResourceTrade({resources:{food:495},businesses:{},research:{},coins:10000,id:"food",side:"buy",quantity:10,timestamp:day});
   assert.equal(full.reason,"WAREHOUSE_FULL");
 });
+test("warehouse capacity is shared across all resource types", () => {
+  const full = calculateResourceTrade({
+    resources: { food: 300, components: 200 }, businesses: {}, research: {},
+    coins: 10000, id: "data", side: "buy", quantity: 1, timestamp: day
+  });
+  assert.equal(full.ok, false);
+  assert.equal(full.reason, "WAREHOUSE_FULL");
+  assert.equal(full.capacity, 500);
+  assert.equal(full.stock, 500);
+  assert.equal(full.resourceStock, 0);
+
+  const available = calculateResourceTrade({
+    resources: { food: 300, components: 199 }, businesses: {}, research: {},
+    coins: 10000, id: "data", side: "buy", quantity: 1, timestamp: day
+  });
+  assert.equal(available.ok, true);
+  assert.equal(Object.values(available.resources).reduce((sum, value) => sum + value, 0), 500);
+});
+
 test("selling resources pays a spread-adjusted price and rejects overselling",()=>{
   const quote=getResourceMarketQuote("components",day);
   const result=calculateResourceTrade({resources:{components:25},businesses:{},research:{},coins:0,id:"components",side:"sell",quantity:10,timestamp:day});

@@ -34,6 +34,32 @@ test("inventory cannot exceed warehouse capacity and no-demand resources accumul
 });
 
 
+test("resource simulation enforces one shared warehouse limit across resource types", () => {
+  const result = simulateResourceEconomy(
+    { food: 400, components: 100, data: 0, alloys: 0 },
+    { market: 1, workshop: 1, tech: 1, factory: 1 },
+    {},
+    60 * 60 * 1000
+  );
+  const total = Object.values(result.resources).reduce((sum, value) => sum + value, 0);
+  assert.ok(total <= result.capacity + 1e-9);
+});
+
+test("legacy over-capacity stock is preserved and new production cannot increase its total", () => {
+  const legacy = { food: 400, components: 400, data: 0, alloys: 0 };
+  const noElapsed = simulateResourceEconomy(legacy, {}, {}, 0);
+  assert.deepEqual(noElapsed.resources, legacy);
+
+  const result = simulateResourceEconomy(
+    legacy,
+    { market: 1, workshop: 1, tech: 1, factory: 1 },
+    {},
+    60 * 60 * 1000
+  );
+  const total = Object.values(result.resources).reduce((sum, value) => sum + value, 0);
+  assert.ok(total <= 800 + 1e-9);
+});
+
 test("resource simulation enforces the same five-hour maximum as passive income", () => {
   const elapsed = 8 * 60 * 60 * 1000;
   const result = simulateResourceEconomy({ food:0 }, { market:1 }, {}, elapsed);
