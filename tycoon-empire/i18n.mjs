@@ -337,7 +337,7 @@ const MESSAGES = Object.freeze({
     "business.action.invite":"Пригласи друзей","business.action.open":"Открыть","business.action.save":"Копить",
     "business.action.more":"Ещё","business.action.upgrade":"Усилить","business.action.max":"Максимум",
     "business.upgradeLevel":"Уровень бизнеса","business.payback":"Доход и окупаемость",
-    "business.purchase":"Покупка","business.upgradeCost":"Улучшение","business.perSecond":"в секунду · за бизнес","business.units":"шт.",
+    "business.purchase":"Покупка","business.upgradeCost":"Улучшение","business.perSecond":"в секунду · за бизнес","business.portfolioPerSecond":"всего / сек","business.perBusinessPerSecond":"за бизнес / сек","business.units":"шт.",
 
     "research.automation.name":"Автоматизация",
     "research.automation.desc":"Оптимизируй процессы во всех предприятиях.",
@@ -819,7 +819,7 @@ const MESSAGES = Object.freeze({
     "business.action.invite":"Invite friends","business.action.open":"Open","business.action.save":"Save up",
     "business.action.more":"More","business.action.upgrade":"Upgrade","business.action.max":"Max level",
     "business.upgradeLevel":"Business level","business.payback":"Income and payback",
-    "business.purchase":"Purchase","business.upgradeCost":"Upgrade","business.perSecond":"per second · per business","business.units":"owned",
+    "business.purchase":"Purchase","business.upgradeCost":"Upgrade","business.perSecond":"per second · per business","business.portfolioPerSecond":"portfolio / sec","business.perBusinessPerSecond":"per business / sec","business.units":"owned",
 
     "research.automation.name":"Automation",
     "research.automation.desc":"Streamline operations across all businesses.",

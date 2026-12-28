@@ -1296,3 +1296,23 @@ test("business refresh does not invoke removed research, warehouse, market, chai
 test("profile upgrade statistic counts business upgrade tiers rather than hidden research", () => {
   assert.match(source, /\$\("profileResearch"\)\.textContent=catalog\.reduce\(\(sum,item\)=>sum\+upgradeLevel\(item\.id\),0\)\+" \/ "\+\(catalog\.length\*5\)/);
 });
+
+
+test("referral-gated business cards provide a working route to Friends instead of a disabled invite button", () => {
+  const start = source.indexOf("function renderBusiness(containerId,limit)");
+  const end = source.indexOf("function renderDistrictAtlas()", start);
+  const render = source.slice(start, end);
+  assert.match(render, /const purchaseButton=referralLocked&&!levelLocked/);
+  assert.match(render, /data-open-friends/);
+  assert.match(source, /const inviteBtn=e\.target\.closest\("\[data-open-friends\]"\);if\(inviteBtn\)\{go\("friends"\);return;\}/);
+  assert.match(render, /const holdingStatus=levelLocked\?/);
+});
+
+test("business cards show total portfolio income and per-business income separately", () => {
+  const start = source.indexOf("function renderBusiness(containerId,limit)");
+  const end = source.indexOf("function renderDistrictAtlas()", start);
+  const render = source.slice(start, end);
+  assert.match(render, /fmtRate\(rate\*qty\)/);
+  assert.match(render, /business\.portfolioPerSecond/);
+  assert.match(render, /fmtRate\(rate\).*business\.perBusinessPerSecond/);
+});

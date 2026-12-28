@@ -408,3 +408,13 @@ test("business portfolio headings avoid a stale fixed business count", () => {
   assert.equal(locale.t("business.slots"), "BUSINESS PORTFOLIO");
   assert.equal(locale.t("business.count"), "ALL BUSINESS TYPES");
 });
+
+
+test("business income labels distinguish portfolio totals from per-business rates in both locales", () => {
+  const locale = createLocaleController({ defaultLocale: "ru" });
+  assert.equal(locale.t("business.portfolioPerSecond"), "всего / сек");
+  assert.equal(locale.t("business.perBusinessPerSecond"), "за бизнес / сек");
+  locale.setLanguage("en");
+  assert.equal(locale.t("business.portfolioPerSecond"), "portfolio / sec");
+  assert.equal(locale.t("business.perBusinessPerSecond"), "per business / sec");
+});
