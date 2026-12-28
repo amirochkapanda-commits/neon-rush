@@ -35,3 +35,13 @@ test("server combines capped sector synergies with downstream production bonuses
     assert.ok(businessRate(state, item) <= item.rate * 1.22 * productionChainMultiplier(state.businesses, id) + 1e-10);
   }
 });
+
+test("server passive income applies the referral-network bonus without changing referral gates", () => {
+  const state = createInitialState(1_000);
+  state.businesses.kiosk = 1;
+  state.businesses.partner_pavilion = 1;
+  state.businesses.logistics_center = 1;
+  const expected = (0.35 + 7.2 + 33) * 1.03;
+  assert.ok(Math.abs(passiveIncomePerSecond(state) - expected) < 1e-10);
+});
+

@@ -25,6 +25,15 @@ export const BUSINESS_SYNERGIES = Object.freeze([
     percentPerAdditionalType: 4,
     maxPercent: 8,
     description: "IT, недвижимость и космические проекты развивают общую инфраструктуру."
+  }),
+  Object.freeze({
+    id: "referral-network",
+    name: "Партнёрская сеть",
+    icon: "🤝",
+    businessIds: Object.freeze(["partner_pavilion", "logistics_center", "commerce_tower", "global_hub", "empire_headquarters"]),
+    percentPerAdditionalType: 3,
+    maxPercent: 12,
+    description: "Предприятия партнёрской сети усиливают общий пассивный доход."
   })
 ]);
 
