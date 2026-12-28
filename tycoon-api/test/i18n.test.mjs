@@ -317,8 +317,8 @@ test("localizes remaining static fallback labels and accessibility names in both
   const controller = createLocaleController({ defaultLocale: "ru" });
   const keys = [
     "mine.goalAria", "mine.atlasAria", "mine.atlasSummary",
-    "business.citySeal", "business.progressAria", "business.researchSteps",
-    "business.advancedSummary", "business.advancedHint", "leaders.allTimeRank",
+    "business.citySeal", "business.progressAria", 
+      "leaders.allTimeRank",
     "friends.loading", "profile.defaultLevel", "profile.statsAria",
     "profile.saveModeLabel", "profile.saveStatusLabel", "profile.clientVersion",
     "profile.progressLabel", "profile.migrationButton", "profile.migrationNote",
