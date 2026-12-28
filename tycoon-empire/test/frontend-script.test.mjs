@@ -212,6 +212,7 @@ test("home screen prioritizes capital, passive income, level progress and one re
   assert.doesNotMatch(home,/id="lifetime"/);
   assert.doesNotMatch(home,/id="incomeMinute"/);
   assert.match(source,/function renderGoal\(\)/);
+  assert.match(source,/findNextAvailableBusiness\(catalog,\{level:level\(\),businesses:state\.businesses,referralCount\}\)/);
   assert.doesNotMatch(source,/button\.dataset\.action=available\?"buy":"tap"/);
   assert.match(source,/status\.textContent=available\?localeController\.t\("business\.action\.open"\):localeController\.t\("goal\.saveCapital"\)/);
   assert.match(source,/function openRecommendedBusiness\(\)/);
@@ -1308,6 +1309,12 @@ test("profile upgrade statistic counts business upgrade tiers rather than hidden
   assert.match(source, /\$\("profileResearch"\)\.textContent=catalog\.reduce\(\(sum,item\)=>sum\+upgradeLevel\(item\.id\),0\)\+" \/ "\+\(catalog\.length\*5\)/);
 });
 
+
+test("recommended next business excludes referral-gated enterprises until the referral requirement is met", () => {
+  const goal = source.slice(source.indexOf("function renderGoal()"), source.indexOf("function openRecommendedBusiness()"));
+  assert.match(goal,/findNextAvailableBusiness\(catalog,\{level:level\(\),businesses:state\.businesses,referralCount\}\)/);
+  assert.doesNotMatch(goal,/catalog\.find\(item=>level\(\)>=item\.unlock&&!owned\(item\.id\)\)/);
+});
 
 test("referral-gated business cards provide a working route to Friends instead of a disabled invite button", () => {
   const start = source.indexOf("function renderBusiness(containerId,limit)");

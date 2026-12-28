@@ -78,6 +78,8 @@ jobs:
           node --check tycoon-empire/offline-rules.mjs
           node --check tycoon-empire/game-catalog.mjs
           node --check tycoon-empire/business-economy.mjs
+          node --check tycoon-empire/progression-goals.mjs
+          node --check tycoon-empire/test/progression-goals.test.mjs
           node --check tycoon-empire/test/business-economy.test.mjs
           node --check tycoon-empire/server-game-client.mjs
           node --check tycoon-empire/referral-fetch.mjs
@@ -143,6 +145,8 @@ jobs:
         run: node --test tycoon-empire/test/investment-analysis.test.mjs
       - name: Run shared business catalog and economy tests
         run: node --test tycoon-empire/test/business-economy.test.mjs
+      - name: Run progression goal selection tests
+        run: node --test tycoon-empire/test/progression-goals.test.mjs
       - name: Run frontend module syntax and daily regression tests
         run: node --test tycoon-empire/test/frontend-script.test.mjs
       - name: Run Telegram tab navigation history tests

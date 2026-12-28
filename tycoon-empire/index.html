@@ -3364,6 +3364,7 @@ body{
 import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
     import { BUSINESS_CATALOG, RESEARCH_CATALOG } from "./game-catalog.mjs?v=0.1.0";
     import { businessCost, businessUpgradeCost, researchCost } from "./business-economy.mjs?v=0.1.0";
+    import { findNextAvailableBusiness } from "./progression-goals.mjs?v=0.1.0";
     import { createLocaleController } from "./i18n.mjs?v=0.1.3";
     import { createSafeStorage } from "./safe-storage.mjs?v=0.1.0";
     import { fetchReferralJson } from "./referral-fetch.mjs?v=0.1.0";
@@ -4059,7 +4060,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
       function renderGoal(){
         const title=$("goalTitle"),copy=$("goalCopy"),bar=$("goalProgressBar"),text=$("goalProgressText"),status=$("goalStatus");
         if(!title||!copy||!bar||!text||!status)return;
-        const nextBusiness=catalog.find(item=>level()>=item.unlock&&!owned(item.id));
+        const nextBusiness=findNextAvailableBusiness(catalog,{level:level(),businesses:state.businesses,referralCount});
         if(nextBusiness){
           const price=cost(nextBusiness),remaining=Math.max(0,price-state.coins),available=remaining<=0;
           recommendedGoal={type:"buy",id:nextBusiness.id};
