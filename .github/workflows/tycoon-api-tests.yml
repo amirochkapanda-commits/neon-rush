@@ -33,6 +33,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check tycoon-api/server.mjs
+          node --check tycoon-api/server-startup.mjs
+          node --check tycoon-api/test/server-startup.test.mjs
           node --check tycoon-api/server-snapshot.mjs
           node --check tycoon-api/test/server-snapshot.test.mjs
           node --check tycoon-api/leaderboard.mjs

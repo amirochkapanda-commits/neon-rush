@@ -14,6 +14,7 @@ import { getLeaderboard, getListingPointsSummary, recordEligibleLeaderboardActio
 import { parseLeaderboardPeriod } from "./leaderboard-period.mjs";
 import { IdempotencyKeyError } from "./idempotency.mjs";
 import { createDatabaseReadiness } from "./database-ready.mjs";
+import { startApiListener } from "./server-startup.mjs";
 import { readJsonRequest, RequestBodyError } from "./request-body.mjs";
 import { RevisionHeaderError, assertExpectedRevision, incrementRevision, RevisionConflictError, RevisionStateError } from "./revision.mjs";
 import { prepareActionRequest } from "./prepare-action-request.mjs";
@@ -383,23 +384,28 @@ const server = configureHttpServer(http.createServer((req, res) => {
   });
 }));
 
-async function start() {
-  if (pool) {
-    await database.ensureReady();
-  } else {
-    console.log("[tycoon-api] DATABASE_URL is not configured; game routes are disabled");
-  }
-
-  server.listen(PORT, "0.0.0.0", () => {
-    console.log("[tycoon-api] listening on port " + PORT);
-    if (telegramBot && process.env.RENDER_EXTERNAL_URL) {
-      telegramBot.configure({ webhookUrl: process.env.RENDER_EXTERNAL_URL })
-        .then(() => console.log("[tycoon-api] Telegram bot commands and webhook configured"))
-        .catch(error => {
-          console.error("[tycoon-api] Telegram bot setup failed:", error?.name || "Error");
-        });
-    } else if (telegramBot) {
-      console.warn("[tycoon-api] RENDER_EXTERNAL_URL is missing; Telegram webhook setup skipped");
+function start() {
+  startApiListener({
+    server,
+    port: PORT,
+    initialize: pool ? () => database.ensureReady() : null,
+    onListening: () => {
+      console.log("[tycoon-api] listening on port " + PORT);
+      if (telegramBot && process.env.RENDER_EXTERNAL_URL) {
+        telegramBot.configure({ webhookUrl: process.env.RENDER_EXTERNAL_URL })
+          .then(() => console.log("[tycoon-api] Telegram bot commands and webhook configured"))
+          .catch(error => {
+            console.error("[tycoon-api] Telegram bot setup failed:", error?.name || "Error");
+          });
+      } else if (telegramBot) {
+        console.warn("[tycoon-api] RENDER_EXTERNAL_URL is missing; Telegram webhook setup skipped");
+      }
+      if (!pool) {
+        console.log("[tycoon-api] DATABASE_URL is not configured; game routes are disabled");
+      }
+    },
+    onInitializationError: error => {
+      console.error("[tycoon-api] database initialization failed:", error?.name || "Error");
     }
   });
 }
@@ -411,7 +417,4 @@ process.on("SIGTERM", () => {
   });
 });
 
-start().catch(error => {
-  console.error("[tycoon-api] startup failed:", error?.name || "Error");
-  process.exit(1);
-});
+start();
