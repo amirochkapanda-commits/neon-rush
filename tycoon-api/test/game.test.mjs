@@ -557,7 +557,7 @@ test("energy reserve is 10,000 and power research improves regeneration instead 
 });
 
 
-test("referral businesses have faster base payback than comparable ordinary businesses", () => {
+test("referral businesses keep a controlled 15% payback advantage over same-tier ordinary businesses", () => {
   const pairs = [
     ["partner_pavilion", "workshop"],
     ["logistics_center", "restaurant"],
@@ -568,8 +568,12 @@ test("referral businesses have faster base payback than comparable ordinary busi
   for (const [referralId, ordinaryId] of pairs) {
     const referral = BUSINESS_CATALOG.find(item => item.id === referralId);
     const ordinary = BUSINESS_CATALOG.find(item => item.id === ordinaryId);
-    assert.ok(referral.base / referral.rate < ordinary.base / ordinary.rate,
-      referralId + " should pay back faster than " + ordinaryId);
+    const referralPayback = businessCost({ businesses: {} }, referral) / referral.rate;
+    const ordinaryPayback = businessCost({ businesses: {} }, ordinary) / ordinary.rate;
+    const relativePayback = referralPayback / ordinaryPayback;
+    assert.ok(relativePayback >= 0.84 && relativePayback <= 0.86,
+      referralId + " must remain about 15% faster to pay back than " + ordinaryId +
+      "; got " + relativePayback);
   }
 });
 
