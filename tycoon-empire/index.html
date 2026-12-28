@@ -4069,10 +4069,10 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         if(best){
           const price=best.cost,remaining=Math.max(0,price-state.coins),available=remaining<=0;
           recommendedGoal={type:best.type,id:best.id,paybackSeconds:best.paybackSeconds};
-          const goalTitleKey=best.type==="buy"?"goal.openBusiness":"goal.upgradeBusiness";
-          title.textContent=localeController.t(goalTitleKey,{
-            name:localeController.t("business."+best.id+".name")
-          });
+          const businessName=localeController.t("business."+best.id+".name");
+          title.textContent=best.type==="buy"
+            ? localeController.t("goal.openBusiness",{name:businessName})
+            : localeController.t("goal.upgradeBusiness",{name:businessName});
           copy.textContent=localeController.t("goal.bestInvestmentCopy",{
             time:formatPayback(best.paybackSeconds,localeController.locale)
           });
