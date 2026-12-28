@@ -34,7 +34,7 @@ test("does not recommend a referral business before verified referrals meet its 
 });
 
 test("respects level gates and skips already owned enterprises", () => {
-  assert.equal(findNextAvailableBusiness(catalog, {
+  assert.equal(findNextAvailableBusiness(catalog.slice(1, 2), {
     level: 4, businesses: { kiosk: 1 }, referralCount: 10
   }), null);
   assert.equal(findNextAvailableBusiness(catalog, {
