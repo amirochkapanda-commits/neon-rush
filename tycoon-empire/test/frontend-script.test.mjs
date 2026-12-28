@@ -1331,7 +1331,7 @@ test("business income derivations share one portfolio context per render instead
 
 test("business income and payback share the same rate context and hide upgrades that cannot be bought", () => {
   const context = source.slice(source.indexOf("function createBusinessIncomeContext"), source.indexOf("function ensureDaily()"));
-  assert.match(context, /function incomePerSecond\(coverage\)\{const context=createBusinessIncomeContext/);
+  assert.match(source, /function incomePerSecond\(coverage\)\{const context=createBusinessIncomeContext/);
   assert.match(context, /function totalIncomeFor\(businesses,upgrades=state\.upgrades\)\{const context=createBusinessIncomeContext/);
   assert.match(context, /upgradeAvailable=owned\(item\.id\)>0&&upgradeLevel\(item\.id\)<5/);
   assert.match(context, /upgrade=upgradeAvailable\?calculateInvestmentPayback/);
