@@ -45,9 +45,14 @@ test("Telegram referral links use signed bot start payloads when no Mini App sho
 
 test("frontend business, upgrade and research prices use the same safe numeric cap as the server", () => {
   assert.match(source, /function boundedGameCost\(value\)\{if\(!Number\.isFinite\(value\)\|\|value>=Number\.MAX_SAFE_INTEGER\)return Number\.MAX_SAFE_INTEGER/);
-  assert.match(source, /function cost\(item\)\{return boundedGameCost\(/);
-  assert.match(source, /function upgradeCost\(item\)\{return boundedGameCost\(/);
-  assert.match(source, /function researchCost\(item\)\{return boundedGameCost\(/);
+  assert.match(html, /\.\/game-catalog\.mjs\?v=0\.1\.0/);
+  assert.match(html, /\.\/business-economy\.mjs\?v=0\.1\.0/);
+  assert.match(source, /const catalog = BUSINESS_CATALOG/);
+  assert.match(source, /const researchCatalog = RESEARCH_CATALOG/);
+  assert.match(source, /function cost\(item\)\{return businessCost\(state,item\);\}/);
+  assert.match(source, /function upgradeCost\(item\)\{return businessUpgradeCost\(state,item\);\}/);
+  assert.doesNotMatch(source, /function boundedGameCost/);
+  assert.doesNotMatch(source, /function researchCost\(/);
 });
 
 test("investment payback labels follow the selected interface locale", () => {

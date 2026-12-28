@@ -6,26 +6,9 @@ import { calculateProductionChains } from "../tycoon-empire/production-chains.mj
 import { RESOURCE_NETWORKS, calculateResourceCoverage, resourceAdjustedChainMultiplier, sanitizeResources, simulateResourceEconomy, warehouseCapacity } from "../tycoon-empire/resource-economy.mjs";
 import { calculateResourceTrade, MAX_RESOURCE_TRADE } from "../tycoon-empire/resource-market.mjs";
 import { OFFLINE_CAP_HOURS } from "../tycoon-empire/offline-rules.mjs";
-import { REFERRAL_BUSINESSES } from "../tycoon-empire/referral-businesses.mjs";
-
-export const BUSINESS_CATALOG = Object.freeze([
-  { id: "kiosk", name: "Кофейный киоск", base: 25, rate: 0.35, unlock: 1 },
-  { id: "market", name: "Мини-маркет", base: 140, rate: 1.5, unlock: 1 },
-  { id: "workshop", name: "Мастерская", base: 780, rate: 8, unlock: 2 },
-  { id: "restaurant", name: "Ресторан", base: 4200, rate: 39, unlock: 3 },
-  { id: "factory", name: "Фабрика", base: 23000, rate: 220, unlock: 5 },
-  { id: "tech", name: "IT-компания", base: 125000, rate: 1250, unlock: 7 },
-  { id: "tower", name: "Бизнес-центр", base: 680000, rate: 6900, unlock: 10 },
-  { id: "space", name: "Космическая корпорация", base: 3800000, rate: 42000, unlock: 13 },
-  ...REFERRAL_BUSINESSES
-]);
-
-export const RESEARCH_CATALOG = Object.freeze([
-  { id: "automation", name: "Автоматизация", base: 500, max: 3, unlock: 3 },
-  { id: "marketing", name: "Маркетинг", base: 350, max: 3, unlock: 2 },
-  { id: "logistics", name: "Логистика", base: 700, max: 3, unlock: 4 },
-  { id: "power", name: "Энергосистема", base: 600, max: 3, unlock: 2 }
-]);
+import { BUSINESS_CATALOG, RESEARCH_CATALOG } from "../tycoon-empire/game-catalog.mjs";
+import { businessCost, businessUpgradeCost, researchCost } from "../tycoon-empire/business-economy.mjs";
+export { BUSINESS_CATALOG, RESEARCH_CATALOG, businessCost, businessUpgradeCost, researchCost };
 
 export const DAILY_QUESTS = Object.freeze([
   { id: "tap10", target: 10, reward: 40 },
@@ -189,22 +172,6 @@ export function researchLevel(state, id) {
 export function energyCapacity() { return ENERGY_CAPACITY; }
 export function energyRegenerationPerSecond(state) {
   return ENERGY_REGEN_PER_SECOND + researchLevel(state, "power") * ENERGY_REGEN_PER_POWER_LEVEL;
-}
-function boundedGameCost(value) {
-  // Prices must stay finite and representable by the server's safe-integer balance.
-  // At extreme progression levels, saturate instead of leaking Infinity into JSON/UI.
-  if (!Number.isFinite(value) || value >= MAX_SAFE) return MAX_SAFE;
-  return Math.max(1, Math.ceil(value));
-}
-
-export function businessCost(state, item) {
-  return boundedGameCost(item.base * Math.pow(1.16, ownedCount(state, item.id)));
-}
-export function businessUpgradeCost(state, item) {
-  return boundedGameCost(item.base * (0.9 + ownedCount(state, item.id) * 0.45) * Math.pow(2.05, upgradeLevel(state, item.id)));
-}
-export function researchCost(state, item) {
-  return boundedGameCost(item.base * Math.pow(2.4, researchLevel(state, item.id)));
 }
 export function offlineCapHours() {
   return OFFLINE_CAP_HOURS;
