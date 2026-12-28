@@ -48,43 +48,69 @@ test("after three kiosks their first upgrade is better than a fourth kiosk or th
   assert.ok(candidates[1].paybackSeconds < candidates.find(item => item.type === "buy" && item.id === "kiosk").paybackSeconds);
 });
 
-test("real server economy ranks three-kiosk upgrade ahead of a fourth kiosk and verifies marginal income", () => {
+test("real server economy ranks early investments and matches every candidate to the authoritative action result", () => {
   const timestamp = Date.UTC(2026, 11, 28, 12);
-  const state = createInitialState(timestamp);
-  state.lifetime = 100;
-  state.coins = 1_000;
-  state.businesses.kiosk = 3;
-  const level = calculatePlayerLevel(state.lifetime);
+  const early = createInitialState(timestamp);
+  early.lifetime = 100;
+  early.coins = 1_000_000;
+  early.businesses.kiosk = 3;
+  const level = calculatePlayerLevel(early.lifetime);
   assert.equal(level, 2);
 
-  const candidates = rankInvestmentCandidates(BUSINESS_CATALOG, {
+  const earlyCandidates = rankInvestmentCandidates(BUSINESS_CATALOG, {
     level,
-    businesses: state.businesses,
-    upgrades: state.upgrades,
+    businesses: early.businesses,
+    upgrades: early.upgrades,
     referralCount: 0,
-    purchaseCost: item => businessCost(state, item),
-    upgradeCost: item => businessUpgradeCost(state, item),
+    purchaseCost: item => businessCost(early, item),
+    upgradeCost: item => businessUpgradeCost(early, item),
     incomeFor: (businesses, upgrades) => passiveIncomePerSecond({
-      ...state, businesses, upgrades
+      ...early, businesses, upgrades
     })
   });
 
-  assert.deepEqual(candidates.slice(0, 3).map(item => [item.type, item.id]), [
+  assert.deepEqual(earlyCandidates.slice(0, 3).map(item => [item.type, item.id]), [
     ["upgrade", "kiosk"],
     ["buy", "market"],
     ["buy", "kiosk"]
   ]);
+  assert.ok(earlyCandidates[0].paybackSeconds < earlyCandidates[1].paybackSeconds);
+  assert.ok(earlyCandidates[1].paybackSeconds < earlyCandidates[2].paybackSeconds);
 
-  for (const candidate of candidates.slice(0, 3)) {
-    const action = { type: candidate.type, id: candidate.id };
-    const applied = applyGameAction(state, action, timestamp, { referralCount: 0 });
-    const actualGain = passiveIncomePerSecond(applied.state) - passiveIncomePerSecond(state);
-    assert.ok(Math.abs(candidate.gainPerSecond - actualGain) < 1e-12,
-      candidate.type + " " + candidate.id + " must use the authoritative server income delta");
+  const mature = createInitialState(timestamp);
+  mature.lifetime = 4_000_000;
+  mature.coins = 1_000_000_000;
+  for (const item of BUSINESS_CATALOG) mature.businesses[item.id] = 1;
+  mature.businesses.kiosk = 3;
+  mature.businesses.market = 2;
+  mature.research.automation = 2;
+  mature.research.marketing = 1;
+  mature.research.logistics = 2;
+
+  for (const [state, referralCount] of [[early, 0], [mature, 10]]) {
+    const candidates = rankInvestmentCandidates(BUSINESS_CATALOG, {
+      level: calculatePlayerLevel(state.lifetime),
+      businesses: state.businesses,
+      upgrades: state.upgrades,
+      referralCount,
+      purchaseCost: item => businessCost(state, item),
+      upgradeCost: item => businessUpgradeCost(state, item),
+      incomeFor: (businesses, upgrades) => passiveIncomePerSecond({
+        ...state, businesses, upgrades
+      })
+    });
+
+    assert.ok(candidates.length > 0);
+    for (const candidate of candidates) {
+      const action = { type: candidate.type, id: candidate.id };
+      const applied = applyGameAction(state, action, timestamp, { referralCount });
+      const actualGain = passiveIncomePerSecond(applied.state) - passiveIncomePerSecond(state);
+      assert.equal(applied.result.price, candidate.cost,
+        candidate.type + " " + candidate.id + " must use the server's actual price");
+      assert.ok(Math.abs(candidate.gainPerSecond - actualGain) < 1e-12,
+        candidate.type + " " + candidate.id + " must use the authoritative server income delta");
+    }
   }
-
-  assert.ok(candidates[0].paybackSeconds < candidates[1].paybackSeconds);
-  assert.ok(candidates[1].paybackSeconds < candidates[2].paybackSeconds);
 });
 
 test("referral enterprises are excluded until their verified invitation gate is met", () => {
