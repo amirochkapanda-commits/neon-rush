@@ -37,6 +37,7 @@ test("the next step compares copies and upgrades instead of picking the first un
   assert.equal(candidates[0].type, "buy");
   assert.equal(candidates[0].id, "kiosk");
   assert.ok(candidates[0].paybackSeconds > 0);
+  assert.equal(candidates[0].paybackSeconds, 20 * (24 / 5));
 });
 
 test("after three kiosks their first upgrade is better than a fourth kiosk or the market", () => {
@@ -121,6 +122,26 @@ test("referral enterprises are excluded until their verified invitation gate is 
   assert.equal(partnerOpen.some(item => item.id === "global"), false);
   const globalOpen = rank({ level: 20, businesses: { kiosk: 3 }, referralCount: 5 });
   assert.equal(globalOpen.some(item => item.id === "global"), true);
+});
+
+test("payback estimates respect the daily income accrual window", () => {
+  const fullDay = rankInvestmentCandidates(catalog, {
+    level: 1, businesses: { kiosk: 1 }, upgrades: {},
+    purchaseCost: () => 100, upgradeCost: () => 100,
+    incomeFor: businesses => (businesses.kiosk ?? 0)
+  });
+  const limited = rankInvestmentCandidates(catalog, {
+    level: 1, businesses: { kiosk: 1 }, upgrades: {},
+    purchaseCost: () => 100, upgradeCost: () => 100,
+    incomeFor: businesses => (businesses.kiosk ?? 0),
+    accrualHoursPerDay: 24
+  });
+  assert.equal(fullDay[0].paybackSeconds, limited[0].paybackSeconds * (24 / 5));
+  assert.deepEqual(rankInvestmentCandidates(catalog, {
+    level: 1, businesses: {}, upgrades: {},
+    purchaseCost: () => 1, upgradeCost: () => 1, incomeFor: () => 1,
+    accrualHoursPerDay: 0
+  }), []);
 });
 
 test("invalid inputs and unavailable income candidates fail closed", () => {

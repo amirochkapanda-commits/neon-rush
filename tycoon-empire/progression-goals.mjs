@@ -34,10 +34,12 @@ export function rankInvestmentCandidates(catalog, {
   referralCount = 0,
   purchaseCost,
   upgradeCost,
-  incomeFor
+  incomeFor,
+  accrualHoursPerDay = 5
 } = {}) {
   if (!Array.isArray(catalog) || typeof purchaseCost !== "function" ||
-      typeof upgradeCost !== "function" || typeof incomeFor !== "function") return [];
+      typeof upgradeCost !== "function" || typeof incomeFor !== "function" ||
+      !Number.isFinite(accrualHoursPerDay) || accrualHoursPerDay <= 0 || accrualHoursPerDay > 24) return [];
 
   const currentLevel = safeCount(level);
   const verifiedReferrals = safeCount(referralCount);
@@ -53,7 +55,9 @@ export function rankInvestmentCandidates(catalog, {
     const gainPerSecond = after - before;
     if (!Number.isSafeInteger(price) || price <= 0 ||
         !Number.isFinite(after) || gainPerSecond <= 0) return;
-    const paybackSeconds = price / gainPerSecond;
+    // Estimate calendar payback using the configured daily accrual window,
+    // not continuous 24-hour production that the five-hour offline cap forbids.
+    const paybackSeconds = (price / gainPerSecond) * (24 / accrualHoursPerDay);
     if (!Number.isFinite(paybackSeconds) || paybackSeconds <= 0) return;
     candidates.push(Object.freeze({
       type, id: item.id, cost: price, gainPerSecond,

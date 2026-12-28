@@ -1,14 +1,20 @@
-export function calculateInvestmentPayback(cost, currentIncome, projectedIncome) {
+import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs";
+
+export function calculateInvestmentPayback(cost, currentIncome, projectedIncome, accrualHoursPerDay = OFFLINE_CAP_HOURS) {
   const price = Number(cost);
   const current = Number(currentIncome);
   const projected = Number(projectedIncome);
+  const dailyHours = Number(accrualHoursPerDay);
   if (!Number.isFinite(price) || price < 0 ||
       !Number.isFinite(current) || current < 0 ||
-      !Number.isFinite(projected) || projected <= current) {
+      !Number.isFinite(projected) || projected <= current ||
+      !Number.isFinite(dailyHours) || dailyHours <= 0 || dailyHours > 24) {
     return Object.freeze({ seconds: null, gainPerSecond: 0 });
   }
   const gainPerSecond = projected - current;
-  const seconds = price / gainPerSecond;
+  // Convert productive accrual time into calendar time. Offline income is
+  // capped, so a one-session-per-day estimate must not assume 24h accrual.
+  const seconds = (price / gainPerSecond) * (24 / dailyHours);
   return Object.freeze({
     seconds: Number.isFinite(seconds) ? seconds : null,
     gainPerSecond
