@@ -43,6 +43,13 @@ test("Telegram referral links use signed bot start payloads when no Mini App sho
   assert.ok(source.includes("telegramStartParam"));
 });
 
+test("frontend business, upgrade and research prices use the same safe numeric cap as the server", () => {
+  assert.match(source, /function boundedGameCost\(value\)\{if\(!Number\.isFinite\(value\)\|\|value>=Number\.MAX_SAFE_INTEGER\)return Number\.MAX_SAFE_INTEGER/);
+  assert.match(source, /function cost\(item\)\{return boundedGameCost\(/);
+  assert.match(source, /function upgradeCost\(item\)\{return boundedGameCost\(/);
+  assert.match(source, /function researchCost\(item\)\{return boundedGameCost\(/);
+});
+
 test("the complete inline frontend module parses as JavaScript", () => {
   assert.doesNotThrow(() => new vm.Script(source, { filename: "tycoon-empire/index.html#module" }));
 });
