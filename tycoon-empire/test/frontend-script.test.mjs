@@ -1283,3 +1283,12 @@ test("server-authoritative factory taps animate and play sound before the API re
   assert.doesNotMatch(serverBranch, /playTapFeedback\(reward\)/);
   assert.match(source, /if\(action\?\.type!=="tap"\)playActionSound\(action\?\.type\);/);
 });
+
+
+test("business screen contains only the business portfolio without research, warehouse, or advice panels", () => {
+  const start = html.indexOf('id="businessScreen"');
+  const end = html.indexOf('id="tasksScreen"', start);
+  const business = html.slice(start, end);
+  assert.match(business, /id="allBusinesses"/);
+  assert.doesNotMatch(business, /Новые возможности|researchRegisterTitle|researchList|Складские запасы|resourceList|resourceMarketList|productionList|doctrineList|synergyList|business\.advice/);
+});
