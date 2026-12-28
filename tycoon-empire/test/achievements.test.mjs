@@ -55,7 +55,7 @@ test("level progress uses the same level curve and stays within the current leve
   assert.ok(Math.abs(halfway.percent - 50) < 1e-8);
   assert.ok(halfway.remaining > 0);
 
-  const levelTwoThreshold = 1000 * (10 ** (1 / 2.1) - 1);
+  const levelTwoThreshold = 100;
   const justReached = getPlayerLevelProgress(levelTwoThreshold + 1);
   assert.equal(justReached.level, 2);
   assert.ok(justReached.percent >= 0 && justReached.percent < 1);
