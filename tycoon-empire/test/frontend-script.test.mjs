@@ -52,7 +52,7 @@ test("frontend business, upgrade and research prices use the same safe numeric c
 
 test("investment payback labels follow the selected interface locale", () => {
   assert.match(source, /formatPayback\(purchase\.seconds,localeController\.locale\)/);
-  assert.match(source, /formatPayback\(upgrade\.seconds,localeController\.locale\)/);
+  assert.match(source, /formatPayback\(upgrade\?\.seconds,localeController\.locale\)/);
 });
 
 test("the complete inline frontend module parses as JavaScript", () => {
@@ -122,8 +122,8 @@ test("frontend tracks the daily upgrade quest and resets it with daily state", (
 
 test("business cards show purchase and upgrade payback estimates", () => {
   assert.match(source, /function totalIncomeFor\(businesses,upgrades=state\.upgrades\)/);
-  assert.match(source, /const coverage=calculateResourceCoverage\(state\.resources,businesses\)/);
-  assert.match(source, /const chainData=calculateProductionChains\(businesses,state\.research\)/);
+  assert.match(source, /coverage=calculateResourceCoverage\(state\.resources,businesses\)/);
+  assert.match(source, /chainData:calculateProductionChains\(businesses,state\.research\)/);
   assert.match(source, /coverage\[network\.id\]\?\?0/);
   assert.match(source, /calculateInvestmentPayback\(cost\(item\),before,totalIncomeFor\(nextBusinesses\)\)/);
   assert.match(source, /localeController\.t\('business\.payback'\)/);
