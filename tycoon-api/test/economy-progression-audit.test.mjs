@@ -330,6 +330,46 @@ test("30-day and 60-day progression remains finite, monotonic and referral-bound
   }))));
 });
 
+test("90-day economy audit covers casual, active and referral progression without runaway advantages", () => {
+  const scenarios = [
+    simulatePlayer({ name: "90-day-casual", tapsPerDay: 180, referralCount: 0, days: 90 }),
+    simulatePlayer({ name: "90-day-active", tapsPerDay: 360, referralCount: 0, days: 90 }),
+    simulatePlayer({ name: "90-day-referral", tapsPerDay: 180, referralCount: 10, days: 90 })
+  ];
+
+  for (const scenario of scenarios) {
+    assert.equal(scenario.history.length, 90);
+    assert.ok(scenario.final.level >= 1);
+    assert.ok(Number.isFinite(scenario.final.lifetime) && scenario.final.lifetime >= 0);
+    assert.ok(Number.isFinite(scenario.final.coins) && scenario.final.coins >= 0);
+    assert.ok(Number.isFinite(scenario.final.passivePerSecond) && scenario.final.passivePerSecond >= 0);
+    assert.ok(scenario.final.businesses >= 0);
+    assert.ok(scenario.final.research >= 0);
+    for (let index = 1; index < scenario.history.length; index += 1) {
+      assert.ok(scenario.history[index].level >= scenario.history[index - 1].level,
+        scenario.name + " level must never move backwards");
+      assert.ok(scenario.history[index].lifetime >= scenario.history[index - 1].lifetime,
+        scenario.name + " lifetime earnings must never move backwards");
+    }
+  }
+
+  const casual = scenarios.find(scenario => scenario.name === "90-day-casual");
+  const active = scenarios.find(scenario => scenario.name === "90-day-active");
+  const referral = scenarios.find(scenario => scenario.name === "90-day-referral");
+  assert.ok(active.final.lifetime >= casual.final.lifetime,
+    "higher legitimate activity must not reduce 90-day earnings");
+  assert.ok(referral.final.lifetime <= casual.final.lifetime * 1.5,
+    "referrals must not create an uncontrolled 90-day lifetime advantage");
+  assert.ok(referral.final.passivePerSecond <= casual.final.passivePerSecond * 1.5,
+    "referrals must not create an uncontrolled 90-day passive-income advantage");
+
+  console.log("[economy-audit-90-day] " + JSON.stringify(scenarios.map(({ name, firstReached, final, history }) => ({
+    name, firstReached,
+    checkpoints: history.filter(day => [1, 7, 14, 30, 60, 90].includes(day.day)),
+    final
+  }))));
+});
+
 test("14-day economy audit simulates short daily sessions against authoritative game actions", () => {
   const scenarios = [
     simulatePlayer({ name: "casual-no-referrals", tapsPerDay: 180, referralCount: 0 }),
