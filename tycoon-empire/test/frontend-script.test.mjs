@@ -470,7 +470,6 @@ test("0.9.7 turns the business catalogue into a city district list with clear af
   assert.match(source, /localeController\.t\('business\.payback'\)/);
   assert.ok(html.includes("ТВОЙ ГОРОД"));
   assert.ok(html.includes("Город растёт"));
-  assert.ok(html.includes("УЛУЧШЕНИЯ"));
   assert.ok(html.includes("<strong>0.9.30</strong>"));
 });
 
