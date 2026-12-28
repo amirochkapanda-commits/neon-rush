@@ -1163,8 +1163,8 @@ test("gameplay toasts and recommended next-step copy use the shared locale dicti
   for (const key of [
     "toast.energyRecover", "toast.firstTap", "toast.buySuccess", "toast.upgradeSuccess", "toast.researchDone",
     "toast.questReward", "toast.achievementReward", "toast.dailyReward",
-    "goal.openBusiness", "goal.businessReady", "goal.businessWait", "goal.bestInvestmentCopy",
-    "goal.upgradeBusiness", "goal.upgradeReady", "goal.upgradeWait",
+    "goal.openBusiness", "goal.bestInvestmentCopy", "goal.saveCapital",
+    "goal.upgradeBusiness", "goal.saveUpgrade",
     "goal.empireGrowing", "goal.allUpgradesDone"
   ]) assert.ok(source.includes('localeController.t("'+key+'"'), "missing runtime translation: "+key);
   assert.ok(source.includes('localeController.t("business."+id+".name")'));

@@ -4081,8 +4081,9 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
           bar.style.width=goalPercent.toFixed(1)+"%";
           bar.parentElement.setAttribute("aria-valuenow",goalPercent.toFixed(1));
           const readyActionKey=best.type==="buy"?(owned(best.id)?"business.action.more":"business.action.open"):"business.action.upgrade";
-          const waitingActionKey=best.type==="buy"?"goal.saveCapital":"goal.saveUpgrade";
-          status.textContent=localeController.t(available?readyActionKey:waitingActionKey);
+          status.textContent=available
+            ? localeController.t(readyActionKey)
+            : best.type==="buy" ? localeController.t("goal.saveCapital") : localeController.t("goal.saveUpgrade");
           syncGoalAction();
           return;
         }
