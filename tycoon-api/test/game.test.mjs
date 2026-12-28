@@ -381,6 +381,22 @@ test("offline production simulates stock flow and applies supply coverage to inc
   assert.ok(result.earned > 0);
 });
 
+test("server rejects resource purchases that exceed shared warehouse capacity", () => {
+  const now = at("2026-12-14");
+  const state = {
+    ...createInitialState(now),
+    coins: 10_000,
+    resources: { food: 300, components: 200, data: 0, alloys: 0 },
+    lastAt: now
+  };
+  const before = structuredClone(state);
+  assert.throws(
+    () => applyGameAction(state, { type: "trade_resource", id: "data", side: "buy", quantity: 1 }, now),
+    error => error instanceof GameError && error.code === "WAREHOUSE_FULL"
+  );
+  assert.deepEqual(state, before);
+});
+
 test("resource market trade is server-validated and updates inventory and capital",()=>{
   const now=at("2026-12-14");
   const state={...createInitialState(now),coins:10000};
