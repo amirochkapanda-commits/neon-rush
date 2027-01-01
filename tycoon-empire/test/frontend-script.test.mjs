@@ -14,7 +14,7 @@ assert.ok(match, "the main module script must exist");
 const source = match[1].replace(/^\s*import\s+.*?;\s*$/gm, "");
 
 test("daily quest UI derives identifiers, targets and rewards from the shared rules module", () => {
-  assert.match(source, /import \{ DAILY_QUESTS,/);
+  assert.match(match[1], /DAILY_QUESTS, getDailyReward/);
   assert.match(source, /function questItems\(\)\{return DAILY_QUESTS\.map/);
   assert.doesNotMatch(source, /id:"earn500"[^}]*target:250/);
 });
@@ -127,7 +127,7 @@ test("frontend daily state uses shared UTC rules and counts offline income", () 
 test("frontend tracks the daily upgrade quest and resets it with daily state", () => {
   assert.match(source, /upgrades:Math\.floor\(safeNumber\(d\.upgrades\)\)/);
   assert.match(source, /state\.daily\.upgrades=\(state\.daily\.upgrades\|\|0\)\+1/);
-  assert.match(source, /id:"upgrade1".*target:1,value:state\.daily\.upgrades\|\|0,reward:15/);
+  assert.match(source, /upgrade1:\{icon:"🛠️",titleKey:"quest\.upgrade1\.title",descKey:"quest\.upgrade1\.description",progressKey:"upgrades"\}/);
   assert.match(source, /researches:Math\.floor\(safeNumber\(d\.researches\)\)/);
   assert.match(source, /state\.daily\.researches=\(state\.daily\.researches\|\|0\)\+1/);
   assert.doesNotMatch(source, /id:"research1"/);
@@ -250,7 +250,7 @@ test("save failures are visible and imports only replace progress after a succes
 
 
 test("frontend preserves future save timestamps while taps remain cooldown-free", () => {
-  assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.7/);
+  assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.8/);
   assert.match(source, /sanitizeSavedTimestamp\(raw\.lastAt,now\)/);
   assert.match(source, /sanitizeSavedTimestamp\(raw\.lastTapAt,0\)/);
   assert.doesNotMatch(source, /isTapAllowed\(state\.lastTapAt,now\)/);
