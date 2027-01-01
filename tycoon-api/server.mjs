@@ -163,7 +163,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
         }
         await client.query("COMMIT");
         // Return the latest locked player state, not the historical snapshot from the original response.
-        return { state: decodedSave.state, result: prior.rows[0].response.result, replayed: true, revision: currentRevision, referralRecorded };
+        return { state: accrueOffline(decodedSave.state, Date.now()).state, result: prior.rows[0].response.result, replayed: true, revision: currentRevision, referralRecorded };
       }
     }
 

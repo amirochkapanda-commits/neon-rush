@@ -36,6 +36,20 @@ test("periodic snapshot endpoint is authenticated, rate limited and read-only", 
   assert.doesNotMatch(route, /withPlayer|UPDATE|INSERT|DELETE/);
 });
 
+test("idempotent action replays return the latest state with current offline accrual projected", () => {
+  const withPlayerStart = serverSource.indexOf("async function withPlayer(");
+  const routeStart = serverSource.indexOf("async function route(");
+  assert.ok(withPlayerStart >= 0 && routeStart > withPlayerStart, "player transaction helper must exist");
+  const withPlayer = serverSource.slice(withPlayerStart, routeStart);
+  const replayStart = withPlayer.indexOf("if (prior.rowCount === 1)");
+  const replayEnd = withPlayer.indexOf("if (expectedRevision !== null)", replayStart);
+  assert.ok(replayStart >= 0 && replayEnd > replayStart, "idempotency replay branch must exist");
+  const replay = withPlayer.slice(replayStart, replayEnd);
+  assert.match(replay, /accrueOffline\(decodedSave\.state, Date\.now\(\)\)\.state/);
+  assert.match(replay, /revision: currentRevision/);
+  assert.match(replay, /result: prior\.rows\[0\]\.response\.result/);
+});
+
 test("tap actions stay exempt from request throttling while other actions remain bounded", () => {
   const start = serverSource.indexOf('if (req.method === "POST" && url.pathname === "/api/v1/action")');
   const end = serverSource.indexOf('return json(res, 404, { error: "NOT_FOUND" });', start);
