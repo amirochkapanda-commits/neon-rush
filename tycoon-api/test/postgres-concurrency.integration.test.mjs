@@ -6,6 +6,7 @@ import net from "node:net";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { Pool } from "pg";
+import { accrueOffline, createInitialState, encodePersistedGameState } from "../game.mjs";
 
 const enabled = Boolean(process.env.DATABASE_URL);
 const botToken = process.env.TELEGRAM_BOT_TOKEN || "";
@@ -178,6 +179,42 @@ test("PostgreSQL handles concurrent actions across more players than the API con
   assert.equal(quotas.rowCount, players.length);
   assert.ok(quotas.rows.every(row => row.count === 1),
     "each committed action must consume exactly one action quota");
+});
+
+test("PostgreSQL accrues offline income exactly once across concurrent session refreshes", { skip: !enabled }, async () => {
+  const id = nextPlayerId();
+  const session = await createSession(id);
+  const savedAt = Date.now() - 2 * 60 * 60 * 1000;
+  const seed = createInitialState(savedAt);
+  seed.businesses.kiosk = 3;
+  await pool.query(
+    "UPDATE tycoon_players SET game_state = $2::jsonb WHERE telegram_user_id = $1",
+    [id, JSON.stringify(encodePersistedGameState(seed))]
+  );
+
+  const refreshes = await Promise.all(Array.from({ length: 8 }, () =>
+    apiRequest("/api/v1/session", { id, method: "POST" })
+  ));
+  assert.ok(refreshes.every(item => item.status === 200),
+    "all concurrent session refreshes should succeed");
+
+  const stored = await pool.query(
+    "SELECT revision, game_state FROM tycoon_players WHERE telegram_user_id = $1",
+    [id]
+  );
+  assert.equal(stored.rowCount, 1);
+  const persisted = stored.rows[0].game_state.state;
+  const expected = accrueOffline(seed, persisted.lastAt);
+
+  assert.equal(Number(stored.rows[0].revision), session.revision + 8,
+    "each serialized session refresh should advance exactly one revision");
+  assert.ok(persisted.lastAt >= savedAt);
+  assert.ok(persisted.lastAt <= Date.now());
+  assert.ok(expected.earned > 0);
+  assert.ok(Math.abs(persisted.coins - expected.state.coins) < 0.01,
+    "concurrent sessions must persist the same offline earnings as one accrual through the final watermark");
+  assert.ok(Math.abs(persisted.lifetime - expected.state.lifetime) < 0.01,
+    "offline lifetime earnings must not be duplicated across concurrent sessions");
 });
 
 test("PostgreSQL rejects reuse of a committed idempotency key for a different action", { skip: !enabled }, async () => {
