@@ -70,7 +70,7 @@ test("tap actions stay exempt from request throttling while other actions remain
   const route = serverSource.slice(start, end);
   const validation = route.indexOf("const prepared = await prepareActionRequest(req);");
   const transaction = route.indexOf("const output = await withPlayer(");
-  const throttle = route.indexOf("prepared.action.type === \"tap\" ? null : () => enforceRateLimit");
+  const throttle = route.indexOf("prepared.action.type === \"tap\" ? null : client => enforceRateLimit");
   assert.ok(validation >= 0 && transaction > validation && throttle > transaction,
     "validate first and defer quota consumption to the transaction after idempotency replay lookup");
   const replay = serverSource.slice(serverSource.indexOf("if (prior.rowCount === 1)"), serverSource.indexOf("if (expectedRevision !== null)"));
