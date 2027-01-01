@@ -798,7 +798,7 @@ test("UTC day rollover resets daily quest progress and claims but preserves perm
   assert.equal(output.state.daily.date, "2026-12-15");
   assert.equal(output.state.daily.taps, 1);
   assert.equal(output.state.daily.buys, 0);
-  assert.equal(output.state.daily.earned, 0);
+  assert.equal(output.state.daily.earned, 1); // Only the new day's tap reward counts.
   assert.equal(output.state.daily.quests.tap10, false);
   assert.equal(output.state.daily.quests.buy3, false);
   assert.equal(output.state.daily.claimed, false);
