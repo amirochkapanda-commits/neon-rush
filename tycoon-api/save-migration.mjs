@@ -33,6 +33,7 @@ export function isPristineServerSave(state, timestamp = Date.now()) {
     ...value,
     lastAt: 0,
     lastTapAt: 0,
+    energyAt: 0,
     daily: { ...value.daily, date: "normalized" }
   });
   return normalize(sanitizeGameState(state, timestamp)) === normalize(baseline);
