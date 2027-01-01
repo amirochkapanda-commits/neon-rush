@@ -114,11 +114,11 @@ after(async () => {
 
 test("PostgreSQL serializes concurrent duplicate writes and replays one receipt", { skip: !enabled }, async () => {
   const id = nextPlayerId();
-  await createSession(id);
+  const session = await createSession(id);
   const key = "integration-same-key-" + id;
   const requests = await Promise.all([
-    apiRequest("/api/v1/action", { id, method: "POST", key, revision: 0, body: { type: "tap" } }),
-    apiRequest("/api/v1/action", { id, method: "POST", key, revision: 0, body: { type: "tap" } })
+    apiRequest("/api/v1/action", { id, method: "POST", key, revision: session.revision, body: { type: "tap" } }),
+    apiRequest("/api/v1/action", { id, method: "POST", key, revision: session.revision, body: { type: "tap" } })
   ]);
 
   assert.deepEqual(requests.map(item => item.status).sort(), [200, 200]);
@@ -126,36 +126,36 @@ test("PostgreSQL serializes concurrent duplicate writes and replays one receipt"
   assert.equal(requests.filter(item => item.body.replayed === true).length, 1);
   const stored = await pool.query("SELECT revision, game_state FROM tycoon_players WHERE telegram_user_id = $1", [id]);
   const receipts = await pool.query("SELECT COUNT(*)::int AS count FROM tycoon_action_receipts WHERE telegram_user_id = $1", [id]);
-  assert.equal(Number(stored.rows[0].revision), 1);
+  assert.equal(Number(stored.rows[0].revision), session.revision + 1);
   assert.equal(stored.rows[0].game_state.state.taps, 1);
   assert.equal(receipts.rows[0].count, 1);
 });
 
 test("PostgreSQL rejects reuse of a committed idempotency key for a different action", { skip: !enabled }, async () => {
   const id = nextPlayerId();
-  await createSession(id);
+  const session = await createSession(id);
   const key = "integration-fingerprint-" + id;
   const first = await apiRequest("/api/v1/action", {
-    id, method: "POST", key, revision: 0, body: { type: "tap" }
+    id, method: "POST", key, revision: session.revision, body: { type: "tap" }
   });
   assert.equal(first.status, 200);
   const replayWithDifferentPayload = await apiRequest("/api/v1/action", {
-    id, method: "POST", key, revision: 1, body: { type: "buy", id: "kiosk" }
+    id, method: "POST", key, revision: session.revision + 1, body: { type: "buy", id: "kiosk" }
   });
   assert.equal(replayWithDifferentPayload.status, 409);
   assert.equal(replayWithDifferentPayload.body.error, "IDEMPOTENCY_KEY_REUSED");
   const stored = await pool.query("SELECT revision, game_state FROM tycoon_players WHERE telegram_user_id = $1", [id]);
-  assert.equal(Number(stored.rows[0].revision), 1);
+  assert.equal(Number(stored.rows[0].revision), session.revision + 1);
   assert.equal(stored.rows[0].game_state.state.taps, 1);
   assert.equal(stored.rows[0].game_state.state.businesses.kiosk || 0, 0);
 });
 
 test("PostgreSQL rejects one of two concurrent stale-revision purchases without double-spending", { skip: !enabled }, async () => {
   const id = nextPlayerId();
-  await createSession(id);
+  const session = await createSession(id);
   const requests = await Promise.all([
-    apiRequest("/api/v1/action", { id, method: "POST", key: "integration-buy-a-" + id, revision: 0, body: { type: "buy", id: "kiosk" } }),
-    apiRequest("/api/v1/action", { id, method: "POST", key: "integration-buy-b-" + id, revision: 0, body: { type: "buy", id: "kiosk" } })
+    apiRequest("/api/v1/action", { id, method: "POST", key: "integration-buy-a-" + id, revision: session.revision, body: { type: "buy", id: "kiosk" } }),
+    apiRequest("/api/v1/action", { id, method: "POST", key: "integration-buy-b-" + id, revision: session.revision, body: { type: "buy", id: "kiosk" } })
   ]);
 
   assert.equal(requests.filter(item => item.status === 200).length, 1);
@@ -163,7 +163,7 @@ test("PostgreSQL rejects one of two concurrent stale-revision purchases without 
   const conflict = requests.find(item => item.status === 409);
   assert.equal(conflict.body.error, "REVISION_CONFLICT");
   const stored = await pool.query("SELECT revision, game_state FROM tycoon_players WHERE telegram_user_id = $1", [id]);
-  assert.equal(Number(stored.rows[0].revision), 1);
+  assert.equal(Number(stored.rows[0].revision), session.revision + 1);
   assert.equal(stored.rows[0].game_state.state.businesses.kiosk, 1);
   assert.equal(stored.rows[0].game_state.state.buys, 1);
 });
