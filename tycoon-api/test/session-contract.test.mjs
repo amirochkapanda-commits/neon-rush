@@ -76,8 +76,15 @@ test("tap actions stay exempt from request throttling while other actions remain
   const replay = serverSource.slice(serverSource.indexOf("if (prior.rowCount === 1)"), serverSource.indexOf("if (expectedRevision !== null)"));
   const quota = serverSource.slice(serverSource.indexOf("if (expectedRevision !== null)"), serverSource.indexOf("let referralCount = 0;"));
   assert.doesNotMatch(replay, /beforeOperation/);
-  assert.match(quota, /await beforeOperation\(\)/);
+  assert.match(quota, /await beforeOperation\(client\)/);
   assert.match(route, /requiresReferralCount\(prepared\.action\)/);
+  assert.match(route, /client => enforceRateLimit\(identity\.id, "action", 360, 60_000, client\)/);
+});
+
+test("transactional action throttling reuses the locked player connection instead of checking out a second pool connection", () => {
+  assert.match(serverSource, /async function enforceRateLimit\(playerId, scope, limit, windowMs, queryable = pool\)/);
+  assert.match(serverSource, /if \(queryable === pool\) await requireDatabase\(\);[\s\S]*?consumeDatabaseRateLimit\(queryable,/);
+  assert.match(serverSource, /await beforeOperation\(client\)/);
 });
 
 test("referral count SQL is skipped for sessions and ordinary actions", () => {
