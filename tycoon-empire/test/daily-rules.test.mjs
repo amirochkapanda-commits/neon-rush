@@ -101,3 +101,15 @@ test("saved timestamps survive clock rollback instead of being clamped to now", 
   assert.equal(sanitizeSavedTimestamp(Number.MAX_SAFE_INTEGER, now), now);
   assert.equal(sanitizeSavedTimestamp(now + 0.5, Number.NaN), 0);
 });
+
+test("daily quest definitions are immutable and shared by stable identifiers", async () => {
+  const { DAILY_QUESTS } = await import("../daily-rules.mjs");
+  assert.deepEqual(DAILY_QUESTS.map(({ id, target, reward }) => ({ id, target, reward })), [
+    { id: "tap10", target: 10, reward: 5 },
+    { id: "buy3", target: 3, reward: 15 },
+    { id: "upgrade1", target: 1, reward: 15 },
+    { id: "earn500", target: 250, reward: 10 }
+  ]);
+  assert.equal(Object.isFrozen(DAILY_QUESTS), true);
+  assert.ok(DAILY_QUESTS.every(Object.isFrozen));
+});
