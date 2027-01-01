@@ -105,7 +105,7 @@ test("save recovery details stay out of the normal player interface", () => {
 });
 
 test("frontend daily state uses shared UTC rules and counts offline income", () => {
-  assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.7/);
+  assert.match(match[1], /daily-rules\.mjs\?v=0\.7\.8/);
   assert.match(match[1], /passive-accrual\.mjs\?v=0\.7\.7/);
   assert.match(match[1], /business-synergies\.mjs\?v=0\.5\.0/);
   assert.match(source, /calculateBusinessSynergies\(state\.businesses\)/);
