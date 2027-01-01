@@ -64,9 +64,9 @@ async function getReferralSummary(playerId) {
   return referralProgress(result.rows[0]?.count ?? "0");
 }
 
-async function enforceRateLimit(playerId, scope, limit, windowMs) {
-  await requireDatabase();
-  const result = await consumeDatabaseRateLimit(pool, {
+async function enforceRateLimit(playerId, scope, limit, windowMs, queryable = pool) {
+  if (queryable === pool) await requireDatabase();
+  const result = await consumeDatabaseRateLimit(queryable, {
     playerId,
     scope,
     limit,
@@ -169,7 +169,7 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
 
     if (expectedRevision !== null) assertExpectedRevision(expectedRevision, currentRevision);
     // Committed idempotent retries exit above and must not consume a fresh action quota.
-    if (typeof beforeOperation === "function") await beforeOperation();
+    if (typeof beforeOperation === "function") await beforeOperation(client);
 
     let referralCount = 0;
     if (needsReferralCount) {
@@ -357,7 +357,7 @@ async function route(req, res) {
       prepared.actionHash,
       prepared.expectedRevision,
       requiresReferralCount(prepared.action),
-      prepared.action.type === "tap" ? null : () => enforceRateLimit(identity.id, "action", 360, 60_000)
+      prepared.action.type === "tap" ? null : client => enforceRateLimit(identity.id, "action", 360, 60_000, client)
     );
     return json(res, 200, {
       state: output.state,
