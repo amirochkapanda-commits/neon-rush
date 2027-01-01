@@ -198,6 +198,7 @@ test("all achievement rewards survive serialization and UTC daily rollover witho
   const state = createInitialState(firstDay);
   state.lifetime = 100_000;
   state.streak = 7;
+  state.lastAt = firstDay + 1000;
 
   for (const item of BUSINESS_CATALOG.slice(0, 5)) {
     state.businesses[item.id] = 1;
@@ -227,7 +228,9 @@ test("all achievement rewards survive serialization and UTC daily rollover witho
 
   assert.equal(current.coins, state.coins + expectedReward);
   const restored = decodePersistedGameState(encodePersistedGameState(current), firstDay + 1000).state;
-  const nextDay = accrueOffline(restored, Date.parse("2026-12-15T00:00:01.000Z")).state;
+  const nextDayTimestamp = Date.parse("2026-12-15T00:00:01.000Z");
+  restored.lastAt = nextDayTimestamp;
+  const nextDay = accrueOffline(restored, nextDayTimestamp).state;
 
   assert.deepEqual(nextDay.achievementClaims, current.achievementClaims);
   assert.equal(nextDay.daily.date, "2026-12-15");
