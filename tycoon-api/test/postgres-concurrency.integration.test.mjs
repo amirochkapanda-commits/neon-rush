@@ -161,7 +161,7 @@ test("PostgreSQL rejects one of two concurrent stale-revision purchases without 
   assert.equal(requests.filter(item => item.status === 200).length, 1);
   assert.equal(requests.filter(item => item.status === 409).length, 1);
   const conflict = requests.find(item => item.status === 409);
-  assert.equal(conflict.body.error, "STALE_REVISION");
+  assert.equal(conflict.body.error, "REVISION_CONFLICT");
   const stored = await pool.query("SELECT revision, game_state FROM tycoon_players WHERE telegram_user_id = $1", [id]);
   assert.equal(Number(stored.rows[0].revision), 1);
   assert.equal(stored.rows[0].game_state.state.businesses.kiosk, 1);
