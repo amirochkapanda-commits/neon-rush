@@ -112,6 +112,8 @@ jobs:
           node --check tycoon-empire/test/modern-light.test.mjs
       - name: Run API tests
         run: npm test --prefix tycoon-api
+      - name: Run complete frontend regression suite
+        run: node --test tycoon-empire/test/*.test.mjs
       - name: Run player economy progression simulation
         run: node --test tycoon-api/test/economy-progression-audit.test.mjs
       - name: Run revision-aware server game client tests
