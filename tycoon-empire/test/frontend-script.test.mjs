@@ -1425,3 +1425,9 @@ test("server-mode business upgrades defer ownership and max-tier validation to t
   const render = source.slice(renderStart, renderEnd);
   assert.ok(render.includes("? !serverGameMode&&tier>=5"));
 });
+
+test("network restoration forces an authoritative snapshot instead of waiting for the polling backoff", () => {
+  assert.match(source, /window\.addEventListener\("online",\(\)=>refreshAuthoritativeSnapshot\(\{force:true\}\)\);/);
+  assert.match(source, /const authoritativeSnapshotRefresh=createSnapshotRefreshCoordinator\(/);
+  assert.match(source, /refresh:()=>serverGameClient\.refreshSnapshot\(\)/);
+});
