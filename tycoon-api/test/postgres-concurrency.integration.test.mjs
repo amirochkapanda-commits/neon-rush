@@ -197,3 +197,41 @@ test("PostgreSQL attributes a concurrent first-launch referral exactly once", { 
   assert.equal(summary.body.count, 1);
   assert.equal(summary.body.rewards.filter(item => item.unlocked).length, 1);
 });
+
+test("PostgreSQL attributes a concurrent first launch to only one of two competing inviters", { skip: !enabled }, async () => {
+  const inviterA = nextPlayerId();
+  const inviterB = nextPlayerId();
+  const invitedId = nextPlayerId();
+  await Promise.all([createSession(inviterA), createSession(inviterB)]);
+
+  const makeStartParam = referrerId => {
+    const token = createHmac("sha256", "TYCOON_EMPIRE_REFERRAL_V1")
+      .update(botToken)
+      .digest();
+    const signature = createHmac("sha256", token)
+      .update("ref:" + referrerId)
+      .digest()
+      .subarray(0, 24)
+      .toString("base64url");
+    return "ref_" + referrerId + "_" + signature;
+  };
+
+  const sessions = await Promise.all([
+    createSession(invitedId, makeStartParam(inviterA)),
+    createSession(invitedId, makeStartParam(inviterB))
+  ]);
+  assert.equal(sessions.length, 2);
+
+  const attribution = await pool.query(
+    "SELECT referrer_user_id FROM tycoon_referrals WHERE referred_user_id = $1",
+    [invitedId]
+  );
+  assert.equal(attribution.rowCount, 1);
+  assert.ok([inviterA, inviterB].includes(String(attribution.rows[0].referrer_user_id)));
+
+  const summaries = await Promise.all([
+    apiRequest("/api/v1/referrals", { id: inviterA }),
+    apiRequest("/api/v1/referrals", { id: inviterB })
+  ]);
+  assert.deepEqual(summaries.map(item => item.body.count).sort(), [0, 1]);
+});
