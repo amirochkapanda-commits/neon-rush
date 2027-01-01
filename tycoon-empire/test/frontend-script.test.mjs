@@ -1358,3 +1358,11 @@ test("business income and payback share the same rate context and hide upgrades 
   assert.match(context, /upgrade=upgradeAvailable\?calculateInvestmentPayback/);
   assert.match(context, /formatPayback\(upgrade\?\.seconds,localeController\.locale\)/);
 });
+
+test("server reward claims suppress duplicate in-flight taps and release the guard after completion",()=>{
+  assert.match(source,/const pendingServerRewardClaims=new Set\(\)/);
+  assert.match(source,/function applyServerRewardClaim\(key,action,onSuccess\)\{\s*if\(pendingServerRewardClaims\.has\(key\)\)return false;\s*pendingServerRewardClaims\.add\(key\);\s*void applyServerAction\(action,onSuccess\)\.finally\(\(\)=>pendingServerRewardClaims\.delete\(key\)\);\s*return true;\s*\}/);
+  assert.match(source,/applyServerRewardClaim\("quest:"\+id,\{type:"claim_quest",id\}/);
+  assert.match(source,/applyServerRewardClaim\("achievement:"\+id,\{type:"claim_achievement",id\}/);
+  assert.match(source,/applyServerRewardClaim\("daily",\{type:"claim_daily"\}/);
+});

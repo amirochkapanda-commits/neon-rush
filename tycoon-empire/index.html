@@ -3407,6 +3407,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
       }
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
       let state=initial(), activeTab="home", toastTimer=null, toastAnnouncementFrame=null, saveFailureAnnounced=false, recommendedGoal=null;
+      const pendingServerRewardClaims=new Set();
       let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSaveConflict=false, serverSessionReady=false, lastServerRefreshAt=0, serverBootstrapInFlight=false, lastServerBootstrapAttemptAt=0;
       let leaderboardRequestInFlight=null, lastLeaderboardLoadAt=0, leaderboardDirty=false, leaderboardChangeVersion=0;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -3707,6 +3708,12 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         const sounds={tap:"tap",buy:"purchase",upgrade:"upgrade",research:"upgrade",trade_resource:"purchase",choose_doctrine:"unlock",claim_daily:"reward",claim_quest:"task",claim_achievement:"achievement"};
         const sound=sounds[type];if(sound)audioFeedback.play(sound);
       }
+      function applyServerRewardClaim(key,action,onSuccess){
+        if(pendingServerRewardClaims.has(key))return false;
+        pendingServerRewardClaims.add(key);
+        void applyServerAction(action,onSuccess).finally(()=>pendingServerRewardClaims.delete(key));
+        return true;
+      }
       async function applyServerAction(action,onSuccess){
         if(!serverGameMode||!serverGameClient)return false;
         try{
@@ -3842,19 +3849,19 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         {id:"upgrade1",icon:"🛠️",titleKey:"quest.upgrade1.title",descKey:"quest.upgrade1.description",target:1,value:state.daily.upgrades||0,reward:15},
         {id:"earn500",icon:"💰",titleKey:"quest.earn500.title",descKey:"quest.earn500.description",target:250,value:state.daily.earned||0,reward:10}
       ];}
-      function claimQuest(id){if(gameActionBlocked())return;const q=questItems().find(x=>x.id===id);if(!q || q.value<q.target || state.daily.quests[id])return;if(serverGameMode){void applyServerAction({type:"claim_quest",id},result=>showToast(localeController.t("toast.questReward",{reward:Number(result.reward)||0})));return;}state.daily.quests[id]=true;addMoney(q.reward,false);save();render();playActionSound("claim_quest");showToast(localeController.t("toast.questReward",{reward:q.reward}));}
+      function claimQuest(id){if(gameActionBlocked())return;const q=questItems().find(x=>x.id===id);if(!q || q.value<q.target || state.daily.quests[id])return;if(serverGameMode){applyServerRewardClaim("quest:"+id,{type:"claim_quest",id},result=>showToast(localeController.t("toast.questReward",{reward:Number(result.reward)||0})));return;}state.daily.quests[id]=true;addMoney(q.reward,false);save();render();playActionSound("claim_quest");showToast(localeController.t("toast.questReward",{reward:q.reward}));}
       function claimAchievement(id){
         if(gameActionBlocked())return;
         const achievement=ACHIEVEMENTS.find(item=>item.id===id);
         const progress=getAchievementProgress(state,id);
         if(!achievement||!progress?.unlocked||state.achievementClaims[id])return;
-        if(serverGameMode){void applyServerAction({type:"claim_achievement",id},result=>showToast(localeController.t("toast.achievementReward",{reward:fmt(Number(result.reward)||0)})));return;}
+        if(serverGameMode){applyServerRewardClaim("achievement:"+id,{type:"claim_achievement",id},result=>showToast(localeController.t("toast.achievementReward",{reward:fmt(Number(result.reward)||0)})));return;}
         state.achievementClaims[id]=true;
         addMoney(achievement.reward,false);
         save();render();playActionSound("claim_achievement");
         showToast(localeController.t("toast.achievementReward",{reward:fmt(achievement.reward)}));
       }
-      function claimDaily(){if(gameActionBlocked()||state.daily.claimed)return;if(serverGameMode){void applyServerAction({type:"claim_daily"},result=>showToast(localeController.t("toast.dailyReward",{streak:Number(result.streak)||0,reward:Number(result.reward)||0})));return;}const streak=nextDailyStreak(),reward=dailyReward();state.streak=streak;state.lastDailyClaim=today();state.daily.claimed=true;addMoney(reward,false);save();render();playActionSound("claim_daily");showToast(localeController.t("toast.dailyReward",{streak,reward}));}
+      function claimDaily(){if(gameActionBlocked()||state.daily.claimed)return;if(serverGameMode){applyServerRewardClaim("daily",{type:"claim_daily"},result=>showToast(localeController.t("toast.dailyReward",{streak:Number(result.streak)||0,reward:Number(result.reward)||0})));return;}const streak=nextDailyStreak(),reward=dailyReward();state.streak=streak;state.lastDailyClaim=today();state.daily.claimed=true;addMoney(reward,false);save();render();playActionSound("claim_daily");showToast(localeController.t("toast.dailyReward",{streak,reward}));}
       function achievements(){return ACHIEVEMENTS.map(item=>({
         ...item,
         title:localeController.t("achievement."+item.id+".title"),
