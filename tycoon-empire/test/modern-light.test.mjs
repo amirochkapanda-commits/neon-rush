@@ -5,17 +5,12 @@ import { readFileSync } from "node:fs";
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const css = readFileSync(new URL("../modern-light.css", import.meta.url), "utf8");
 
-test("public share metadata points to the real raster preview and factory favicon", () => {
-  assert.match(html, /rel="canonical" href="https:\/\/tycoon-empire-p0us\.onrender\.com\//);
-  assert.match(html, /property="og:image" content="https:\/\/tycoon-empire-p0us\.onrender\.com\/assets\/tycoon-empire-social-preview\.png"/);
-  assert.match(html, /property="og:image:type" content="image\/png"/);
-  assert.match(html, /property="og:image:width" content="1200"/);
-  assert.match(html, /property="og:image:height" content="630"/);
-  assert.match(html, /name="twitter:card" content="summary_large_image"/);
+test("share metadata avoids advertising an unverified image", () => {
+  assert.match(html, /property="og:title"/);
+  assert.match(html, /property="og:description"/);
+  assert.match(html, /name="twitter:card" content="summary"/);
   assert.match(html, /rel="icon" type="image\/svg\+xml" href="\.\/assets\/empire-factory\.svg"/);
-  const preview = readFileSync(new URL("../assets/tycoon-empire-social-preview.png", import.meta.url));
-  assert.equal(preview.readUInt32BE(16), 1200);
-  assert.equal(preview.readUInt32BE(20), 630);
+  assert.doesNotMatch(html, /og:image|twitter:image/);
 });
 
 test("Modern Light stylesheet is loaded as a versioned layer without changing gameplay modules", () => {
