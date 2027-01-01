@@ -168,6 +168,34 @@ test("PostgreSQL rejects one of two concurrent stale-revision purchases without 
   assert.equal(stored.rows[0].game_state.state.buys, 1);
 });
 
+test("PostgreSQL allows a legacy save import after an untouched server session advances its time anchors", { skip: !enabled }, async () => {
+  const id = nextPlayerId();
+  const session = await createSession(id);
+  const imported = await apiRequest("/api/v1/migrate-local-save", {
+    id,
+    method: "POST",
+    body: {
+      format: "TYCOON_EMPIRE_SAVE",
+      schemaVersion: 1,
+      state: { coins: 900, lifetime: 1000, businesses: { kiosk: 2 }, lastAt: 0, lastTapAt: 0, energyAt: 0 }
+    }
+  });
+
+  assert.equal(imported.status, 200, JSON.stringify(imported.body));
+  assert.equal(imported.body.alreadyImported, false);
+  assert.equal(imported.body.revision, session.revision + 1);
+  assert.equal(imported.body.state.coins, 300);
+  assert.equal(imported.body.state.businesses.kiosk, 2);
+  assert.equal(imported.body.state.energyAt, imported.body.state.lastAt);
+
+  const stored = await pool.query(
+    "SELECT revision, game_state, leaderboard_eligible FROM tycoon_players WHERE telegram_user_id = $1",
+    [id]
+  );
+  assert.equal(Number(stored.rows[0].revision), session.revision + 1);
+  assert.equal(stored.rows[0].game_state.state.energyAt, stored.rows[0].game_state.state.lastAt);
+  assert.equal(stored.rows[0].leaderboard_eligible, false);
+});
 test("PostgreSQL attributes a concurrent first-launch referral exactly once", { skip: !enabled }, async () => {
   const inviterId = nextPlayerId();
   const invitedId = nextPlayerId();
