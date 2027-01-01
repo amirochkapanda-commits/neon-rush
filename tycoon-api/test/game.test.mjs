@@ -692,3 +692,53 @@ test("complete gameplay lifecycle preserves taps, purchases, passive income and 
   assert.equal(sameTimeRead.earned, 0, "reopening the same saved state must not duplicate offline income");
   assert.equal(sameTimeRead.state.coins, resumed.state.coins);
 });
+
+
+test("rejected gameplay actions never mutate the caller's saved state", () => {
+  const startedAt = at("2026-12-14");
+  const timestamp = startedAt + 60 * 60 * 1000;
+  const cases = [
+    {
+      name: "insufficient funds",
+      action: { type: "buy", id: "kiosk" },
+      prepare(state) { state.coins = 0; }
+    },
+    {
+      name: "depleted energy",
+      action: { type: "tap" },
+      prepare(state) {
+        state.energy = 0;
+        state.energyAt = timestamp;
+        state.lastTapAt = timestamp;
+      }
+    },
+    {
+      name: "incomplete daily quest",
+      action: { type: "claim_quest", id: "tap10" },
+      prepare(state) {}
+    },
+    {
+      name: "missing verified referrals",
+      action: { type: "buy", id: BUSINESS_CATALOG.find(item => item.referralRequired)?.id },
+      prepare(state) {
+        state.coins = 1_000_000_000;
+        state.lifetime = 1_000_000_000;
+      }
+    }
+  ];
+
+  for (const scenario of cases) {
+    const savedState = createInitialState(startedAt);
+    savedState.lastAt = startedAt;
+    scenario.prepare(savedState);
+    const before = structuredClone(savedState);
+    const context = scenario.name === "missing verified referrals" ? { referralCount: 0 } : {};
+
+    assert.throws(
+      () => applyGameAction(savedState, scenario.action, timestamp, context),
+      error => error instanceof GameError,
+      scenario.name
+    );
+    assert.deepEqual(savedState, before, `${scenario.name}: rejected action must not mutate the caller's save`);
+  }
+});
