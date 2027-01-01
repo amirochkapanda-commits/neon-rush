@@ -3358,7 +3358,7 @@ body{
   <script type="module">
     import { loadStoredState, saveStoredState, resetStoredState } from "./save-storage.mjs?v=0.7.6";
     import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress, getPlayerLevelProgress } from "./achievements.mjs?v=0.7.7";
-    import { getDailyReward, getDailyStreak, isUtcDateKey, sanitizeSavedTimestamp, utcDate } from "./daily-rules.mjs?v=0.7.7";
+    import { DAILY_QUESTS, getDailyReward, getDailyStreak, isUtcDateKey, sanitizeSavedTimestamp, utcDate } from "./daily-rules.mjs?v=0.7.8";
     import { calculatePassiveAccrual } from "./passive-accrual.mjs?v=0.7.7";
         import { BUSINESS_SYNERGIES, calculateBusinessSynergies } from "./business-synergies.mjs?v=0.5.0";
     import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultiplier } from "./business-doctrines.mjs?v=0.5.0";
@@ -3843,12 +3843,13 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
       }
       function nextDailyStreak(){return getDailyStreak(state.lastDailyClaim,state.streak,Date.now());}
       function dailyReward(){return getDailyReward(nextDailyStreak());}
-      function questItems(){return [
-        {id:"tap10",icon:"👆",titleKey:"quest.tap10.title",descKey:"quest.tap10.description",target:10,value:state.daily.taps||0,reward:5},
-        {id:"buy3",icon:"🏢",titleKey:"quest.buy3.title",descKey:"quest.buy3.description",target:3,value:state.daily.buys||0,reward:15},
-        {id:"upgrade1",icon:"🛠️",titleKey:"quest.upgrade1.title",descKey:"quest.upgrade1.description",target:1,value:state.daily.upgrades||0,reward:15},
-        {id:"earn500",icon:"💰",titleKey:"quest.earn500.title",descKey:"quest.earn500.description",target:250,value:state.daily.earned||0,reward:10}
-      ];}
+      const QUEST_PRESENTATION=Object.freeze({
+        tap10:{icon:"👆",titleKey:"quest.tap10.title",descKey:"quest.tap10.description",progressKey:"taps"},
+        buy3:{icon:"🏢",titleKey:"quest.buy3.title",descKey:"quest.buy3.description",progressKey:"buys"},
+        upgrade1:{icon:"🛠️",titleKey:"quest.upgrade1.title",descKey:"quest.upgrade1.description",progressKey:"upgrades"},
+        earn500:{icon:"💰",titleKey:"quest.earn500.title",descKey:"quest.earn500.description",progressKey:"earned"}
+      });
+      function questItems(){return DAILY_QUESTS.map(quest=>{const presentation=QUEST_PRESENTATION[quest.id];return {...quest,...presentation,value:Number(state.daily[presentation.progressKey])||0};});}
       function claimQuest(id){if(gameActionBlocked())return;const q=questItems().find(x=>x.id===id);if(!q || q.value<q.target || state.daily.quests[id])return;if(serverGameMode){applyServerRewardClaim("quest:"+id,{type:"claim_quest",id},result=>showToast(localeController.t("toast.questReward",{reward:Number(result.reward)||0})));return;}state.daily.quests[id]=true;addMoney(q.reward,false);save();render();playActionSound("claim_quest");showToast(localeController.t("toast.questReward",{reward:q.reward}));}
       function claimAchievement(id){
         if(gameActionBlocked())return;
