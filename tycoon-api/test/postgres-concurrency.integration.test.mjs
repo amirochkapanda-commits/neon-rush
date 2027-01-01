@@ -254,6 +254,90 @@ test("PostgreSQL rejects one of two concurrent stale-revision purchases without 
   assert.equal(stored.rows[0].game_state.state.buys, 1);
 });
 
+test("PostgreSQL serializes competing purchases, upgrades and research with distinct idempotency keys", { skip: !enabled }, async () => {
+  const scenarios = [
+    { name: "purchase", action: { type: "buy", id: "kiosk" }, expected: state => state.businesses.kiosk === 2 && state.upgrades.kiosk === 0 },
+    { name: "upgrade", action: { type: "upgrade", id: "kiosk" }, expected: state => state.businesses.kiosk === 1 && state.upgrades.kiosk === 1 },
+    { name: "research", action: { type: "research", id: "automation" }, expected: state => state.research.automation === 1 }
+  ];
+
+  for (const scenario of scenarios) {
+    const id = nextPlayerId();
+    const session = await createSession(id);
+    const seeded = createInitialState(Date.now());
+    seeded.coins = 1_000_000;
+    seeded.lifetime = 1_000_000;
+    seeded.businesses.kiosk = 1;
+    await pool.query(
+      "UPDATE tycoon_players SET game_state = $2::jsonb WHERE telegram_user_id = $1",
+      [id, JSON.stringify(encodePersistedGameState(seeded))]
+    );
+
+    const requests = await Promise.all([
+      apiRequest("/api/v1/action", {
+        id, method: "POST", key: "integration-" + scenario.name + "-race-a-" + id,
+        revision: session.revision, body: scenario.action
+      }),
+      apiRequest("/api/v1/action", {
+        id, method: "POST", key: "integration-" + scenario.name + "-race-b-" + id,
+        revision: session.revision, body: scenario.action
+      })
+    ]);
+
+    assert.equal(requests.filter(item => item.status === 200).length, 1,
+      scenario.name + ": exactly one competing action must commit");
+    assert.equal(requests.filter(item => item.status === 409).length, 1,
+      scenario.name + ": the stale competing action must receive a revision conflict");
+    assert.equal(requests.find(item => item.status === 409).body.error, "REVISION_CONFLICT");
+
+    const stored = await pool.query(
+      "SELECT revision, game_state FROM tycoon_players WHERE telegram_user_id = $1",
+      [id]
+    );
+    assert.equal(Number(stored.rows[0].revision), session.revision + 1);
+    const state = stored.rows[0].game_state.state;
+    assert.equal(scenario.expected(state), true, scenario.name + ": only one state transition may be persisted");
+    assert.ok(state.coins < 1_000_000, scenario.name + ": exactly one operation must charge the player");
+  }
+});
+
+test("PostgreSQL preserves one coherent state when a purchase races an upgrade", { skip: !enabled }, async () => {
+  const id = nextPlayerId();
+  const session = await createSession(id);
+  const seeded = createInitialState(Date.now());
+  seeded.coins = 1_000_000;
+  seeded.lifetime = 1_000_000;
+  seeded.businesses.kiosk = 1;
+  await pool.query(
+    "UPDATE tycoon_players SET game_state = $2::jsonb WHERE telegram_user_id = $1",
+    [id, JSON.stringify(encodePersistedGameState(seeded))]
+  );
+
+  const requests = await Promise.all([
+    apiRequest("/api/v1/action", {
+      id, method: "POST", key: "integration-mixed-race-buy-" + id,
+      revision: session.revision, body: { type: "buy", id: "kiosk" }
+    }),
+    apiRequest("/api/v1/action", {
+      id, method: "POST", key: "integration-mixed-race-upgrade-" + id,
+      revision: session.revision, body: { type: "upgrade", id: "kiosk" }
+    })
+  ]);
+
+  assert.equal(requests.filter(item => item.status === 200).length, 1);
+  assert.equal(requests.filter(item => item.status === 409).length, 1);
+  const stored = await pool.query(
+    "SELECT revision, game_state FROM tycoon_players WHERE telegram_user_id = $1",
+    [id]
+  );
+  assert.equal(Number(stored.rows[0].revision), session.revision + 1);
+  const state = stored.rows[0].game_state.state;
+  const purchaseWon = state.businesses.kiosk === 2 && state.upgrades.kiosk === 0 && state.buys === 1;
+  const upgradeWon = state.businesses.kiosk === 1 && state.upgrades.kiosk === 1 && state.buys === 0;
+  assert.ok(purchaseWon || upgradeWon,
+    "the persisted business state must match exactly one complete winning operation");
+});
+
 test("PostgreSQL allows a legacy save import after an untouched server session advances its time anchors", { skip: !enabled }, async () => {
   const id = nextPlayerId();
   const session = await createSession(id);
