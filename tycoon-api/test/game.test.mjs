@@ -657,7 +657,7 @@ test("complete gameplay lifecycle preserves taps, purchases, passive income and 
 
   const tapped = applyGameAction(initial, { type: "tap" }, startedAt + 1_000);
   assert.equal(tapped.state.taps, 1);
-  assert.equal(tapped.state.energy, 499.5);
+  assert.equal(tapped.state.energy, 499);
   assert.equal(tapped.state.coins, 101);
 
   const purchased = applyGameAction(
