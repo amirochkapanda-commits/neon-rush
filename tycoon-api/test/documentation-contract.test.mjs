@@ -11,7 +11,7 @@ const [apiReadme, frontendReadme, server, tapRules, referralBusinesses] = await 
 ]);
 
 test("API documentation reflects the current tap and action-throttle contract", () => {
-  assert.match(server, /if \(prepared\.action\.type !== "tap"\) await enforceRateLimit\(identity\.id, "action", 360, 60_000\)/);
+  assert.match(server, /prepared\.action\.type === "tap" \? null : \(\) => enforceRateLimit\(identity\.id, "action", 360, 60_000\)/);
   assert.match(tapRules, /export function isTapAllowed\(_lastTapAt, timestamp\)/);
   assert.match(apiReadme, /Taps are intentionally exempt from the API's per-action request throttle/);
   assert.match(apiReadme, /server-side energy reserve is the gameplay limiter/);
