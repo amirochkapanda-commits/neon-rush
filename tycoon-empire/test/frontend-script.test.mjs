@@ -65,6 +65,20 @@ test("frontend business, upgrade and research prices use the same safe numeric c
   assert.doesNotMatch(source, /function researchCost\(/);
 });
 
+
+test("server-mode business actions defer stale balance and level checks to the authoritative server", () => {
+  assert.match(source, /if\(!serverGameMode&&level\(\)<item\.unlock\)/);
+  assert.match(source, /if\(!serverGameMode&&state\.coins<price\)\{showToast\(localeController\.t\("toast\.needCapital"\)\)/);
+  assert.match(source, /if\(!serverGameMode&&state\.coins<price\)\{showToast\(localeController\.t\("toast\.needUpgradeCapital"\)\)/);
+  assert.match(source, /if\(!serverGameMode&&state\.coins<price\)\{showToast\(localeController\.t\("toast\.needResearchCapital"\)\)/);
+  const start = source.indexOf("function renderBusiness(containerId,limit)");
+  const end = source.indexOf("function renderDistrictAtlas()", start);
+  const render = source.slice(start, end);
+  assert.match(render, /levelLocked=!serverGameMode&&level\(\)<item\.unlock/);
+  assert.match(render, /afford=serverGameMode\|\|state\.coins>=price/);
+  assert.match(render, /!serverGameMode&&state\.coins<uPrice\?'disabled':''/);
+});
+
 test("investment payback labels follow the selected interface locale", () => {
   assert.match(source, /formatPayback\(purchase\.seconds,localeController\.locale\)/);
   assert.match(source, /formatPayback\(upgrade\?\.seconds,localeController\.locale\)/);

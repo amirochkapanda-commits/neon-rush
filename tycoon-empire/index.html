@@ -3818,8 +3818,8 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
       function buy(id){
         if(gameActionBlocked())return;
         const item=catalog.find(x=>x.id===id);if(!item)return;
-        if(level()<item.unlock){showToast(localeController.t("toast.unlockLevel",{level:item.unlock}));return;}
-        const price=cost(item);if(state.coins<price){showToast(localeController.t("toast.needCapital"));return;}
+        if(!serverGameMode&&level()<item.unlock){showToast(localeController.t("toast.unlockLevel",{level:item.unlock}));return;}
+        const price=cost(item);if(!serverGameMode&&state.coins<price){showToast(localeController.t("toast.needCapital"));return;}
         if(serverGameMode){void applyServerAction({type:"buy",id},()=>showToast(localeController.t("toast.buySuccess",{name:localeController.t("business."+id+".name")})));return;}
         state.coins-=price;state.businesses[id]=owned(id)+1;state.buys++;state.daily.buys++;save();render();playActionSound("buy");showToast(localeController.t("toast.buySuccess",{name:localeController.t("business."+id+".name")}));
       }
@@ -3828,7 +3828,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         const item=catalog.find(x=>x.id===id);if(!item)return;
         if(!owned(id)){showToast(localeController.t("toast.needBusiness"));return;}
         const tier=upgradeLevel(id);if(tier>=5){showToast(localeController.t("toast.maxUpgrade"));return;}
-        const price=upgradeCost(item);if(state.coins<price){showToast(localeController.t("toast.needUpgradeCapital"));return;}
+        const price=upgradeCost(item);if(!serverGameMode&&state.coins<price){showToast(localeController.t("toast.needUpgradeCapital"));return;}
         if(serverGameMode){void applyServerAction({type:"upgrade",id},()=>showToast(localeController.t("toast.upgradeSuccess",{name:localeController.t("business."+id+".name")})));return;}
         state.coins-=price;state.upgrades[id]=tier+1;state.daily.upgrades=(state.daily.upgrades||0)+1;save();render();playActionSound("upgrade");showToast(localeController.t("toast.upgradeSuccess",{name:localeController.t("business."+id+".name")}));
       }
@@ -3837,7 +3837,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         const item=researchCatalog.find(x=>x.id===id);if(!item)return;
         if(level()<item.unlock){showToast(localeController.t("toast.researchUnlock",{level:item.unlock}));return;}
         const tier=researchLevel(id);if(tier>=item.max){showToast(localeController.t("toast.researchMax"));return;}
-        const price=researchCost(state,item);if(state.coins<price){showToast(localeController.t("toast.needResearchCapital"));return;}
+        const price=researchCost(state,item);if(!serverGameMode&&state.coins<price){showToast(localeController.t("toast.needResearchCapital"));return;}
         if(serverGameMode){void applyServerAction({type:"research",id},()=>showToast(localeController.t("toast.researchDone",{name:localeController.t("research."+id+".name")})));return;}
         state.coins-=price;state.research[id]=tier+1;state.daily.researches=(state.daily.researches||0)+1;save();render();playActionSound("research");showToast(localeController.t("toast.researchDone",{name:localeController.t("research."+id+".name")}));
       }
@@ -3907,7 +3907,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         const rateContext=createBusinessIncomeContext();
         const portfolioIncome=catalog.reduce((sum,item)=>sum+owned(item.id)*effectiveRate(item,rateContext),0);
         node.innerHTML=arr.map(item=>{
-          const qty=owned(item.id),levelLocked=level()<item.unlock,referralLocked=!!item.referralRequired&&referralCount<item.referralRequired,locked=levelLocked||referralLocked,price=cost(item),afford=state.coins>=price,tier=upgradeLevel(item.id),uPrice=upgradeCost(item),rate=effectiveRate(item,rateContext);
+          const qty=owned(item.id),levelLocked=!serverGameMode&&level()<item.unlock,referralLocked=!!item.referralRequired&&referralCount<item.referralRequired,locked=levelLocked||referralLocked,price=cost(item),afford=serverGameMode||state.coins>=price,tier=upgradeLevel(item.id),uPrice=upgradeCost(item),rate=effectiveRate(item,rateContext);
           const holdingStatus=levelLocked?localeController.t('business.status.level',{level:item.unlock}):referralLocked?localeController.t('business.status.referrals',{count:item.referralRequired}):(qty?localeController.t('business.status.working'):localeController.t('business.status.available'));
           const purchaseLabel=levelLocked?localeController.t('business.status.level',{level:item.unlock}):referralLocked?localeController.t('business.action.invite'):(qty?localeController.t('business.action.more'):afford?localeController.t('business.action.open'):localeController.t('business.action.save'));
           const purchaseAria=localeController.t("business.actionAria",{action:purchaseLabel,name:localeController.t("business."+item.id+".name")});
@@ -3917,7 +3917,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
           const upgradeAction=qty
             ? tier>=5
               ? '<div class="biz-max">'+localeController.t("business.max")+'</div>'
-              : '<button type="button" class="upgrade-btn" data-upgrade="'+item.id+'" '+(state.coins<uPrice?'disabled':'')+' aria-label="'+localeController.t("business.upgradeActionAria",{name:localeController.t("business."+item.id+".name")})+'">'+localeController.t('business.action.upgrade')+'<span class="buy-cost">'+fmt(uPrice)+' ◈</span></button>'
+              : '<button type="button" class="upgrade-btn" data-upgrade="'+item.id+'" '+(!serverGameMode&&state.coins<uPrice?'disabled':'')+' aria-label="'+localeController.t("business.upgradeActionAria",{name:localeController.t("business."+item.id+".name")})+'">'+localeController.t('business.action.upgrade')+'<span class="buy-cost">'+fmt(uPrice)+' ◈</span></button>'
             : '';
           const progress=qty
             ? '<div class="biz-upgrade"><div class="biz-upgrade-meta"><span>'+localeController.t('business.upgradeLevel')+'</span><b>'+tier+' / 5</b></div><div class="progress-wrap" role="progressbar" aria-label="'+localeController.t("business.upgradeAria",{level:tier})+'" aria-valuemin="0" aria-valuemax="5" aria-valuenow="'+tier+'"><div class="progress" style="width:'+(tier*20)+'%"></div></div></div>'
