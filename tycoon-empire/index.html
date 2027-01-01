@@ -4040,7 +4040,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
           logistics:'<svg viewBox="0 0 48 48" focusable="false"><path d="M5 14h23v20H5zM28 21h8l7 8v5H28z"/><circle cx="15" cy="35" r="4"/><circle cx="36" cy="35" r="4"/><path d="M10 20h12m-12 6h8"/></svg>'
         };
         node.innerHTML=researchCatalog.map(item=>{
-          const tier=researchLevel(item.id),locked=level()<item.unlock,price=researchCost(state,item),maxed=tier>=item.max,afford=state.coins>=price;
+          const tier=researchLevel(item.id),locked=!serverGameMode&&level()<item.unlock,price=researchCost(state,item),maxed=tier>=item.max,afford=serverGameMode||state.coins>=price;
           const stateLabel=maxed?localeController.t('research.state.complete'):locked?localeController.t('research.state.unlock',{level:item.unlock}):!afford?localeController.t('research.state.need',{amount:fmt(price-state.coins)}):localeController.t('research.state.available');
           const actionLabel=maxed?localeController.t('research.action.done'):locked?localeController.t('research.action.locked'):localeController.t('research.action.upgrade');
           const researchName=localeController.t('research.'+item.id+'.name');
