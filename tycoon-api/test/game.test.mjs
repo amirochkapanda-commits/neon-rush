@@ -310,6 +310,22 @@ test("offline income counts toward the daily earn quest on the server", () => {
   assert.equal(claimed.state.daily.quests.earn500, true);
 });
 
+test("daily earn quest enforces its exact 250-coin threshold", () => {
+  const now = at("2026-12-14");
+  const belowThreshold = createInitialState(now);
+  belowThreshold.daily.earned = 249;
+  assert.throws(
+    () => applyGameAction(belowThreshold, { type: "claim_quest", id: "earn500" }, now + 1000),
+    error => error instanceof GameError && error.code === "QUEST_NOT_COMPLETE"
+  );
+
+  const atThreshold = createInitialState(now);
+  atThreshold.daily.earned = 250;
+  const claimed = applyGameAction(atThreshold, { type: "claim_quest", id: "earn500" }, now + 1000);
+  assert.equal(claimed.result.reward, 10);
+  assert.equal(claimed.state.daily.quests.earn500, true);
+});
+
 test("daily claim reward and streak use shared UTC rules at the midnight boundary", () => {
   const firstDay = Date.parse("2026-12-14T23:59:59.000Z");
   const first = applyGameAction(createInitialState(firstDay), { type: "claim_daily" }, firstDay);
