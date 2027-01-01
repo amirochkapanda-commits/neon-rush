@@ -128,7 +128,7 @@ test("offline income can fund a business purchase, upgrade, and research in the 
   const savedAt = at("2026-12-14");
   const actionAt = savedAt + 5 * 60 * 60 * 1000;
   const scenarios = [
-    { name: "purchase", action: { type: "buy", id: "kiosk" }, verify: state => assert.equal(state.businesses.kiosk, 11) },
+    { name: "purchase", action: { type: "buy", id: "market" }, verify: state => assert.equal(state.businesses.market, 1) },
     { name: "upgrade", action: { type: "upgrade", id: "kiosk" }, verify: state => assert.equal(state.upgrades.kiosk, 1) },
     { name: "research", action: { type: "research", id: "marketing" }, verify: state => assert.equal(state.research.marketing, 1) }
   ];
