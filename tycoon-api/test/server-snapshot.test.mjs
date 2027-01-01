@@ -104,3 +104,78 @@ test("game snapshot validates player identity, timestamp and revision", async ()
     error => error instanceof GameError && error.code === "INVALID_REVISION"
   );
 });
+
+
+test("read-only game snapshot resets daily progress at UTC midnight without clearing permanent progress", async () => {
+  const savedAt = Date.parse("2026-12-14T23:59:00.000Z");
+  const state = createInitialState(savedAt);
+  state.daily.taps = 10;
+  state.daily.buys = 3;
+  state.daily.upgrades = 1;
+  state.daily.researches = 1;
+  state.daily.earned = 750;
+  state.daily.claimed = true;
+  state.daily.quests = {
+    tap10: true,
+    buy3: true,
+    upgrade1: true,
+    earn500: true,
+    research1: true
+  };
+  state.streak = 7;
+  state.lastDailyClaim = "2026-12-14";
+  state.achievementClaims.first = true;
+  state.lifetime = 500;
+  const persisted = encodePersistedGameState(state);
+  const pool = {
+    async query() {
+      return { rowCount: 1, rows: [{ game_state: persisted, revision: "21" }] };
+    }
+  };
+
+  const snapshot = await getGameSnapshot(pool, "123456789", Date.parse("2026-12-15T00:00:01.000Z"));
+
+  assert.equal(snapshot.state.daily.date, "2026-12-15");
+  assert.equal(snapshot.state.daily.taps, 0);
+  assert.equal(snapshot.state.daily.buys, 0);
+  assert.equal(snapshot.state.daily.upgrades, 0);
+  assert.equal(snapshot.state.daily.researches, 0);
+  assert.equal(snapshot.state.daily.earned, 0);
+  assert.equal(snapshot.state.daily.claimed, false);
+  assert.deepEqual(snapshot.state.daily.quests, {
+    tap10: false,
+    buy3: false,
+    earn500: false,
+    upgrade1: false,
+    research1: false
+  });
+  assert.equal(snapshot.state.streak, 7);
+  assert.equal(snapshot.state.lastDailyClaim, "2026-12-14");
+  assert.equal(snapshot.state.achievementClaims.first, true);
+  assert.equal(snapshot.state.lifetime, 500);
+  assert.equal(snapshot.revision, 21);
+  assert.equal(persisted.state.daily.date, "2026-12-14", "snapshot projection must not write the daily reset to storage");
+  assert.equal(persisted.state.daily.claimed, true);
+});
+
+test("same-day game snapshots preserve daily quest progress and claimed rewards", async () => {
+  const savedAt = Date.parse("2026-12-14T08:00:00.000Z");
+  const state = createInitialState(savedAt);
+  state.daily.taps = 8;
+  state.daily.quests.tap10 = false;
+  state.daily.claimed = true;
+  const persisted = encodePersistedGameState(state);
+  const pool = {
+    async query() {
+      return { rowCount: 1, rows: [{ game_state: persisted, revision: "8" }] };
+    }
+  };
+
+  const snapshot = await getGameSnapshot(pool, "123456789", savedAt + 60 * 60 * 1000);
+
+  assert.equal(snapshot.state.daily.date, "2026-12-14");
+  assert.equal(snapshot.state.daily.taps, 8);
+  assert.equal(snapshot.state.daily.claimed, true);
+  assert.equal(snapshot.state.daily.quests.tap10, false);
+  assert.equal(snapshot.revision, 8);
+});
