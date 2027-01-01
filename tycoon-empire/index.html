@@ -3473,7 +3473,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         serverBootstrapInFlight=true;
         lastServerBootstrapAttemptAt=Date.now();
         lastReferralDeskAttemptAt=Date.now();
-        serverBootstrapPending=true;
+        if(!serverSessionReady)serverBootstrapPending=true;
         try{
           // Fetch optional referral settings in parallel. A slow or unavailable
           // config endpoint must never delay opening the player's game session.
