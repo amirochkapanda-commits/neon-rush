@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getGameSnapshot } from "../server-snapshot.mjs";
-import { createInitialState, encodePersistedGameState, GameError } from "../game.mjs";
+import { createInitialState, applyGameAction, encodePersistedGameState, GameError } from "../game.mjs";
 
 test("game snapshot projects offline income with a read-only database query", async () => {
   const savedAt = Date.parse("2026-12-14T12:00:00.000Z");
@@ -177,4 +177,27 @@ test("same-day game snapshots preserve daily quest progress and claimed rewards"
   assert.equal(snapshot.state.daily.claimed, true);
   assert.equal(snapshot.state.daily.quests.tap10, false);
   assert.equal(snapshot.revision, 8);
+});
+
+
+test("a projected offline snapshot followed by an action awards offline income exactly once", async () => {
+  const savedAt = Date.parse("2026-12-14T12:00:00.000Z");
+  const actionAt = savedAt + 2 * 60 * 60 * 1000;
+  const state = createInitialState(savedAt);
+  state.businesses.kiosk = 3;
+  const persisted = encodePersistedGameState(state);
+  const pool = {
+    async query() {
+      return { rowCount: 1, rows: [{ game_state: persisted, revision: "12" }] };
+    }
+  };
+
+  const snapshot = await getGameSnapshot(pool, "123456789", actionAt);
+  const action = applyGameAction(persisted.state, { type: "tap" }, actionAt);
+
+  assert.ok(snapshot.offlineEarned > 0);
+  assert.equal(action.result.offlineEarned, snapshot.offlineEarned);
+  assert.equal(action.state.lastAt, snapshot.state.lastAt);
+  assert.equal(action.state.coins, snapshot.state.coins + action.result.reward);
+  assert.equal(persisted.state.lastAt, savedAt, "the read-only snapshot must not mutate persisted state");
 });
