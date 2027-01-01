@@ -1,0 +1,162 @@
+name: TYCOON API CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - tycoon-empire
+    paths:
+      - "tycoon-api/**"
+      - "tycoon-empire/**"
+      - ".github/workflows/tycoon-api-tests.yml"
+  pull_request:
+    branches:
+      - tycoon-empire
+    paths:
+      - "tycoon-api/**"
+      - "tycoon-empire/**"
+      - ".github/workflows/tycoon-api-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check tycoon-api/server.mjs
+          node --check tycoon-api/server-startup.mjs
+          node --check tycoon-api/test/server-startup.test.mjs
+          node --check tycoon-api/server-snapshot.mjs
+          node --check tycoon-api/test/server-snapshot.test.mjs
+          node --check tycoon-api/leaderboard.mjs
+          node --check tycoon-api/test/leaderboard.test.mjs
+          node --check tycoon-api/database-pool-config.mjs
+          node --check tycoon-api/database-rate-limit.mjs
+          node --check tycoon-api/test/database-rate-limit.test.mjs
+          node --check tycoon-api/test/database-pool-config.test.mjs
+          node --check tycoon-api/http-server-config.mjs
+          node --check tycoon-api/test/http-server-config.test.mjs
+          node --check tycoon-api/response-security.mjs
+          node --check tycoon-api/test/response-security.test.mjs
+          node --check tycoon-api/game.mjs
+          node --check tycoon-api/telegram-auth.mjs
+          node --check tycoon-api/rate-limit.mjs
+          node --check tycoon-api/idempotency.mjs
+          node --check tycoon-api/request-body.mjs
+          node --check tycoon-api/revision.mjs
+          node --check tycoon-api/database-ready.mjs
+          node --check tycoon-api/test/game.test.mjs
+          node --check tycoon-api/test/economy-progression-audit.test.mjs
+          node --check tycoon-api/test/save-version.test.mjs
+          node --check tycoon-api/test/telegram-auth.test.mjs
+          node --check tycoon-api/test/rate-limit.test.mjs
+          node --check tycoon-api/test/idempotency.test.mjs
+          node --check tycoon-api/test/request-body.test.mjs
+          node --check tycoon-api/test/revision.test.mjs
+          node --check tycoon-api/test/database-ready.test.mjs
+          node --check tycoon-api/test/schema.test.mjs
+          node --check tycoon-empire/safe-storage.mjs
+          node --check tycoon-empire/test/safe-storage.test.mjs
+          node --check tycoon-empire/save-storage.mjs
+          node --check tycoon-empire/achievements.mjs
+          node --check tycoon-empire/daily-rules.mjs
+          node --check tycoon-empire/tap-rules.mjs
+          node --check tycoon-empire/business-synergies.mjs
+          node --check tycoon-empire/business-doctrines.mjs
+          node --check tycoon-empire/production-chains.mjs
+          node --check tycoon-empire/investment-analysis.mjs
+          node --check tycoon-empire/resource-economy.mjs
+          node --check tycoon-empire/resource-market.mjs
+          node --check tycoon-empire/offline-rules.mjs
+          node --check tycoon-empire/game-catalog.mjs
+          node --check tycoon-empire/business-economy.mjs
+          node --check tycoon-empire/progression-goals.mjs
+          node --check tycoon-empire/test/progression-goals.test.mjs
+          node --check tycoon-empire/test/business-economy.test.mjs
+          node --check tycoon-empire/server-game-client.mjs
+          node --check tycoon-empire/referral-fetch.mjs
+          node --check tycoon-empire/telegram-links.mjs
+          node --check tycoon-empire/test/telegram-links.test.mjs
+          node --check tycoon-empire/snapshot-refresh.mjs
+          node --check tycoon-empire/test/snapshot-refresh.test.mjs
+          node --check tycoon-empire/audio-feedback.mjs
+          node --check tycoon-empire/test/audio-feedback.test.mjs
+          node --check tycoon-empire/test/server-game-client.test.mjs
+          node --check tycoon-empire/test/resource-market.test.mjs
+          node --check tycoon-empire/test/investment-analysis.test.mjs
+          node --check tycoon-empire/test/production-chains.test.mjs
+          node --check tycoon-api/test/production-chains.test.mjs
+          node --check tycoon-empire/test/business-doctrines.test.mjs
+          node --check tycoon-api/test/business-doctrines.test.mjs
+          node --check tycoon-empire/test/business-synergies.test.mjs
+          node --check tycoon-api/test/business-synergies.test.mjs
+          node --check tycoon-empire/test/tap-rules.test.mjs
+          node --check tycoon-empire/test/save-storage.test.mjs
+          node --check tycoon-empire/test/achievements.test.mjs
+          node --check tycoon-empire/test/daily-rules.test.mjs
+          node --check tycoon-empire/i18n.mjs
+          node --check tycoon-empire/tab-history.mjs
+          node --check tycoon-empire/test/tab-history.test.mjs
+          node --check tycoon-empire/test/navigation-accessibility.test.mjs
+          node --check tycoon-api/test/i18n.test.mjs
+          node --check tycoon-empire/test/frontend-script.test.mjs
+          node --check tycoon-empire/test/modern-light.test.mjs
+      - name: Run API tests
+        run: npm test --prefix tycoon-api
+      - name: Run complete frontend regression suite
+        run: node --test tycoon-empire/test/*.test.mjs
+      - name: Run player economy progression simulation
+        run: node --test tycoon-api/test/economy-progression-audit.test.mjs
+      - name: Run revision-aware server game client tests
+        run: node --test tycoon-empire/test/server-game-client.test.mjs
+      - name: Run Telegram referral launch-link tests
+        run: node --test tycoon-empire/test/telegram-links.test.mjs
+      - name: Run referral service timeout tests
+        run: node --test tycoon-empire/test/referral-fetch.test.mjs
+      - name: Run authoritative snapshot refresh coordinator tests
+        run: node --test tycoon-empire/test/snapshot-refresh.test.mjs
+      - name: Run optional game audio feedback tests
+        run: node --test tycoon-empire/test/audio-feedback.test.mjs
+      - name: Run guarded browser storage tests
+        run: node --test tycoon-empire/test/safe-storage.test.mjs
+      - name: Run frontend save recovery tests
+        run: node --test tycoon-empire/test/save-storage.test.mjs
+      - name: Run shared achievement tests
+        run: node --test tycoon-empire/test/achievements.test.mjs
+      - name: Run shared daily rules tests
+        run: node --test tycoon-empire/test/daily-rules.test.mjs
+      - name: Run shared tap cooldown tests
+        run: node --test tycoon-empire/test/tap-rules.test.mjs
+      - name: Run shared production chain tests
+        run: node --test tycoon-empire/test/production-chains.test.mjs
+      - name: Run shared business doctrine tests
+        run: node --test tycoon-empire/test/business-doctrines.test.mjs
+      - name: Run shared business synergy tests
+        run: node --test tycoon-empire/test/business-synergies.test.mjs
+      - name: Run resource economy tests
+        run: node --test tycoon-empire/test/resource-economy.test.mjs
+      - name: Run resource market tests
+        run: node --test tycoon-empire/test/resource-market.test.mjs
+      - name: Run investment payback tests
+        run: node --test tycoon-empire/test/investment-analysis.test.mjs
+      - name: Run shared business catalog and economy tests
+        run: node --test tycoon-empire/test/business-economy.test.mjs
+      - name: Run progression goal selection tests
+        run: node --test tycoon-empire/test/progression-goals.test.mjs
+      - name: Run frontend module syntax and daily regression tests
+        run: node --test tycoon-empire/test/frontend-script.test.mjs
+      - name: Run Telegram tab navigation history tests
+        run: node --test tycoon-empire/test/tab-history.test.mjs
+      - name: Run navigation accessibility regression tests
+        run: node --test tycoon-empire/test/navigation-accessibility.test.mjs
+      - name: Run Modern Light visual foundation tests
+        run: node --test tycoon-empire/test/modern-light.test.mjs
