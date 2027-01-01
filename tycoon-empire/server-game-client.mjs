@@ -238,7 +238,13 @@ export function createServerGameClient({
       // action that never reached the transaction.
       const recoverable = ["NETWORK_ERROR", "REQUEST_TIMEOUT", "INVALID_SERVER_RESPONSE", "REVISION_CONFLICT"].includes(error?.code);
       if (!recoverable) throw error;
-      await refreshSnapshotNow();
+      try {
+        await refreshSnapshotNow();
+      } catch {
+        // The snapshot may fail while the original write is still committed.
+        // Retrying the identical payload with the identical key is safe:
+        // the receipt replays a commit, while revision checks reject stale new writes.
+      }
       try {
         payload = await sendAction();
       } catch (retryError) {
