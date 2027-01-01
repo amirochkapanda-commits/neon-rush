@@ -1431,3 +1431,10 @@ test("network restoration forces an authoritative snapshot instead of waiting fo
   assert.match(source, /const authoritativeSnapshotRefresh=createSnapshotRefreshCoordinator\(/);
   assert.match(source, /refresh:\(\)=>serverGameClient\.refreshSnapshot\(\)/);
 });
+
+test("referral desk retries on a later Friends-tab visit without reopening an established game session", () => {
+  assert.ok(match[1].includes("referral-retry.mjs?v=0.1.0"));
+  assert.match(source, /shouldRetryReferralDesk\(\{activeTab:tab,sessionReady:serverSessionReady,inFlight:serverBootstrapInFlight,lastAttemptAt:lastReferralDeskAttemptAt,now:Date\.now\(\)\}\)\)void loadReferralDesk\(\)/);
+  assert.match(source, /if\(!serverSessionReady\)\{\s*const session=await serverGameClient\.openSession\(\)/);
+  assert.match(source, /lastReferralDeskAttemptAt=Date\.now\(\)/);
+});
