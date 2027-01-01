@@ -193,6 +193,54 @@ test("achievement criteria are server-checkable and preserve legacy save compati
   assert.equal(levelFromLifetime(10000), calculatePlayerLevel(10000));
 });
 
+test("all achievement rewards survive serialization and UTC daily rollover without duplication", () => {
+  const firstDay = Date.parse("2026-12-14T12:00:00.000Z");
+  const state = createInitialState(firstDay);
+  state.lifetime = 100_000;
+  state.streak = 7;
+
+  for (const item of BUSINESS_CATALOG.slice(0, 5)) {
+    state.businesses[item.id] = 1;
+  }
+  for (const item of BUSINESS_CATALOG.slice(0, 3)) {
+    state.upgrades[item.id] = 1;
+  }
+  for (const item of RESEARCH_CATALOG.slice(0, 3)) {
+    state.research[item.id] = 1;
+  }
+
+  let current = state;
+  let expectedReward = 0;
+  for (const achievement of ACHIEVEMENTS) {
+    const progress = getAchievementProgress(current, achievement.id);
+    assert.equal(progress.unlocked, true, achievement.id);
+    const claimed = applyGameAction(
+      current,
+      { type: "claim_achievement", id: achievement.id },
+      firstDay + 1000
+    );
+    expectedReward += achievement.reward;
+    assert.equal(claimed.result.reward, achievement.reward, achievement.id);
+    assert.equal(claimed.state.achievementClaims[achievement.id], true, achievement.id);
+    current = claimed.state;
+  }
+
+  assert.equal(current.coins, state.coins + expectedReward);
+  const restored = decodePersistedGameState(encodePersistedGameState(current), firstDay + 1000).state;
+  const nextDay = accrueOffline(restored, Date.parse("2026-12-15T00:00:01.000Z")).state;
+
+  assert.deepEqual(nextDay.achievementClaims, current.achievementClaims);
+  assert.equal(nextDay.daily.date, "2026-12-15");
+  assert.equal(nextDay.coins, current.coins);
+  for (const achievement of ACHIEVEMENTS) {
+    assert.throws(
+      () => applyGameAction(nextDay, { type: "claim_achievement", id: achievement.id }, Date.parse("2026-12-15T00:00:02.000Z")),
+      error => error instanceof GameError && error.code === "ACHIEVEMENT_ALREADY_CLAIMED",
+      achievement.id
+    );
+  }
+});
+
 test("achievement reward is granted once after its server-side condition is met", () => {
   const now = at("2026-12-14");
   const state = createInitialState(now);
