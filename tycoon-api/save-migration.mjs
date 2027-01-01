@@ -20,6 +20,8 @@ export function prepareLegacySaveImport(rawState, timestamp = Date.now()) {
   // Imported client timestamps must never create retroactive offline income.
   state.lastAt = timestamp;
   state.lastTapAt = 0;
+  // Imported client timestamps must not grant retroactive energy regeneration.
+  state.energyAt = timestamp;
   if (state.daily.date !== createInitialState(timestamp).daily.date) {
     state.daily = createInitialState(timestamp).daily;
   }
