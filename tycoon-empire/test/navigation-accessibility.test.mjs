@@ -80,6 +80,14 @@ test("business controls expose contextual names and upgrade progress semantics",
   assert.match(render, /role="progressbar" aria-label=.*?aria-valuemin="0" aria-valuemax="5" aria-valuenow=/);
 });
 
+test("achievement artwork is hidden from assistive technology because its text label is adjacent", () => {
+  const start = source.indexOf("function renderQuests()");
+  const end = source.indexOf("function syncGoalAction()", start);
+  assert.ok(start >= 0 && end > start, "quest and achievement renderer must exist");
+  const render = source.slice(start, end);
+  assert.match(render, /class="ach-icon" aria-hidden="true"/);
+});
+
 test("daily quest progress and claim controls identify the specific quest", () => {
   const start = source.indexOf("function renderQuests()");
   const end = source.indexOf("function syncGoalAction()", start);
