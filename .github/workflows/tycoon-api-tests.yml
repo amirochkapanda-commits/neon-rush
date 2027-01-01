@@ -23,6 +23,23 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/tycoon_test
+      TELEGRAM_BOT_TOKEN: 123456:integration-test-token-never-used-outside-ci
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tycoon_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d tycoon_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Check out source
         uses: actions/checkout@v5
@@ -30,9 +47,12 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Install API dependencies for PostgreSQL integration tests
+        run: npm install --prefix tycoon-api --ignore-scripts --no-audit --no-fund
       - name: Check JavaScript syntax
         run: |
           node --check tycoon-api/server.mjs
+          node --check tycoon-api/test/postgres-concurrency.integration.test.mjs
           node --check tycoon-api/server-startup.mjs
           node --check tycoon-api/test/server-startup.test.mjs
           node --check tycoon-api/server-snapshot.mjs
