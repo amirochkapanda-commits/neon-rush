@@ -137,6 +137,49 @@ test("PostgreSQL serializes concurrent duplicate writes and replays one receipt"
   assert.equal(actionQuota.rows[0].count, 1, "an idempotent replay must not consume a second action quota");
 });
 
+test("PostgreSQL handles concurrent actions across more players than the API connection pool without starving rate-limit checks", { skip: !enabled }, async () => {
+  // The API pool is deliberately capped at five connections. Every action must
+  // consume its quota on the same connection already holding the player lock.
+  const players = await Promise.all(Array.from({ length: 12 }, async () => {
+    const id = nextPlayerId();
+    const session = await createSession(id);
+    return { id, revision: session.revision };
+  }));
+
+  const actions = await Promise.all(players.map(({ id, revision }, index) =>
+    apiRequest("/api/v1/action", {
+      id,
+      method: "POST",
+      key: "integration-pool-stress-" + id + "-" + index,
+      revision,
+      body: { type: "buy", id: "kiosk" }
+    })
+  ));
+
+  assert.deepEqual(actions.map(item => item.status), Array(12).fill(200),
+    "all independent players should complete a purchase despite the five-connection pool");
+  assert.ok(actions.every(item => item.body.replayed === false));
+
+  const stored = await pool.query(
+    "SELECT telegram_user_id, revision, game_state FROM tycoon_players WHERE telegram_user_id = ANY($1::bigint[])",
+    [players.map(player => player.id)]
+  );
+  assert.equal(stored.rowCount, players.length);
+  for (const row of stored.rows) {
+    assert.equal(Number(row.revision), 2);
+    assert.equal(row.game_state.state.businesses.kiosk, 1);
+    assert.equal(row.game_state.state.coins, 80);
+  }
+
+  const quotas = await pool.query(
+    "SELECT telegram_user_id, SUM(request_count)::int AS count FROM tycoon_rate_limits WHERE telegram_user_id = ANY($1::bigint[]) AND limiter_name = 'action' GROUP BY telegram_user_id",
+    [players.map(player => player.id)]
+  );
+  assert.equal(quotas.rowCount, players.length);
+  assert.ok(quotas.rows.every(row => row.count === 1),
+    "each committed action must consume exactly one action quota");
+});
+
 test("PostgreSQL rejects reuse of a committed idempotency key for a different action", { skip: !enabled }, async () => {
   const id = nextPlayerId();
   const session = await createSession(id);
