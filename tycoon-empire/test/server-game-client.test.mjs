@@ -979,7 +979,7 @@ test("a stale reopened session cannot rewind a newer authoritative client snapsh
 });
 
 
-test("a same-revision session with different state is rejected without replacing the snapshot", async () => {
+test("a same-revision reopened session adopts a newer authoritative passive-income projection", async () => {
   let sessionCount = 0;
   const client = createServerGameClient({
     getInitData: () => "signed",
@@ -987,15 +987,16 @@ test("a same-revision session with different state is rejected without replacing
       sessionCount += 1;
       return sessionCount === 1
         ? response({ state: { coins: 100 }, revision: 6 })
-        : response({ state: { coins: 150 }, revision: 6 });
+        : response({ state: { coins: 150 }, revision: 6, offlineEarned: 50 });
     }
   });
 
   await client.openSession();
-  await assert.rejects(client.openSession(), error =>
-    error instanceof ServerGameClientError && error.code === "INCONSISTENT_SESSION");
+  const reopened = await client.openSession();
+  assert.equal(reopened.revision, 6);
+  assert.equal(reopened.offlineEarned, 50);
   assert.equal(client.getSnapshot().revision, 6);
-  assert.equal(client.getSnapshot().state.coins, 100);
+  assert.equal(client.getSnapshot().state.coins, 150);
 });
 
 test("a same-revision action response with changed state is rejected and reconciled safely", async () => {

@@ -292,9 +292,9 @@ export function createServerGameClient({
     if (Number.isSafeInteger(revision) && revision >= 0 && payload.revision < revision) {
       throw new ServerGameClientError("STALE_SESSION", "The game server returned an older session snapshot.");
     }
-    if (payload.revision === revision && state !== null && !statesMatch(payload.state, state)) {
-      throw new ServerGameClientError("INCONSISTENT_SESSION", "The game server returned different state for the same revision.");
-    }
+    // Read-only session snapshots can include newer passive/offline accrual
+    // without advancing the persisted game revision. The server is authoritative,
+    // so accept a valid same-revision projection while still rejecting rollbacks.
     state = payload.state;
     revision = payload.revision;
     return Object.freeze({ state, revision, offlineEarned: nonNegativeFiniteNumber(payload.offlineEarned), player: payload.player ?? null });
