@@ -69,11 +69,14 @@ test("tap actions stay exempt from request throttling while other actions remain
   assert.ok(start >= 0 && end > start, "game action route must exist");
   const route = serverSource.slice(start, end);
   const validation = route.indexOf("const prepared = await prepareActionRequest(req);");
-  const throttle = route.indexOf('if (prepared.action.type !== "tap") await enforceRateLimit(identity.id, "action", 360, 60_000);');
   const transaction = route.indexOf("const output = await withPlayer(");
-  assert.ok(validation >= 0 && throttle > validation && transaction > throttle,
-    "validate the action, apply its intended throttle policy, then mutate the player state");
-  assert.match(route, /if \(prepared\.action\.type !== "tap"\) await enforceRateLimit\(identity\.id, "action", 360, 60_000\)/);
+  const throttle = route.indexOf("prepared.action.type === \"tap\" ? null : () => enforceRateLimit");
+  assert.ok(validation >= 0 && transaction > validation && throttle > transaction,
+    "validate first and defer quota consumption to the transaction after idempotency replay lookup");
+  const replay = serverSource.slice(serverSource.indexOf("if (prior.rowCount === 1)"), serverSource.indexOf("if (expectedRevision !== null)"));
+  const quota = serverSource.slice(serverSource.indexOf("if (expectedRevision !== null)"), serverSource.indexOf("let referralCount = 0;"));
+  assert.doesNotMatch(replay, /beforeOperation/);
+  assert.match(quota, /await beforeOperation\(\)/);
   assert.match(route, /requiresReferralCount\(prepared\.action\)/);
 });
 
@@ -83,5 +86,5 @@ test("referral count SQL is skipped for sessions and ordinary actions", () => {
   const withPlayer = serverSource.slice(withPlayerStart, routeStart);
   assert.match(withPlayer, /if \(needsReferralCount\) \{[\s\S]*?SELECT COUNT\(\*\)::bigint AS count FROM tycoon_referrals/);
   assert.match(serverSource, /requiresReferralCount\(prepared\.action\)/);
-  assert.match(serverSource, /function withPlayer\([^)]*needsReferralCount = false\)/);
+  assert.match(serverSource, /function withPlayer\([^)]*needsReferralCount = false, beforeOperation = null\)/);
 });
