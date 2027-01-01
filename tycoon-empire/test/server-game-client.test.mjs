@@ -1089,3 +1089,33 @@ test("a rejected action does not poison the serialized queue or block the next v
   assert.equal(result.state.coins, 101);
   assert.equal(client.getSnapshot().revision, 5);
 });
+
+test("a failed recovery snapshot does not prevent one safe same-key retry of an ambiguous committed action", async () => {
+  const calls = [];
+  let actionAttempts = 0;
+  const key = "snapshot-failure-retry-key";
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    createIdempotencyKey: () => key,
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      if (url.endsWith("/api/v1/session")) return response({ state: { coins: 100 }, revision: 5 });
+      if (url.endsWith("/api/v1/snapshot")) throw new Error("snapshot endpoint temporarily unavailable");
+      actionAttempts += 1;
+      assert.equal(options.headers["Idempotency-Key"], key);
+      if (actionAttempts === 1) throw new Error("action committed but response was lost");
+      assert.equal(options.headers["X-Game-Revision"], "5");
+      return response({ state: { coins: 101 }, revision: 6, result: { type: "tap", reward: 1 }, replayed: true });
+    }
+  });
+
+  await client.openSession();
+  const result = await client.performAction({ type: "tap" });
+
+  assert.equal(actionAttempts, 2);
+  assert.equal(result.replayed, true);
+  assert.equal(result.state.coins, 101);
+  assert.equal(result.revision, 6);
+  assert.deepEqual(calls.map(call => call.url.split("/api/v1/")[1]), ["session", "action", "snapshot", "action"]);
+  assert.equal(calls[1].options.headers["Idempotency-Key"], calls[3].options.headers["Idempotency-Key"]);
+});
