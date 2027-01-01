@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createInitialState } from "../game.mjs";
+import { createInitialState, accrueOffline } from "../game.mjs";
 import { prepareLegacySaveImport, isPristineServerSave, migrateLegacySave } from "../save-migration.mjs";
 
 const identity = { id: "123456789", firstName: "Test", username: "test_user" };
@@ -42,6 +42,15 @@ test("only an untouched initial server state is eligible for migration", () => {
   assert.equal(isPristineServerSave(initial, now), true);
   assert.equal(isPristineServerSave({ ...initial, coins: 101 }, now), false);
   assert.equal(isPristineServerSave({ ...initial, businesses: { ...initial.businesses, kiosk: 1 } }, now), false);
+});
+
+test("a fresh server session remains eligible for local-save migration after its time anchors advance", () => {
+  const openedAt = Date.UTC(2026, 11, 20, 10, 0, 0);
+  const migrationAt = openedAt + 5 * 60 * 1000;
+  const sessionState = accrueOffline(createInitialState(openedAt), openedAt + 1000).state;
+  assert.notEqual(sessionState.energyAt, migrationAt);
+  assert.equal(isPristineServerSave(sessionState, migrationAt), true);
+  assert.equal(isPristineServerSave({ ...sessionState, energy: sessionState.energy - 1 }, migrationAt), false);
 });
 
 function fakePool({ gameState = createInitialState(Date.UTC(2026, 11, 20)), revision = 0, priorHash = null } = {}) {
