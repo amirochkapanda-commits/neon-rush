@@ -910,7 +910,7 @@ test("0.10.0 adds a Telegram referral desk with signed referral count and privat
   assert.ok(source.includes("getStartParam:()=>telegramStartParam"), "Telegram launch data must be forwarded to the API for server verification");
   assert.ok(!source.includes("playerId:session.player?.id"), "raw Telegram IDs must not be used as referral tokens");
   assert.ok(!source.includes("playerId:user?.id"), "unsigned Telegram profile data must not supply the referral identity");
-  assert.match(source,/button\.disabled=true;referralLink=""/);
+  assert.match(source,/button\\.disabled=!referralLink;/);\n  assert.doesNotMatch(source,/button\\.disabled=true;referralLink=""/);
   const sessionReady=source.indexOf('const session=await serverGameClient.openSession()');
   const enableInvite=source.indexOf("button.disabled=false",sessionReady);
   assert.ok(sessionReady>=0&&enableInvite>sessionReady,"invite link must remain disabled until the inviter's authenticated server session exists");
