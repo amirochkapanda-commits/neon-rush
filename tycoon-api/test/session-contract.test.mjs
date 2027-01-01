@@ -36,6 +36,20 @@ test("periodic snapshot endpoint is authenticated, rate limited and read-only", 
   assert.doesNotMatch(route, /withPlayer|UPDATE|INSERT|DELETE/);
 });
 
+test("tap actions stay exempt from request throttling while other actions remain bounded", () => {
+  const start = serverSource.indexOf('if (req.method === "POST" && url.pathname === "/api/v1/action")');
+  const end = serverSource.indexOf('return json(res, 404, { error: "NOT_FOUND" });', start);
+  assert.ok(start >= 0 && end > start, "game action route must exist");
+  const route = serverSource.slice(start, end);
+  const validation = route.indexOf("const prepared = await prepareActionRequest(req);");
+  const throttle = route.indexOf('if (prepared.action.type !== "tap") await enforceRateLimit(identity.id, "action", 360, 60_000);');
+  const transaction = route.indexOf("const output = await withPlayer(");
+  assert.ok(validation >= 0 && throttle > validation && transaction > throttle,
+    "validate the action, apply its intended throttle policy, then mutate the player state");
+  assert.match(route, /if \(prepared\.action\.type !== "tap"\) await enforceRateLimit\(identity\.id, "action", 360, 60_000\)/);
+  assert.match(route, /requiresReferralCount\(prepared\.action\)/);
+});
+
 test("referral count SQL is skipped for sessions and ordinary actions", () => {
   const withPlayerStart = serverSource.indexOf("async function withPlayer(");
   const routeStart = serverSource.indexOf("async function route(");
