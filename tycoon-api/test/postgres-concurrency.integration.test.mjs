@@ -117,8 +117,8 @@ test("PostgreSQL serializes concurrent duplicate writes and replays one receipt"
   const session = await createSession(id);
   const key = "integration-same-key-" + id;
   const requests = await Promise.all([
-    apiRequest("/api/v1/action", { id, method: "POST", key, revision: session.revision, body: { type: "tap" } }),
-    apiRequest("/api/v1/action", { id, method: "POST", key, revision: session.revision, body: { type: "tap" } })
+    apiRequest("/api/v1/action", { id, method: "POST", key, revision: session.revision, body: { type: "buy", id: "kiosk" } }),
+    apiRequest("/api/v1/action", { id, method: "POST", key, revision: session.revision, body: { type: "buy", id: "kiosk" } })
   ]);
 
   assert.deepEqual(requests.map(item => item.status).sort(), [200, 200]);
@@ -127,8 +127,14 @@ test("PostgreSQL serializes concurrent duplicate writes and replays one receipt"
   const stored = await pool.query("SELECT revision, game_state FROM tycoon_players WHERE telegram_user_id = $1", [id]);
   const receipts = await pool.query("SELECT COUNT(*)::int AS count FROM tycoon_action_receipts WHERE telegram_user_id = $1", [id]);
   assert.equal(Number(stored.rows[0].revision), session.revision + 1);
-  assert.equal(stored.rows[0].game_state.state.taps, 1);
+  assert.equal(stored.rows[0].game_state.state.businesses.kiosk, 1);
+  assert.equal(stored.rows[0].game_state.state.coins, 0);
   assert.equal(receipts.rows[0].count, 1);
+  const actionQuota = await pool.query(
+    "SELECT COALESCE(SUM(request_count), 0)::int AS count FROM tycoon_rate_limits WHERE telegram_user_id = $1 AND limiter_name = $2",
+    [id, "action"]
+  );
+  assert.equal(actionQuota.rows[0].count, 1, "an idempotent replay must not consume a second action quota");
 });
 
 test("PostgreSQL rejects reuse of a committed idempotency key for a different action", { skip: !enabled }, async () => {
