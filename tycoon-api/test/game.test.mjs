@@ -123,6 +123,34 @@ test("automation research boosts passive income by ten percent", () => {
   assert.ok(Math.abs(after / before - 1.1) < 1e-10);
 });
 
+
+test("offline income can fund a business purchase, upgrade, and research in the next action", () => {
+  const savedAt = at("2026-12-14");
+  const actionAt = savedAt + 5 * 60 * 60 * 1000;
+  const scenarios = [
+    { name: "purchase", action: { type: "buy", id: "kiosk" }, verify: state => assert.equal(state.businesses.kiosk, 11) },
+    { name: "upgrade", action: { type: "upgrade", id: "kiosk" }, verify: state => assert.equal(state.upgrades.kiosk, 1) },
+    { name: "research", action: { type: "research", id: "marketing" }, verify: state => assert.equal(state.research.marketing, 1) }
+  ];
+
+  for (const scenario of scenarios) {
+    const savedState = {
+      ...createInitialState(savedAt),
+      coins: 0,
+      lifetime: 1_000_000,
+      businesses: { kiosk: 10 },
+      lastAt: savedAt
+    };
+    const output = applyGameAction(savedState, scenario.action, actionAt);
+    assert.ok(output.result.offlineEarned > 0, scenario.name);
+    assert.ok(output.result.price > 0, scenario.name);
+    assert.equal(output.state.coins, output.result.offlineEarned - output.result.price, scenario.name);
+    scenario.verify(output.state);
+    assert.equal(savedState.coins, 0, "the caller's persisted state must remain unchanged");
+    assert.equal(savedState.lastAt, savedAt, "the caller's offline watermark must remain unchanged");
+  }
+});
+
 test("offline income is capped at five hours regardless of logistics research", () => {
   const now = at("2026-12-14");
   for (const logistics of [0, 1, 2, 3]) {
