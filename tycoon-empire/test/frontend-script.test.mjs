@@ -1429,5 +1429,5 @@ test("server-mode business upgrades defer ownership and max-tier validation to t
 test("network restoration forces an authoritative snapshot instead of waiting for the polling backoff", () => {
   assert.match(source, /window\.addEventListener\("online",\(\)=>refreshAuthoritativeSnapshot\(\{force:true\}\)\);/);
   assert.match(source, /const authoritativeSnapshotRefresh=createSnapshotRefreshCoordinator\(/);
-  assert.match(source, /refresh:()=>serverGameClient\.refreshSnapshot\(\)/);
+  assert.match(source, /refresh:\(\)=>serverGameClient\.refreshSnapshot\(\)/);
 });
