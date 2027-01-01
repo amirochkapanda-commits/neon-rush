@@ -14,8 +14,8 @@ assert.ok(match, "the main module script must exist");
 const source = match[1].replace(/^\s*import\s+.*?;\s*$/gm, "");
 
 test("daily quest UI derives identifiers, targets and rewards from the shared rules module", () => {
-  assert.match(source, /import \\{ DAILY_QUESTS,/);
-  assert.match(source, /function questItems\\(\\)\\{return DAILY_QUESTS\\.map/);
+  assert.match(source, /import \{ DAILY_QUESTS,/);
+  assert.match(source, /function questItems\(\)\{return DAILY_QUESTS\.map/);
   assert.doesNotMatch(source, /id:"earn500"[^}]*target:250/);
 });
 
