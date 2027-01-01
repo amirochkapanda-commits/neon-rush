@@ -1,5 +1,5 @@
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../tycoon-empire/achievements.mjs";
-import { getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, MAX_DATE_TIMESTAMP, sanitizeSavedTimestamp, utcDate } from "../tycoon-empire/daily-rules.mjs";
+import { DAILY_QUESTS, getDailyReward, getDailyStreak, getTodayElapsedMs, isUtcDateKey, MAX_DATE_TIMESTAMP, sanitizeSavedTimestamp, utcDate } from "../tycoon-empire/daily-rules.mjs";
 import { calculateBusinessSynergies } from "../tycoon-empire/business-synergies.mjs";
 import { BUSINESS_DOCTRINES, canChooseBusinessDoctrine, businessDoctrineMultiplier } from "../tycoon-empire/business-doctrines.mjs";
 import { calculateProductionChains } from "../tycoon-empire/production-chains.mjs";
@@ -10,12 +10,7 @@ import { BUSINESS_CATALOG, RESEARCH_CATALOG } from "../tycoon-empire/game-catalo
 import { businessCost, businessUpgradeCost, researchCost } from "../tycoon-empire/business-economy.mjs";
 export { BUSINESS_CATALOG, RESEARCH_CATALOG, businessCost, businessUpgradeCost, researchCost };
 
-export const DAILY_QUESTS = Object.freeze([
-  { id: "tap10", target: 10, reward: 5 },
-  { id: "buy3", target: 3, reward: 15 },
-  { id: "upgrade1", target: 1, reward: 15 },
-  { id: "earn500", target: 250, reward: 10 }
-]);
+export { DAILY_QUESTS };
 
 const MAX_SAFE = Number.MAX_SAFE_INTEGER;
 const DAY_MS = 24 * 60 * 60 * 1000;
