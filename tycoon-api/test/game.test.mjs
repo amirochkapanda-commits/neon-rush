@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   createInitialState, applyGameAction, passiveIncomePerSecond, accrueOffline, businessCost, businessUpgradeCost, researchCost, RESEARCH_CATALOG,
   businessRate, BUSINESS_CATALOG, GameError, offlineCapHours, sanitizeGameState, levelFromLifetime,
-  ENERGY_CAPACITY, ENERGY_REGEN_PER_SECOND, ENERGY_REGEN_PER_POWER_LEVEL, TAP_ENERGY_COST, energyCapacity, energyRegenerationPerSecond, decodePersistedGameState, GAME_STATE_SCHEMA_VERSION, requiresReferralCount
+  ENERGY_CAPACITY, ENERGY_REGEN_PER_SECOND, ENERGY_REGEN_PER_POWER_LEVEL, TAP_ENERGY_COST, energyCapacity, energyRegenerationPerSecond, decodePersistedGameState, encodePersistedGameState, GAME_STATE_SCHEMA_VERSION, requiresReferralCount
 } from "../game.mjs";
 import { ACHIEVEMENTS, calculatePlayerLevel, getAchievementProgress } from "../../tycoon-empire/achievements.mjs";
 import { MAX_DATE_TIMESTAMP, sanitizeSavedTimestamp } from "../../tycoon-empire/daily-rules.mjs";
@@ -648,4 +648,47 @@ test("portfolio passive income reuses the same business-rate rules across chains
   const actual = passiveIncomePerSecond(state);
   assert.ok(Math.abs(actual - expected) < 1e-9);
   assert.ok(actual > 0);
+});
+
+
+test("complete gameplay lifecycle preserves taps, purchases, passive income and restart state", () => {
+  const startedAt = at("2026-12-14");
+  const initial = createInitialState(startedAt);
+
+  const tapped = applyGameAction(initial, { type: "tap" }, startedAt + 1_000);
+  assert.equal(tapped.state.taps, 1);
+  assert.equal(tapped.state.energy, 499.5);
+  assert.equal(tapped.state.coins, 101);
+
+  const purchased = applyGameAction(
+    tapped.state,
+    { type: "buy", id: "kiosk" },
+    startedAt + 3_000
+  );
+  assert.equal(purchased.state.buys, 1);
+  assert.equal(purchased.state.businesses.kiosk, 1);
+  assert.equal(purchased.state.coins, 81);
+
+  const saved = encodePersistedGameState(purchased.state);
+  const restored = decodePersistedGameState(saved, startedAt + 3_000);
+  assert.equal(restored.needsMigration, false);
+  assert.equal(restored.state.businesses.kiosk, 1);
+  assert.equal(restored.state.taps, 1);
+  assert.equal(restored.state.buys, 1);
+
+  const rate = passiveIncomePerSecond(restored.state);
+  assert.ok(rate > 0, "a purchased business must produce passive income after restoration");
+
+  const resumedAt = startedAt + 3_603_000;
+  const resumed = accrueOffline(restored.state, resumedAt);
+  assert.ok(resumed.earned > 0, "offline income must accrue after restart");
+  assert.ok(resumed.earned <= rate * 5 * 60 * 60, "offline income must respect the five-hour cap");
+  assert.equal(resumed.state.lastAt, resumedAt);
+  assert.ok(resumed.state.energy > restored.state.energy, "energy must regenerate while away");
+
+  const savedAgain = encodePersistedGameState(resumed.state);
+  const reopened = decodePersistedGameState(savedAgain, resumedAt);
+  const sameTimeRead = accrueOffline(reopened.state, resumedAt);
+  assert.equal(sameTimeRead.earned, 0, "reopening the same saved state must not duplicate offline income");
+  assert.equal(sameTimeRead.state.coins, resumed.state.coins);
 });
