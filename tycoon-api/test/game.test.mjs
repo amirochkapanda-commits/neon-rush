@@ -816,7 +816,15 @@ test("daily quest reward cannot be claimed twice across retries, but becomes ava
     error => error instanceof GameError && error.code === "QUEST_ALREADY_CLAIMED"
   );
   const nextDay = Date.parse("2026-12-15T12:00:00.000Z");
-  const nextState = { ...claimed.state, daily: { ...claimed.state.daily, taps: 10 } };
+  const nextState = {
+    ...claimed.state,
+    daily: {
+      ...claimed.state.daily,
+      date: "2026-12-15",
+      taps: 10,
+      quests: { ...claimed.state.daily.quests, tap10: false }
+    }
+  };
   const nextClaim = applyGameAction(nextState, { type: "claim_quest", id: "tap10" }, nextDay);
   assert.equal(nextClaim.result.reward, 5);
   assert.equal(nextClaim.state.daily.quests.tap10, true);
