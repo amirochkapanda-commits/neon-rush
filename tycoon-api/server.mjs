@@ -114,7 +114,7 @@ async function requireDatabase() {
   }
 }
 
-async function withPlayer(identity, operation, idempotencyKey = null, actionHash = null, expectedRevision = null, needsReferralCount = false) {
+async function withPlayer(identity, operation, idempotencyKey = null, actionHash = null, expectedRevision = null, needsReferralCount = false, beforeOperation = null) {
   await requireDatabase();
   const client = await pool.connect();
   try {
@@ -168,6 +168,8 @@ async function withPlayer(identity, operation, idempotencyKey = null, actionHash
     }
 
     if (expectedRevision !== null) assertExpectedRevision(expectedRevision, currentRevision);
+    // Committed idempotent retries exit above and must not consume a fresh action quota.
+    if (typeof beforeOperation === "function") await beforeOperation();
 
     let referralCount = 0;
     if (needsReferralCount) {
@@ -347,15 +349,15 @@ async function route(req, res) {
     const identity = authenticatedUser(req);
     const prepared = await prepareActionRequest(req);
     // Taps are intentionally uncapped; energy remains their only gameplay limiter.
-    // Other game actions retain the database-backed action throttle.
-    if (prepared.action.type !== "tap") await enforceRateLimit(identity.id, "action", 360, 60_000);
+    // Check quota after idempotency replay lookup so a committed retry is free.
     const output = await withPlayer(
       identity,
       (rawState, context) => applyGameAction(rawState, prepared.action, Date.now(), context),
       prepared.idempotencyKey,
       prepared.actionHash,
       prepared.expectedRevision,
-      requiresReferralCount(prepared.action)
+      requiresReferralCount(prepared.action),
+      prepared.action.type === "tap" ? null : () => enforceRateLimit(identity.id, "action", 360, 60_000)
     );
     return json(res, 200, {
       state: output.state,
