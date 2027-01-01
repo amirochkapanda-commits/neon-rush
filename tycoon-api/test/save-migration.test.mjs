@@ -10,7 +10,7 @@ test("legacy import sanitizes state and ignores client timestamps for offline ac
   const raw = {
     coins: 12345, lifetime: 20000, taps: 42, businesses: { kiosk: 3 },
     upgrades: { kiosk: 2 }, research: { logistics: 1 },
-    lastAt: now - 100 * 60 * 60 * 1000, lastTapAt: now
+    lastAt: now - 100 * 60 * 60 * 1000, lastTapAt: now, energyAt: now - 100 * 60 * 60 * 1000
   };
   const imported = prepareLegacySaveImport(raw, now);
   assert.equal(imported.state.coins, Math.round(Math.sqrt(12345 * 100)));
@@ -18,6 +18,7 @@ test("legacy import sanitizes state and ignores client timestamps for offline ac
   assert.equal(imported.state.businesses.kiosk, 3);
   assert.equal(imported.state.lastAt, now);
   assert.equal(imported.state.lastTapAt, 0);
+  assert.equal(imported.state.energyAt, now, "untrusted client energy timestamps must be rebased on import");
   assert.match(imported.sourceHash, /^[a-f0-9]{64}$/);
 });
 
