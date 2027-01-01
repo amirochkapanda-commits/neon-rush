@@ -50,6 +50,19 @@ test("idempotent action replays return the latest state with current offline acc
   assert.match(replay, /result: prior\.rows\[0\]\.response\.result/);
 });
 
+test("idempotency replay bypasses revision matching and never reapplies the action", () => {
+  const withPlayerStart = serverSource.indexOf("async function withPlayer(");
+  const routeStart = serverSource.indexOf("async function route(");
+  const withPlayer = serverSource.slice(withPlayerStart, routeStart);
+  const replayStart = withPlayer.indexOf("if (prior.rowCount === 1)");
+  const replayEnd = withPlayer.indexOf("if (expectedRevision !== null)", replayStart);
+  assert.ok(replayStart >= 0 && replayEnd > replayStart, "replay branch must precede revision validation");
+  const replay = withPlayer.slice(replayStart, replayEnd);
+  assert.doesNotMatch(replay, /await operation\(/, "a committed action must not execute a second time");
+  assert.match(replay, /request_hash !== actionHash/, "replays must verify the original request fingerprint");
+  assert.match(replay, /COMMIT/);
+});
+
 test("tap actions stay exempt from request throttling while other actions remain bounded", () => {
   const start = serverSource.indexOf('if (req.method === "POST" && url.pathname === "/api/v1/action")');
   const end = serverSource.indexOf('return json(res, 404, { error: "NOT_FOUND" });', start);

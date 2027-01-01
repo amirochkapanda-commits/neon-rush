@@ -303,6 +303,45 @@ test("network and malformed response errors are explicit", async () => {
 });
 
 
+test("a lost action response is reconciled and replayed with the same key without applying twice", async () => {
+  const calls = [];
+  let actionCalls = 0;
+  const key = "retry-replay-key-0001";
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    createIdempotencyKey: () => key,
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      if (url.endsWith("/api/v1/session")) {
+        return response({ state: { coins: 100 }, revision: 7 });
+      }
+      if (url.endsWith("/api/v1/snapshot")) {
+        return response({ state: { coins: 101 }, revision: 8, offlineEarned: 1 });
+      }
+      actionCalls += 1;
+      if (actionCalls === 1) throw new Error("response lost after commit");
+      return response({
+        state: { coins: 104 },
+        revision: 8,
+        replayed: true,
+        result: { type: "tap", reward: 1 }
+      });
+    }
+  });
+
+  await client.openSession();
+  const result = await client.performAction({ type: "tap" });
+
+  const actions = calls.filter(call => call.url.endsWith("/api/v1/action"));
+  assert.equal(actions.length, 2);
+  assert.deepEqual(actions.map(call => call.options.headers["Idempotency-Key"]), [key, key]);
+  assert.deepEqual(actions.map(call => call.options.headers["X-Game-Revision"]), ["7", "8"]);
+  assert.equal(result.replayed, true);
+  assert.equal(result.revision, 8);
+  assert.equal(result.state.coins, 104);
+  assert.equal(client.getSnapshot().state.coins, 104);
+});
+
 test("concurrent actions are serialized and use the latest server revision", async () => {
   const calls = [];
   let actionNumber = 0;
