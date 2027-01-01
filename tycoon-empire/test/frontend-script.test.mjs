@@ -1410,3 +1410,18 @@ test("server-mode research action defers stale level and max-tier checks to the 
   const render = source.slice(renderStart, renderEnd);
   assert.ok(render.includes("maxed=!serverGameMode&&tier>=item.max"));
 });
+
+test("server-mode business upgrades defer ownership and max-tier validation to the authoritative API", () => {
+  const actionStart = source.indexOf("function buyUpgrade(id)");
+  const actionEnd = source.indexOf("function buyResearch(id)", actionStart);
+  assert.ok(actionStart >= 0 && actionEnd > actionStart, "business upgrade handler must exist");
+  const action = source.slice(actionStart, actionEnd);
+  assert.ok(action.includes("if(!serverGameMode&&!owned(id))"));
+  assert.ok(action.includes("if(!serverGameMode&&tier>=5)"));
+  assert.ok(action.includes("if(!serverGameMode&&state.coins<price)"));
+  assert.ok(action.includes('if(serverGameMode){void applyServerAction({type:"upgrade",id}'));
+  const renderStart = source.indexOf("function renderBusiness(containerId,limit)");
+  const renderEnd = source.indexOf("function renderDistrictAtlas()", renderStart);
+  const render = source.slice(renderStart, renderEnd);
+  assert.ok(render.includes("? !serverGameMode&&tier>=5"));
+});
