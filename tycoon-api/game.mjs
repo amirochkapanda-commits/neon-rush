@@ -45,7 +45,10 @@ function safeNumber(value) {
 
 
 function emptyDaily(timestamp) {
-  return { date: utcDate(timestamp), taps: 0, buys: 0, upgrades: 0, researches: 0, earned: 0, claimed: false, quests: {} };
+  return {
+    date: utcDate(timestamp), taps: 0, buys: 0, upgrades: 0, researches: 0, earned: 0, claimed: false,
+    quests: { tap10: false, buy3: false, upgrade1: false, earn500: false }
+  };
 }
 
 export function createInitialState(timestamp = Date.now()) {
