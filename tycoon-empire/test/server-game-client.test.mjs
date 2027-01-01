@@ -1045,3 +1045,47 @@ test("a same-revision action replay may return persisted state after an offline 
   assert.equal(replay.state.coins, 100);
   assert.deepEqual(calls.map(url => url.split("/api/v1/")[1]), ["session", "snapshot", "action"]);
 });
+
+test("a rejected action does not poison the serialized queue or block the next valid action", async () => {
+  const calls = [];
+  let actionAttempts = 0;
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    createIdempotencyKey: (() => { let n = 0; return () => "queue-recovery-key-" + String(++n).padStart(4, "0"); })(),
+    fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      if (url.endsWith("/api/v1/session")) {
+        return response({ state: { coins: 100 }, revision: 4 });
+      }
+      if (url.endsWith("/api/v1/action")) {
+        actionAttempts += 1;
+        if (actionAttempts === 1) {
+          return response({ error: "INSUFFICIENT_FUNDS", message: "Not enough coins." }, 400);
+        }
+        return response({
+          state: { coins: 101 },
+          revision: 5,
+          result: { type: "tap", reward: 1 },
+          replayed: false
+        });
+      }
+      throw new Error("Unexpected request");
+    }
+  });
+
+  await client.openSession();
+  const rejected = client.performAction({ type: "buy", id: "expensive-business" });
+  const following = client.performAction({ type: "tap" });
+
+  await assert.rejects(rejected, error =>
+    error instanceof ServerGameClientError && error.code === "INSUFFICIENT_FUNDS");
+  const result = await following;
+
+  const actions = calls.filter(call => call.url.endsWith("/api/v1/action"));
+  assert.equal(actions.length, 2);
+  assert.deepEqual(actions.map(call => call.options.headers["X-Game-Revision"]), ["4", "4"]);
+  assert.notEqual(actions[0].options.headers["Idempotency-Key"], actions[1].options.headers["Idempotency-Key"]);
+  assert.equal(result.revision, 5);
+  assert.equal(result.state.coins, 101);
+  assert.equal(client.getSnapshot().revision, 5);
+});
