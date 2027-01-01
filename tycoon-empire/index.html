@@ -3826,8 +3826,8 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
       function buyUpgrade(id){
         if(gameActionBlocked())return;
         const item=catalog.find(x=>x.id===id);if(!item)return;
-        if(!owned(id)){showToast(localeController.t("toast.needBusiness"));return;}
-        const tier=upgradeLevel(id);if(tier>=5){showToast(localeController.t("toast.maxUpgrade"));return;}
+        if(!serverGameMode&&!owned(id)){showToast(localeController.t("toast.needBusiness"));return;}
+        const tier=upgradeLevel(id);if(!serverGameMode&&tier>=5){showToast(localeController.t("toast.maxUpgrade"));return;}
         const price=upgradeCost(item);if(!serverGameMode&&state.coins<price){showToast(localeController.t("toast.needUpgradeCapital"));return;}
         if(serverGameMode){void applyServerAction({type:"upgrade",id},()=>showToast(localeController.t("toast.upgradeSuccess",{name:localeController.t("business."+id+".name")})));return;}
         state.coins-=price;state.upgrades[id]=tier+1;state.daily.upgrades=(state.daily.upgrades||0)+1;save();render();playActionSound("upgrade");showToast(localeController.t("toast.upgradeSuccess",{name:localeController.t("business."+id+".name")}));
@@ -3915,7 +3915,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
             ? '<button type="button" class="buy-btn" data-open-friends aria-label="'+purchaseAria+'">'+purchaseLabel+'</button>'
             : '<button type="button" class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+' aria-label="'+purchaseAria+'">'+purchaseLabel+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button>';
           const upgradeAction=qty
-            ? tier>=5
+            ? !serverGameMode&&tier>=5
               ? '<div class="biz-max">'+localeController.t("business.max")+'</div>'
               : '<button type="button" class="upgrade-btn" data-upgrade="'+item.id+'" '+(!serverGameMode&&state.coins<uPrice?'disabled':'')+' aria-label="'+localeController.t("business.upgradeActionAria",{name:localeController.t("business."+item.id+".name")})+'">'+localeController.t('business.action.upgrade')+'<span class="buy-cost">'+fmt(uPrice)+' ◈</span></button>'
             : '';
