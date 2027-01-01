@@ -1346,6 +1346,16 @@ test("referral-gated business cards provide a working route to Friends instead o
   assert.match(render, /const holdingStatus=levelLocked\?/);
 });
 
+test("server-authoritative research buttons do not use stale client balance or level gates", () => {
+  const start = source.indexOf("function renderResearch()");
+  const end = source.indexOf("function renderQuests()", start);
+  assert.ok(start >= 0 && end > start, "research renderer must exist");
+  const render = source.slice(start, end);
+  assert.match(render, /locked=!serverGameMode&&level\(\)<item\.unlock/);
+  assert.match(render, /afford=serverGameMode\|\|state\.coins>=price/);
+  assert.match(render, /\(\(locked\|\|maxed\|\|!afford\)\?'disabled':''\)/);
+});
+
 test("business cards show total portfolio income and per-business income separately", () => {
   const start = source.indexOf("function renderBusiness(containerId,limit)");
   const end = source.indexOf("function renderDistrictAtlas()", start);
