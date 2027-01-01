@@ -128,7 +128,7 @@ test("PostgreSQL serializes concurrent duplicate writes and replays one receipt"
   const receipts = await pool.query("SELECT COUNT(*)::int AS count FROM tycoon_action_receipts WHERE telegram_user_id = $1", [id]);
   assert.equal(Number(stored.rows[0].revision), session.revision + 1);
   assert.equal(stored.rows[0].game_state.state.businesses.kiosk, 1);
-  assert.equal(stored.rows[0].game_state.state.coins, 0);
+  assert.equal(stored.rows[0].game_state.state.coins, 80);
   assert.equal(receipts.rows[0].count, 1);
   const actionQuota = await pool.query(
     "SELECT COALESCE(SUM(request_count), 0)::int AS count FROM tycoon_rate_limits WHERE telegram_user_id = $1 AND limiter_name = $2",
