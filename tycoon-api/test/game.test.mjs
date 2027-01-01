@@ -697,6 +697,8 @@ test("complete gameplay lifecycle preserves taps, purchases, passive income and 
 test("rejected gameplay actions never mutate the caller's saved state", () => {
   const startedAt = at("2026-12-14");
   const timestamp = startedAt + 60 * 60 * 1000;
+  const gatedBusiness = BUSINESS_CATALOG.find(item => Number.isSafeInteger(item.referralRequired) && item.referralRequired > 0);
+  assert.ok(gatedBusiness, "the catalog must contain a referral-gated business for this regression case");
   const cases = [
     {
       name: "insufficient funds",
@@ -719,7 +721,7 @@ test("rejected gameplay actions never mutate the caller's saved state", () => {
     },
     {
       name: "missing verified referrals",
-      action: { type: "buy", id: BUSINESS_CATALOG.find(item => item.referralRequired)?.id },
+      action: { type: "buy", id: gatedBusiness.id },
       prepare(state) {
         state.coins = 1_000_000_000;
         state.lifetime = 1_000_000_000;
@@ -736,9 +738,86 @@ test("rejected gameplay actions never mutate the caller's saved state", () => {
 
     assert.throws(
       () => applyGameAction(savedState, scenario.action, timestamp, context),
-      error => error instanceof GameError,
+      error => error instanceof GameError && (
+        scenario.name !== "missing verified referrals" || error.code === "REFERRAL_REQUIRED"
+      ),
       scenario.name
     );
     assert.deepEqual(savedState, before, `${scenario.name}: rejected action must not mutate the caller's save`);
   }
+});
+
+
+test("daily reward can be claimed once per UTC date and streak resets after a missed date", () => {
+  const dayOne = Date.parse("2026-12-14T23:59:59.000Z");
+  const first = applyGameAction(createInitialState(dayOne), { type: "claim_daily" }, dayOne);
+  assert.equal(first.result.streak, 1);
+  assert.equal(first.result.reward, 10);
+  assert.throws(
+    () => applyGameAction(first.state, { type: "claim_daily" }, Date.parse("2026-12-14T23:59:59.999Z")),
+    error => error instanceof GameError && error.code === "DAILY_ALREADY_CLAIMED"
+  );
+  const nextUtcDay = Date.parse("2026-12-15T00:00:00.001Z");
+  const second = applyGameAction(first.state, { type: "claim_daily" }, nextUtcDay);
+  assert.equal(second.result.streak, 2);
+  assert.equal(second.result.reward, 13);
+  const afterMissedDay = Date.parse("2026-12-17T00:00:00.000Z");
+  const restarted = applyGameAction(second.state, { type: "claim_daily" }, afterMissedDay);
+  assert.equal(restarted.result.streak, 1);
+  assert.equal(restarted.result.reward, 10);
+});
+
+test("daily reward milestone bonuses are granted on exact streak days 14 and 30", () => {
+  const timestamp14 = Date.parse("2026-12-14T12:00:00.000Z");
+  const state14 = createInitialState(timestamp14);
+  state14.streak = 13;
+  state14.lastDailyClaim = "2026-12-13";
+  const day14 = applyGameAction(state14, { type: "claim_daily" }, timestamp14);
+  assert.equal(day14.result.streak, 14);
+  assert.equal(day14.result.reward, 55);
+  const timestamp30 = Date.parse("2026-12-30T12:00:00.000Z");
+  const state30 = createInitialState(timestamp30);
+  state30.streak = 29;
+  state30.lastDailyClaim = "2026-12-29";
+  const day30 = applyGameAction(state30, { type: "claim_daily" }, timestamp30);
+  assert.equal(day30.result.streak, 30);
+  assert.equal(day30.result.reward, 73);
+});
+
+test("UTC day rollover resets daily quest progress and claims but preserves permanent achievements", () => {
+  const previousDay = Date.parse("2026-12-14T23:59:00.000Z");
+  const state = createInitialState(previousDay);
+  state.daily.taps = 10;
+  state.daily.buys = 3;
+  state.daily.earned = 750;
+  state.daily.quests.tap10 = true;
+  state.daily.quests.buy3 = true;
+  state.achievementClaims.first = true;
+  const nextDay = Date.parse("2026-12-15T00:01:00.000Z");
+  const output = applyGameAction(state, { type: "tap" }, nextDay);
+  assert.equal(output.state.daily.date, "2026-12-15");
+  assert.equal(output.state.daily.taps, 1);
+  assert.equal(output.state.daily.buys, 0);
+  assert.equal(output.state.daily.earned, 0);
+  assert.equal(output.state.daily.quests.tap10, false);
+  assert.equal(output.state.daily.quests.buy3, false);
+  assert.equal(output.state.daily.claimed, false);
+  assert.equal(output.state.achievementClaims.first, true);
+});
+
+test("daily quest reward cannot be claimed twice across retries, but becomes available after UTC rollover", () => {
+  const dayOne = Date.parse("2026-12-14T12:00:00.000Z");
+  const state = createInitialState(dayOne);
+  state.daily.taps = 10;
+  const claimed = applyGameAction(state, { type: "claim_quest", id: "tap10" }, dayOne);
+  assert.equal(claimed.result.reward, 5);
+  assert.throws(
+    () => applyGameAction(claimed.state, { type: "claim_quest", id: "tap10" }, dayOne + 1),
+    error => error instanceof GameError && error.code === "QUEST_ALREADY_CLAIMED"
+  );
+  const nextDay = Date.parse("2026-12-15T12:00:00.000Z");
+  const nextState = { ...claimed.state, daily: { ...claimed.state.daily, taps: 10 } };
+  const nextClaim = applyGameAction(nextState, { type: "claim_quest", id: "tap10" }, nextDay);
+  assert.equal(nextClaim.result.reward, 5);
+  assert.equal(nextClaim.state.daily.quests.tap10, true);
 });
