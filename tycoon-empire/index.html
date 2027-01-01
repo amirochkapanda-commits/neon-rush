@@ -3378,6 +3378,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
     import { createLocaleController } from "./i18n.mjs?v=0.1.5";
     import { createSafeStorage } from "./safe-storage.mjs?v=0.1.0";
     import { fetchReferralJson } from "./referral-fetch.mjs?v=0.1.0";
+    import { shouldRetryReferralDesk } from "./referral-retry.mjs?v=0.1.0";
     import { createTabHistory } from "./tab-history.mjs?v=0.1.0";
     (function(){
       "use strict";
@@ -3408,7 +3409,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
       const emptyDaily = () => ({date:today(),taps:0,buys:0,upgrades:0,researches:0,earned:0,claimed:false,quests:{}});
       let state=initial(), activeTab="home", toastTimer=null, toastAnnouncementFrame=null, saveFailureAnnounced=false, recommendedGoal=null;
       const pendingServerRewardClaims=new Set();
-      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSaveConflict=false, serverSessionReady=false, lastServerRefreshAt=0, serverBootstrapInFlight=false, lastServerBootstrapAttemptAt=0;
+      let localSaveExists=false, serverBootstrapPending=false, serverGameMode=false, serverSaveConflict=false, serverSessionReady=false, lastServerRefreshAt=0, serverBootstrapInFlight=false, lastServerBootstrapAttemptAt=0, lastReferralDeskAttemptAt=0;
       let leaderboardRequestInFlight=null, lastLeaderboardLoadAt=0, leaderboardDirty=false, leaderboardChangeVersion=0;
       const tg=window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       const localStorage=createSafeStorage(()=>window.localStorage);
@@ -3471,6 +3472,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         if(!tg||!tg.initData){serverBootstrapPending=false;status.textContent=localeController.t("friends.openTelegram");renderReferralRewards({count:null,rewards:[{required:1,id:"partner_pavilion",name:"Партнёрский павильон"},{required:2,id:"logistics_center",name:"Логистический центр"},{required:3,id:"commerce_tower",name:"Башня партнёров"},{required:5,id:"global_hub",name:"Международный хаб"},{required:10,id:"empire_headquarters",name:"Штаб-квартира империи"}]});return;}
         serverBootstrapInFlight=true;
         lastServerBootstrapAttemptAt=Date.now();
+        lastReferralDeskAttemptAt=Date.now();
         serverBootstrapPending=true;
         try{
           // Fetch optional referral settings in parallel. A slow or unavailable
@@ -3484,6 +3486,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
           })();
           const user=tg.initDataUnsafe?.user;
           const authHeaders={Authorization:"tma "+tg.initData,Accept:"application/json"};
+          if(!serverSessionReady){
           const session=await serverGameClient.openSession();
           serverSessionReady=true;
           lastServerRefreshAt=Date.now();
@@ -3512,6 +3515,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
           }
           const emptyRanking=$("rankingEmpty");if(emptyRanking)emptyRanking.hidden=true;
           if(activeTab==="rating")void loadLeaderboard(true);
+          }
           const config=await configPromise;
           const {response:tokenResponse,payload:tokenPayload}=await fetchReferralJson(API_BASE+"/api/v1/referral-token",{headers:authHeaders,cache:"no-store"});
           const candidateLink=tokenResponse.ok?buildTelegramReferralLink({
@@ -4315,6 +4319,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
           else profileShortcut.removeAttribute("aria-current");
         }
         render();
+        if(shouldRetryReferralDesk({activeTab:tab,sessionReady:serverSessionReady,inFlight:serverBootstrapInFlight,lastAttemptAt:lastReferralDeskAttemptAt,now:Date.now()}))void loadReferralDesk();
         if(tab==="rating"){
           if(serverSessionReady)void loadLeaderboard();
           else if(serverBootstrapPending){$("weeklyLeaderStatus").textContent=localeController.t("leaders.connectingProfile");$("allTimeLeaderStatus").textContent=localeController.t("leaders.connectingProfile");}
