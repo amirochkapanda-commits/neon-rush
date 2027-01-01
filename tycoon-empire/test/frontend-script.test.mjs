@@ -1396,3 +1396,17 @@ test("server reward claims suppress duplicate in-flight taps and release the gua
   assert.match(source,/applyServerRewardClaim\("achievement:"\+id,\{type:"claim_achievement",id\}/);
   assert.match(source,/applyServerRewardClaim\("daily",\{type:"claim_daily"\}/);
 });
+
+test("server-mode research action defers stale level and max-tier checks to the server", () => {
+  const actionStart = source.indexOf("function buyResearch(id)");
+  const actionEnd = source.indexOf("function nextDailyStreak()", actionStart);
+  assert.ok(actionStart >= 0 && actionEnd > actionStart, "research action handler must exist");
+  const action = source.slice(actionStart, actionEnd);
+  assert.ok(action.includes("if(!serverGameMode&&level()<item.unlock)"));
+  assert.ok(action.includes("if(!serverGameMode&&tier>=item.max)"));
+  assert.ok(action.includes("if(!serverGameMode&&state.coins<price)"));
+  const renderStart = source.indexOf("function renderResearch()");
+  const renderEnd = source.indexOf("function renderQuests()", renderStart);
+  const render = source.slice(renderStart, renderEnd);
+  assert.ok(render.includes("maxed=!serverGameMode&&tier>=item.max"));
+});
