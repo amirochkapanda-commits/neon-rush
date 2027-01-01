@@ -1438,3 +1438,13 @@ test("referral desk retries on a later Friends-tab visit without reopening an es
   assert.match(source, /if\(!serverSessionReady\)\{\s*const session=await serverGameClient\.openSession\(\)/);
   assert.match(source, /lastReferralDeskAttemptAt=Date\.now\(\)/);
 });
+
+test("a transient referral refresh failure preserves the previously generated invite link", () => {
+  const start = source.indexOf("async function loadReferralDesk()");
+  const end = source.indexOf('$("referralShare")?.addEventListener', start);
+  const loader = source.slice(start, end);
+  assert.match(loader, /button\.disabled=!referralLink;/);
+  assert.doesNotMatch(loader, /referralLink="";/);
+  assert.match(loader, /if\(candidateLink\)\{\s*referralLink=candidateLink;button\.disabled=false/);
+  assert.match(loader, /localeController\.t\(referralLink\?"friends\.linkStatsUnavailable":"friends\.serverUnavailable"\)/);
+});
