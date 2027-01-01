@@ -104,6 +104,8 @@ jobs:
           node --check tycoon-empire/test/business-economy.test.mjs
           node --check tycoon-empire/server-game-client.mjs
           node --check tycoon-empire/referral-fetch.mjs
+          node --check tycoon-empire/referral-retry.mjs
+          node --check tycoon-empire/test/referral-retry.test.mjs
           node --check tycoon-empire/telegram-links.mjs
           node --check tycoon-empire/test/telegram-links.test.mjs
           node --check tycoon-empire/snapshot-refresh.mjs
@@ -142,6 +144,8 @@ jobs:
         run: node --test tycoon-empire/test/telegram-links.test.mjs
       - name: Run referral service timeout tests
         run: node --test tycoon-empire/test/referral-fetch.test.mjs
+      - name: Run referral desk retry tests
+        run: node --test tycoon-empire/test/referral-retry.test.mjs
       - name: Run authoritative snapshot refresh coordinator tests
         run: node --test tycoon-empire/test/snapshot-refresh.test.mjs
       - name: Run optional game audio feedback tests
