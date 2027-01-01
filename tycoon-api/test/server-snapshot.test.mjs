@@ -146,8 +146,7 @@ test("read-only game snapshot resets daily progress at UTC midnight without clea
     tap10: false,
     buy3: false,
     earn500: false,
-    upgrade1: false,
-    research1: false
+    upgrade1: false
   });
   assert.equal(snapshot.state.streak, 7);
   assert.equal(snapshot.state.lastDailyClaim, "2026-12-14");
