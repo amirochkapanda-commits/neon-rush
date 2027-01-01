@@ -27,8 +27,8 @@ test("referral identity accepts signed initData and forwarded start parameters",
   const fromHeader = createSignedReferralStartParam("876543219", botToken);
 
   assert.deepEqual(
-    resolveReferralIdentity({ id: "123456789", referralStartParam: fromInitData }, null, botToken),
-    { referralParamProvided: false, referrerId: "987654321" }
+    resolveReferralIdentity({ id: "123456789", referralParamProvided: true, referralStartParam: fromInitData }, null, botToken),
+    { referralParamProvided: true, referrerId: "987654321" }
   );
   assert.deepEqual(
     resolveReferralIdentity({ id: "123456789" }, fromHeader, botToken),
@@ -48,8 +48,8 @@ test("referral identity rejects unsigned, tampered and self-referential launch v
   }
 
   assert.deepEqual(
-    resolveReferralIdentity({ id: "987654321", referralStartParam: valid }, null, botToken),
-    { referralParamProvided: false, referrerId: null }
+    resolveReferralIdentity({ id: "987654321", referralParamProvided: true, referralStartParam: valid }, null, botToken),
+    { referralParamProvided: true, referrerId: null }
   );
 });
 
