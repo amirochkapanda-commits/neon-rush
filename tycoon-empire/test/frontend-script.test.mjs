@@ -977,6 +977,11 @@ test("Leaders tab renders authenticated weekly and all-time TP from the server",
   assert.match(source, /localeController\.t\("leaders\.yourRank"\)/);
 });
 
+test("Telegram profile display names strip bidi formatting controls before rendering", () => {
+  assert.match(source, /replace\(\/[\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]\/g,""\)/);
+  assert.match(source, /playerName=.*\.slice\(0,24\)/);
+});
+
 test("leaderboard UI keeps TP separate from spendable game capital", () => {
   const ratingStart=html.indexOf('<section id="ratingScreen"');
   const ratingEnd=html.indexOf('</section>',ratingStart);
