@@ -369,7 +369,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
       if(soundVolume&&soundVolumeValue){soundVolume.value=String(Math.round(audioFeedback.volume*100));soundVolumeValue.textContent=soundVolume.value+"%";soundVolume.addEventListener("input",()=>{const value=audioFeedback.setVolume(Number(soundVolume.value)/100);soundVolumeValue.textContent=Math.round(value*100)+"%";});}
       document.addEventListener("pointerdown",()=>{void audioFeedback.unlock();},{passive:true});
       document.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){void audioFeedback.unlock();}},{passive:true});
-      let playerName=localeController.t("common.defaultPlayerName"), playerInitial="♙";
+      let playerName=localeController.t("common.defaultPlayerName"), playerInitial="T";
       if(tg){
         try{tg.ready();tg.expand();if(tg.themeParams && tg.setHeaderColor)tg.setHeaderColor("#f5f7f2");if(tg.setBackgroundColor)tg.setBackgroundColor("#f4f7f2");}catch(e){}
         const u=tg.initDataUnsafe && tg.initDataUnsafe.user;
@@ -1102,7 +1102,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         $("tapHint").textContent=localeController.t("mine.tapHint",{reward:fmt(tapReward())});
         renderEnergyMeter();
         renderGoal();
-        $("playerName").textContent=playerName;$("avatar").textContent="♙";
+        $("playerName").textContent=playerName;$("avatar").textContent="";
         $("profileName").textContent=playerName;$("profileAvatar").textContent=playerInitial;
         $("profileLevel").textContent=localeController.t("profile.levelLine",{level:lvl,rank:localeController.t(lvl<3?"profile.rank.beginner":lvl<7?"profile.rank.entrepreneur":lvl<12?"profile.rank.magnate":"profile.rank.legend")});
         $("profileEarned").textContent=fmt(state.lifetime)+" ◈";$("profileTaps").textContent=fmt(state.taps);$("profileBuys").textContent=fmt(state.buys);$("profileResearch").textContent=catalog.reduce((sum,item)=>sum+upgradeLevel(item.id),0)+" / "+(catalog.length*5);$("profileIncome").textContent=fmtRate(income*3600)+" "+localeController.t("mine.incomeUnit");
