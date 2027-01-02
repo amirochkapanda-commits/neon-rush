@@ -1222,3 +1222,19 @@ test("public session, action and snapshot state cannot mutate the client's autho
   assert.throws(() => { snapshot.state.coins = 0; }, TypeError);
   assert.equal(client.getSnapshot().state.coins, 115);
 });
+
+
+test("deep-freezes nested descendants even when the server state root is already shallow-frozen", async () => {
+  const businesses = { kiosk: 3 };
+  const serverState = Object.freeze({ coins: 250, businesses });
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    fetchImpl: async () => response({ state: serverState, revision: 3 })
+  });
+
+  const opened = await client.openSession();
+  assert.ok(Object.isFrozen(opened.state));
+  assert.ok(Object.isFrozen(opened.state.businesses));
+  assert.throws(() => { opened.state.businesses.kiosk = 999; }, TypeError);
+  assert.equal(client.getSnapshot().state.businesses.kiosk, 3);
+});
