@@ -191,7 +191,7 @@ test("leaderboard sanitizes display names and rejects invalid stored scores", as
   const unicode = await getLeaderboard(unicodePool, {
     playerId: "7", period: "weekly", timestamp: Date.parse("2026-12-14T12:00:00Z")
   });
-  assert.equal(unicode.entries[0].name, "ABC" + "😀".repeat(61));
+  assert.equal(unicode.entries[0].name, "ABC " + "😀".repeat(60));
   assert.equal(Array.from(unicode.entries[0].name).length, 64,
     "display-name truncation must preserve complete Unicode code points");
 
