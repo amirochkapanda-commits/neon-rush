@@ -1,21 +1,16 @@
-import { OFFLINE_CAP_HOURS } from "./offline-rules.mjs";
-
-export function calculateInvestmentPayback(cost, currentIncome, projectedIncome, accrualHoursPerDay = OFFLINE_CAP_HOURS) {
+export function calculateInvestmentPayback(cost, currentIncome, projectedIncome) {
   const price = Number(cost);
   const current = Number(currentIncome);
   const projected = Number(projectedIncome);
-  const dailyHours = Number(accrualHoursPerDay);
   if (!Number.isFinite(price) || price < 0 ||
       !Number.isFinite(current) || current < 0 ||
-      !Number.isFinite(projected) || projected <= current ||
-      !Number.isFinite(dailyHours) || dailyHours <= 0 || dailyHours > 24) {
+      !Number.isFinite(projected) || projected <= current) {
     return Object.freeze({ seconds: null, gainPerSecond: 0 });
   }
   const gainPerSecond = projected - current;
-  // Convert productive accrual time into calendar time. The server caps each
-  // gap between actions, not the whole calendar day. This default is therefore
-  // an explicit one-session-per-day estimate, not a universal daily ceiling.
-  const seconds = (price / gainPerSecond) * (24 / dailyHours);
+  // Report continuous income-accrual time. Calendar payback depends on player
+  // activity and cannot be inferred from the per-gap offline income cap.
+  const seconds = price / gainPerSecond;
   return Object.freeze({
     seconds: Number.isFinite(seconds) ? seconds : null,
     gainPerSecond
