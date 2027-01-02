@@ -134,3 +134,20 @@ test("reset reports leftover recovery copy without losing the fresh primary", ()
   assert.equal(resetStoredState(storage, "player", state(0)), false);
   assert.equal(loadStoredState(storage, "player").state.coins, 0);
 });
+
+
+test("rejects coercible but non-numeric coin balances in stored saves", () => {
+  const storage = new MemoryStorage();
+  const valid = state(100);
+  for (const coins of [null, "", " ", "100", true, false, [], {}]) {
+    storage.setItem("player", JSON.stringify({ ...valid, coins }));
+    const loaded = loadStoredState(storage, "player");
+    assert.equal(loaded.state, null, String(coins));
+    assert.equal(loaded.corrupt, true, String(coins));
+    assert.throws(
+      () => saveStoredState(storage, "player", { ...valid, coins }),
+      /invalid TYCOON EMPIRE save/i,
+      String(coins)
+    );
+  }
+});
