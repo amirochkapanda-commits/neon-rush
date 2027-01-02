@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const css = readFileSync(new URL("../modern-light.css", import.meta.url), "utf8");
+const baseCss = readFileSync(new URL("../game-base.css", import.meta.url), "utf8");
+const styles = baseCss + "\n" + css;
 
 test("share metadata avoids advertising an unverified image", () => {
   assert.match(html, /property="og:title"/);
@@ -18,8 +20,8 @@ test("Modern Light stylesheet is loaded as a versioned layer without changing ga
   assert.match(html, /name="theme-color" content="#f5f7f2"/);
   assert.match(html, /setHeaderColor\("#f5f7f2"\)/);
   assert.match(html, /setBackgroundColor\("#f4f7f2"\)/);
-  assert.doesNotMatch(html, /html\{[^}]*touch-action:\s*manipulation/i);
-  assert.match(html, /\.tap-button\{[^}]*touch-action:\s*manipulation/i);
+  assert.doesNotMatch(styles, /html\{[^}]*touch-action:\s*manipulation/i);
+  assert.match(styles, /\.tap-button\{[^}]*touch-action:\s*manipulation/i);
   assert.match(html, /id="tapButton"/);
   assert.match(html, /id="businessScreen"/);
   assert.match(html, /id="tasksScreen"/);
@@ -131,7 +133,7 @@ test("home brand header uses a light surface with readable brand and profile tex
 test("factory SVG keeps the building visible in iOS WebViews without an SVG group filter", () => {
   const svg = readFileSync(new URL("../assets/empire-factory.svg", import.meta.url), "utf8");
   assert.doesNotMatch(svg, /<g\s+filter=/, "the main building group must not depend on an SVG filter");
-  assert.match(html, /#homeScreen \.tap-mascot\s*\{[^}]*filter:\s*drop-shadow/s,
+  assert.match(styles, /#homeScreen \.tap-mascot\s*\{[^}]*filter:\s*drop-shadow/s,
     "the factory keeps its depth through the CSS image shadow");
 });
 
