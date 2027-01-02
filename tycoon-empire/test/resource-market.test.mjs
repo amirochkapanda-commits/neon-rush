@@ -71,3 +71,17 @@ test("selling resources is rejected before inventory changes when the coin balan
   assert.equal(exact.ok,true);
   assert.equal(exact.coinDelta,quote.sellPrice);
 });
+
+
+test("market rejects malformed fractional or unsafe coin balances without mutating inputs", () => {
+  const base = { resources: { food: 10 }, businesses: {}, research: {}, id: "food", quantity: 1, timestamp: day };
+  for (const coins of [1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1, -1]) {
+    const buy = calculateResourceTrade({ ...base, coins, side: "buy" });
+    assert.equal(buy.ok, false);
+    assert.equal(buy.reason, "INSUFFICIENT_FUNDS");
+    const sell = calculateResourceTrade({ ...base, coins, side: "sell" });
+    assert.equal(sell.ok, false);
+    assert.equal(sell.reason, "BALANCE_CAP");
+  }
+  assert.deepEqual(base.resources, { food: 10 });
+});
