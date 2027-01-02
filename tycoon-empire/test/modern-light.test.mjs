@@ -139,7 +139,7 @@ test("factory SVG keeps the building visible in iOS WebViews without an SVG grou
 test("base game styles are loaded from a cacheable stylesheet instead of a large inline style block", () => {
   const baseCss = readFileSync(new URL("../game-base.css", import.meta.url), "utf8");
   assert.ok(baseCss.length > 200000, "the extracted legacy base layer must remain complete");
-  assert.match(html, /<link rel="stylesheet" href="\\.\\/game-base\\.css\\?v=0\\.1\\.0">/);
+  assert.ok(html.includes('<link rel="stylesheet" href="./game-base.css?v=0.1.0">'));
   assert.doesNotMatch(html, /<style>/i);
   assert.match(baseCss, /@layer foundation, ledger, folio/);
   assert.match(baseCss, /@layer referral0929/);
