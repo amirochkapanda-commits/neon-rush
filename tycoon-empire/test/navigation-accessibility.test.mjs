@@ -223,9 +223,9 @@ test("energy guidance explains the two-second pause in both supported locales", 
 });
 
 test("primary navigation exposes five uniquely named tab controls linked to real screens", () => {
-  const nav = html.match(/<nav class="nav"[^>]*>([\\s\\S]*?)<\\/nav>/);
+  const nav = html.match(/<nav class="nav"[^>]*>([\s\S]*?)<\/nav>/);
   assert.ok(nav, "primary navigation must exist");
-  const controls = [...nav[1].matchAll(/<button\\b([^>]*)>([\\s\\S]*?)<\\/button>/g)];
+  const controls = [...nav[1].matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
   assert.equal(controls.length, 5, "the primary navigation must contain exactly five game destinations");
   const expected = new Map([
     ["home", "homeScreen"],
@@ -236,19 +236,19 @@ test("primary navigation exposes five uniquely named tab controls linked to real
   ]);
   const seen = new Set();
   for (const [, attributes, label] of controls) {
-    const tab = attributes.match(/\\bdata-tab="([^"]+)"/)?.[1];
-    const target = attributes.match(/\\baria-controls="([^"]+)"/)?.[1];
+    const tab = attributes.match(/\bdata-tab="([^"]+)"/)?.[1];
+    const target = attributes.match(/\baria-controls="([^"]+)"/)?.[1];
     assert.ok(expected.has(tab), "every navigation control must map to a supported tab");
     assert.equal(target, expected.get(tab), tab + " must point to its actual screen");
     assert.ok(!seen.has(tab), tab + " must not appear twice");
     seen.add(tab);
-    assert.match(label, /data-i18n="nav\\.[a-z]+"/, tab + " must have a localized visible name");
-    assert.match(attributes, /\\btype="button"/, tab + " must not submit an enclosing form");
-    assert.match(attributes, /\\bclass="nav-btn(?: active)?"/, tab + " must use the shared navigation control style");
+    assert.match(label, /data-i18n="nav\.[a-z]+"/, tab + " must have a localized visible name");
+    assert.match(attributes, /\btype="button"/, tab + " must not submit an enclosing form");
+    assert.match(attributes, /\bclass="nav-btn(?: active)?"/, tab + " must use the shared navigation control style");
   }
   assert.deepEqual([...seen].sort(), [...expected.keys()].sort());
   for (const screenId of expected.values()) {
-    assert.match(html, new RegExp('<section id="' + screenId + '" class="tab-screen(?: active)?"'));
+    assert.match(html, new RegExp('<section id="' + screenId + '" class="tab-screen(?: active)?"/>'));
   }
 });
 
@@ -257,8 +257,8 @@ test("tab navigation updates the selected destination and clears stale selection
   const backStart = source.indexOf("function handleTelegramBackButton", goStart);
   const go = source.slice(goStart, backStart);
   assert.ok(goStart >= 0 && backStart > goStart, "tab navigation function must exist");
-  assert.match(go, /el\\.classList\\.toggle\\("active",active\\)/);
-  assert.match(go, /if\\(active\\)el\\.setAttribute\\("aria-current","page"\\);else el\\.removeAttribute\\("aria-current"\\)/);
-  assert.match(go, /profileShortcut\\.setAttribute\\("aria-current","page"\\)/);
-  assert.match(go, /profileShortcut\\.removeAttribute\\("aria-current"\\)/);
+  assert.match(go, /el\.classList\.toggle\("active",active\)/);
+  assert.match(go, /if\(active\)el\.setAttribute\("aria-current","page"\);else el\.removeAttribute\("aria-current"\)/);
+  assert.match(go, /profileShortcut\.setAttribute\("aria-current","page"\)/);
+  assert.match(go, /profileShortcut\.removeAttribute\("aria-current"\)/);
 });
