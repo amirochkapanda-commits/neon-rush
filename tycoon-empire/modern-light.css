@@ -698,3 +698,76 @@ input:focus-visible {
   #businessScreen .business .biz-actions .buy-btn,
   #businessScreen .business .biz-actions .upgrade-btn { font-size: 9px; }
 }
+
+
+/* Business cards: use the full content width instead of squeezing names beside narrow actions.
+   This keeps business titles readable and gives purchase/upgrade controls predictable tap targets. */
+#businessScreen .business {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 112px auto auto;
+  row-gap: 0;
+}
+#businessScreen .business .biz-scene {
+  grid-column: 1;
+  grid-row: 1;
+  height: 112px;
+}
+#businessScreen .business .biz-record {
+  grid-column: 1;
+  grid-row: 2;
+  padding: 13px 14px 0;
+}
+#businessScreen .business .biz-record-top {
+  flex-wrap: wrap;
+  row-gap: 3px;
+  margin-bottom: 6px;
+}
+#businessScreen .business .biz-name {
+  max-width: 100%;
+  font-size: 17px;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+#businessScreen .business .biz-meta {
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 1.45;
+}
+#businessScreen .business .biz-income {
+  gap: 5px 8px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+#businessScreen .business .biz-income span { font-size: 11px; }
+#businessScreen .business .biz-actions {
+  grid-column: 1;
+  grid-row: 3;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 9px;
+  padding: 12px 14px 0;
+}
+#businessScreen .business .biz-actions .buy-btn,
+#businessScreen .business .biz-actions .upgrade-btn {
+  min-height: 46px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+#businessScreen .business .buy-cost { font-size: 11px; }
+#businessScreen .business .biz-upgrade-meta { font-size: 10px; }
+#businessScreen .business .biz-insights { margin: 11px 14px 0; }
+@media (max-width: 390px) {
+  #businessScreen .business { grid-template-columns: minmax(0, 1fr); grid-template-rows: 100px auto auto; }
+  #businessScreen .business .biz-scene { height: 100px; }
+  #businessScreen .business .biz-record { padding: 11px 12px 0; }
+  #businessScreen .business .biz-name { font-size: 16px; }
+  #businessScreen .business .biz-meta { font-size: 11px; }
+  #businessScreen .business .biz-actions { padding: 10px 12px 0; gap: 8px; }
+  #businessScreen .business .biz-actions .buy-btn,
+  #businessScreen .business .biz-actions .upgrade-btn { min-height: 44px; font-size: 11px; }
+  #businessScreen .business .biz-insights { margin-right: 12px; margin-left: 12px; }
+}
+@media (max-width: 340px) {
+  #businessScreen .business .biz-actions { grid-template-columns: minmax(0, 1fr); }
+}
