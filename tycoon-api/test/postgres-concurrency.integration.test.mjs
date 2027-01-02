@@ -402,7 +402,7 @@ test("PostgreSQL enforces weekly Listing Points caps and resets categories at th
   );
   assert.equal(aggregates.rowCount, 2);
   assert.deepEqual(aggregates.rows.map(row => ({
-    week: String(row.week_start).slice(0, 10),
+    week: new Date(row.week_start).toISOString().slice(0, 10),
     strategy: Number(row.strategy_tp),
     total: Number(row.weekly_tp)
   })), [
