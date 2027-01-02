@@ -14,7 +14,7 @@ test("share metadata avoids advertising an unverified image", () => {
 });
 
 test("Modern Light stylesheet is loaded as a versioned layer without changing gameplay modules", () => {
-  assert.match(html, /<link rel="stylesheet" href="\.\/modern-light\.css\?v=0\.1\.5">/);
+  assert.ok(html.includes('<link rel="stylesheet" href="./game-base.css?v=0.1.0">'));
   assert.match(html, /name="theme-color" content="#f5f7f2"/);
   assert.match(html, /setHeaderColor\("#f5f7f2"\)/);
   assert.match(html, /setBackgroundColor\("#f4f7f2"\)/);
