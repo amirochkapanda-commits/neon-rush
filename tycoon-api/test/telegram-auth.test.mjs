@@ -126,3 +126,14 @@ test("server-signed referral token is preserved intact from Telegram initData", 
   assert.equal(user.referralParamProvided, true);
   assert.equal(user.referrerId, null, "signed tokens are verified by the referral resolver, not the legacy parser");
 });
+
+
+test("authentication clock and freshness-window inputs reject invalid values", () => {
+  const validData = signedInitData();
+  for (const invalidNow of [Number.NaN, Number.POSITIVE_INFINITY, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => verifyTelegramInitData(validData, token, invalidNow), TypeError);
+  }
+  for (const invalidMaxAge of [Number.NaN, Number.POSITIVE_INFINITY, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.throws(() => verifyTelegramInitData(validData, token, now, invalidMaxAge), TypeError);
+  }
+});

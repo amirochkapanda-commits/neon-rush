@@ -32,6 +32,14 @@ function safeTelegramUsername(value) {
 }
 
 export function verifyTelegramInitData(initData, botToken, now = Date.now(), maxAgeSeconds = 86400) {
+  // Reject invalid internal clock/config inputs instead of allowing NaN comparisons
+  // to bypass the freshness window.
+  if (!Number.isSafeInteger(now) || now < 0) {
+    throw new TypeError("now must be a non-negative safe integer timestamp in milliseconds");
+  }
+  if (!Number.isSafeInteger(maxAgeSeconds) || maxAgeSeconds < 0) {
+    throw new TypeError("maxAgeSeconds must be a non-negative safe integer");
+  }
   if (typeof initData !== "string" || initData.length < 20 || initData.length > 8192) {
     throw new TelegramAuthError("INVALID_INIT_DATA", "Telegram authentication data is missing or invalid.");
   }
