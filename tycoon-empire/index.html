@@ -27,7 +27,7 @@
   <div class="app">
     <header class="top">
       <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 20.5h17M4.5 20V12l4-2.2V20M10 20V7.5l4-2.2V20M15.5 20V3.5l4 2.2V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 14.5h.1m5.5-4h.1m5.5-4h.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div><div><div class="brand-name">TYCOON EMPIRE</div><div class="brand-sub" data-i18n="brand.tagline">ИДЕЯ · ДЕЛО · РОСТ</div></div></div>
-      <button class="profile-chip" id="profileShortcut" type="button" aria-controls="profileScreen" aria-label="Открыть профиль" data-i18n-aria-label="profile.open"><div class="avatar" id="avatar">T</div><div class="profile-name" id="playerName">Предприниматель</div></button>
+      <button type="button" class="profile-chip" id="profileShortcut" type="button" aria-controls="profileScreen" aria-label="Открыть профиль" data-i18n-aria-label="profile.open"><div class="avatar" id="avatar">T</div><div class="profile-name" id="playerName">Предприниматель</div></button>
     </header>
 
     <main>
@@ -38,7 +38,7 @@
             <h3 id="mineScreenTitle" role="heading" aria-level="1" data-screen-heading tabindex="-1" data-i18n="mine.factory">Центральная фабрика</h3>
             <p data-i18n="mine.tapDescription">Нажимай на фабрику, чтобы пополнять капитал. Предприятия продолжают приносить доход, пока ты развиваешь империю.</p>
           </div>
-          <button class="tap-button mascot-button" id="tapButton" type="button" aria-label="Нажать на фабрику и получить капитал" data-i18n-aria-label="mine.tap">
+          <button type="button" class="tap-button mascot-button" id="tapButton" type="button" aria-label="Нажать на фабрику и получить капитал" data-i18n-aria-label="mine.tap">
             <img class="tap-mascot" src="./assets/empire-factory.svg?v=20261222-flagship1" alt="" draggable="false" fetchpriority="high">
             <span class="tap-button-label" data-i18n="mine.tap">Нажать и получить капитал</span>
           </button>
@@ -99,7 +99,7 @@
           </div>
           <div class="goal-cta">
             <div class="goal-status" id="goalStatus" data-i18n="mine.saveCapital">КОПИ КАПИТАЛ</div>
-            <button class="goal-action" id="goalAction" type="button" data-i18n="mine.toBusiness">К бизнесу</button>
+            <button type="button" class="goal-action" id="goalAction" type="button" data-i18n="mine.toBusiness">К бизнесу</button>
           </div>
         </section>
         <section class="district-atlas" aria-labelledby="districtAtlasTitle">
@@ -140,7 +140,7 @@
 
       <section id="tasksScreen" class="tab-screen" aria-labelledby="tasksScreenTitle">
         <h1 id="tasksScreenTitle" class="page-title" data-screen-heading tabindex="-1" data-i18n="tasks.title">Каждый день — шаг вперёд</h1><p class="page-sub" data-i18n="tasks.subtitle">Забирай награду, выполняй небольшие задания и открывай новые достижения.</p>
-        <div class="daily-card"><div><div class="daily-eyebrow" data-i18n="tasks.daily">ЕЖЕДНЕВНАЯ НАГРАДА</div><h3 data-i18n="tasks.dailyTitle">Монеты за возвращение</h3><p id="dailyText" data-i18n="tasks.dailyFresh">Новая награда каждый день.</p></div><div style="text-align:right"><div class="streak-pill" id="streakInfo">🔥 Серия: 0 дней</div><div class="daily-big" aria-hidden="true">◈</div><button id="dailyClaim" class="primary-btn">Забрать +75</button></div></div>
+        <div class="daily-card"><div><div class="daily-eyebrow" data-i18n="tasks.daily">ЕЖЕДНЕВНАЯ НАГРАДА</div><h3 data-i18n="tasks.dailyTitle">Монеты за возвращение</h3><p id="dailyText" data-i18n="tasks.dailyFresh">Новая награда каждый день.</p></div><div style="text-align:right"><div class="streak-pill" id="streakInfo">🔥 Серия: 0 дней</div><div class="daily-big" aria-hidden="true">◈</div><button type="button" id="dailyClaim" class="primary-btn">Забрать +75</button></div></div>
         <div class="section-head"><div class="section-title" data-i18n="tasks.today">Задания на сегодня</div><div class="section-note" id="questProgress">0 / 5</div></div><div class="quest-list" id="questList"></div>
         <div class="section-head"><div class="section-title" data-i18n="tasks.achievements">Твои достижения</div><div class="section-note" data-i18n="tasks.longRoad">Долгий путь</div></div><div class="panel" id="achievementList"></div>
       </section>
@@ -199,7 +199,7 @@
           <div class="referral-desk-head"><div><span class="referral-kicker" data-i18n="friends.network">РАСШИРЯЙ КРУГ ИМПЕРИИ</span><h2 id="referralDeskTitle" data-i18n="friends.networkTitle">Партнёрская сеть</h2><p data-i18n="friends.networkCopy">Приглашай новых игроков и открывай особые предприятия.</p></div><div class="referral-seal" aria-hidden="true">✦</div></div>
           <div class="referral-countline"><strong id="referralCount">—</strong><span data-i18n="friends.invited">приглашённых предпринимателей</span></div>
           <div class="referral-rewards" id="referralRewards"><div class="referral-loading" data-i18n="friends.loading">Проверяем партнёрскую сеть…</div></div>
-          <div class="referral-share"><div><strong data-i18n="friends.link">Твоя личная ссылка</strong><span id="referralStatus" role="status" aria-live="polite" aria-atomic="true" data-i18n="friends.telegramRequired">Доступна после подключения Telegram</span></div><button class="referral-share-btn" id="referralShare" type="button" disabled data-i18n="friends.invite">Пригласить</button></div>
+          <div class="referral-share"><div><strong data-i18n="friends.link">Твоя личная ссылка</strong><span id="referralStatus" role="status" aria-live="polite" aria-atomic="true" data-i18n="friends.telegramRequired">Доступна после подключения Telegram</span></div><button type="button" class="referral-share-btn" id="referralShare" type="button" disabled data-i18n="friends.invite">Пригласить</button></div>
         </div>
       </section>
 
@@ -274,14 +274,14 @@
                 <span data-i18n="profile.progressLabel">ТВОЙ ПРОГРЕСС</span>
               </div>
               <p class="backup-desc" id="backupDesc" data-i18n="profile.backupCopy">Сохрани файл, чтобы перенести игру на другое устройство. При восстановлении он заменит текущий прогресс.</p>
-              <div class="backup-actions"><button class="primary-btn" id="exportSave" data-i18n="profile.download">↓ Скачать копию</button><button class="secondary-btn" id="importSave" data-i18n="profile.restore">↑ Восстановить</button></div>
-              <button class="secondary-btn backup-migrate" id="migrateSave" hidden data-i18n="profile.migrationButton">Перенести старый прогресс в Telegram</button>
+              <div class="backup-actions"><button type="button" class="primary-btn" id="exportSave" data-i18n="profile.download">↓ Скачать копию</button><button type="button" class="secondary-btn" id="importSave" data-i18n="profile.restore">↑ Восстановить</button></div>
+              <button type="button" class="secondary-btn backup-migrate" id="migrateSave" hidden data-i18n="profile.migrationButton">Перенести старый прогресс в Telegram</button>
               <p class="tiny" id="migrationNote" hidden data-i18n="profile.migrationNote">Перенос доступен только в пустой серверный аккаунт. Старое сохранение нельзя подтвердить как честно заработанное. После переноса аккаунт навсегда исключается из недельного и общего рейтинга; TP не начисляются.</p>
               <input id="saveImportInput" type="file" accept=".json,application/json" hidden>
             </div>
     
             <div class="archive-footnote" id="saveFootnote" data-i18n="profile.saveFootnote">Данные хранятся в этом браузере в двух локальных слотах. Если последняя запись повредится, предыдущая копия будет восстановлена автоматически. Серверная синхронизация для этого сохранения ещё не включена.</div>
-            <div class="reset-register"><span data-i18n="profile.resetLabel">Начать заново</span><button class="reset-record-btn" id="resetButton" data-i18n="profile.resetButton">Сбросить прогресс</button></div>
+            <div class="reset-register"><span data-i18n="profile.resetLabel">Начать заново</span><button type="button" class="reset-record-btn" id="resetButton" data-i18n="profile.resetButton">Сбросить прогресс</button></div>
           </div>
         </details>
       </section>
@@ -946,7 +946,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
           const buy50=calculateResourceTrade({resources:state.resources,businesses:state.businesses,research:state.research,coins:state.coins,id:item.id,side:"buy",quantity:50,timestamp:Date.now()});
           const sell10=calculateResourceTrade({resources:state.resources,businesses:state.businesses,research:state.research,coins:state.coins,id:item.id,side:"sell",quantity:10,timestamp:Date.now()});
           const sellAll=Math.floor(stock),resourceName=localeController.t("market.resource."+item.id);
-          return '<article class="synergy-card"><div class="synergy-icon" aria-hidden="true">'+item.icon+'</div><div><div class="synergy-name">'+resourceName+'</div><div class="synergy-desc">'+localeController.t("market.stockPrice",{stock:stock.toFixed(1),capacity,buyPrice:quote.buyPrice,sellPrice:quote.sellPrice})+'</div><div class="market-actions"><button class="buy-btn" data-market-buy="'+item.id+'" data-quantity="10" aria-label="'+localeController.t("market.buyActionAria",{quantity:10,name:resourceName})+'" '+(!buy10.ok?'disabled':'')+'>'+localeController.t("market.buy10")+'</button><button class="buy-btn" data-market-buy="'+item.id+'" data-quantity="50" aria-label="'+localeController.t("market.buyActionAria",{quantity:50,name:resourceName})+'" '+(!buy50.ok?'disabled':'')+'>'+localeController.t("market.buy50")+'</button><button class="upgrade-btn" data-market-sell="'+item.id+'" data-quantity="10" aria-label="'+localeController.t("market.sellActionAria",{quantity:10,name:resourceName})+'" '+(!sell10.ok?'disabled':'')+'>'+localeController.t("market.sell10")+'</button><button class="upgrade-btn" data-market-sell="'+item.id+'" data-quantity="'+sellAll+'" aria-label="'+localeController.t("market.sellActionAria",{quantity:sellAll,name:resourceName})+'" '+(sellAll<1?'disabled':'')+'>'+localeController.t("market.sellAll")+'</button></div></div></article>';
+          return '<article class="synergy-card"><div class="synergy-icon" aria-hidden="true">'+item.icon+'</div><div><div class="synergy-name">'+resourceName+'</div><div class="synergy-desc">'+localeController.t("market.stockPrice",{stock:stock.toFixed(1),capacity,buyPrice:quote.buyPrice,sellPrice:quote.sellPrice})+'</div><div class="market-actions"><button type="button" class="buy-btn" data-market-buy="'+item.id+'" data-quantity="10" aria-label="'+localeController.t("market.buyActionAria",{quantity:10,name:resourceName})+'" '+(!buy10.ok?'disabled':'')+'>'+localeController.t("market.buy10")+'</button><button type="button" class="buy-btn" data-market-buy="'+item.id+'" data-quantity="50" aria-label="'+localeController.t("market.buyActionAria",{quantity:50,name:resourceName})+'" '+(!buy50.ok?'disabled':'')+'>'+localeController.t("market.buy50")+'</button><button type="button" class="upgrade-btn" data-market-sell="'+item.id+'" data-quantity="10" aria-label="'+localeController.t("market.sellActionAria",{quantity:10,name:resourceName})+'" '+(!sell10.ok?'disabled':'')+'>'+localeController.t("market.sell10")+'</button><button type="button" class="upgrade-btn" data-market-sell="'+item.id+'" data-quantity="'+sellAll+'" aria-label="'+localeController.t("market.sellActionAria",{quantity:sellAll,name:resourceName})+'" '+(sellAll<1?'disabled':'')+'>'+localeController.t("market.sellAll")+'</button></div></div></article>';
         }).join("");
       }
       function renderProductionChains(){
@@ -970,7 +970,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
           const doctrineName=localeController.t("doctrine."+item.id+".name");
           const doctrineDescription=localeController.t("doctrine."+item.id+".desc");
           const buttonLabel=selected?localeController.t("strategy.active"):state.doctrine?localeController.t("strategy.unavailable"):level()<5?localeController.t("strategy.fromLevel"):eligible?localeController.t("strategy.choose"):localeController.t("strategy.needBusiness");
-          return '<article class="doctrine-card '+(selected?'selected':'')+'"><div class="doctrine-icon" aria-hidden="true">'+item.icon+'</div><div><div class="doctrine-name">'+doctrineName+(selected?' · '+localeController.t("strategy.selectedTag"):'')+'</div><div class="doctrine-desc">'+doctrineDescription+' '+localeController.t("strategy.industryList",{names,owned:ownedTypes,total:item.businessIds.length})+'</div><div class="doctrine-effect">'+localeController.t("strategy.effect",{percent:item.bonusPercent})+'</div></div><button class="doctrine-btn" data-doctrine="'+item.id+'" aria-label="'+localeController.t("strategy.actionAria",{name:doctrineName,action:buttonLabel})+'" '+((state.doctrine||!eligible)?'disabled':'')+'>'+buttonLabel+'</button></article>';
+          return '<article class="doctrine-card '+(selected?'selected':'')+'"><div class="doctrine-icon" aria-hidden="true">'+item.icon+'</div><div><div class="doctrine-name">'+doctrineName+(selected?' · '+localeController.t("strategy.selectedTag"):'')+'</div><div class="doctrine-desc">'+doctrineDescription+' '+localeController.t("strategy.industryList",{names,owned:ownedTypes,total:item.businessIds.length})+'</div><div class="doctrine-effect">'+localeController.t("strategy.effect",{percent:item.bonusPercent})+'</div></div><button type="button" class="doctrine-btn" data-doctrine="'+item.id+'" aria-label="'+localeController.t("strategy.actionAria",{name:doctrineName,action:buttonLabel})+'" '+((state.doctrine||!eligible)?'disabled':'')+'>'+buttonLabel+'</button></article>';
         }).join("");
       }
       function renderSynergies(){
@@ -991,7 +991,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
           const stateLabel=maxed?localeController.t('research.state.complete'):locked?localeController.t('research.state.unlock',{level:item.unlock}):!afford?localeController.t('research.state.need',{amount:fmt(price-state.coins)}):localeController.t('research.state.available');
           const actionLabel=maxed?localeController.t('research.action.done'):locked?localeController.t('research.action.locked'):localeController.t('research.action.upgrade');
           const researchName=localeController.t('research.'+item.id+'.name');
-          return '<article class="research research-'+item.id+(locked?' is-locked':'')+(maxed?' is-complete':'')+'"><div class="research-symbol" aria-hidden="true">'+(emblems[item.id]||'')+'</div><div class="research-copy"><div class="research-name">'+researchName+'</div><div class="research-desc">'+localeController.t('research.'+item.id+'.desc')+'</div><div class="research-effect">'+localeController.t('research.'+item.id+'.effect')+'</div><div class="research-track" role="progressbar" aria-label="'+localeController.t("research.levelAria",{name:localeController.t("research."+item.id+".name")})+'" aria-valuemin="0" aria-valuemax="'+item.max+'" aria-valuenow="'+tier+'">'+Array.from({length:item.max},(_,i)=>'<span class="'+(i<tier?'is-filled':'')+'"></span>').join('')+'</div><div class="research-state">'+stateLabel+'</div></div><div class="research-action"><button class="research-btn" data-research="'+item.id+'" aria-label="'+localeController.t('research.upgradeAria',{name:researchName})+'" '+((locked||maxed||!afford)?'disabled':'')+'>'+actionLabel+'<span class="buy-cost">'+(maxed?'MAX':fmt(price)+' ◈')+'</span></button><div class="research-level">'+localeController.t('research.step',{current:tier,max:item.max})+'</div></div></article>';
+          return '<article class="research research-'+item.id+(locked?' is-locked':'')+(maxed?' is-complete':'')+'"><div class="research-symbol" aria-hidden="true">'+(emblems[item.id]||'')+'</div><div class="research-copy"><div class="research-name">'+researchName+'</div><div class="research-desc">'+localeController.t('research.'+item.id+'.desc')+'</div><div class="research-effect">'+localeController.t('research.'+item.id+'.effect')+'</div><div class="research-track" role="progressbar" aria-label="'+localeController.t("research.levelAria",{name:localeController.t("research."+item.id+".name")})+'" aria-valuemin="0" aria-valuemax="'+item.max+'" aria-valuenow="'+tier+'">'+Array.from({length:item.max},(_,i)=>'<span class="'+(i<tier?'is-filled':'')+'"></span>').join('')+'</div><div class="research-state">'+stateLabel+'</div></div><div class="research-action"><button type="button" class="research-btn" data-research="'+item.id+'" aria-label="'+localeController.t('research.upgradeAria',{name:researchName})+'" '+((locked||maxed||!afford)?'disabled':'')+'>'+actionLabel+'<span class="buy-cost">'+(maxed?'MAX':fmt(price)+' ◈')+'</span></button><div class="research-level">'+localeController.t('research.step',{current:tier,max:item.max})+'</div></div></article>';
         }).join("");
       }
       function renderQuests(){
