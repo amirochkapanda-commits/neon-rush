@@ -1468,3 +1468,18 @@ test("claimed achievements are removed from the visible list and maxed businesse
   assert.match(render, /\? tier>=5/);
   assert.doesNotMatch(render, /\? !serverGameMode&&tier>=5/);
 });
+
+
+test("business portfolio recommends the highest-return eligible purchase or upgrade with its real action and price", () => {
+  const start = source.indexOf("function investmentRecommendationMarkup()");
+  const end = source.indexOf("function renderBusiness(containerId,limit)", start);
+  const recommendation = source.slice(start, end);
+  assert.ok(start >= 0 && end > start, "investment recommendation helper must exist");
+  assert.match(recommendation, /rankInvestmentCandidates\(catalog/);
+  assert.match(recommendation, /purchaseCost:item=>cost\(item\),upgradeCost:item=>upgradeCost\(item\)/);
+  assert.match(recommendation, /incomeFor:\(businesses,upgrades\)=>totalIncomeFor\(businesses,upgrades\)/);
+  assert.match(recommendation, /best\.type==="upgrade"\?"data-upgrade=/);
+  assert.match(recommendation, /best\.type==="upgrade"\?copy\.upgrade:copy\.buy/);
+  assert.match(recommendation, /serverGameMode\|\|state\.coins>=best\.cost/);
+  assert.match(source, /node\.innerHTML=recommendation\+arr\.map/);
+});
