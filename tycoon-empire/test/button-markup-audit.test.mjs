@@ -35,3 +35,18 @@ test("static HTML element IDs are unique", () => {
   }
   assert.deepEqual([...duplicates], [], "duplicate IDs make labels and navigation targets ambiguous");
 });
+
+test("static accessibility ID references resolve to existing unique elements", () => {
+  const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(([, id]) => id));
+  const referenceAttributes = ["aria-labelledby", "aria-describedby", "aria-controls", "aria-owns", "for"];
+  const missing = [];
+  for (const attribute of referenceAttributes) {
+    const pattern = new RegExp("\\\\b" + attribute + '="([^"]+)"', "g");
+    for (const [, value] of html.matchAll(pattern)) {
+      for (const id of value.trim().split(/\\s+/)) {
+        if (!ids.has(id)) missing.push(attribute + " -> " + id);
+      }
+    }
+  }
+  assert.deepEqual(missing, [], "accessibility references must point to existing HTML IDs");
+});
