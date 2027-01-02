@@ -1080,3 +1080,11 @@ input:focus-visible {
   content: ""; position: absolute; left: 5px; bottom: 3px;
   width: 18px; height: 10px; border-radius: 10px 10px 5px 5px; background: #fff;
 }
+
+.app > .top .profile-chip {
+  width: 42px; min-width: 42px; max-width: 42px;
+  padding: 0; gap: 0; border: 1px solid #dce7dc;
+}
+.app > .top .profile-chip .avatar {
+  flex: 0 0 28px; width: 28px; height: 28px;
+}
