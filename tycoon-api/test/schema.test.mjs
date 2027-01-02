@@ -47,11 +47,17 @@ test("Listing Points history is stored in a separate indexed ledger", () => {
   assert.doesNotMatch(schema, /TRUNCATE\s+tycoon_listing_points_ledger/i);
 });
 
-test("existing weekly TP is backfilled into the ledger idempotently", () => {
+test("legacy Listing Points backfill reconciles weekly totals without duplicating live ledger entries", () => {
   assert.ok(schema.includes("tycoon_listing_points_legacy_backfill_idx"));
   assert.ok(schema.includes("WHERE action_type = 'legacy_backfill'"));
-  assert.ok(schema.includes("INSERT INTO tycoon_listing_points_ledger"));
-  assert.ok(schema.includes("FROM tycoon_weekly_scores s JOIN tycoon_players p"));
+  assert.ok(schema.includes("UPDATE tycoon_listing_points_ledger l"));
+  assert.ok(schema.includes("DELETE FROM tycoon_listing_points_ledger"));
+  assert.ok(schema.includes("WHERE action_type = 'legacy_backfill' AND points <= 0"));
+  assert.ok(schema.includes("x.action_type <> 'legacy_backfill'"));
+  assert.ok(schema.includes("GREATEST(s.activity_tp - COALESCE(("));
+  assert.ok(schema.includes("GREATEST(s.empire_tp - COALESCE(("));
+  assert.ok(schema.includes("GREATEST(s.strategy_tp - COALESCE(("));
+  assert.ok(schema.includes("GREATEST(s.event_tp - COALESCE(("));
   assert.ok(schema.includes("WHERE p.leaderboard_eligible = TRUE AND s.activity_tp > 0"));
   assert.ok(schema.includes("WHERE p.leaderboard_eligible = TRUE AND s.empire_tp > 0"));
   assert.ok(schema.includes("WHERE p.leaderboard_eligible = TRUE AND s.strategy_tp > 0"));
