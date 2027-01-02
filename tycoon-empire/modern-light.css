@@ -934,7 +934,7 @@ input:focus-visible {
   color: #28794a;
 }
 .app > .top .brand-name { color: #203326; font-size: 13px; letter-spacing: 1.5px; }
-.app > .top .brand-sub { color: #718174; font-size: 8px; letter-spacing: 1px; }
+.app > .top .brand-sub { color: #586a5b; font-size: 8px; letter-spacing: 1px; }
 .app > .top .profile-chip {
   min-width: 0;
   max-width: 44%;
@@ -970,7 +970,7 @@ input:focus-visible {
   min-height: 54px;
   gap: 4px;
   border-radius: 12px;
-  color: #718174;
+  color: #586a5b;
   font-size: 10px;
   font-weight: 700;
 }
