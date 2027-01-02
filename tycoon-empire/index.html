@@ -3430,7 +3430,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
       if(tg){
         try{tg.ready();tg.expand();if(tg.themeParams && tg.setHeaderColor)tg.setHeaderColor("#f5f7f2");if(tg.setBackgroundColor)tg.setBackgroundColor("#f4f7f2");}catch(e){}
         const u=tg.initDataUnsafe && tg.initDataUnsafe.user;
-        if(u){playerName=String(u.first_name||localeController.t("common.defaultPlayerName")).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g," ").replace(/\s+/g," ").trim().slice(0,24)||localeController.t("common.defaultPlayerName");playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
+        if(u){playerName=String(u.first_name||localeController.t("common.defaultPlayerName")).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g," ").replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,"").replace(/\s+/g," ").trim().slice(0,24)||localeController.t("common.defaultPlayerName");playerInitial=(playerName.trim()[0]||"T").toUpperCase();}
       }
       const API_BASE="https://tycoon-empire-api.onrender.com";
       const telegramStartParam=readTelegramStartParam({
