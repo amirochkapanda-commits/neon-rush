@@ -1020,3 +1020,53 @@ input:focus-visible {
   #homeScreen > .tap-panel { padding: 16px 12px 13px; }
   #homeScreen .tap-copy p { font-size: 10px; }
 }
+
+
+/* 0.1.7 — targeted readability and factory-motion corrections from device feedback. */
+@keyframes te-factory-press-017 {
+  0% { transform: translate3d(0,0,0) scale(1); }
+  34% { transform: translate3d(0,7px,0) scale(.955,.975) rotate(-.8deg); }
+  68% { transform: translate3d(0,-3px,0) scale(1.012,.995) rotate(.35deg); }
+  100% { transform: translate3d(0,0,0) scale(1) rotate(0); }
+}
+#homeScreen .tap-button.mascot-button.is-hit .tap-mascot {
+  animation: te-factory-press-017 .34s cubic-bezier(.2,.82,.22,1);
+  backface-visibility: hidden;
+}
+#homeScreen .tap-button.mascot-button.is-hit {
+  background: transparent !important; box-shadow: none !important; filter: none !important;
+}
+#homeScreen .energy-meter {
+  color: #f0f5e9; border-color: rgba(215,232,196,.34); background: rgba(13,25,17,.88);
+}
+#homeScreen .energy-meter-caption,
+#homeScreen .energy-meter-caption span,
+#homeScreen .energy-note { color: #e5eddc; opacity: 1; }
+#homeScreen .energy-meter-caption strong { color: #fff; font-weight: 800; }
+#homeScreen .energy-track { background: #52634c; border: 1px solid rgba(255,255,255,.16); }
+#homeScreen .energy-fill { background: #a9d879; }
+#homeScreen .atlas-lot { padding-bottom: 23px; }
+#homeScreen .atlas-lot-name {
+  width: 100%; max-width: 100%; min-height: 2.35em; padding: 0 2px;
+  color: #f0f4e9; font-size: 9px; line-height: 1.18; font-weight: 700;
+  overflow-wrap: anywhere; text-shadow: 0 1px 2px rgba(0,0,0,.65);
+}
+#homeScreen .atlas-lot-count {
+  left: 50%; right: auto; bottom: 4px; max-width: calc(100% - 8px);
+  transform: translateX(-50%); white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; color: #f1f5e9; background: #17251a;
+  border-color: #9aaf7d; font-size: 7px;
+}
+#homeScreen .atlas-road-label { color: #d3dfc5; opacity: 1; }
+.top .profile-chip {
+  width: 42px; min-width: 42px; height: 42px; padding: 0;
+  justify-content: center; border-radius: 50%;
+}
+.top .profile-chip .profile-name { display: none; }
+.top .profile-chip .avatar {
+  display: grid; place-items: center; width: 28px; height: 28px; margin: 0;
+  color: #fff; background: #267848; border: 0; font-size: 20px; line-height: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #homeScreen .tap-button.mascot-button.is-hit .tap-mascot { animation: none; }
+}
