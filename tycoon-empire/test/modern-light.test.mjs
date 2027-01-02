@@ -229,3 +229,10 @@ test("factory tap animation is explicitly defined and energy and city labels rem
   assert.match(css, /\.top \.profile-chip \.profile-name \{ display: none; \}/);
   assert.match(css, /\.top \.profile-chip \.avatar\s*\{[^}]*font-size: 20px/s);
 });
+
+
+test("investment recommendation has a compact responsive layout and visible action state", () => {
+  assert.match(css, /#businessScreen \.investment-pick\s*\{[^}]*grid-template-columns:\s*minmax\(0,1fr\) minmax\(112px,auto\)/s);
+  assert.match(css, /#businessScreen \.investment-pick-action:disabled\s*\{[^}]*opacity:\s*1/s);
+  assert.match(css, /@media \(max-width: 390px\)\s*\{\s*#businessScreen \.investment-pick\s*\{[^}]*grid-template-columns:\s*minmax\(0,1fr\)/s);
+});
