@@ -15,6 +15,13 @@ test("share metadata avoids advertising an unverified image", () => {
   assert.doesNotMatch(html, /og:image|twitter:image/);
 });
 
+test("Modern Light overrides are loaded after the legacy base stylesheet", () => {
+  const baseLink = html.indexOf('<link rel="stylesheet" href="./game-base.css?v=0.1.0">');
+  const themeLink = html.indexOf('<link rel="stylesheet" href="./modern-light.css?v=0.1.6">');
+  assert.ok(baseLink >= 0, "base stylesheet must be present");
+  assert.ok(themeLink > baseLink, "theme stylesheet must load after base styles so equal-specificity overrides win");
+});
+
 test("Modern Light stylesheet is loaded as a versioned layer without changing gameplay modules", () => {
   assert.ok(html.includes('<link rel="stylesheet" href="./game-base.css?v=0.1.0">'));
   assert.match(html, /name="theme-color" content="#f5f7f2"/);
