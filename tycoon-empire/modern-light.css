@@ -542,3 +542,10 @@ input:focus-visible {
 @media (max-width: 340px) {
   #homeScreen .atlas-legend { font-size: 9px; gap: 8px; }
 }
+
+
+/* Ranking metadata: replace legacy pale-on-dark text colors on white sheets. */
+#ratingScreen .ranking-sheet .setting-note { color: #586a5b; }
+#ratingScreen .ranking-sheet .setting-row { color: #586a5b; }
+#ratingScreen .ranking-sheet .setting-row span { color: #586a5b; }
+#ratingScreen .ranking-sheet .setting-row strong { color: #26382a; }
