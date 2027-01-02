@@ -98,3 +98,11 @@ test("fractional balances from passive income remain spendable in the resource m
   assert.equal(sell.ok, true);
   assert.equal(sell.coinDelta, quote.sellPrice);
 });
+
+
+test("market quote rejects timestamps outside the supported JavaScript date range", () => {
+  for (const timestamp of [Number.NaN, Number.POSITIVE_INFINITY, -1, 8_640_000_000_000_001, Number.MAX_SAFE_INTEGER]) {
+    assert.equal(getResourceMarketQuote("food", timestamp), null);
+  }
+  assert.ok(getResourceMarketQuote("food", 8_640_000_000_000_000));
+});
