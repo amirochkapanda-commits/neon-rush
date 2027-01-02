@@ -7,7 +7,10 @@ import { readFileSync as readReferralFetchSource } from "node:fs";
 
 const referralFetchSource = readReferralFetchSource(new URL("../referral-fetch.mjs", import.meta.url), "utf8");
 
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+// Combine linked stylesheets for legacy static assertions while keeping the HTML source separate.
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8")
+  + "\n" + readFileSync(new URL("../game-base.css", import.meta.url), "utf8")
+  + "\n" + readFileSync(new URL("../modern-light.css", import.meta.url), "utf8");
 const catalogSource = readFileSync(new URL("../game-catalog.mjs", import.meta.url), "utf8");
 const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
 assert.ok(match, "the main module script must exist");
