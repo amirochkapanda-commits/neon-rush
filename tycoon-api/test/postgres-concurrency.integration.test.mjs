@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { Pool } from "pg";
 import { accrueOffline, createInitialState, encodePersistedGameState } from "../game.mjs";
+import { getListingPointsSummary, recordLeaderboardAction } from "../leaderboard.mjs";
 
 const enabled = Boolean(process.env.DATABASE_URL);
 const botToken = process.env.TELEGRAM_BOT_TOKEN || "";
@@ -349,6 +350,77 @@ test("PostgreSQL preserves one coherent state when a purchase races an upgrade",
   const upgradeWon = state.businesses.kiosk === 1 && state.upgrades.kiosk === 1 && state.buys === 0;
   assert.ok(purchaseWon || upgradeWon,
     "the persisted business state must match exactly one complete winning operation");
+});
+
+test("PostgreSQL enforces weekly Listing Points caps and resets categories at the next UTC week", { skip: !enabled }, async () => {
+  const id = nextPlayerId();
+  await createSession(id);
+  const player = await pool.query(
+    "SELECT created_at FROM tycoon_players WHERE telegram_user_id = $1",
+    [id]
+  );
+  assert.equal(player.rowCount, 1);
+
+  // Seed the first week just below the strategy cap, with a matching audit entry.
+  await pool.query(
+    "INSERT INTO tycoon_weekly_scores (telegram_user_id, week_start, league, strategy_tp, weekly_tp) VALUES ($1, $2, 'rookie', 19.5, 19.5)",
+    [id, "2027-01-04"]
+  );
+  await pool.query(
+    "INSERT INTO tycoon_listing_points_ledger (telegram_user_id, week_start, action_type, category, points) VALUES ($1, $2, 'research', 'strategy', 19.5)",
+    [id, "2027-01-04"]
+  );
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const capped = await recordLeaderboardAction(client, {
+      playerId: id,
+      createdAt: player.rows[0].created_at,
+      actionType: "research",
+      timestamp: Date.parse("2027-01-04T12:00:00.000Z")
+    });
+    const nextWeek = await recordLeaderboardAction(client, {
+      playerId: id,
+      createdAt: player.rows[0].created_at,
+      actionType: "research",
+      timestamp: Date.parse("2027-01-11T12:00:00.000Z")
+    });
+    await client.query("COMMIT");
+    assert.equal(capped.strategy_tp, 20, "the first week must stop exactly at the strategy cap");
+    assert.equal(nextWeek.strategy_tp, 5, "the next UTC week must start with a fresh category allowance");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+
+  const aggregates = await pool.query(
+    "SELECT week_start, strategy_tp, weekly_tp FROM tycoon_weekly_scores WHERE telegram_user_id = $1 ORDER BY week_start",
+    [id]
+  );
+  assert.equal(aggregates.rowCount, 2);
+  assert.deepEqual(aggregates.rows.map(row => ({
+    week: String(row.week_start).slice(0, 10),
+    strategy: Number(row.strategy_tp),
+    total: Number(row.weekly_tp)
+  })), [
+    { week: "2027-01-04", strategy: 20, total: 20 },
+    { week: "2027-01-11", strategy: 5, total: 5 }
+  ]);
+
+  const ledger = await pool.query(
+    "SELECT COALESCE(SUM(points), 0)::numeric AS total, COUNT(*)::int AS count FROM tycoon_listing_points_ledger WHERE telegram_user_id = $1",
+    [id]
+  );
+  assert.equal(Number(ledger.rows[0].total), 25);
+  assert.equal(ledger.rows[0].count, 3);
+
+  const summary = await getListingPointsSummary(pool, { playerId: id, limit: 50 });
+  assert.equal(summary.balance, 25, "all-time balance must match the complete ledger total");
+  assert.equal(summary.entries.length, 3);
+  assert.equal(summary.entries.reduce((sum, entry) => sum + entry.points, 0), 25);
 });
 
 test("PostgreSQL allows a legacy save import after an untouched server session advances its time anchors", { skip: !enabled }, async () => {
