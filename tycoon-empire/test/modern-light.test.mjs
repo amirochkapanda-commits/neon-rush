@@ -208,3 +208,14 @@ test("tasks, friends and leaderboard use consistent light mobile surfaces and re
   assert.match(coreTabs, /@media \(max-width: 390px\)[\s\S]*#tasksScreen \.quest \{[\s\S]*grid-template-columns:\s*34px minmax\(0,1fr\)/);
   assert.match(coreTabs, /min-height:\s*44px/);
 });
+
+
+test("app shell and home tab have consistent compact mobile header and safe-area navigation", () => {
+  const shell = css.slice(css.lastIndexOf("/* App shell and home:"));
+  for (const selector of [".app > .top", ".app > .top .brand-mark", ".app > .top .profile-chip", ".app > .nav", ".app > .nav .nav-btn.active", "#homeScreen > .tap-panel", "#homeScreen .energy-meter"]) {
+    assert.ok(shell.includes(selector), "missing shell/home styling: " + selector);
+  }
+  assert.match(shell, /env\(safe-area-inset-bottom\)/);
+  assert.match(shell, /@media \(max-width: 390px\)[\s\S]*\.app > \.nav \.nav-btn/);
+  assert.match(shell, /min-height:\s*54px/);
+});
