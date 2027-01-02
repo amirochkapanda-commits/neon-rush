@@ -35,11 +35,9 @@ export function rankInvestmentCandidates(catalog, {
   purchaseCost,
   upgradeCost,
   incomeFor,
-  accrualHoursPerDay = 5
 } = {}) {
   if (!Array.isArray(catalog) || typeof purchaseCost !== "function" ||
-      typeof upgradeCost !== "function" || typeof incomeFor !== "function" ||
-      !Number.isFinite(accrualHoursPerDay) || accrualHoursPerDay <= 0 || accrualHoursPerDay > 24) return [];
+      typeof upgradeCost !== "function" || typeof incomeFor !== "function") return [];
 
   const currentLevel = safeCount(level);
   const verifiedReferrals = safeCount(referralCount);
@@ -55,9 +53,9 @@ export function rankInvestmentCandidates(catalog, {
     const gainPerSecond = after - before;
     if (!Number.isSafeInteger(price) || price <= 0 ||
         !Number.isFinite(after) || gainPerSecond <= 0) return;
-    // Estimate calendar payback using an explicit session-frequency assumption.
-    // The server caps each idle gap, not the sum of all idle gaps in one day.
-    const paybackSeconds = (price / gainPerSecond) * (24 / accrualHoursPerDay);
+    // Payback is continuous income-accrual time, not calendar time.
+    // Daily active/idle patterns are unknown, and the five-hour cap applies per idle gap.
+    const paybackSeconds = price / gainPerSecond;
     if (!Number.isFinite(paybackSeconds) || paybackSeconds <= 0) return;
     candidates.push(Object.freeze({
       type, id: item.id, cost: price, gainPerSecond,
