@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./game-base.css?v=0.1.0">
-  <link rel="stylesheet" href="./modern-light.css?v=0.1.6">
+  <link rel="stylesheet" href="./modern-light.css?v=0.1.7">
 </head>
 <body>
   <div class="app">
@@ -369,7 +369,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
       if(soundVolume&&soundVolumeValue){soundVolume.value=String(Math.round(audioFeedback.volume*100));soundVolumeValue.textContent=soundVolume.value+"%";soundVolume.addEventListener("input",()=>{const value=audioFeedback.setVolume(Number(soundVolume.value)/100);soundVolumeValue.textContent=Math.round(value*100)+"%";});}
       document.addEventListener("pointerdown",()=>{void audioFeedback.unlock();},{passive:true});
       document.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){void audioFeedback.unlock();}},{passive:true});
-      let playerName=localeController.t("common.defaultPlayerName"), playerInitial="T";
+      let playerName=localeController.t("common.defaultPlayerName"), playerInitial="♙";
       if(tg){
         try{tg.ready();tg.expand();if(tg.themeParams && tg.setHeaderColor)tg.setHeaderColor("#f5f7f2");if(tg.setBackgroundColor)tg.setBackgroundColor("#f4f7f2");}catch(e){}
         const u=tg.initDataUnsafe && tg.initDataUnsafe.user;
@@ -862,7 +862,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
             ? '<button type="button" class="buy-btn" data-open-friends aria-label="'+purchaseAria+'">'+purchaseLabel+'</button>'
             : '<button type="button" class="buy-btn" data-buy="'+item.id+'" '+((locked||!afford)?'disabled':'')+' aria-label="'+purchaseAria+'">'+purchaseLabel+'<span class="buy-cost">'+(locked?'':fmt(price)+' ◈')+'</span></button>';
           const upgradeAction=qty
-            ? !serverGameMode&&tier>=5
+            ? tier>=5
               ? '<div class="biz-max">'+localeController.t("business.max")+'</div>'
               : '<button type="button" class="upgrade-btn" data-upgrade="'+item.id+'" '+(!serverGameMode&&state.coins<uPrice?'disabled':'')+' aria-label="'+localeController.t("business.upgradeActionAria",{name:localeController.t("business."+item.id+".name")})+'">'+localeController.t('business.action.upgrade')+'<span class="buy-cost">'+fmt(uPrice)+' ◈</span></button>'
             : '';
@@ -1009,7 +1009,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
           ?localeController.t("tasks.dailyClaimedCopy")+" "+localeController.t("tasks.dailyNextReward",{reward:getDailyReward(state.streak+1)})
           :localeController.t("tasks.dailyCycleCopy");
         $("streakInfo").textContent=localeController.t("tasks.streakDays",{count:state.daily.claimed?state.streak:Math.max(0,nextDailyStreak()-1)});
-        $("achievementList").innerHTML=achievements().map(a=>'<div class="achievement '+(a.claimed?'is-claimed':a.unlocked?'is-ready':'is-locked')+'"><div class="ach-icon" aria-hidden="true">'+a.icon+'</div><div><div class="ach-title">'+a.title+'</div><div class="ach-desc">'+a.description+'</div><div class="ach-desc">'+localeController.t("tasks.progress")+': '+fmt(a.progress)+' / '+fmt(a.target)+(a.unit?' '+a.unit:'')+'</div><div class="reward">'+localeController.t("tasks.reward")+': +'+fmt(a.reward)+' ◈</div></div>'+(a.claimed?'<div class="ach-status">'+localeController.t("tasks.received")+'</div>':a.unlocked?'<button type="button" class="claim-btn ready" data-achievement="'+a.id+'" aria-label="'+localeController.t("tasks.claimAchievementAria",{title:a.title})+'">'+localeController.t("tasks.claimAction")+'</button>':'<div class="ach-status">'+localeController.t("tasks.onTheWay")+'</div>')+'</div>').join("");
+        $("achievementList").innerHTML=achievements().filter(a=>!a.claimed).map(a=>'<div class="achievement '+(a.claimed?'is-claimed':a.unlocked?'is-ready':'is-locked')+'"><div class="ach-icon" aria-hidden="true">'+a.icon+'</div><div><div class="ach-title">'+a.title+'</div><div class="ach-desc">'+a.description+'</div><div class="ach-desc">'+localeController.t("tasks.progress")+': '+fmt(a.progress)+' / '+fmt(a.target)+(a.unit?' '+a.unit:'')+'</div><div class="reward">'+localeController.t("tasks.reward")+': +'+fmt(a.reward)+' ◈</div></div>'+(a.claimed?'<div class="ach-status">'+localeController.t("tasks.received")+'</div>':a.unlocked?'<button type="button" class="claim-btn ready" data-achievement="'+a.id+'" aria-label="'+localeController.t("tasks.claimAchievementAria",{title:a.title})+'">'+localeController.t("tasks.claimAction")+'</button>':'<div class="ach-status">'+localeController.t("tasks.onTheWay")+'</div>')+'</div>').join("");
       }
       function syncGoalAction(){
         const action=$("goalAction");
@@ -1102,7 +1102,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         $("tapHint").textContent=localeController.t("mine.tapHint",{reward:fmt(tapReward())});
         renderEnergyMeter();
         renderGoal();
-        $("playerName").textContent=playerName;$("avatar").textContent=playerInitial;
+        $("playerName").textContent=playerName;$("avatar").textContent="♙";
         $("profileName").textContent=playerName;$("profileAvatar").textContent=playerInitial;
         $("profileLevel").textContent=localeController.t("profile.levelLine",{level:lvl,rank:localeController.t(lvl<3?"profile.rank.beginner":lvl<7?"profile.rank.entrepreneur":lvl<12?"profile.rank.magnate":"profile.rank.legend")});
         $("profileEarned").textContent=fmt(state.lifetime)+" ◈";$("profileTaps").textContent=fmt(state.taps);$("profileBuys").textContent=fmt(state.buys);$("profileResearch").textContent=catalog.reduce((sum,item)=>sum+upgradeLevel(item.id),0)+" / "+(catalog.length*5);$("profileIncome").textContent=fmtRate(income*3600)+" "+localeController.t("mine.incomeUnit");
