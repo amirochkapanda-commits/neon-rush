@@ -5,28 +5,28 @@ import { readFileSync } from "node:fs";
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
 test("all button elements declare exactly one non-submitting button type", () => {
-  const buttons = [...html.matchAll(/<button\\b[^>]*>/g)].map(([tag]) => tag);
+  const buttons = [...html.matchAll(/<button\b[^>]*>/g)].map(([tag]) => tag);
   assert.ok(buttons.length >= 20, "the markup audit should cover the full button set");
   for (const [index, tag] of buttons.entries()) {
-    const types = [...tag.matchAll(/\\btype="([^"]+)"/g)].map(([, value]) => value);
+    const types = [...tag.matchAll(/\btype="([^"]+)"/g)].map(([, value]) => value);
     assert.deepEqual(types, ["button"], `button ${index + 1} must have exactly one type=button`);
   }
 });
 
 test("static and template buttons expose a visible or explicit accessible name", () => {
-  const buttons = [...html.matchAll(/<button\\b([^>]*)>([\\s\\S]*?)<\\/button>/g)];
+  const buttons = [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
   assert.ok(buttons.length >= 20, "the audit must inspect static and template buttons");
   for (const [index, [, attributes, body]] of buttons.entries()) {
-    const explicitName = /\\baria-label=/.test(attributes);
-    const localizedName = /\\bdata-i18n(?:-[\\w-]+)?=/.test(attributes + body);
-    const visibleName = body.replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim();
+    const explicitName = /\baria-label=/.test(attributes);
+    const localizedName = /\bdata-i18n(?:-[\w-]+)?=/.test(attributes + body);
+    const visibleName = body.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     assert.ok(explicitName || localizedName || visibleName.length > 0,
       `button ${index + 1} must not be unnamed`);
   }
 });
 
 test("static HTML element IDs are unique", () => {
-  const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(([, id]) => id);
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id);
   const seen = new Set();
   const duplicates = new Set();
   for (const id of ids) {
