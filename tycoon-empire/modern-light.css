@@ -915,3 +915,108 @@ input:focus-visible {
   #friendsScreen .referral-share { align-items: stretch; flex-direction: column; }
   #friendsScreen .referral-share-btn { width: 100%; }
 }
+
+
+/* App shell and home: align the brand, profile, factory panel and fixed navigation. */
+.app > .top {
+  min-height: 64px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #e1e9dd;
+  background: rgba(250,252,248,.96);
+}
+.app > .top .brand { min-width: 0; gap: 10px; }
+.app > .top .brand-mark {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #d5e4ce;
+  border-radius: 12px;
+  background: #eaf3e5;
+  color: #28794a;
+}
+.app > .top .brand-name { color: #203326; font-size: 13px; letter-spacing: 1.5px; }
+.app > .top .brand-sub { color: #718174; font-size: 8px; letter-spacing: 1px; }
+.app > .top .profile-chip {
+  min-width: 0;
+  max-width: 44%;
+  gap: 8px;
+  padding: 5px 0 5px 10px;
+  border-left: 1px solid #e1e9dd;
+}
+.app > .top .avatar {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #d4e4cc;
+  background: #eaf3e5;
+  color: #28794a;
+}
+.app > .top .profile-name {
+  overflow: hidden;
+  color: #344638;
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app > .nav {
+  padding: 7px max(8px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  border-top: 1px solid #dce7da;
+  background: rgba(250,252,248,.97);
+  box-shadow: 0 -7px 22px rgba(34,64,42,.055);
+  backdrop-filter: blur(14px);
+}
+.app > .nav .nav-btn {
+  min-width: 0;
+  min-height: 54px;
+  gap: 4px;
+  border-radius: 12px;
+  color: #718174;
+  font-size: 10px;
+  font-weight: 700;
+}
+.app > .nav .nav-btn .nav-icon {
+  width: 21px;
+  height: 21px;
+}
+.app > .nav .nav-btn.active {
+  background: #eaf3e5;
+  color: #28794a;
+}
+.app > .nav .nav-btn.active .nav-icon { color: #28794a; }
+#homeScreen > .tap-panel {
+  gap: 10px;
+  padding: 19px 16px 15px;
+  border-radius: 20px;
+}
+#homeScreen .tap-kicker { font-size: 9px; letter-spacing: 1.35px; }
+#homeScreen .tap-copy h3 { font-size: clamp(21px, 5.4vw, 25px); line-height: 1.2; }
+#homeScreen .tap-copy p { max-width: 340px; font-size: 11px; line-height: 1.55; }
+#homeScreen .tap-hint {
+  margin-top: 3px;
+  color: #e2d8bf;
+  font-size: 11px;
+  font-weight: 700;
+}
+#homeScreen .energy-meter {
+  margin-top: 6px;
+  padding: 11px 12px;
+  border: 1px solid rgba(220,232,204,.16);
+  border-radius: 12px;
+  background: rgba(10,20,12,.2);
+}
+#homeScreen .energy-meter-caption { color: #d1d9c6; font-size: 11px; }
+#homeScreen .energy-meter-caption strong { color: #f7f5e9; font-size: 12px; }
+#homeScreen .energy-note { color: #c1ccb9; font-size: 10px; }
+@media (max-width: 390px) {
+  .app > .top { min-height: 58px; padding: 8px 11px; }
+  .app > .top .brand-mark { width: 34px; height: 34px; }
+  .app > .top .brand-name { font-size: 11px; letter-spacing: 1px; }
+  .app > .top .brand-sub { font-size: 7px; letter-spacing: .55px; }
+  .app > .top .profile-chip { max-width: 42%; gap: 6px; padding-left: 7px; }
+  .app > .top .avatar { flex-basis: 29px; width: 29px; height: 29px; }
+  .app > .top .profile-name { font-size: 10px; }
+  .app > .nav { gap: 2px; padding-left: 5px; padding-right: 5px; }
+  .app > .nav .nav-btn { min-height: 50px; font-size: 9px; }
+  #homeScreen > .tap-panel { padding: 16px 12px 13px; }
+  #homeScreen .tap-copy p { font-size: 10px; }
+}
