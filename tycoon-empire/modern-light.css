@@ -472,3 +472,73 @@ input:focus-visible {
   outline-offset: 5px;
   border-radius: 12px;
 }
+
+
+/* City atlas: bring the district map into the same light, legible visual system. */
+#homeScreen .atlas-kicker { color: #267848; }
+#homeScreen .atlas-heading h2 { color: #1b2b20; }
+#homeScreen .atlas-count {
+  color: #286d42;
+  border-color: #c8ddc6;
+  background: #edf5e9;
+}
+#homeScreen .atlas-subline { color: #586a5b; }
+#homeScreen .atlas-map {
+  border-color: #d3e2ce;
+  background-color: #edf4e9;
+  background-image:
+    radial-gradient(ellipse at 18% 18%, rgba(116,160,103,.09), transparent 25%),
+    radial-gradient(ellipse at 84% 78%, rgba(145,180,151,.08), transparent 28%),
+    linear-gradient(135deg, rgba(91,130,86,.045) 25%, transparent 25%, transparent 75%, rgba(91,130,86,.045) 75%);
+}
+#homeScreen .atlas-map:before,
+#homeScreen .atlas-map:after {
+  background: #dce8d8;
+}
+#homeScreen .atlas-map:before {
+  border-color: #c4d5c0;
+  box-shadow: 0 -2px 0 rgba(37,75,43,.035), 0 2px 0 rgba(37,75,43,.035);
+}
+#homeScreen .atlas-map:after { border-color: #c4d5c0; }
+#homeScreen .atlas-lot {
+  transform: none;
+  border-color: #c8d8c4;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 2px 0 rgba(28,54,35,.055);
+}
+#homeScreen .atlas-lot:before { border-color: rgba(38,120,72,.12); }
+#homeScreen .atlas-lot-name { color: #26382a; font-size: 8px; }
+#homeScreen .atlas-lot-index { color: #586a5b; }
+#homeScreen .atlas-lot-state { background: #899a87; }
+#homeScreen .atlas-lot-count {
+  color: #286d42;
+  border-color: #c8ddc6;
+  background: #edf5e9;
+}
+#homeScreen .atlas-lot.is-built {
+  border-color: color-mix(in srgb, var(--lot-accent) 48%, #b8cfb3);
+  background: linear-gradient(145deg, #e4f0e0, #f4f8f1);
+}
+#homeScreen .atlas-lot.is-built .atlas-lot-state {
+  background: #267848;
+  box-shadow: 0 0 0 2px rgba(38,120,72,.12);
+}
+#homeScreen .atlas-lot.is-open {
+  border-color: #d8c49e;
+  background: #f8f5eb;
+}
+#homeScreen .atlas-lot.is-locked {
+  opacity: .68;
+  background: #f1f4ef;
+}
+#homeScreen .atlas-legend { color: #586a5b; }
+#homeScreen .atlas-dot { background: #899a87; }
+#homeScreen .atlas-dot.built { background: #267848; }
+#homeScreen .atlas-dot.open { background: #b48b4e; }
+#homeScreen .atlas-road-label { color: #55705b; }
+@media (max-width: 390px) {
+  #homeScreen .atlas-lot-name { font-size: 8px; }
+}
+@media (max-width: 340px) {
+  #homeScreen .atlas-legend { font-size: 9px; gap: 8px; }
+}
