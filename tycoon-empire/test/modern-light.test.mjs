@@ -161,3 +161,10 @@ test("Modern Light city atlas uses readable light map, parcel and legend surface
   assert.match(css, /#homeScreen \.atlas-lot-name\s*\{\s*color:\s*#26382a/);
   assert.match(css, /#homeScreen \.atlas-lot\s*\{\s*transform:\s*none/);
 });
+
+
+test("Modern Light ranking metadata keeps note and status rows readable on white sheets", () => {
+  assert.match(css, /#ratingScreen \.ranking-sheet \.setting-note\s*\{\s*color:\s*#586a5b/);
+  assert.match(css, /#ratingScreen \.ranking-sheet \.setting-row\s*\{\s*color:\s*#586a5b/);
+  assert.match(css, /#ratingScreen \.ranking-sheet \.setting-row strong\s*\{\s*color:\s*#26382a/);
+});
