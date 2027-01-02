@@ -248,7 +248,7 @@ test("primary navigation exposes five uniquely named tab controls linked to real
   }
   assert.deepEqual([...seen].sort(), [...expected.keys()].sort());
   for (const screenId of expected.values()) {
-    assert.match(html, new RegExp('<section id="' + screenId + '" class="tab-screen(?: active)?">'));
+    assert.match(html, new RegExp('<section id="' + screenId + '" class="tab-screen(?: active)?" aria-labelledby="[^"]+">'));
   }
 });
 
