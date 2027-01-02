@@ -187,3 +187,14 @@ test("Modern Light business cards override the legacy grid and keep the record r
   assert.match(css, /#businessScreen \.business \.biz-icon\s*\{\s*display:\s*none/);
   assert.match(css, /@media \(max-width: 390px\)[\s\S]*#businessScreen \.business\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+82px/s);
 });
+
+
+test("business cards keep readable full-width details and balanced purchase controls on mobile", () => {
+  const layout = css.slice(css.lastIndexOf("/* Business cards: use the full content width"));
+  assert.match(layout, /#businessScreen \.business\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s);
+  assert.match(layout, /#businessScreen \.business \.biz-record\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*2/s);
+  assert.match(layout, /#businessScreen \.business \.biz-actions\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*3/s);
+  assert.match(layout, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(layout, /@media \(max-width: 340px\)[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(layout, /min-height:\s*46px/);
+});
