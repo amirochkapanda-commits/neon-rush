@@ -41,7 +41,9 @@ export function isPristineGameState(state) {
 }
 
 function deepFreeze(value) {
-  if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
+  if (!value || typeof value !== "object") return value;
+  // A shallow-frozen parent can still contain mutable descendants. Always walk
+  // the complete object graph before returning the frozen root.
   for (const nested of Object.values(value)) deepFreeze(nested);
   return Object.freeze(value);
 }
