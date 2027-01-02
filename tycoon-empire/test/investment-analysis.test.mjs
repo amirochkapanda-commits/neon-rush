@@ -2,19 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateInvestmentPayback, formatPayback } from "../investment-analysis.mjs";
 
-test("payback uses the marginal income increase rather than total income", () => {
+test("payback uses marginal income and reports continuous accrual time", () => {
   const result = calculateInvestmentPayback(600, 100, 120);
   assert.equal(result.gainPerSecond, 20);
-  assert.equal(result.seconds, 144);
-  assert.equal(calculateInvestmentPayback(600, 100, 120, 24).seconds, 30);
+  assert.equal(result.seconds, 30);
+  assert.equal(calculateInvestmentPayback(600, 100, 120).seconds, 30);
 });
 
 test("payback safely handles zero gain and invalid inputs", () => {
   assert.deepEqual(calculateInvestmentPayback(100, 10, 10), { seconds: null, gainPerSecond: 0 });
   assert.equal(calculateInvestmentPayback(100, 10, 9).seconds, null);
   assert.equal(calculateInvestmentPayback(NaN, 10, 20).seconds, null);
-  assert.equal(calculateInvestmentPayback(100, 10, 20, 0).seconds, null);
-  assert.equal(calculateInvestmentPayback(100, 10, 20, 25).seconds, null);
 });
 
 test("payback formatter uses readable Russian time units", () => {
