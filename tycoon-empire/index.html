@@ -865,7 +865,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         const affordable=serverGameMode||state.coins>=best.cost;
         const buttonLabel=affordable?copy.invest:copy.save;
         const payback=formatPayback(best.paybackSeconds,localeController.locale);
-        return '<aside class="investment-pick" aria-live="polite"><div class="investment-pick-copy"><div class="investment-pick-eyebrow">'+copy.eyebrow+'</div><strong>'+name+' · '+(best.type==="upgrade"?copy.upgrade:copy.buy)+'</strong><div class="investment-pick-metrics"><span>'+copy.payback+' <b>'+payback+'</b></span><span>'+copy.gain+' <b>+'+fmtRate(best.gainPerHour*3600)+' ◈</b></span></div></div><button type="button" class="investment-pick-action" '+action+' '+(affordable?"":"disabled")+'>'+buttonLabel+'<small>'+fmt(best.cost)+' ◈</small></button></aside>';
+        return '<aside class="investment-pick" aria-live="polite"><div class="investment-pick-copy"><div class="investment-pick-eyebrow">'+copy.eyebrow+'</div><strong>'+name+' · '+(best.type==="upgrade"?copy.upgrade:copy.buy)+'</strong><div class="investment-pick-metrics"><span>'+copy.payback+' <b>'+payback+'</b></span><span>'+copy.gain+' <b>+'+fmtRate(best.gainPerHour)+' ◈</b></span></div></div><button type="button" class="investment-pick-action" '+action+' '+(affordable?"":"disabled")+'>'+buttonLabel+'<small>'+fmt(best.cost)+' ◈</small></button></aside>';
       }
       function renderBusiness(containerId,limit){
         const node=$(containerId);if(!node)return;
