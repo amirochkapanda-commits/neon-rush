@@ -107,6 +107,27 @@ CREATE UNIQUE INDEX IF NOT EXISTS tycoon_listing_points_legacy_backfill_idx
   ON tycoon_listing_points_ledger (telegram_user_id, week_start, category)
   WHERE action_type = 'legacy_backfill';
 
+-- Remove legacy rows fully covered by live ledger entries before updating them:
+-- points has a CHECK (points > 0), so zero remainders must be deleted, not updated.
+DELETE FROM tycoon_listing_points_ledger l
+USING tycoon_weekly_scores s
+WHERE l.action_type = 'legacy_backfill'
+  AND s.telegram_user_id = l.telegram_user_id
+  AND s.week_start = l.week_start
+  AND CASE l.category
+    WHEN 'activity' THEN s.activity_tp
+    WHEN 'empire' THEN s.empire_tp
+    WHEN 'strategy' THEN s.strategy_tp
+    WHEN 'events' THEN s.event_tp
+  END <= COALESCE((
+    SELECT SUM(x.points)
+    FROM tycoon_listing_points_ledger x
+    WHERE x.telegram_user_id = l.telegram_user_id
+      AND x.week_start = l.week_start
+      AND x.category = l.category
+      AND x.action_type <> 'legacy_backfill'
+  ), 0);
+
 UPDATE tycoon_listing_points_ledger l
 SET points = GREATEST(
   CASE l.category
