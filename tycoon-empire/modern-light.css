@@ -549,3 +549,152 @@ input:focus-visible {
 #ratingScreen .ranking-sheet .setting-row { color: #586a5b; }
 #ratingScreen .ranking-sheet .setting-row span { color: #586a5b; }
 #ratingScreen .ranking-sheet .setting-row strong { color: #26382a; }
+
+
+/* Mobile business portfolio layout.
+   These unlayered rules intentionally override the legacy unlayered grid
+   declarations in game-base.css; layered art rules alone cannot do that. */
+#businessScreen .business {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px;
+  grid-template-rows: 104px auto;
+  align-items: start;
+  gap: 0 12px;
+  min-width: 0;
+  padding: 0 0 14px;
+  overflow: hidden;
+  border: 1px solid #dce7dc;
+  border-left: 3px solid var(--biz-accent, #a8cd87);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 13px rgba(28, 54, 35, .045);
+}
+#businessScreen .business .biz-scene {
+  display: block;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+  height: 104px;
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-bottom: 1px solid #dce7dc;
+  background: #203326;
+}
+#businessScreen .business .biz-landscape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#businessScreen .business .biz-icon { display: none; }
+#businessScreen .business .biz-record {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  padding: 11px 0 0 12px;
+}
+#businessScreen .business .biz-record-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 5px;
+}
+#businessScreen .business .biz-name {
+  min-width: 0;
+  color: #1b2b20;
+  font: 750 15px/1.25 "Outfit", sans-serif;
+  letter-spacing: -.2px;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+#businessScreen .business .biz-meta {
+  max-width: 38ch;
+  color: #586a5b;
+  font: 500 11px/1.45 "Outfit", sans-serif;
+}
+#businessScreen .business .biz-income {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 7px;
+  color: #28794a;
+  font: 750 12px/1.3 "Outfit", sans-serif;
+}
+#businessScreen .business .biz-income span { color: #586a5b; font-size: 9px; }
+#businessScreen .business .biz-actions {
+  display: grid;
+  grid-column: 2;
+  grid-row: 2;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  padding: 12px 10px 0 0;
+}
+#businessScreen .business .biz-actions .buy-btn,
+#businessScreen .business .biz-actions .upgrade-btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 7px 4px;
+  font: 750 10px/1.15 "Outfit", sans-serif;
+}
+#businessScreen .business .biz-actions .buy-btn {
+  border: 1px solid #d5e8ca;
+  border-radius: 11px;
+  background: #28794a;
+  color: #fff;
+  box-shadow: 0 2px 0 #1d5e38;
+}
+#businessScreen .business .biz-actions .buy-btn:disabled {
+  border-color: #d7dfd4;
+  background: #edf1eb;
+  color: #586a5b;
+  box-shadow: none;
+  opacity: 1;
+}
+#businessScreen .business .buy-cost { margin: 2px 0 0; font-size: 9px; }
+#businessScreen .business .upgrade-btn {
+  border: 1px solid #cfe0ca;
+  border-radius: 10px;
+  background: #edf5e9;
+  color: #267848;
+}
+#businessScreen .business .biz-upgrade { max-width: 100%; }
+#businessScreen .business .biz-upgrade-meta { color: #586a5b; }
+#businessScreen .business .biz-upgrade-meta b { color: #26382a; }
+#businessScreen .business .progress-wrap { background: #e7eee4; }
+#businessScreen .business .progress { background: var(--biz-accent, #8dbb75); }
+#businessScreen .business .biz-insights {
+  margin: 9px 0 0;
+  border-top: 1px solid #e2eae0;
+}
+#businessScreen .business .biz-insights summary { color: #586a5b; }
+#businessScreen .business .biz-insight-grid > div {
+  border: 1px solid #e0e9dd;
+  background: #f5f8f3;
+  color: #586a5b;
+}
+#businessScreen .business .biz-insight-grid b { color: #26382a; }
+@media (max-width: 390px) {
+  #businessScreen .business {
+    grid-template-columns: minmax(0, 1fr) 82px;
+    grid-template-rows: 96px auto;
+    gap: 0 8px;
+    padding-bottom: 12px;
+  }
+  #businessScreen .business .biz-scene { height: 96px; }
+  #businessScreen .business .biz-record { padding: 10px 0 0 10px; }
+  #businessScreen .business .biz-name { font-size: 14px; }
+  #businessScreen .business .biz-meta { font-size: 10px; }
+  #businessScreen .business .biz-actions { padding: 10px 8px 0 0; }
+}
+@media (max-width: 340px) {
+  #businessScreen .business { grid-template-columns: minmax(0, 1fr) 74px; gap: 0 6px; }
+  #businessScreen .business .biz-record { padding-left: 8px; }
+  #businessScreen .business .biz-actions { padding-right: 7px; }
+  #businessScreen .business .biz-actions .buy-btn,
+  #businessScreen .business .biz-actions .upgrade-btn { font-size: 9px; }
+}
