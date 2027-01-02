@@ -219,3 +219,13 @@ test("app shell and home tab have consistent compact mobile header and safe-area
   assert.match(shell, /@media \(max-width: 390px\)[\s\S]*\.app > \.nav \.nav-btn/);
   assert.match(shell, /min-height:\s*54px/);
 });
+
+
+test("factory tap animation is explicitly defined and energy and city labels remain high-contrast", () => {
+  assert.match(css, /@keyframes te-factory-press-017/);
+  assert.match(css, /\.tap-button\.mascot-button\.is-hit \.tap-mascot\s*\{[^}]*animation:\s*te-factory-press-017/s);
+  assert.match(css, /#homeScreen \.energy-meter-caption span,\s*#homeScreen \.energy-note \{ color: #e5eddc; opacity: 1; \}/);
+  assert.match(css, /#homeScreen \.atlas-lot-count\s*\{[^}]*left: 50%; right: auto/s);
+  assert.match(css, /\.top \.profile-chip \.profile-name \{ display: none; \}/);
+  assert.match(css, /\.top \.profile-chip \.avatar\s*\{[^}]*font-size: 20px/s);
+});
