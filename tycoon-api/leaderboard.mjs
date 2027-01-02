@@ -22,11 +22,15 @@ function assertValidTimestamp(timestamp) {
 }
 
 function safeDisplayName(value) {
-  return String(value ?? "")
-    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 64) || "Предприниматель";
+  return Array.from(String(value ?? "")
+    .replace(/[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]/g, " ")
+    // Strip bidirectional formatting controls so names cannot visually reorder
+    // adjacent leaderboard content or imitate another player's display.
+    .replace(/[\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]/g, "")
+    .replace(/\\s+/g, " ")
+    .trim())
+    .slice(0, 64)
+    .join("") || "Предприниматель";
 }
 
 export function getWeekStart(timestamp = Date.now()) {
