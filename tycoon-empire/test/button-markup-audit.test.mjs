@@ -37,13 +37,13 @@ test("static HTML element IDs are unique", () => {
 });
 
 test("static accessibility ID references resolve to existing unique elements", () => {
-  const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(([, id]) => id));
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id));
   const referenceAttributes = ["aria-labelledby", "aria-describedby", "aria-controls", "aria-owns", "for"];
   const missing = [];
   for (const attribute of referenceAttributes) {
-    const pattern = new RegExp("\\\\b" + attribute + '="([^"]+)"', "g");
+    const pattern = new RegExp("\\b" + attribute + '="([^"]+)"', "g");
     for (const [, value] of html.matchAll(pattern)) {
-      for (const id of value.trim().split(/\\s+/)) {
+      for (const id of value.trim().split(/\s+/)) {
         if (!ids.has(id)) missing.push(attribute + " -> " + id);
       }
     }
