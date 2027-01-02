@@ -137,3 +137,25 @@ test("authentication clock and freshness-window inputs reject invalid values", (
     assert.throws(() => verifyTelegramInitData(validData, token, now, invalidMaxAge), TypeError);
   }
 });
+
+
+test("auth_date must use Telegram's canonical positive integer timestamp format", () => {
+  for (const authDate of ["", "0", "00", "+1797249600", " 1797249600", "1797249600 ", "1.7972496e9", "1797249600.0"]) {
+    const data = signedInitData({ auth_date: authDate });
+    assert.throws(
+      () => verifyTelegramInitData(data, token, now),
+      error => error instanceof TelegramAuthError && error.code === "AUTH_EXPIRED",
+      `non-canonical auth_date ${JSON.stringify(authDate)} must be rejected`
+    );
+  }
+});
+
+test("Telegram initData freshness accepts the exact age and clock-skew boundaries", () => {
+  const nowSeconds = Math.floor(now / 1000);
+  const exactlyMaxAge = signedInitData({ auth_date: String(nowSeconds - 86400) });
+  assert.equal(verifyTelegramInitData(exactlyMaxAge, token, now).id, "123456789");
+  const oneSecondTooOld = signedInitData({ auth_date: String(nowSeconds - 86401) });
+  assert.throws(() => verifyTelegramInitData(oneSecondTooOld, token, now), error => error.code === "AUTH_EXPIRED");
+  const maximumFutureSkew = signedInitData({ auth_date: String(nowSeconds + 60) });
+  assert.equal(verifyTelegramInitData(maximumFutureSkew, token, now).id, "123456789");
+});

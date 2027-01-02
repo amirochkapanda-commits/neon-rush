@@ -58,7 +58,10 @@ export function verifyTelegramInitData(initData, botToken, now = Date.now(), max
     throw new TelegramAuthError("INVALID_HASH", "Telegram authentication hash is invalid.");
   }
 
-  const authDate = Number(values.get("auth_date"));
+  const authDateText = values.get("auth_date");
+  const authDate = typeof authDateText === "string" && /^[1-9][0-9]*$/.test(authDateText)
+    ? Number(authDateText)
+    : Number.NaN;
   const nowSeconds = Math.floor(now / 1000);
   if (!Number.isSafeInteger(authDate) || authDate <= 0 || authDate > nowSeconds + 60 || nowSeconds - authDate > maxAgeSeconds) {
     throw new TelegramAuthError("AUTH_EXPIRED", "Telegram authentication data has expired. Reopen the game from Telegram.");
