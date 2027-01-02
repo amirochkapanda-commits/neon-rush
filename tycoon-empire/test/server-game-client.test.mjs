@@ -1181,3 +1181,44 @@ test("non-JSON actions are rejected without poisoning the serialized action queu
   assert.equal(actionCalls, 1);
   assert.equal(result.revision, 2);
 });
+
+
+test("public session, action and snapshot state cannot mutate the client's authoritative state", async () => {
+  let actionDone = false;
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    createIdempotencyKey: () => "immutable-public-state-key",
+    fetchImpl: async url => {
+      if (url.endsWith("/api/v1/session")) {
+        return response({ state: { coins: 100, businesses: { kiosk: 1 } }, revision: 1 });
+      }
+      if (url.endsWith("/api/v1/action")) {
+        actionDone = true;
+        return response({ state: { coins: 110, businesses: { kiosk: 2 } }, revision: 2, result: { type: "buy" } });
+      }
+      if (url.endsWith("/api/v1/snapshot")) {
+        return response({ state: { coins: 115, businesses: { kiosk: 2 } }, revision: 2, offlineEarned: 5 });
+      }
+      throw new Error("Unexpected request");
+    }
+  });
+
+  const opened = await client.openSession();
+  assert.ok(Object.isFrozen(opened.state));
+  assert.ok(Object.isFrozen(opened.state.businesses));
+  assert.throws(() => { opened.state.coins = 0; }, TypeError);
+  assert.throws(() => { opened.state.businesses.kiosk = 999; }, TypeError);
+  assert.equal(client.getSnapshot().state.coins, 100);
+
+  const action = await client.performAction({ type: "buy", id: "kiosk" });
+  assert.equal(actionDone, true);
+  assert.ok(Object.isFrozen(action.state));
+  assert.throws(() => { action.state.coins = 0; }, TypeError);
+  assert.throws(() => { action.state.businesses.kiosk = 999; }, TypeError);
+  assert.equal(client.getSnapshot().state.coins, 110);
+
+  const snapshot = await client.refreshSnapshot();
+  assert.ok(Object.isFrozen(snapshot.state));
+  assert.throws(() => { snapshot.state.coins = 0; }, TypeError);
+  assert.equal(client.getSnapshot().state.coins, 115);
+});
