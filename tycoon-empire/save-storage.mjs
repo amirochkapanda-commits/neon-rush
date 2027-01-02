@@ -5,7 +5,7 @@ function decodeSavedState(raw) {
   try {
     const value = JSON.parse(raw);
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-    if (!Number.isFinite(Number(value.coins)) || Number(value.coins) < 0) return null;
+    if (typeof value.coins !== "number" || !Number.isFinite(value.coins) || value.coins < 0) return null;
     if (!value.businesses || typeof value.businesses !== "object" || Array.isArray(value.businesses)) return null;
     if (!value.daily || typeof value.daily !== "object" || Array.isArray(value.daily)) return null;
     return value;
