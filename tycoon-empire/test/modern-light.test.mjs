@@ -17,7 +17,7 @@ test("share metadata avoids advertising an unverified image", () => {
 
 test("Modern Light overrides are loaded after the legacy base stylesheet", () => {
   const baseLink = html.indexOf('<link rel="stylesheet" href="./game-base.css?v=0.1.0">');
-  const themeLink = html.indexOf('<link rel="stylesheet" href="./modern-light.css?v=0.1.6">');
+  const themeLink = html.indexOf('<link rel="stylesheet" href="./modern-light.css?v=0.1.7">');
   assert.ok(baseLink >= 0, "base stylesheet must be present");
   assert.ok(themeLink > baseLink, "theme stylesheet must load after base styles so equal-specificity overrides win");
 });
