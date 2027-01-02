@@ -144,3 +144,20 @@ test("base game styles are loaded from a cacheable stylesheet instead of a large
   assert.match(baseCss, /@layer foundation, ledger, folio/);
   assert.match(baseCss, /@layer referral0929/);
 });
+
+
+test("Modern Light city atlas uses readable light map, parcel and legend surfaces", () => {
+  for (const selector of [
+    "#homeScreen .atlas-map",
+    "#homeScreen .atlas-lot",
+    "#homeScreen .atlas-lot.is-built",
+    "#homeScreen .atlas-lot.is-open",
+    "#homeScreen .atlas-lot.is-locked",
+    "#homeScreen .atlas-legend"
+  ]) {
+    assert.ok(css.includes(selector), `missing light city-atlas treatment for ${selector}`);
+  }
+  assert.match(css, /#homeScreen \.atlas-map\s*\{[^}]*background-color:\s*#edf4e9/s);
+  assert.match(css, /#homeScreen \.atlas-lot-name\s*\{\s*color:\s*#26382a/);
+  assert.match(css, /#homeScreen \.atlas-lot\s*\{\s*transform:\s*none/);
+});
