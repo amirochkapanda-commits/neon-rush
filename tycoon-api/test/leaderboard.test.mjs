@@ -179,6 +179,22 @@ test("leaderboard sanitizes display names and rejects invalid stored scores", as
   const safe = await getLeaderboard(safePool, { playerId: "7", period: "weekly", timestamp: Date.parse("2026-12-14T12:00:00Z") });
   assert.equal(safe.entries[0].name, "A B");
 
+  const unicodePool = { async query(sql) {
+    if (sql.includes("SELECT created_at")) return { rowCount: 1, rows: [{ created_at: "2026-12-01T00:00:00Z" }] };
+    return { rows: [{
+      telegram_user_id: "7",
+      first_name: "A\\u202eB\\u2066C\\u2069 " + "😀".repeat(70),
+      score: "4",
+      rank: "1"
+    }] };
+  }};
+  const unicode = await getLeaderboard(unicodePool, {
+    playerId: "7", period: "weekly", timestamp: Date.parse("2026-12-14T12:00:00Z")
+  });
+  assert.equal(unicode.entries[0].name, "ABC" + "😀".repeat(61));
+  assert.equal(Array.from(unicode.entries[0].name).length, 64,
+    "display-name truncation must preserve complete Unicode code points");
+
   const invalidPool = { async query(sql) {
     if (sql.includes("SELECT created_at")) return { rowCount: 1, rows: [{ created_at: "2026-12-01T00:00:00Z" }] };
     return { rows: [{ telegram_user_id: "7", first_name: "Player", score: "-1", rank: "1" }] };
