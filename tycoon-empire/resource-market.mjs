@@ -43,7 +43,7 @@ export function calculateResourceTrade({ resources, businesses, research, coins,
     return { ok:true, id, side, quantity, unitPrice, total, resources:inventory, coinDelta:-total, quote, capacity };
   }
   if (inventory[id] < quantity) return { ok:false, reason:"INSUFFICIENT_STOCK", quote, stock:inventory[id] };
-  if (!Number.isFinite(coins) || coins < 0 || total > MAX_BALANCE - coins) {
+  if (!Number.isSafeInteger(coins) || coins < 0 || total > MAX_BALANCE - coins) {
     return { ok:false, reason:"BALANCE_CAP", quote, total };
   }
   inventory[id] -= quantity;
