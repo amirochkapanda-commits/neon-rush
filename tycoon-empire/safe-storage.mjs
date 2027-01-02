@@ -1,5 +1,7 @@
 // A guarded Web Storage adapter for restricted/private browser contexts.
 export function createSafeStorage(getStorage) {
+  // Keep a shadow copy of keys observed through this adapter. If Web Storage
+  // becomes unavailable later, already-read progress remains available in memory.
   const memory = new Map();
   let backend = null;
   let persistent = false;
@@ -23,7 +25,13 @@ export function createSafeStorage(getStorage) {
       if (backend) {
         try {
           const value = backend.getItem(name);
-          return value == null ? null : String(value);
+          if (value == null) {
+            memory.delete(name);
+            return null;
+          }
+          const serialized = String(value);
+          memory.set(name, serialized);
+          return serialized;
         } catch {
           fallback();
         }
@@ -36,6 +44,7 @@ export function createSafeStorage(getStorage) {
       if (backend) {
         try {
           backend.setItem(name, serialized);
+          memory.set(name, serialized);
           return;
         } catch {
           fallback();
@@ -48,6 +57,7 @@ export function createSafeStorage(getStorage) {
       if (backend) {
         try {
           backend.removeItem(name);
+          memory.delete(name);
           return;
         } catch {
           fallback();
@@ -59,6 +69,7 @@ export function createSafeStorage(getStorage) {
       if (backend) {
         try {
           backend.clear();
+          memory.clear();
           return;
         } catch {
           fallback();
