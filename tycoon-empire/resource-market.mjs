@@ -38,12 +38,12 @@ export function calculateResourceTrade({ resources, businesses, research, coins,
     if (totalStock + quantity > capacity) {
       return { ok:false, reason:"WAREHOUSE_FULL", quote, capacity, stock:totalStock, resourceStock:inventory[id] };
     }
-    if (!Number.isSafeInteger(coins) || coins < 0 || coins < total) return { ok:false, reason:"INSUFFICIENT_FUNDS", quote, total };
+    if (!Number.isFinite(coins) || coins < 0 || coins > MAX_BALANCE || coins < total) return { ok:false, reason:"INSUFFICIENT_FUNDS", quote, total };
     inventory[id] += quantity;
     return { ok:true, id, side, quantity, unitPrice, total, resources:inventory, coinDelta:-total, quote, capacity };
   }
   if (inventory[id] < quantity) return { ok:false, reason:"INSUFFICIENT_STOCK", quote, stock:inventory[id] };
-  if (!Number.isSafeInteger(coins) || coins < 0 || total > MAX_BALANCE - coins) {
+  if (!Number.isFinite(coins) || coins < 0 || coins > MAX_BALANCE || total > MAX_BALANCE - coins) {
     return { ok:false, reason:"BALANCE_CAP", quote, total };
   }
   inventory[id] -= quantity;
