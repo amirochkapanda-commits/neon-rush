@@ -848,12 +848,32 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         const scene=scenes[aliases[id]||id]||scenes.kiosk;
         return '<svg class="biz-landscape" viewBox="0 0 360 132" role="presentation" aria-hidden="true" focusable="false"><rect width="360" height="132" fill="'+scene.sky+'"/><path d="M0 94 32 72l24 17 35-31 31 27 32-37 33 32 36-39 34 34 32-25 41 35v47H0Z" fill="#18271e" opacity=".72"/><circle cx="300" cy="25" r="24" fill="'+scene.accent+'" opacity=".12"/><path d="M0 108c55-14 91-8 141 0s123 7 219-5v29H0Z" fill="'+scene.ground+'"/><path d="M0 111h360" stroke="'+scene.accent+'" stroke-opacity=".35" stroke-width="1"/>'+scene.art+'<path d="M16 17h36M16 22h19M309 17h35" stroke="'+scene.accent+'" stroke-opacity=".35" stroke-width="1"/><circle cx="330" cy="91" r="2" fill="'+scene.accent+'"/><circle cx="23" cy="92" r="2" fill="'+scene.accent+'"/></svg>';
       }
+      function investmentRecommendationMarkup(){
+        const candidates=rankInvestmentCandidates(catalog,{
+          level:level(),businesses:state.businesses,upgrades:state.upgrades,referralCount,
+          purchaseCost:item=>cost(item),upgradeCost:item=>upgradeCost(item),
+          incomeFor:(businesses,upgrades)=>totalIncomeFor(businesses,upgrades)
+        });
+        const best=candidates[0];
+        const en=localeController.locale==="en",it=localeController.locale==="it";
+        const copy=en?{eyebrow:"BEST NEXT INVESTMENT",buy:"Buy",upgrade:"Upgrade",payback:"Payback",gain:"Extra income / hour",invest:"Invest now",save:"Save coins",empty:"No profitable investment is available yet."}:it?{eyebrow:"MIGLIORE INVESTIMENTO",buy:"Acquista",upgrade:"Potenzia",payback:"Rientro",gain:"Entrate extra / ora",invest:"Investi ora",save:"Risparmia monete",empty:"Nessun investimento redditizio disponibile."}:{eyebrow:"ЛУЧШЕЕ СЛЕДУЮЩЕЕ ВЛОЖЕНИЕ",buy:"Купить",upgrade:"Улучшить",payback:"Окупаемость",gain:"Дополнительный доход / ч",invest:"Вложить монеты",save:"Накопить монеты",empty:"Пока нет доступного выгодного вложения."};
+        if(!best)return '<aside class="investment-pick is-empty" aria-live="polite"><div class="investment-pick-eyebrow">'+copy.eyebrow+'</div><p>'+copy.empty+'</p></aside>';
+        const item=catalog.find(entry=>entry.id===best.id);
+        if(!item)return "";
+        const name=localeController.t("business."+item.id+".name");
+        const action=best.type==="upgrade"?"data-upgrade=\""+item.id+"\"":"data-buy=\""+item.id+"\"";
+        const affordable=serverGameMode||state.coins>=best.cost;
+        const buttonLabel=affordable?copy.invest:copy.save;
+        const payback=formatPayback(best.paybackSeconds,localeController.locale);
+        return '<aside class="investment-pick" aria-live="polite"><div class="investment-pick-copy"><div class="investment-pick-eyebrow">'+copy.eyebrow+'</div><strong>'+name+' · '+(best.type==="upgrade"?copy.upgrade:copy.buy)+'</strong><div class="investment-pick-metrics"><span>'+copy.payback+' <b>'+payback+'</b></span><span>'+copy.gain+' <b>+'+fmtRate(best.gainPerHour*3600)+' ◈</b></span></div></div><button type="button" class="investment-pick-action" '+action+' '+(affordable?"":"disabled")+'>'+buttonLabel+'<small>'+fmt(best.cost)+' ◈</small></button></aside>';
+      }
       function renderBusiness(containerId,limit){
         const node=$(containerId);if(!node)return;
         const arr=catalog.slice(0,limit||catalog.length);
         const rateContext=createBusinessIncomeContext();
         const portfolioIncome=catalog.reduce((sum,item)=>sum+owned(item.id)*effectiveRate(item,rateContext),0);
-        node.innerHTML=arr.map(item=>{
+        const recommendation=containerId==="allBusinesses"?investmentRecommendationMarkup():"";
+        node.innerHTML=recommendation+arr.map(item=>{
           const qty=owned(item.id),levelLocked=!serverGameMode&&level()<item.unlock,referralLocked=!!item.referralRequired&&referralCount<item.referralRequired,locked=levelLocked||referralLocked,price=cost(item),afford=serverGameMode||state.coins>=price,tier=upgradeLevel(item.id),uPrice=upgradeCost(item),rate=effectiveRate(item,rateContext);
           const holdingStatus=levelLocked?localeController.t('business.status.level',{level:item.unlock}):referralLocked?localeController.t('business.status.referrals',{count:item.referralRequired}):(qty?localeController.t('business.status.working'):localeController.t('business.status.available'));
           const purchaseLabel=levelLocked?localeController.t('business.status.level',{level:item.unlock}):referralLocked?localeController.t('business.action.invite'):(qty?localeController.t('business.action.more'):afford?localeController.t('business.action.open'):localeController.t('business.action.save'));
