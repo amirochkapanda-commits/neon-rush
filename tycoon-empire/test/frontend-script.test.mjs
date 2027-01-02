@@ -164,7 +164,7 @@ test("business cards show purchase and upgrade payback estimates", () => {
   assert.match(source, /localeController\.t\('business\.upgradeCost'\)/);
   assert.match(source, /localeController\.t\('business\.'\+item\.id\+'\.name'\)/);
   assert.match(match[1], /investment-analysis\.mjs\?v=0\.5\.4/);
-  assert.match(html, /0\.5\.4/);
+  assert.match(html, /0\.5\.5/);
 });
 
 
