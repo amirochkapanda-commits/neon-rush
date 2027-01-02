@@ -198,3 +198,13 @@ test("business cards keep readable full-width details and balanced purchase cont
   assert.match(layout, /@media \(max-width: 340px\)[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
   assert.match(layout, /min-height:\s*46px/);
 });
+
+
+test("tasks, friends and leaderboard use consistent light mobile surfaces and readable controls", () => {
+  const coreTabs = css.slice(css.lastIndexOf("/* Core tabs: consistent light surfaces"));
+  for (const selector of ["#tasksScreen .quest-list", "#tasksScreen .quest {", "#tasksScreen #achievementList", "#friendsScreen .referral-desk", "#friendsScreen .referral-reward", "#ratingScreen .ranking-register", "#ratingScreen .ranking-sheet", "#ratingScreen .leaderboard-list"]) {
+    assert.ok(coreTabs.includes(selector), "missing core tab layout rule: " + selector);
+  }
+  assert.match(coreTabs, /@media \(max-width: 390px\)[\s\S]*#tasksScreen \.quest \{[\s\S]*grid-template-columns:\s*34px minmax\(0,1fr\)/);
+  assert.match(coreTabs, /min-height:\s*44px/);
+});
