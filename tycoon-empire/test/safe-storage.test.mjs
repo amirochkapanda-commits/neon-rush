@@ -41,3 +41,21 @@ test("working browser storage remains persistent and string-compatible", () => {
   storage.removeItem("coins");
   assert.equal(storage.getItem("coins"), null);
 });
+
+
+test("previously read progress remains available after browser storage fails", () => {
+  const values = new Map([["player", JSON.stringify({ coins: 900 })]]);
+  const nativeStorage = {
+    getItem(key) { return values.get(key) ?? null; },
+    setItem() { throw new DOMException("Quota denied", "QuotaExceededError"); },
+    removeItem(key) { values.delete(key); },
+    clear() { values.clear(); }
+  };
+  const storage = createSafeStorage(() => nativeStorage);
+
+  assert.equal(storage.getItem("player"), JSON.stringify({ coins: 900 }));
+  storage.setItem("settings", "compact");
+  assert.equal(storage.persistent, false);
+  assert.equal(storage.getItem("player"), JSON.stringify({ coins: 900 }));
+  assert.equal(storage.getItem("settings"), "compact");
+});
