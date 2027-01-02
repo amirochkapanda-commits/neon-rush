@@ -1,5 +1,5 @@
 import { RESOURCE_NETWORKS, sanitizeResources, warehouseCapacity } from "./resource-economy.mjs";
-import { utcDate } from "./daily-rules.mjs";
+import { utcDate, MAX_DATE_TIMESTAMP } from "./daily-rules.mjs";
 
 const BASE_PRICES = Object.freeze({ food:4, components:12, data:28, alloys:55 });
 export const MAX_RESOURCE_TRADE = 10000;
@@ -16,7 +16,7 @@ function daySeed(day, id) {
   return hash >>> 0;
 }
 export function getResourceMarketQuote(id, timestamp = Date.now()) {
-  if (!validResource(id) || !Number.isFinite(timestamp) || timestamp < 0) return null;
+  if (!validResource(id) || !Number.isFinite(timestamp) || timestamp < 0 || timestamp > MAX_DATE_TIMESTAMP) return null;
   const day = utcDate(timestamp);
   const variation = 0.85 + (daySeed(day,id) % 301) / 1000;
   const buyPrice = Math.max(1,Math.round(BASE_PRICES[id] * variation));
