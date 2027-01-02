@@ -51,7 +51,9 @@ test("legacy Listing Points backfill reconciles weekly totals without duplicatin
   assert.ok(schema.includes("tycoon_listing_points_legacy_backfill_idx"));
   assert.ok(schema.includes("WHERE action_type = 'legacy_backfill'"));
   assert.ok(schema.includes("UPDATE tycoon_listing_points_ledger l"));
-  assert.ok(schema.includes("DELETE FROM tycoon_listing_points_ledger"));
+  assert.ok(schema.includes("DELETE FROM tycoon_listing_points_ledger l"));
+  assert.ok(schema.indexOf("DELETE FROM tycoon_listing_points_ledger l") < schema.indexOf("UPDATE tycoon_listing_points_ledger l"),
+    "zero remainders must be deleted before updating the positive-points-only ledger");
   assert.ok(schema.includes("WHERE action_type = 'legacy_backfill' AND points <= 0"));
   assert.ok(schema.includes("x.action_type <> 'legacy_backfill'"));
   assert.ok(schema.includes("GREATEST(s.activity_tp - COALESCE(("));
