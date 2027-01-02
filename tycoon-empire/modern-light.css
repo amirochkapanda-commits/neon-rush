@@ -1070,3 +1070,13 @@ input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   #homeScreen .tap-button.mascot-button.is-hit .tap-mascot { animation: none; }
 }
+
+.top .profile-chip .avatar { position: relative; overflow: hidden; font-size: 0; }
+.top .profile-chip .avatar::before {
+  content: ""; position: absolute; top: 4px; left: 10px;
+  width: 8px; height: 8px; border-radius: 50%; background: #fff;
+}
+.top .profile-chip .avatar::after {
+  content: ""; position: absolute; left: 5px; bottom: 3px;
+  width: 18px; height: 10px; border-radius: 10px 10px 5px 5px; background: #fff;
+}
