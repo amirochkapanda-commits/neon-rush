@@ -183,7 +183,7 @@ test("leaderboard sanitizes display names and rejects invalid stored scores", as
     if (sql.includes("SELECT created_at")) return { rowCount: 1, rows: [{ created_at: "2026-12-01T00:00:00Z" }] };
     return { rows: [{
       telegram_user_id: "7",
-      first_name: "A\\u202eB\\u2066C\\u2069 " + "😀".repeat(70),
+      first_name: "A\u202eB\u2066C\u2069 " + "😀".repeat(70),
       score: "4",
       rank: "1"
     }] };
