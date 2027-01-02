@@ -1088,3 +1088,69 @@ input:focus-visible {
 .app > .top .profile-chip .avatar {
   flex: 0 0 28px; width: 28px; height: 28px;
 }
+
+
+/* 0.1.8 — a compact, actionable investment recommendation above the portfolio. */
+#businessScreen .investment-pick {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(112px,auto);
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 14px;
+  border: 1px solid #cfe0c8;
+  border-left: 4px solid #28794a;
+  border-radius: 15px;
+  background: linear-gradient(135deg,#f5faf1,#eaf3e5);
+  box-shadow: 0 4px 14px rgba(34,64,42,.045);
+}
+#businessScreen .investment-pick-eyebrow {
+  margin-bottom: 5px;
+  color: #426d4b;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1px;
+}
+#businessScreen .investment-pick-copy > strong {
+  display: block;
+  color: #203326;
+  font-size: 15px;
+  line-height: 1.3;
+}
+#businessScreen .investment-pick-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin-top: 8px;
+  color: #586a5b;
+  font-size: 10px;
+}
+#businessScreen .investment-pick-metrics b { color: #26382a; }
+#businessScreen .investment-pick-action {
+  display: flex;
+  min-height: 46px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 10px;
+  border: 1px solid #1d5e38;
+  border-radius: 10px;
+  background: #28794a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+#businessScreen .investment-pick-action small { font-size: 10px; font-weight: 700; opacity: .95; }
+#businessScreen .investment-pick-action:disabled {
+  border-color: #d3ded0; background: #e9eee7; color: #586a5b; opacity: 1;
+}
+#businessScreen .investment-pick.is-empty {
+  display: block; padding: 13px 15px; border: 1px solid #dce7da;
+  border-radius: 13px; background: #f5f8f3; color: #586a5b;
+}
+#businessScreen .investment-pick.is-empty p { margin: 0; font-size: 12px; }
+@media (max-width: 390px) {
+  #businessScreen .investment-pick { grid-template-columns: minmax(0,1fr); gap: 9px; padding: 12px; }
+  #businessScreen .investment-pick-action { width: 100%; flex-direction: row; justify-content: space-between; }
+}
