@@ -771,3 +771,147 @@ input:focus-visible {
 @media (max-width: 340px) {
   #businessScreen .business .biz-actions { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Core tabs: consistent light surfaces, readable hierarchy and comfortable mobile spacing. */
+#tasksScreen .daily-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 0;
+  padding: 18px;
+  border: 1px solid #d9e6d6;
+  border-left: 4px solid #8ebc78;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f8fbf6, #edf5e9);
+  box-shadow: 0 5px 16px rgba(34, 64, 42, .045);
+}
+#tasksScreen .daily-card:after { border-color: rgba(179, 155, 103, .14); box-shadow: 0 0 0 14px rgba(179,155,103,.025), 0 0 0 30px rgba(179,155,103,.018); }
+#tasksScreen .daily-eyebrow { color: #647d67; font-size: 10px; letter-spacing: 1.25px; }
+#tasksScreen .daily-card h3 { color: #203326; font-size: 17px; line-height: 1.25; }
+#tasksScreen .daily-card p { color: #5b6e5e; font-size: 12px; line-height: 1.5; }
+#tasksScreen .streak-pill { color: #45684d; background: #e4efe0; border: 1px solid #d3e4cf; }
+#tasksScreen .daily-big { color: #28794a; font-size: 28px; }
+#tasksScreen .daily-card .primary-btn,
+#tasksScreen .daily-card #dailyClaim { min-height: 44px; padding: 9px 14px; border-radius: 11px; }
+#tasksScreen .section-head { align-items: end; gap: 10px; margin: 25px 1px 12px; }
+#tasksScreen .section-title { color: #203326; font-size: 18px; letter-spacing: -.35px; }
+#tasksScreen .section-note { color: #607464; font-size: 11px; }
+#tasksScreen .quest-list {
+  overflow: hidden;
+  border: 1px solid #dce7da;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(34,64,42,.035);
+}
+#tasksScreen .quest {
+  display: grid;
+  grid-template-columns: 42px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 15px 13px;
+  border-bottom: 1px solid #e8eee6;
+}
+#tasksScreen .quest:last-child { border-bottom: 0; }
+#tasksScreen .quest .quest-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid #dcebd4;
+  border-radius: 12px;
+  background: #eff6eb;
+  color: #28794a;
+  font-size: 20px;
+}
+#tasksScreen .quest .quest-title { color: #203326; font-size: 14px; line-height: 1.3; }
+#tasksScreen .quest .quest-progress { color: #617365; font-size: 11px; line-height: 1.45; }
+#tasksScreen .quest-meter { height: 6px; margin-top: 8px; border-radius: 99px; background: #e8eee5; }
+#tasksScreen .quest-meter span { border-radius: inherit; background: #9acb73; }
+#tasksScreen .quest .reward { margin-top: 5px; color: #95601f; font-size: 11px; font-weight: 750; }
+#tasksScreen .claim-btn { min-width: 82px; min-height: 42px; padding: 7px 9px; border: 1px solid #d4dfd1; border-radius: 10px; background: #f0f3ef; color: #5d6b5f; font-size: 10px; font-weight: 750; }
+#tasksScreen .claim-btn.ready { border-color: #28794a; background: #28794a; color: #fff; }
+#tasksScreen #achievementList {
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #dce7da;
+  border-radius: 16px;
+  background: #fff;
+}
+#tasksScreen .achievement { padding: 15px 13px; border-bottom: 1px solid #e8eee6; }
+#tasksScreen .achievement:last-child { border-bottom: 0; }
+#tasksScreen .achievement .ach-icon { border: 1px solid #dcebd4; border-radius: 12px; background: #eff6eb; color: #28794a; }
+#tasksScreen .achievement .ach-title { color: #203326; font-size: 14px; }
+#tasksScreen .achievement .ach-desc { color: #617365; font-size: 11px; line-height: 1.5; }
+#tasksScreen .achievement .reward { color: #95601f; font-size: 11px; }
+
+#friendsScreen .referral-desk {
+  padding: 18px;
+  border: 1px solid #d9e6d6;
+  border-left: 4px solid #8ebc78;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #f8fbf6, #edf5e9);
+  box-shadow: 0 5px 16px rgba(34,64,42,.045);
+}
+#friendsScreen .referral-kicker { color: #607b65; font-size: 10px; letter-spacing: 1.15px; }
+#friendsScreen .referral-desk h2 { color: #203326; font-size: 20px; }
+#friendsScreen .referral-desk-head p { color: #617365; font-size: 12px; }
+#friendsScreen .referral-seal { border-color: #d3e4cf; background: #fff; color: #28794a; }
+#friendsScreen .referral-countline { border-color: #dce7da; }
+#friendsScreen .referral-countline strong { color: #28794a; }
+#friendsScreen .referral-countline span { color: #617365; font-size: 11px; }
+#friendsScreen .referral-rewards { gap: 9px; }
+#friendsScreen .referral-reward { padding: 11px; border: 1px solid #dce7da; border-radius: 12px; background: #fff; }
+#friendsScreen .referral-reward strong { color: #203326; font-size: 11px; }
+#friendsScreen .referral-reward span { color: #617365; font-size: 10px; }
+#friendsScreen .referral-reward.is-open { border-color: #b9d8ae; background: #f0f7ec; }
+#friendsScreen .referral-share { border-color: #dce7da; }
+#friendsScreen .referral-share strong { color: #203326; font-size: 12px; }
+#friendsScreen .referral-share span { color: #617365; font-size: 10px; }
+#friendsScreen .referral-share-btn { min-height: 44px; border-radius: 11px; background: #28794a; color: #fff; }
+
+#ratingScreen .ranking-register {
+  padding: 18px;
+  border: 1px solid #d9e6d6;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #f4f8ef, #eaf3e6);
+  color: #203326;
+}
+#ratingScreen .register-kicker,
+#ratingScreen .register-kicker span { color: #607b65; }
+#ratingScreen .register-main strong { color: #203326; }
+#ratingScreen .register-main span { color: #617365; }
+#ratingScreen .register-seal { border-color: #d3e4cf; background: #fff; color: #28794a; }
+#ratingScreen .ranking-sheet {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid #dce7da;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(34,64,42,.035);
+}
+#ratingScreen .ranking-index { color: #607b65; }
+#ratingScreen .ranking-index b { border-color: #d5e5d0; background: #edf5e9; color: #28794a; }
+#ratingScreen .ranking-sheet .section-title { color: #203326; }
+#ratingScreen .ranking-sheet .badge { border-color: #dce7da; background: #f2f6ef; color: #607464; }
+#ratingScreen .ranking-sheet .setting-note { color: #617365; }
+#ratingScreen .ranking-sheet .setting-row { border-color: #e8eee6; color: #617365; }
+#ratingScreen .ranking-sheet .setting-row strong { color: #203326; }
+#ratingScreen .leaderboard-list { overflow: hidden; border: 1px solid #e6ede3; border-radius: 11px; background: #fbfcfa; }
+#ratingScreen .leaderboard-list > * { border-bottom-color: #e6ede3; }
+@media (max-width: 390px) {
+  #tasksScreen .daily-card { grid-template-columns: minmax(0,1fr) auto; gap: 9px; padding: 14px 12px; }
+  #tasksScreen .daily-card h3 { font-size: 15px; }
+  #tasksScreen .quest { grid-template-columns: 34px minmax(0,1fr); gap: 9px; padding: 13px 10px; }
+  #tasksScreen .quest .quest-icon { width: 34px; height: 34px; font-size: 17px; }
+  #tasksScreen .claim-btn { grid-column: 2; justify-self: start; min-height: 38px; }
+  #friendsScreen .referral-desk { padding: 14px 12px; }
+  #ratingScreen .ranking-register, #ratingScreen .ranking-sheet { padding: 13px 11px; }
+}
+@media (max-width: 340px) {
+  #tasksScreen .daily-card { grid-template-columns: minmax(0,1fr); }
+  #tasksScreen .daily-card > div:last-child { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left !important; }
+  #friendsScreen .referral-share { align-items: stretch; flex-direction: column; }
+  #friendsScreen .referral-share-btn { width: 100%; }
+}
