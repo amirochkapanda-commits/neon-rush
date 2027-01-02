@@ -100,29 +100,95 @@ CREATE INDEX IF NOT EXISTS tycoon_listing_points_player_history_idx
 CREATE INDEX IF NOT EXISTS tycoon_listing_points_player_week_idx
   ON tycoon_listing_points_ledger (telegram_user_id, week_start DESC);
 
--- Backfill pre-ledger weekly totals once so existing players see the same balance
--- as the all-time leaderboard. The partial unique index makes schema re-runs safe.
+-- Backfill only the portion of each weekly category not already represented
+-- by live ledger entries. Reconcile existing legacy rows on every boot so a
+-- database created by an older API cannot retain duplicated history.
 CREATE UNIQUE INDEX IF NOT EXISTS tycoon_listing_points_legacy_backfill_idx
   ON tycoon_listing_points_ledger (telegram_user_id, week_start, category)
   WHERE action_type = 'legacy_backfill';
 
+UPDATE tycoon_listing_points_ledger l
+SET points = GREATEST(
+  CASE l.category
+    WHEN 'activity' THEN s.activity_tp
+    WHEN 'empire' THEN s.empire_tp
+    WHEN 'strategy' THEN s.strategy_tp
+    WHEN 'events' THEN s.event_tp
+  END - COALESCE((
+    SELECT SUM(x.points)
+    FROM tycoon_listing_points_ledger x
+    WHERE x.telegram_user_id = l.telegram_user_id
+      AND x.week_start = l.week_start
+      AND x.category = l.category
+      AND x.action_type <> 'legacy_backfill'
+  ), 0),
+  0
+)
+FROM tycoon_weekly_scores s
+WHERE l.action_type = 'legacy_backfill'
+  AND s.telegram_user_id = l.telegram_user_id
+  AND s.week_start = l.week_start;
+
+DELETE FROM tycoon_listing_points_ledger
+WHERE action_type = 'legacy_backfill' AND points <= 0;
+
 INSERT INTO tycoon_listing_points_ledger
   (telegram_user_id, week_start, action_type, category, points, created_at)
-SELECT s.telegram_user_id, s.week_start, 'legacy_backfill', 'activity', s.activity_tp, s.updated_at
+SELECT s.telegram_user_id, s.week_start, 'legacy_backfill', 'activity',
+       GREATEST(s.activity_tp - COALESCE((
+         SELECT SUM(x.points) FROM tycoon_listing_points_ledger x
+         WHERE x.telegram_user_id=s.telegram_user_id AND x.week_start=s.week_start
+           AND x.category='activity' AND x.action_type <> 'legacy_backfill'
+       ),0),0), s.updated_at
 FROM tycoon_weekly_scores s JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id
 WHERE p.leaderboard_eligible = TRUE AND s.activity_tp > 0
+  AND s.activity_tp > COALESCE((
+    SELECT SUM(x.points) FROM tycoon_listing_points_ledger x
+    WHERE x.telegram_user_id=s.telegram_user_id AND x.week_start=s.week_start
+      AND x.category='activity' AND x.action_type <> 'legacy_backfill'
+  ),0)
 UNION ALL
-SELECT s.telegram_user_id, s.week_start, 'legacy_backfill', 'empire', s.empire_tp, s.updated_at
+SELECT s.telegram_user_id, s.week_start, 'legacy_backfill', 'empire',
+       GREATEST(s.empire_tp - COALESCE((
+         SELECT SUM(x.points) FROM tycoon_listing_points_ledger x
+         WHERE x.telegram_user_id=s.telegram_user_id AND x.week_start=s.week_start
+           AND x.category='empire' AND x.action_type <> 'legacy_backfill'
+       ),0),0), s.updated_at
 FROM tycoon_weekly_scores s JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id
 WHERE p.leaderboard_eligible = TRUE AND s.empire_tp > 0
+  AND s.empire_tp > COALESCE((
+    SELECT SUM(x.points) FROM tycoon_listing_points_ledger x
+    WHERE x.telegram_user_id=s.telegram_user_id AND x.week_start=s.week_start
+      AND x.category='empire' AND x.action_type <> 'legacy_backfill'
+  ),0)
 UNION ALL
-SELECT s.telegram_user_id, s.week_start, 'legacy_backfill', 'strategy', s.strategy_tp, s.updated_at
+SELECT s.telegram_user_id, s.week_start, 'legacy_backfill', 'strategy',
+       GREATEST(s.strategy_tp - COALESCE((
+         SELECT SUM(x.points) FROM tycoon_listing_points_ledger x
+         WHERE x.telegram_user_id=s.telegram_user_id AND x.week_start=s.week_start
+           AND x.category='strategy' AND x.action_type <> 'legacy_backfill'
+       ),0),0), s.updated_at
 FROM tycoon_weekly_scores s JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id
 WHERE p.leaderboard_eligible = TRUE AND s.strategy_tp > 0
+  AND s.strategy_tp > COALESCE((
+    SELECT SUM(x.points) FROM tycoon_listing_points_ledger x
+    WHERE x.telegram_user_id=s.telegram_user_id AND x.week_start=s.week_start
+      AND x.category='strategy' AND x.action_type <> 'legacy_backfill'
+  ),0)
 UNION ALL
-SELECT s.telegram_user_id, s.week_start, 'legacy_backfill', 'events', s.event_tp, s.updated_at
+SELECT s.telegram_user_id, s.week_start, 'legacy_backfill', 'events',
+       GREATEST(s.event_tp - COALESCE((
+         SELECT SUM(x.points) FROM tycoon_listing_points_ledger x
+         WHERE x.telegram_user_id=s.telegram_user_id AND x.week_start=s.week_start
+           AND x.category='events' AND x.action_type <> 'legacy_backfill'
+       ),0),0), s.updated_at
 FROM tycoon_weekly_scores s JOIN tycoon_players p ON p.telegram_user_id = s.telegram_user_id
 WHERE p.leaderboard_eligible = TRUE AND s.event_tp > 0
+  AND s.event_tp > COALESCE((
+    SELECT SUM(x.points) FROM tycoon_listing_points_ledger x
+    WHERE x.telegram_user_id=s.telegram_user_id AND x.week_start=s.week_start
+      AND x.category='events' AND x.action_type <> 'legacy_backfill'
+  ),0)
 ON CONFLICT DO NOTHING;
 
 
