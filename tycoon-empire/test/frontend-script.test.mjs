@@ -1483,3 +1483,12 @@ test("business portfolio recommends the highest-return eligible purchase or upgr
   assert.match(recommendation, /serverGameMode\|\|state\.coins>=best\.cost/);
   assert.match(source, /node\.innerHTML=recommendation\+arr\.map/);
 });
+
+
+test("recommended investment displays its already-per-hour income delta without multiplying it twice", () => {
+  const start = source.indexOf("function investmentRecommendationMarkup()");
+  const end = source.indexOf("function renderBusiness(containerId,limit)", start);
+  const recommendation = source.slice(start, end);
+  assert.match(recommendation, /fmtRate\(best\.gainPerHour\)/);
+  assert.doesNotMatch(recommendation, /fmtRate\(best\.gainPerHour\*3600\)/);
+});
