@@ -1458,3 +1458,13 @@ test("a transient referral refresh failure preserves the previously generated in
   assert.match(loader, /if\(candidateLink\)\{\s*referralLink=candidateLink;button\.disabled=false/);
   assert.match(loader, /localeController\.t\(referralLink\?"friends\.linkStatsUnavailable":"friends\.serverUnavailable"\)/);
 });
+
+
+test("claimed achievements are removed from the visible list and maxed businesses show no upgrade price", () => {
+  assert.match(source, /achievements\(\)\.filter\(a=>!a\.claimed\)\.map\(a=>/);
+  const start = source.indexOf("function renderBusiness(containerId,limit)");
+  const end = source.indexOf("function renderDistrictAtlas()", start);
+  const render = source.slice(start, end);
+  assert.match(render, /\? tier>=5/);
+  assert.doesNotMatch(render, /\? !serverGameMode&&tier>=5/);
+});
