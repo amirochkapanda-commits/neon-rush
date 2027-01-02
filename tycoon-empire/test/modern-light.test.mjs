@@ -170,3 +170,13 @@ test("Modern Light ranking metadata keeps note and status rows readable on white
   assert.match(css, /#ratingScreen \.ranking-sheet \.setting-row\s*\{\s*color:\s*#586a5b/);
   assert.match(css, /#ratingScreen \.ranking-sheet \.setting-row strong\s*\{\s*color:\s*#26382a/);
 });
+
+
+test("Modern Light business cards override the legacy grid and keep the record readable on narrow phones", () => {
+  assert.match(css, /#businessScreen \.business\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+88px/s);
+  assert.match(css, /#businessScreen \.business \.biz-scene\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/s);
+  assert.match(css, /#businessScreen \.business \.biz-record\s*\{[^}]*grid-column:\s*1;[^}]*grid-row:\s*2/s);
+  assert.match(css, /#businessScreen \.business \.biz-actions\s*\{[^}]*grid-column:\s*2;[^}]*grid-row:\s*2/s);
+  assert.match(css, /#businessScreen \.business \.biz-icon\s*\{\s*display:\s*none/);
+  assert.match(css, /@media \(max-width: 390px\)[\s\S]*#businessScreen \.business\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+82px/s);
+});
