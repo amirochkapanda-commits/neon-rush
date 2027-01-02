@@ -34,10 +34,10 @@ test("locale and game persistence share the guarded storage adapter in restricte
 
 test("profile sound and backup controls use valid class selectors", () => {
   const baseCss = readFileSync(new URL("../game-base.css", import.meta.url), "utf8");
-  assert.match(baseCss, /\\.sound-setting \\.sound-toggle\\{/);
-  assert.match(baseCss, /\\.backup-panel\\{margin-top:12px\\}/);
-  assert.doesNotMatch(baseCss, /\\.\\.sound-setting/);
-  assert.doesNotMatch(baseCss, /\\}backup-panel\\{/);
+  assert.ok(baseCss.includes(".sound-setting .sound-toggle{"));
+  assert.ok(baseCss.includes(".backup-panel{margin-top:12px}"));
+  assert.ok(!baseCss.includes("..sound-setting"));
+  assert.ok(!baseCss.includes("}backup-panel{"));
 });
 
 test("referral network requests use the independent timeout helper", () => {
