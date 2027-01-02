@@ -131,6 +131,19 @@ test("PostgreSQL serializes concurrent duplicate writes and replays one receipt"
   assert.equal(stored.rows[0].game_state.state.businesses.kiosk, 1);
   assert.equal(stored.rows[0].game_state.state.coins, 80);
   assert.equal(receipts.rows[0].count, 1);
+  const leaderboardScore = await pool.query(
+    "SELECT weekly_tp, empire_tp FROM tycoon_weekly_scores WHERE telegram_user_id = $1",
+    [id]
+  );
+  assert.equal(leaderboardScore.rowCount, 1, "an idempotent replay must not create a second leaderboard award");
+  assert.equal(Number(leaderboardScore.rows[0].weekly_tp), 2);
+  assert.equal(Number(leaderboardScore.rows[0].empire_tp), 2);
+  const leaderboardLedger = await pool.query(
+    "SELECT COUNT(*)::int AS count, COALESCE(SUM(points), 0)::numeric AS points FROM tycoon_listing_points_ledger WHERE telegram_user_id = $1 AND action_type = 'buy' AND category = 'empire'",
+    [id]
+  );
+  assert.equal(leaderboardLedger.rows[0].count, 1, "an idempotent replay must create only one Listing Points ledger entry");
+  assert.equal(Number(leaderboardLedger.rows[0].points), 2);
   const actionQuota = await pool.query(
     "SELECT COALESCE(SUM(request_count), 0)::int AS count FROM tycoon_rate_limits WHERE telegram_user_id = $1 AND limiter_name = $2",
     [id, "action"]
