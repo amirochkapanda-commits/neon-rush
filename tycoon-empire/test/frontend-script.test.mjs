@@ -88,6 +88,16 @@ test("investment payback labels follow the selected interface locale", () => {
   assert.match(source, /formatPayback\(upgrade\?\.seconds,localeController\.locale\)/);
 });
 
+
+test("dynamic energy, level and investment progress bars expose their current values to assistive technology", () => {
+  assert.match(html, /id="energyBar"[^>]*aria-valuetext="500 \/ 500"/);
+  assert.match(html, /id="levelProgressBar"[^>]*aria-valuetext="0 \/ 0 ◈"/);
+  assert.match(html, /id="goalProgressBar"[^>]*aria-valuetext="0 \/ 25 ◈"/);
+  assert.match(source, /bar\.parentElement\?\.setAttribute\("aria-valuetext",label\?\.textContent\|\|""\)/);
+  assert.match(source, /setAttribute\("aria-valuetext",text\.textContent\)/);
+  assert.match(source, /setAttribute\("aria-valuetext",\$\("levelProgressText"\)\.textContent\)/);
+});
+
 test("the complete inline frontend module parses as JavaScript", () => {
   assert.doesNotThrow(() => new vm.Script(source, { filename: "tycoon-empire/index.html#module" }));
 });

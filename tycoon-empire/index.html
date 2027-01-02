@@ -43,7 +43,7 @@
             <span class="tap-button-label" data-i18n="mine.tap">Нажать и получить капитал</span>
           </button>
           <div class="tap-hint" id="tapHint" data-i18n="mine.tapHint">За нажатие: +1 ◈</div>
-          <div class="energy-meter" aria-label="Запас энергии" data-i18n-aria-label="mine.energy"><div class="energy-meter-caption"><span id="energyLabel" data-i18n="mine.energy">Энергия</span><strong id="energyValue">500 / 500</strong></div><div class="energy-track" role="progressbar" aria-labelledby="energyLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="energy-fill" id="energyBar" style="width:100%"></div></div><div class="energy-note" data-i18n="mine.energyAuto">Восстанавливается автоматически</div></div>
+          <div class="energy-meter" aria-label="Запас энергии" data-i18n-aria-label="mine.energy"><div class="energy-meter-caption"><span id="energyLabel" data-i18n="mine.energy">Энергия</span><strong id="energyValue">500 / 500</strong></div><div class="energy-track" role="progressbar" aria-labelledby="energyLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="500 / 500"><div class="energy-fill" id="energyBar" style="width:100%"></div></div><div class="energy-note" data-i18n="mine.energyAuto">Восстанавливается автоматически</div></div>
         </section>
         <div class="hero">
           <div class="hero-art" aria-hidden="true">
@@ -83,7 +83,7 @@
         </div>
         <div class="level-progress">
           <div class="level-progress-caption"><span id="levelProgressLabel" data-i18n="mine.nextLevel">До следующего уровня</span><strong id="levelProgressText">0 / 0 ◈</strong></div>
-          <div class="level-progress-track" role="progressbar" aria-labelledby="levelProgressLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="level-progress-fill" id="levelProgressBar"></div></div>
+          <div class="level-progress-track" role="progressbar" aria-labelledby="levelProgressLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 / 0 ◈"><div class="level-progress-fill" id="levelProgressBar"></div></div>
         </div>
         <div class="stats home-stats">
           <div class="stat"><div class="stat-icon" aria-hidden="true">01</div><div class="stat-label" data-i18n="mine.businessCount">Предприятий</div><div class="stat-value" id="businessCount">0</div></div>
@@ -94,7 +94,7 @@
             <div class="goal-eyebrow" data-i18n="mine.nextStep">СЛЕДУЮЩИЙ ШАГ</div>
             <div class="goal-title" id="goalTitle" data-i18n="mine.firstBusiness">Открой первое предприятие</div>
             <div class="goal-copy" id="goalCopy" data-i18n="mine.goalCopy">Накопи капитал, чтобы расширить империю.</div>
-            <div class="goal-progress-track" role="progressbar" aria-labelledby="goalTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="goal-progress-fill" id="goalProgressBar"></div></div>
+            <div class="goal-progress-track" role="progressbar" aria-labelledby="goalTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 / 25 ◈"><div class="goal-progress-fill" id="goalProgressBar"></div></div>
             <div class="goal-progress-text" id="goalProgressText">0 / 25 ◈</div>
           </div>
           <div class="goal-cta">
@@ -1064,7 +1064,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
           text.textContent=fmt(Math.min(state.coins,price))+" / "+fmt(price)+" ◈";
           const goalPercent=Math.min(100,state.coins/Math.max(1,price)*100);
           bar.style.width=goalPercent.toFixed(1)+"%";
-          bar.parentElement.setAttribute("aria-valuenow",goalPercent.toFixed(1));
+          bar.parentElement.setAttribute("aria-valuenow",goalPercent.toFixed(1));bar.parentElement.setAttribute("aria-valuetext",text.textContent);
           const readyActionKey=best.type==="buy"?(owned(best.id)?"business.action.more":"business.action.open"):"business.action.upgrade";
           status.textContent=available
             ? localeController.t(readyActionKey)
@@ -1078,6 +1078,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         text.textContent=localeController.t("goal.portfolioOpen");
         bar.style.width="100%";
         bar.parentElement.setAttribute("aria-valuenow","100");
+        bar.parentElement.setAttribute("aria-valuetext",text.textContent);
         status.textContent=localeController.t("goal.viewBusiness");
         syncGoalAction();
       }
@@ -1104,7 +1105,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         else if(goal.type==="upgrade")buyUpgrade(goal.id);
       }
       function currentEnergy(){const regenStart=Math.max(state.energyAt,state.lastTapAt>0?state.lastTapAt+2000:state.energyAt);return Math.min(energyCapacity(),state.energy+Math.max(0,Date.now()-regenStart)*energyRegenPerSecond()/1000);}
-      function renderEnergyMeter(){const capacity=energyCapacity(),value=currentEnergy(),label=$("energyValue"),bar=$("energyBar");if(label)label.textContent=fmt(Math.floor(value))+" / "+fmt(capacity);if(bar){const percent=Number((value/capacity*100).toFixed(1));bar.style.width=percent+"%";bar.parentElement?.setAttribute("aria-valuenow",String(percent));}}
+      function renderEnergyMeter(){const capacity=energyCapacity(),value=currentEnergy(),label=$("energyValue"),bar=$("energyBar");if(label)label.textContent=fmt(Math.floor(value))+" / "+fmt(capacity);if(bar){const percent=Number((value/capacity*100).toFixed(1));bar.style.width=percent+"%";bar.parentElement?.setAttribute("aria-valuenow",String(percent));bar.parentElement?.setAttribute("aria-valuetext",label?.textContent||"");}}
       function render(){
         const income=incomePerSecond(),count=countBusinesses(),lvl=level();
         const factory=$("tapButton");
@@ -1118,7 +1119,7 @@ import { shareReferralLink } from "./telegram-share.mjs?v=0.1.0";
         $("levelProgressLabel").textContent=localeController.t("mine.levelProgress",{level:lvl+1});
         $("levelProgressText").textContent=fmt(progress.current)+" / "+fmt(progress.required)+" ◈";
         $("levelProgressBar").style.width=progress.percent.toFixed(2)+"%";
-        $("levelProgressBar").parentElement.setAttribute("aria-valuenow",progress.percent.toFixed(2));
+        $("levelProgressBar").parentElement.setAttribute("aria-valuenow",progress.percent.toFixed(2));$("levelProgressBar").parentElement.setAttribute("aria-valuetext",$("levelProgressText").textContent);
         $("tapHint").textContent=localeController.t("mine.tapHint",{reward:fmt(tapReward())});
         renderEnergyMeter();
         renderGoal();
