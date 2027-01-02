@@ -1119,3 +1119,65 @@ test("a failed recovery snapshot does not prevent one safe same-key retry of an 
   assert.deepEqual(calls.map(call => call.url.split("/api/v1/")[1]), ["session", "action", "snapshot", "action"]);
   assert.equal(calls[1].options.headers["Idempotency-Key"], calls[3].options.headers["Idempotency-Key"]);
 });
+
+
+test("queued actions capture their payload before the caller can mutate it", async () => {
+  const calls = [];
+  let releaseFirst;
+  const gate = new Promise(resolve => { releaseFirst = resolve; });
+  let actionNumber = 0;
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    createIdempotencyKey: (() => { let n = 0; return () => "queued-snapshot-key-" + String(++n).padStart(4, "0"); })(),
+    fetchImpl: async (url, options) => {
+      if (url.endsWith("/api/v1/session")) {
+        return response({ state: { coins: 100 }, revision: 1 });
+      }
+      calls.push(JSON.parse(options.body));
+      actionNumber += 1;
+      if (actionNumber === 1) {
+        await gate;
+        return response({ state: { coins: 101 }, revision: 2, result: { type: "tap" } });
+      }
+      return response({ state: { coins: 96 }, revision: 3, result: { type: "buy", business: "kiosk" } });
+    }
+  });
+
+  await client.openSession();
+  const first = client.performAction({ type: "tap" });
+  const queued = { type: "buy", business: "kiosk", quantity: 1 };
+  const second = client.performAction(queued);
+  queued.business = "factory";
+  queued.quantity = 99;
+
+  releaseFirst();
+  await Promise.all([first, second]);
+
+  assert.deepEqual(calls, [
+    { type: "tap" },
+    { type: "buy", business: "kiosk", quantity: 1 }
+  ], "queued request must preserve the exact payload supplied at invocation time");
+  assert.equal(client.getSnapshot().revision, 3);
+});
+
+test("non-JSON actions are rejected without poisoning the serialized action queue", async () => {
+  let actionCalls = 0;
+  const client = createServerGameClient({
+    getInitData: () => "signed-init-data",
+    createIdempotencyKey: () => "valid-after-invalid-key-001",
+    fetchImpl: async url => {
+      if (url.endsWith("/api/v1/session")) return response({ state: { coins: 100 }, revision: 1 });
+      actionCalls += 1;
+      return response({ state: { coins: 101 }, revision: 2, result: { type: "tap" } });
+    }
+  });
+
+  await client.openSession();
+  const circular = { type: "tap" };
+  circular.self = circular;
+  await assert.rejects(client.performAction(circular), error =>
+    error instanceof ServerGameClientError && error.code === "INVALID_ACTION");
+  const result = await client.performAction({ type: "tap" });
+  assert.equal(actionCalls, 1);
+  assert.equal(result.revision, 2);
+});
