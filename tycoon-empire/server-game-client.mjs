@@ -362,8 +362,23 @@ export function createServerGameClient({
     },
 
     performAction(action, options = {}) {
+      // Capture the JSON payload at call time. Actions can wait behind another
+      // request in the queue; retaining the caller's mutable object would let
+      // later UI changes silently rewrite an already-enqueued purchase or tap.
+      let queuedAction;
+      try {
+        const serialized = JSON.stringify(action);
+        if (serialized === undefined) throw new TypeError("Action is not JSON serializable.");
+        queuedAction = JSON.parse(serialized);
+      } catch {
+        return Promise.reject(new ServerGameClientError(
+          "INVALID_ACTION",
+          "A valid JSON game action is required."
+        ));
+      }
+      const queuedOptions = { idempotencyKey: options?.idempotencyKey };
       // Serialize writes so rapid taps never race with the same server revision.
-      const pending = actionQueue.then(() => performActionNow(action, options));
+      const pending = actionQueue.then(() => performActionNow(queuedAction, queuedOptions));
       actionQueue = pending.catch(() => {});
       return pending;
     },
