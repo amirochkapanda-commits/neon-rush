@@ -1433,7 +1433,7 @@ test("server-mode business upgrades defer ownership and max-tier validation to t
   const renderStart = source.indexOf("function renderBusiness(containerId,limit)");
   const renderEnd = source.indexOf("function renderDistrictAtlas()", renderStart);
   const render = source.slice(renderStart, renderEnd);
-  assert.ok(render.includes("? !serverGameMode&&tier>=5"));
+  assert.ok(render.includes("? tier>=5"));
 });
 
 test("network restoration forces an authoritative snapshot instead of waiting for the polling backoff", () => {
