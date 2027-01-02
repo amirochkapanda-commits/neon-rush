@@ -40,6 +40,12 @@ export function isPristineGameState(state) {
   return true;
 }
 
+function deepFreeze(value) {
+  if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
+  for (const nested of Object.values(value)) deepFreeze(nested);
+  return Object.freeze(value);
+}
+
 function statesMatch(left, right) {
   try {
     return JSON.stringify(left) === JSON.stringify(right);
@@ -277,7 +283,7 @@ export function createServerGameClient({
       }
       throw invalidResponse;
     }
-    state = payload.state;
+    state = deepFreeze(payload.state);
     revision = payload.revision;
     return Object.freeze({
       state,
@@ -301,7 +307,7 @@ export function createServerGameClient({
     // Read-only session snapshots can include newer passive/offline accrual
     // without advancing the persisted game revision. The server is authoritative,
     // so accept a valid same-revision projection while still rejecting rollbacks.
-    state = payload.state;
+    state = deepFreeze(payload.state);
     revision = payload.revision;
     return Object.freeze({ state, revision, offlineEarned: nonNegativeFiniteNumber(payload.offlineEarned), player: payload.player ?? null });
   }
@@ -317,7 +323,7 @@ export function createServerGameClient({
     if (payload.revision < revision) {
       throw new ServerGameClientError("STALE_SNAPSHOT", "The game server returned an older snapshot.");
     }
-    state = payload.state;
+    state = deepFreeze(payload.state);
     revision = payload.revision;
     return Object.freeze({
       state,
@@ -347,7 +353,7 @@ export function createServerGameClient({
             typeof payload.alreadyImported !== "boolean" || payload.leaderboardTpImported !== false || payload.leaderboardEligible !== false) {
           throw new ServerGameClientError("INVALID_MIGRATION_RESPONSE", "The save migration response is incomplete.");
         }
-        state = payload.state;
+        state = deepFreeze(payload.state);
         revision = payload.revision;
         return Object.freeze({
           state,
